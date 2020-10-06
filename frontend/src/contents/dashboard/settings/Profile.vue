@@ -6,13 +6,17 @@
                     <h4 class="card-title">User Profile</h4>
                 </div>
                 <div class="card-body">
-                    <form action="">
+                    <form @submit.prevent="submit1" name="myform" class="personal_validate">
                         <div class="form-row">
                             <div class="form-group col-xl-12">
-                                <label class="mr-sm-2">Your Name</label>
-                                <input type="text" class="form-control" placeholder="Name">
+                                <label class="mr-sm-2">First Name</label>
+                                <input type="text" class="form-control" placeholder="First Name" name="first_name">
                             </div>
                             <div class="form-group col-xl-12">
+                                <label class="mr-sm-2">Last Name</label>
+                                <input type="text" class="form-control" placeholder="Last Name" name="last_name">
+                            </div>
+                            <!-- <div class="form-group col-xl-12">
                                 <div class="media align-items-center mb-3">
                                     <img class="mr-3 rounded-circle mr-0 mr-sm-3"
                                          src="/images/profile/2.png" width="55" height="55" alt="">
@@ -22,11 +26,11 @@
                                         </p>
                                     </div>
                                 </div>
-                                <div class="file-upload-wrapper" :data-text="fileName">
+                                  <div class="file-upload-wrapper" :data-text="fileName">
                                     <input name="file-upload-field" type="file"
                                            class="file-upload-field" value="" @change="updateFileName">
-                                </div>
-                            </div>
+                                </div> 
+                            </div> -->
                             <div class="col-12">
                                 <button class="btn btn-success waves-effect">Save</button>
                             </div>
@@ -41,16 +45,16 @@
                     <h4 class="card-title">User Profile</h4>
                 </div>
                 <div class="card-body">
-                    <form action="">
+                   <form @submit.prevent="submit2" name="myform" class="personal_validate">
                         <div class="form-row">
                             <div class="form-group col-xl-12">
                                 <label class="mr-sm-2">New Email</label>
-                                <input type="email" class="form-control" placeholder="Email">
+                                <input type="email" class="form-control" placeholder="Email" name="email" id="email">
                             </div>
                             <div class="form-group col-xl-12">
                                 <label class="mr-sm-2">New Password</label>
                                 <input type="password" class="form-control"
-                                       placeholder="**********">
+                                       placeholder="**********" name="password" id="password">
                                 <p class="mt-2 mb-0">Enable two factor authencation on the security
                                     page
                                 </p>
@@ -418,6 +422,20 @@
             },
 
             submit() {
+                this.$v.$touch();
+
+                if (!this.$v.$invalid) {
+                    this.$router.go(0);
+                }
+            },
+            submit1() {
+                this.$v.$touch();
+
+                if (!this.$v.$invalid) {
+                    this.$router.go(0);
+                }
+            },
+            submit2() {
                 this.$v.$touch();
 
                 if (!this.$v.$invalid) {

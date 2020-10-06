@@ -40,6 +40,8 @@ import pages from '@app/contents/demo/Pages.vue';
 import support from '@app/contents/demo/Support.vue';
 import signUpUser from '@app/pages/SignUpUser.vue';
 import SignUpCompany from '@app/pages/SignUpCompany.vue';
+import Cards from '@app/contents/dashboard/settings/Cards.vue';
+import CardApplication from '@app/contents/dashboard/settings/CardApplication.vue';
 
 export default [
     { path: '*', redirect: '/' },
@@ -84,6 +86,8 @@ export default [
             { path: 'preferences', meta: {title: 'Preferences'}, component: preferences },
             { path: 'security', meta: {title: 'Security'}, component: security },
             { path: 'linked-account', meta: {title: 'Linked Account'}, component: linkedAccount },
+            { path: 'cards', meta: {title: 'My Cards'}, component: Cards },
+            { path: 'apply-card', meta: {title: 'Card Application'}, component: CardApplication },
         ]},
     ]}
 ];
