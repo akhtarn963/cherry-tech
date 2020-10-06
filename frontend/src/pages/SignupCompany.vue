@@ -1,0 +1,107 @@
+<template>
+    <form-page>
+        <template #header>
+            <h4 class="card-title">Sign up your company account</h4>
+        </template>
+
+        <form @submit.prevent="submit" name="myform" class="signup_validate">
+            <validate-field
+                title="First Name"
+                field="first_name"
+                :validations="$v.first_name"
+                placeholder="John"
+            />
+
+            <validate-field
+                title="Last Name"
+                field="last_name"
+                :validations="$v.last_name"
+                placeholder="Doe"
+            />
+
+            <validate-field
+                title="Company Name"
+                field="company_name"
+                :validations="$v.company_name"
+                placeholder="Company Name"
+            />
+
+            <validate-field
+                title="Company Registration No."
+                field="company_reg_no"
+                :validations="$v.company_reg_no"
+                placeholder="Company Registration No."
+            />
+
+            <validate-field
+                title="Email"
+                field="email"
+                :validations="$v.email"
+                placeholder="hello@example.com"
+            />
+
+            <validate-field
+                type="password"
+                title="Password"
+                field="password"
+                :custom-errors="customErrors.password"
+                :validations="$v.password"
+            />
+
+            <div class="text-center mt-4">
+                <button type="submit" class="btn btn-success btn-block">Sign up</button>
+            </div>
+        </form>
+        <div class="new-account mt-3">
+            <p>Already have an account? <router-link class="text-primary" to="sign-in">Sign in</router-link>
+            </p>
+        </div>
+    </form-page>
+</template>
+
+<script>
+    import formPage from '@app/components/FormPage.vue';
+    import {required, email, minLength} from 'vuelidate/lib/validators';
+    import validateField from '@app/components/ValidateField.vue';
+
+    export default {
+        components: {validateField, formPage},
+
+        data() {
+            return {
+                first_name: '',
+                last_name: '',
+                company_name: '',
+                company_reg_no: '',
+                email: '',
+                password: '',
+                customErrors: {
+                    first_name: {required: 'Please enter your first name'},
+                    last_name: {required: 'Please enter your last name'},
+                    company_name: {required: 'Please enter company name'},
+                    company_reg_no: {required: 'Please enter company registration number'},
+                    password: {required: 'Please provide a password'}
+                }
+            }
+        },
+
+        validations: {
+            first_name: {required},
+            last_name: {required},
+            company_name: {required},
+            company_reg_no: {required},
+            email: {required, email},
+            password: {required, minLength: minLength(5)},
+        },
+
+        methods: {
+            submit() {
+                this.$v.$touch();
+
+                if (!this.$v.$invalid) {
+                    this.$router.push('sign-in');
+                }
+            }
+        }
+    }
+</script>
