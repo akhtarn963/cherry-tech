@@ -2,10 +2,15 @@ import Vue from 'vue';
 import VueRouter from 'vue-router';
 import Vuelidate from 'vuelidate';
 import BootstrapVue from 'bootstrap-vue';
+//global registration
+import VueFormWizard from 'vue-form-wizard';
+import VueFormWizardCss from 'vue-form-wizard/dist/vue-form-wizard.min.css';
 
 Vue.use(VueRouter);
 Vue.use(Vuelidate);
 Vue.use(BootstrapVue);
+Vue.use(VueFormWizard);
+Vue.use(VueFormWizardCss);
 
 import routes from './routes';
 import app from './App.vue';

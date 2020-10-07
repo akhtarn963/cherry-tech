@@ -9,6 +9,7 @@
     "popper.js": "^1.16.1-lts",
     "vue": "^2.6.11",
     "vue-carousel": "^0.18.0",
+    "vue-form-wizard": "^0.8.4",
     "vue-router": "^3.1.6",
     "vuelidate": "^0.7.5"
   },
