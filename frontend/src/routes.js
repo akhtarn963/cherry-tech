@@ -42,6 +42,8 @@ import signUpUser from '@app/pages/SignUpUser.vue';
 import SignUpCompany from '@app/pages/SignUpCompany.vue';
 import Cards from '@app/contents/dashboard/settings/Cards.vue';
 import CardApplication from '@app/contents/dashboard/settings/CardApplication.vue';
+import CompanyCardApplication from '@app/contents/dashboard/settings/CompanyCardApplication.vue';
+import CardSuccessMsg from '@app/contents/dashboard/settings/CardSuccessMsg.vue';
 
 export default [
     { path: '*', redirect: '/' },
@@ -80,6 +82,7 @@ export default [
         { path: 'verify-step-4', meta: {title: 'ID Verified'}, component: verifyStep4 },
         { path: 'verify-step-5', meta: {title: 'Recommendation'}, component: verifyStep5 },
         { path: 'verify-step-6', meta: {title: 'Success'}, component: verifyStep6 },
+        { path: 'card-success', meta: {title: 'Company Card Application'}, component: CardSuccessMsg },
 
         { path: 'settings', components: {default: settings, dashboardPageTitle}, children: [
             { path: '', meta: {title: 'Edit Profile'}, component: profile },
@@ -88,6 +91,8 @@ export default [
             { path: 'linked-account', meta: {title: 'Linked Account'}, component: linkedAccount },
             { path: 'cards', meta: {title: 'My Cards'}, component: Cards },
             { path: 'apply-card', meta: {title: 'Card Application'}, component: CardApplication },
+            { path: 'apply-company-card', meta: {title: 'Company Card Application'}, component: CompanyCardApplication },
+            
         ]},
     ]}
 ];

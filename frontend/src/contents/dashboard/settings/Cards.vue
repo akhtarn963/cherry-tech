@@ -4,7 +4,7 @@
             <h4 class="card-title">My Cards</h4>
         </div>
         <div class="mt-2 ml-4">
-            <router-link to="/dashboard/settings/apply-card" class="btn btn-success px-4">Apply For Card</router-link>
+            <router-link to="/dashboard/settings/apply-card" class="btn btn-success px-4">Apply For Card</router-link> <router-link to="/dashboard/settings/apply-company-card" class="btn btn-primary px-4">Apply For Company Card</router-link>
         </div>
         <div class="card-body">
             <div class="form">
@@ -88,13 +88,6 @@
                         </div>
                     </li>
                 </ul>
-
-               <!-- <div class="mt-5">
-                    <router-link to="/dashboard/verify-step-5" class="btn btn-primary px-4 mr-3">Add Bank
-                        Account</router-link>
-                    <router-link to="/dashboard/verify-step-1" class="btn btn-success px-4">Add Debit
-                        Account</router-link>
-                </div> -->
             </div>
         </div>
     </div>

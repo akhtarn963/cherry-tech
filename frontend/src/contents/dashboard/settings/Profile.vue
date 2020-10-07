@@ -42,17 +42,17 @@
         <div class="col-xl-6">
             <div class="card">
                 <div class="card-header">
-                    <h4 class="card-title">User Profile</h4>
+                    <h4 class="card-title">Login Detail</h4>
                 </div>
                 <div class="card-body">
                    <form @submit.prevent="submit2" name="myform" class="personal_validate">
                         <div class="form-row">
                             <div class="form-group col-xl-12">
-                                <label class="mr-sm-2">New Email</label>
+                                <label class="mr-sm-2">Email</label>
                                 <input type="email" class="form-control" placeholder="Email" name="email" id="email">
                             </div>
                             <div class="form-group col-xl-12">
-                                <label class="mr-sm-2">New Password</label>
+                                <label class="mr-sm-2">Password</label>
                                 <input type="password" class="form-control"
                                        placeholder="**********" name="password" id="password">
                                 <p class="mt-2 mb-0">Enable two factor authencation on the security
@@ -75,8 +75,8 @@
                 <div class="card-body">
                     <form @submit.prevent="submit" name="myform" class="personal_validate">
                         <div class="form-row">
-                            <validate-field title="Your Name" field="full-name" :validations.sync="$v.fullName" class="col-xl-6"/>
-                            <validate-field title="Email" field="email" :validations.sync="$v.email" class="col-xl-6"/>
+                            <!-- <validate-field title="Your Name" field="full-name" :validations.sync="$v.fullName" class="col-xl-6"/> 
+                            <validate-field title="Email" field="email" :validations.sync="$v.email" class="col-xl-6"/>-->
                             <validate-field title="Date of Birth" field="dob" :validations.sync="$v.dob" type="date" class="col-xl-6"/>
                             <validate-field title="Present Address" field="present-address" :validations.sync="$v.presentAddress" class="col-xl-6"/>
                             <validate-field title="Permanent Address" field="permanent-address" :validations.sync="$v.permanentAddress" class="col-xl-6"/>
