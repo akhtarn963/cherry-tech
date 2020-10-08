@@ -18,11 +18,11 @@
                                         <h5 class="mt-0 mb-1">Debit Card</h5>
                                         <p>Prepaid Card XXX-1818</p>
                                     </div>
-                                    <div class="edit-option">
+                                    <!-- <div class="edit-option">
                                         <a href="#"><i class="fa fa-eye"></i></a>
                                         <a href="#"><i class="fa fa-pencil"></i></a>
                                         <a href="#"><i class="fa fa-trash"></i></a>
-                                    </div>
+                                    </div> -->
                                 </div>
                             </div>
                             <div class="col-3">
@@ -44,11 +44,11 @@
                                         <h5 class="mt-0 mb-1">Debit Card</h5>
                                         <p>Prepaid Card XXX-1818</p>
                                     </div>
-                                    <div class="edit-option">
+                                   <!-- <div class="edit-option">
                                         <a href="#"><i class="fa fa-eye"></i></a>
                                         <a href="#"><i class="fa fa-pencil"></i></a>
                                         <a href="#"><i class="fa fa-trash"></i></a>
-                                    </div>
+                                    </div> -->
                                 </div>
                             </div>
                             <div class="col-3">
@@ -70,11 +70,11 @@
                                         <h5 class="mt-0 mb-1">Debit Card</h5>
                                         <p>Prepaid Card XXX-1818</p>
                                     </div>
-                                    <div class="edit-option">
+                                    <!-- <div class="edit-option">
                                         <a href="#"><i class="fa fa-eye"></i></a>
                                         <a href="#"><i class="fa fa-pencil"></i></a>
                                         <a href="#"><i class="fa fa-trash"></i></a>
-                                    </div>
+                                    </div> -->
                                 </div>
                             </div>
                             <div class="col-3">
