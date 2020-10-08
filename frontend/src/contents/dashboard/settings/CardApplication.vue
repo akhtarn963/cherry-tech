@@ -4,16 +4,17 @@
             <form-wizard @on-complete="onComplete"
                         @on-loading="setLoading"
                         @on-validate="handleValidation"
+                        @on-error="handleErrorMessage"
                         shape="circle"
                         color="#77C454">
             <tab-content title="Personal Information"
-                        :before-change="validateAsync"
+                        :before-change="validateFirstTab"
                         icon="ti-user">
                 <div class="col-xl-12">
                     <div class="card">
                         <div class="card-body">                   
                             <div class="form-row">
-                                <validate-field title="Your Name" field="full-name" :validations.sync="$v.fullName" class="col-xl-6"/>
+                                <validate-field title="Your Name" field="full_name" :validations.sync="$v.full_name" class="col-xl-6"/>
                                 <validate-field title="Date of Birth" field="dob" :validations.sync="$v.dob" type="date" class="col-xl-6"/>
                                 <validate-field title="Gender" field="gender" :validations.sync="$v.gender" class="col-xl-6">
                                     <select
@@ -601,7 +602,7 @@
                                         <option value="Zimbabwe">Zimbabwe</option>
                                     </select>
                                 </validate-field>
-                                <validate-field title="Present Address" field="present-address" :validations.sync="$v.presentAddress" class="col-xl-6"/>
+                                <validate-field title="Present Address" field="present_address" :validations.sync="$v.present_address" class="col-xl-6"/>
                                 <validate-field title="Phone" field="phone" :validations.sync="$v.phone" class="col-xl-6"/>
                                 <validate-field title="Email" field="email" :validations.sync="$v.email" class="col-xl-6"/>                        
                             </div>                   
@@ -610,6 +611,7 @@
                 </div>
             </tab-content>
             <tab-content title="Identity Proof"
+                        :before-change="validateSecondTab"
                         icon="ti-settings">
                 <div class="col-xl-12">
                     <div class="card">
@@ -627,7 +629,7 @@
                                         </div>
                                     </div>
                                     <div class="file-upload-wrapper" :data-text="fileName1">
-                                        <input name="passport_id_img" id="passport_id_img" type="file"
+                                        <input name="passport_id_img" id="passport_id_img" type="file" ref="passport_id_img"
                                                 class="file-upload-field" value="" @change="updateFileName1">
                                                 <!-- <label v-if="invalid" class="error" for="passport_id_img">{{ firstError }}</label> -->
                                     </div> 
@@ -643,7 +645,7 @@
                                         </div>
                                     </div>
                                     <div class="file-upload-wrapper" :data-text="fileName2">
-                                        <input name="passport_holding_img" id="passport_holding_img" type="file"
+                                        <input name="passport_holding_img" id="passport_holding_img" type="file" ref="passport_holding_img"
                                                 class="file-upload-field" value="" @change="updateFileName2">
                                                 <!-- <label v-if="$v.passport_holding_img" class="error" for="passport_holding_img">{{ firstError }}</label> -->
                                     </div> 
@@ -658,6 +660,7 @@
                 </div>
             </tab-content>
             <tab-content title="Address Verification"
+                        :before-change="validateThirdTab"
                         icon="ti-check">
                 <div class="col-xl-12">
                     <div class="card">
@@ -675,7 +678,7 @@
                                         </div>
                                     </div>
                                     <div class="file-upload-wrapper" :data-text="fileName3">
-                                        <input name="address_verification" id="address_verification" type="file"
+                                        <input name="address_verification" id="address_verification" type="file" ref="address_verification"
                                                 class="file-upload-field" value="" @change="updateFileName3">
                                                 <!-- <label v-if="invalid" class="error" for="address_verification">{{ firstError }}</label> -->
                                     </div> 
@@ -691,6 +694,9 @@
             </tab-content>
             
             <div class="loader" v-if="loadingWizard"></div>
+            <div v-if="errorMsg">
+                <span class="error">{{errorMsg}}</span>
+            </div>
             </form-wizard>
      </form>
  </div>
@@ -703,6 +709,37 @@
     import {required, email, minLength} from 'vuelidate/lib/validators';
     import {FormWizard, TabContent} from 'vue-form-wizard';
 
+    // custom validations
+    const validateName = name => {
+    if (!name.length) {
+        return { valid: false, error: "This field is required" };
+    }
+    return { valid: true, error: null };
+    };
+
+    const validatePhone = phone => {
+  if (!phone.length) {
+    return { valid: false, error: 'This field is required.' };
+  }
+
+  if (!phone.match(/^[+][(]?[0-9]{1,3}[)]?[-\s.]?[0-9]{3}[-\s.]?[0-9]{4,7}$/gm)) {
+    return { valid: false, error: 'Please, enter a valid international phone number.' };
+  }
+
+  return { valid: true, error: null };
+}
+
+const validateEmail = email => {
+  if (!email.length) {
+    return { valid: false, error: "This field is required" };
+  }
+  if (!email.match(/^(([^<>()\]\\.,;:\s@"]+(\.[^<>()\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,24}))$/)) {
+    return { valid: false, error: "Please, enter a valid email." };
+  }
+  return { valid: true, error: null };
+};
+
+
 
     export default {
         extends: app,
@@ -712,14 +749,16 @@
             
             return {
                 loadingWizard: false,
-                fullName: 'Maria Pascle',
-                gender: 1,
+                errorMsg: '',
+                errors: {},
+                full_name: '',
+                gender: '',
                 dob: '',
-                presentAddress: '56, Old Street, Singapore',
+                present_address: '',
                 country: 'Singapore',
                 resident_country: 'Singapore',
-                phone: '12345678',
-                email: 'hello@example.com',
+                phone: '',
+                email: '',
                 fileName1: 'Change passport',
                 fileName2: 'Change image',
                 fileName3: 'Change statment/bills',
@@ -727,12 +766,12 @@
         },
 
         validations: {
-            fullName: {required, minLength: minLength(4)},
+            full_name: {required, minLength: minLength(4)},
             dob: {required},
             gender: {required},
             country: {required},
             resident_country: {required},
-            presentAddress: {required},
+            present_address: {required},
             phone: {required},
             email: {required, email},      
 
@@ -756,28 +795,129 @@
                 }
             },
             onComplete: function(){
-                this.$refs.submit.click(); 
-                if(this.$v.$invalid){
-                    alert("All fields are required.");
-                }               
+                this.$refs.submit.click();  
+            },
+            validateFirstTab: function(){
+                this.errors = {};
+                const full_name = validateName(this.full_name);
+
+                if (full_name.error) {
+                     this.errors.full_name = full_name.error;
+                }
                 
+                const dob = validateName(this.dob);               
+                if (dob.error) {
+                    this.errors.dob = dob.error;
+                }
+
+                const gender = validateName(this.gender);               
+                if (gender.error) {
+                     this.errors.gender = gender.error;
+                }
+
+                const country = validateName(this.country);                
+                if (country.error) {
+                   this.errors.country = country.error;
+                }
+
+                const resident_country = validateName(this.resident_country);
+                
+                if (resident_country.error) {
+                   this.errors.resident_country = resident_country.error;
+                }
+
+                const present_address = validateName(this.present_address);
+                
+                if (present_address.error) {
+                   this.errors.present_address = present_address.error;
+                }
+
+                const phone = validatePhone(this.phone);
+                
+                if (phone.error) {
+                   this.errors.phone = phone.error;
+                }
+
+                const email = validateEmail(this.email);
+                
+                if (email.error) {
+                   this.errors.email = email.error;
+                }
+                
+                console.log(this.errors);
+               console.log(Object.keys(this.errors).length);
+
+               return new Promise((resolve, reject) => {
+                setTimeout(() => {
+                    if(Object.keys(this.errors).length >0){
+                        reject(this.errors)
+                    }else{
+                        this.errors='';
+                        resolve(true)
+                    }
+                }, 1000)
+                })
+               
+            },
+            validateSecondTab: function(){
+                this.errors = {};
+                const passport_id_img = this.$refs.passport_id_img.files[0];
+               
+                if (!passport_id_img) {
+                     this.errors.passport_id_img = "Please upload passport / personal ID";
+                }
+
+                const passport_holding_img = this.$refs.passport_holding_img.files[0];
+               
+                if (!passport_holding_img) {
+                     this.errors.passport_holding_img = "Please upload passport holding selfie";
+                }
+
+                console.log(this.errors);
+               console.log(Object.keys(this.errors).length);
+
+               return new Promise((resolve, reject) => {
+                setTimeout(() => {
+                    if(Object.keys(this.errors).length >0){
+                        reject(this.errors)
+                    }else{
+                        this.errors='';
+                        resolve(true)
+                    }
+                }, 1000)
+                })
+                
+            },
+            validateThirdTab: function(){
+                this.errors = {};
+                const address_verification = this.$refs.address_verification.files[0];
+               
+                if (!address_verification) {
+                     this.errors.address_verification = "Please upload utility /phone bill";
+                }
+                 console.log(this.errors);
+                console.log(Object.keys(this.errors).length);
+
+                return new Promise((resolve, reject) => {
+                    setTimeout(() => {
+                        if(Object.keys(this.errors).length >0){
+                            reject(this.errors)
+                        }else{
+                            this.errors='';
+                            resolve(true)
+                        }
+                    }, 1000)
+                    })
+
             },
             setLoading: function(value) {
                 this.loadingWizard = value
             },
             handleValidation: function(isValid, tabIndex){                
-                //this.$v.form.$touch();
-                //var isValid = !this.$v.form.$invalid;
-                //this.$emit('on-validate', this.$data, isValid);
                 console.log('Tab: '+tabIndex+ ' valid: '+isValid);
-                //return isValid;
             },
-            validateAsync:function() {
-                return new Promise((resolve, reject) => {
-                setTimeout(() => {
-                    resolve(true)
-                }, 1000)
-                })
+            handleErrorMessage: function(errorMsg){
+                this.errorMsg = errorMsg
             },
         }
     }

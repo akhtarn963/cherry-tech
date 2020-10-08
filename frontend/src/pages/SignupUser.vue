@@ -20,6 +20,13 @@
             />
 
             <validate-field
+                title="Phone"
+                field="phone"
+                :validations="$v.phone"
+                placeholder="123456"
+            />
+
+            <validate-field
                 title="Email"
                 field="email"
                 :validations="$v.email"
@@ -57,11 +64,13 @@
             return {
                 first_name: '',
                 last_name: '',
+                phone: '',
                 email: '',
                 password: '',
                 customErrors: {
                     first_name: {required: 'Please enter your first name'},
                     last_name: {required: 'Please enter your last name'},
+                    email: {required: 'Please enter your email'},
                     password: {required: 'Please provide a password'}
                 }
             }
@@ -70,6 +79,7 @@
         validations: {
             first_name: {required},
             last_name: {required},
+            phone: {required},
             email: {required, email},
             password: {required, minLength: minLength(5)},
         },
