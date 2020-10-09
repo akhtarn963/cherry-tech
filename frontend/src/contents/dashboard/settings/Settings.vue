@@ -16,17 +16,17 @@
                                     </router-link>
                                 </li>
                                 <li class="nav-item">
+                                    <router-link to="/dashboard/settings/account-setting" class="nav-link">
+                                        <i class="la la-lock"></i>
+                                        <span>Account Settings</span>
+                                    </router-link>
+                                </li>
+                                <li class="nav-item">
                                     <router-link to="/dashboard/settings/preferences" class="nav-link">
                                         <i class="la la-cog"></i>
                                         <span>Preferences</span>
                                     </router-link>
-                                </li>
-                                <li class="nav-item">
-                                    <router-link to="/dashboard/settings/security" class="nav-link">
-                                        <i class="la la-lock"></i>
-                                        <span>Security</span>
-                                    </router-link>
-                                </li>
+                                </li>                                
                                 <li class="nav-item">
                                     <router-link to="/dashboard/settings/linked-account" class="nav-link">
                                         <i class="la la-university"></i>

@@ -312,7 +312,6 @@
                 </div>
             </tab-content>
             <tab-content title="Company Verification"
-                        :before-change="validateSecondTab"
                         icon="ti-settings">
                 <div class="col-xl-12">
                     <div class="card">
@@ -341,7 +340,6 @@
                 </div>
             </tab-content>
             <tab-content title="Address Verification"
-                        :before-change="validateThirdTab"
                         icon="ti-settings">
                 <div class="col-xl-12">
                     <div class="card">
@@ -975,11 +973,11 @@
                     </div>
                 </div>
             </tab-content>
-            
-            <div class="loader" v-if="loadingWizard"></div>
             <div v-if="errorMsg">
                 <span class="error">{{errorMsg}}</span>
             </div>
+            <div class="loader" v-if="loadingWizard"></div>
+            
             </form-wizard>
      </form>
     </div>
@@ -1107,6 +1105,7 @@
                 }, 1000)
                 })
             },
+            /*
             validateSecondTab: function(){
                 this.errors = {};
                 const company_verification = this.$refs.company_verification.files[0];
@@ -1145,6 +1144,7 @@
                 }, 1000)
                 })
             },
+            */
             handleValidation: function(isValid, tabIndex){                
                 console.log('Tab: '+tabIndex+ ' valid: '+isValid);
             },

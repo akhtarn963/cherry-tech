@@ -26,7 +26,7 @@ import about from '@app/contents/landing/About.vue';
 import settings from '@app/contents/dashboard/settings/Settings.vue';
 import profile from '@app/contents/dashboard/settings/Profile.vue';
 import preferences from '@app/contents/dashboard/settings/Preferences.vue';
-import security from '@app/contents/dashboard/settings/Security.vue';
+import AccountSetting from '@app/contents/dashboard/settings/AccountSetting.vue';
 import linkedAccount from '@app/contents/dashboard/settings/LinkedAccount.vue';
 import verifyStep1 from '@app/contents/dashboard/VerifyStep1.vue';
 import verifyStep2 from '@app/contents/dashboard/VerifyStep2.vue';
@@ -91,7 +91,7 @@ export default [
         { path: 'settings', components: {default: settings, dashboardPageTitle}, children: [
             { path: '', meta: {title: 'Edit Profile'}, component: profile },
             { path: 'preferences', meta: {title: 'Preferences'}, component: preferences },
-            { path: 'security', meta: {title: 'Security'}, component: security },
+            { path: 'account-setting', meta: {title: 'Account Settings'}, component: AccountSetting },
             { path: 'linked-account', meta: {title: 'Linked Account'}, component: linkedAccount },
             { path: 'cards', meta: {title: 'My Cards'}, component: Cards },
             { path: 'apply-card', meta: {title: 'Card Application'}, component: CardApplication },

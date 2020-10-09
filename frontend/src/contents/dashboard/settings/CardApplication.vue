@@ -14,9 +14,9 @@
                     <div class="card">
                         <div class="card-body">                   
                             <div class="form-row">
-                                <validate-field title="Your Name" field="full_name" :validations.sync="$v.full_name" class="col-xl-6"/>
-                                <validate-field title="Date of Birth" field="dob" :validations.sync="$v.dob" type="date" class="col-xl-6"/>
-                                <validate-field title="Gender" field="gender" :validations.sync="$v.gender" class="col-xl-6">
+                                <validate-field title="Your Name" ref="full_name" field="full_name" :validations.sync="$v.full_name" class="col-xl-6" placeholder="Your full name"/>
+                                <validate-field title="Date of Birth" ref="dob" field="dob" :validations.sync="$v.dob" type="date" class="col-xl-6"/>
+                                <validate-field title="Gender" ref="gender" field="gender" :validations.sync="$v.gender" class="col-xl-6">
                                     <select
                                         v-model="$v.gender.$model"
                                         id="gender"
@@ -28,7 +28,7 @@
                                         <option value="2">Female</option>
                                     </select>
                                 </validate-field>
-                                <validate-field title="Country" field="country" :validations.sync="$v.country" class="col-xl-6">
+                                <validate-field title="Country" ref="country" field="country" :validations.sync="$v.country" class="col-xl-6">
                                     <select
                                         v-model="$v.country.$model"
                                         id="country"
@@ -315,7 +315,7 @@
                                         <option value="Zimbabwe">Zimbabwe</option>
                                     </select>
                                 </validate-field>
-                                <validate-field title="Residnet Country" field="resident_country" :validations.sync="$v.resident_country" class="col-xl-6">
+                                <validate-field title="Residnet Country" ref="resident_country" field="resident_country" :validations.sync="$v.resident_country" class="col-xl-6">
                                     <select
                                         v-model="$v.resident_country.$model"
                                         id="resident_country"
@@ -602,16 +602,15 @@
                                         <option value="Zimbabwe">Zimbabwe</option>
                                     </select>
                                 </validate-field>
-                                <validate-field title="Present Address" field="present_address" :validations.sync="$v.present_address" class="col-xl-6"/>
-                                <validate-field title="Phone" field="phone" :validations.sync="$v.phone" class="col-xl-6"/>
-                                <validate-field title="Email" field="email" :validations.sync="$v.email" class="col-xl-6"/>                        
+                                <validate-field title="Present Address" ref="present_address" field="present_address" :validations.sync="$v.present_address" class="col-xl-6"/>
+                                <validate-field title="Phone" ref="phone" field="phone" :validations.sync="$v.phone" class="col-xl-6"/>
+                                <validate-field title="Email" ref="email" field="email" :validations.sync="$v.email" class="col-xl-6"/>                        
                             </div>                   
                         </div>
                     </div>
                 </div>
             </tab-content>
             <tab-content title="Identity Proof"
-                        :before-change="validateSecondTab"
                         icon="ti-settings">
                 <div class="col-xl-12">
                     <div class="card">
@@ -660,7 +659,6 @@
                 </div>
             </tab-content>
             <tab-content title="Address Verification"
-                        :before-change="validateThirdTab"
                         icon="ti-check">
                 <div class="col-xl-12">
                     <div class="card">
@@ -692,11 +690,11 @@
                     </div>
                 </div>
             </tab-content>
-            
-            <div class="loader" v-if="loadingWizard"></div>
             <div v-if="errorMsg">
                 <span class="error">{{errorMsg}}</span>
             </div>
+            <div class="loader" v-if="loadingWizard"></div>
+            
             </form-wizard>
      </form>
  </div>
@@ -847,6 +845,24 @@ const validateEmail = email => {
                 console.log(this.errors);
                console.log(Object.keys(this.errors).length);
 
+               // 1. Loop the keys
+        for (let key in Object.keys(this.errors)) {
+          // 2. Extract the input
+          const input = Object.keys(this.errors)[key];
+          // 3. Remove special properties
+          if (input.includes("$")) return false;
+
+          // 4. Check for errors
+          if (this.errors[input]) {
+            // 5. Focus the input with the error
+            console.log(this.$refs[input].$el.lastElementChild);
+            //this.$refs[input].$el.children[1].add('error');
+            this.$refs[input].$el.children[1].focus();
+            // 6. Break out of the loop
+            break;
+          }
+        }
+
                return new Promise((resolve, reject) => {
                 setTimeout(() => {
                     if(Object.keys(this.errors).length >0){
@@ -856,9 +872,10 @@ const validateEmail = email => {
                         resolve(true)
                     }
                 }, 1000)
-                })
+                }) 
                
             },
+            /*
             validateSecondTab: function(){
                 this.errors = {};
                 const passport_id_img = this.$refs.passport_id_img.files[0];
@@ -910,6 +927,7 @@ const validateEmail = email => {
                     })
 
             },
+            */
             setLoading: function(value) {
                 this.loadingWizard = value
             },
