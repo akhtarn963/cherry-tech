@@ -99,7 +99,7 @@
                 this.$v.$touch();
 
                 if (!this.$v.$invalid) {
-                    this.$router.push('sign-in');
+                    this.$router.push('sign-up-msg');
                 }
             }
         }

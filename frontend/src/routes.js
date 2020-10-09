@@ -40,6 +40,7 @@ import pages from '@app/contents/demo/Pages.vue';
 import support from '@app/contents/demo/Support.vue';
 import signUpUser from '@app/pages/SignUpUser.vue';
 import SignUpCompany from '@app/pages/SignUpCompany.vue';
+import SignUpMsg from '@app/pages/SignUpMsg.vue';
 import Cards from '@app/contents/dashboard/settings/Cards.vue';
 import CardApplication from '@app/contents/dashboard/settings/CardApplication.vue';
 import CompanyCardApplication from '@app/contents/dashboard/settings/CompanyCardApplication.vue';
@@ -63,6 +64,7 @@ export default [
     { path: '/sign-up', meta: {title: 'Sign-Up'}, component: signUp },
     { path: '/sign-up-user', meta: {title: 'Sign-Up-User'}, component: signUpUser },
     { path: '/sign-up-company', meta: {title: 'Sign-Up-Company'}, component: SignUpCompany },
+    { path: '/sign-up-msg', meta: {title: 'Sign-Up-Message'}, component: SignUpMsg },
     { path: '/reset', meta: {title: 'Reset Password'}, component: reset },
     { path: '/otp-1', meta: {title: 'OTP Number'}, component: oneTimePassword1 },
     { path: '/otp-2', meta: {title: 'OTP Code'}, component: oneTimePassword2 },
