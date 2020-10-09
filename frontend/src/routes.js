@@ -45,6 +45,7 @@ import Cards from '@app/contents/dashboard/settings/Cards.vue';
 import CardApplication from '@app/contents/dashboard/settings/CardApplication.vue';
 import CompanyCardApplication from '@app/contents/dashboard/settings/CompanyCardApplication.vue';
 import CardSuccessMsg from '@app/contents/dashboard/settings/CardSuccessMsg.vue';
+import UserGuide from '@app/contents/dashboard/UserGuide.vue';
 
 export default [
     { path: '*', redirect: '/' },
@@ -85,6 +86,7 @@ export default [
         { path: 'verify-step-5', meta: {title: 'Recommendation'}, component: verifyStep5 },
         { path: 'verify-step-6', meta: {title: 'Success'}, component: verifyStep6 },
         { path: 'card-success', meta: {title: 'Company Card Application'}, component: CardSuccessMsg },
+        { path: 'user-guide', meta: {title: 'Company Card Application'}, component: UserGuide },
 
         { path: 'settings', components: {default: settings, dashboardPageTitle}, children: [
             { path: '', meta: {title: 'Edit Profile'}, component: profile },
