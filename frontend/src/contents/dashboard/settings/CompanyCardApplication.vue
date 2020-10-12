@@ -14,11 +14,11 @@
                     <div class="card">
                         <div class="card-body">                   
                                 <div class="form-row">
-                                    <validate-field title="Company Name" field="company_name" :validations.sync="$v.company_name" class="col-xl-6" placeholder="Company Name"/>
-                                    <validate-field title="Company Address" field="company_address" :validations.sync="$v.company_address" class="col-xl-6" placeholder="Company Address"/>
-                                    <validate-field title="Company Registration No." field="company_reg_no" :validations.sync="$v.company_reg_no" class="col-xl-6" placeholder="Company Registration No."/>
-                                    <validate-field title="Company Phone" field="company_phone" :validations.sync="$v.company_phone" class="col-xl-6" placeholder="Company Phone"/>
-                                    <validate-field title="Country" field="company_country" :validations.sync="$v.company_country" class="col-xl-6">
+                                    <validate-field title="Company Name" field="company_name" ref="company_name" :validations.sync="$v.company_name" class="col-xl-6" placeholder="Company Name"/>
+                                    <validate-field title="Company Address" field="company_address" ref="company_address" :validations.sync="$v.company_address" class="col-xl-6" placeholder="Company Address"/>
+                                    <validate-field title="Company Registration No." field="company_reg_no" ref="company_reg_no" :validations.sync="$v.company_reg_no" class="col-xl-6" placeholder="Company Registration No."/>
+                                    <validate-field title="Company Phone" field="company_phone" ref="company_phone" :validations.sync="$v.company_phone" class="col-xl-6" placeholder="Company Phone"/>
+                                    <validate-field title="Country" field="company_country" ref="company_country" :validations.sync="$v.company_country" class="col-xl-6">
                                     <select
                                         v-model="$v.company_country.$model"
                                         id="company_country"
@@ -998,6 +998,18 @@
         return { valid: true, error: null };
     };
 
+    const validatePhone = phone => {
+    if (!phone.length) {
+        return { valid: false, error: 'This field is required.' };
+    }
+
+    if (!phone.match(/^[+][(]?[0-9]{1,3}[)]?[-\s.]?[0-9]{3}[-\s.]?[0-9]{4,7}$/gm)) {
+        return { valid: false, error: 'Please, enter a valid international phone number.' };
+    }
+
+    return { valid: true, error: null };
+    }
+
     export default {
         extends: app,
         components: {validateField,FormWizard, TabContent},
@@ -1081,7 +1093,7 @@
                      this.errors.company_reg_no = company_reg_no.error;
                 }
 
-                const company_phone = validateName(this.company_phone);                
+                const company_phone = validatePhone(this.company_phone);                
                 if (company_phone.error) {
                    this.errors.company_phone = company_phone.error;
                 }
@@ -1093,7 +1105,24 @@
                 }
 
                 console.log(this.errors);
-                console.log(Object.keys(this.errors).length);
+                console.log(Object.keys(this.errors).length);// 1. Loop the keys
+                for (let key in Object.keys(this.errors)) {
+                // 2. Extract the input
+                const input = Object.keys(this.errors)[key];
+                // 3. Remove special properties
+                if (input.includes("$")) return false;
+
+                // 4. Check for errors
+                if (this.errors[input]) {
+                    // 5. Focus the input with the error
+                    console.log(this.$refs[input].$el.lastElementChild);
+                    //this.$refs[input].$el.children[1].add('error');
+                    this.$refs[input].$el.children[1].focus();
+                    // 6. Break out of the loop
+                    break;
+                }
+                }
+
                 return new Promise((resolve, reject) => {
                 setTimeout(() => {
                     if(Object.keys(this.errors).length >0){
@@ -1112,25 +1141,6 @@
                
                 if (!company_verification) {
                      this.errors.company_verification = "Please upload company registration / official statement";
-                }
-
-                return new Promise((resolve, reject) => {
-                setTimeout(() => {
-                    if(Object.keys(this.errors).length >0){
-                        reject(this.errors)
-                    }else{
-                        this.errors='';
-                        resolve(true);
-                    }
-                }, 1000)
-                })
-            },
-            validateThirdTab: function(){
-                this.errors = {};
-                const address_verification = this.$refs.address_verification.files[0];
-               
-                if (!address_verification) {
-                     this.errors.address_verification = "Please upload utility /phone bill";
                 }
 
                 return new Promise((resolve, reject) => {

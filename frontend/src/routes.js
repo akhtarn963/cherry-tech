@@ -45,7 +45,10 @@ import Cards from '@app/contents/dashboard/settings/Cards.vue';
 import CardApplication from '@app/contents/dashboard/settings/CardApplication.vue';
 import CompanyCardApplication from '@app/contents/dashboard/settings/CompanyCardApplication.vue';
 import CardSuccessMsg from '@app/contents/dashboard/settings/CardSuccessMsg.vue';
+import MyApplications from '@app/contents/dashboard/settings/MyApplications.vue';
+import ResumeApplication from '@app/contents/dashboard/settings/ResumeApplication.vue';
 import UserGuide from '@app/contents/dashboard/UserGuide.vue';
+
 
 export default [
     { path: '*', redirect: '/' },
@@ -96,6 +99,8 @@ export default [
             { path: 'cards', meta: {title: 'My Cards'}, component: Cards },
             { path: 'apply-card', meta: {title: 'Card Application'}, component: CardApplication },
             { path: 'apply-company-card', meta: {title: 'Company Card Application'}, component: CompanyCardApplication },
+            { path: 'applications', meta: {title: 'My Applications'}, component: MyApplications },
+            { path: 'application/:id', meta: {title: 'Resume Applications'}, component: ResumeApplication },
             
         ]},
     ]}

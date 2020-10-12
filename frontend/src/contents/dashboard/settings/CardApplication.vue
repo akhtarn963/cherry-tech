@@ -846,22 +846,22 @@ const validateEmail = email => {
                console.log(Object.keys(this.errors).length);
 
                // 1. Loop the keys
-        for (let key in Object.keys(this.errors)) {
-          // 2. Extract the input
-          const input = Object.keys(this.errors)[key];
-          // 3. Remove special properties
-          if (input.includes("$")) return false;
+                for (let key in Object.keys(this.errors)) {
+                // 2. Extract the input
+                const input = Object.keys(this.errors)[key];
+                // 3. Remove special properties
+                if (input.includes("$")) return false;
 
-          // 4. Check for errors
-          if (this.errors[input]) {
-            // 5. Focus the input with the error
-            console.log(this.$refs[input].$el.lastElementChild);
-            //this.$refs[input].$el.children[1].add('error');
-            this.$refs[input].$el.children[1].focus();
-            // 6. Break out of the loop
-            break;
-          }
-        }
+                // 4. Check for errors
+                if (this.errors[input]) {
+                    // 5. Focus the input with the error
+                    console.log(this.$refs[input].$el.lastElementChild);
+                    //this.$refs[input].$el.children[1].add('error');
+                    this.$refs[input].$el.children[1].focus();
+                    // 6. Break out of the loop
+                    break;
+                }
+                }
 
                return new Promise((resolve, reject) => {
                 setTimeout(() => {
