@@ -80,7 +80,7 @@
                             <div class="col-3">
                                 <div class="verify">
                                     <div class="not-verify">
-                                        <span><i class="la la-close"></i></span>
+                                        <span><i class="la la-times"></i></span>
                                         <a href="#">Not verified</a>
                                     </div>
                                 </div>
