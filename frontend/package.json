@@ -2,14 +2,17 @@
   "name": "elaenia",
   "dependencies": {
     "apexcharts": "^3.19.0",
+    "axios": "^0.20.0",
     "bootstrap": "^4.4.1",
     "bootstrap-vue": "^2.11.0",
     "node-waves": "^0.7.6",
     "path": "^0.12.7",
     "popper.js": "^1.16.1-lts",
     "vue": "^2.6.11",
+    "vue-axios": "^3.0.1",
     "vue-carousel": "^0.18.0",
     "vue-form-wizard": "^0.8.4",
+    "vue-good-table": "^2.21.0",
     "vue-router": "^3.1.6",
     "vuelidate": "^0.7.5"
   },

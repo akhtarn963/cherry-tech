@@ -48,6 +48,23 @@ import CardSuccessMsg from '@app/contents/dashboard/settings/CardSuccessMsg.vue'
 import MyApplications from '@app/contents/dashboard/settings/MyApplications.vue';
 import ResumeApplication from '@app/contents/dashboard/settings/ResumeApplication.vue';
 import UserGuide from '@app/contents/dashboard/UserGuide.vue';
+// Admin panel
+import AdminDashboard from '@app/pages/AdminDashboard.vue';
+import AdminsignIn from '@app/contents/admin/SignIn.vue';
+import AdminCardApplications from '@app/contents/admin/CardApplications.vue';
+import ViewApplication from '@app/contents/admin/ViewApplication.vue';
+import EditApplication from '@app/contents/admin/EditApplication.vue';
+import Adminhome from '@app/contents/admin/Home.vue';
+import TopUp from '@app/contents/admin/TopUp.vue';
+import AdminPageTitle from '@app/components/admin/PageTitle.vue';
+import Adminaccounts from '@app/contents/admin/Accounts.vue';
+import EditAccount from '@app/contents/admin/EditAccount.vue';
+import Adminsettings from '@app/contents/admin/settings/Settings.vue';
+import SubAdminUserList from '@app/contents/admin/settings/SubAdminUserList.vue';
+import CardsList from '@app/contents/admin/settings/CardsList.vue';
+import TimeSlot from '@app/contents/admin/settings/TimeSlot.vue';
+import ApplicationStatusMsg from '@app/contents/admin/ApplicationStatusMsg.vue';
+import AccountMsg from '@app/contents/admin/AccountMsg.vue';
 
 
 export default [
@@ -60,9 +77,9 @@ export default [
         { path: 'privacy-policy', meta: {title: 'Privacy Policy'}, components: { pageTitle: landingPageTitle, privacyPolicy }},
     ]},
 
-    { path: '/demo', component: demo, children: [
+   /* { path: '/demo', component: demo, children: [
         { path: '', meta: {title: 'Demo'}, components: { demoIntro, pages, support }},
-    ]},
+    ]}, */
 
     { path: '/sign-in', meta: {title: 'Sign-In'}, component: signIn },
     { path: '/sign-up', meta: {title: 'Sign-Up'}, component: signUp },
@@ -73,6 +90,8 @@ export default [
     { path: '/otp-1', meta: {title: 'OTP Number'}, component: oneTimePassword1 },
     { path: '/otp-2', meta: {title: 'OTP Code'}, component: oneTimePassword2 },
     { path: '/lock', meta: {title: 'Locked'}, component: lock },
+    { path: '/admin/sign-in', meta: {title: 'Sign-In'}, component: AdminsignIn },
+    
 
     { path: '/dashboard', component: dashboard, children: [
         { path: '', redirect: 'home' },
@@ -103,5 +122,27 @@ export default [
             { path: 'application/:id', meta: {title: 'Resume Applications'}, component: ResumeApplication },
             
         ]},
+    ]},
+
+    { path: '/admin', component: AdminDashboard, children: [
+        { path: '', redirect: 'home' },        
+        { path: 'home', meta: {title: 'Dashboard'}, components: {default: Adminhome, AdminPageTitle} },
+        { path: 'card-applications', meta: {title: 'Card Applications List'}, components: {default: AdminCardApplications, AdminPageTitle} },
+        { path: 'application/view/:id', meta: {title: 'View Application'}, components: {default: ViewApplication, AdminPageTitle} },
+        { path: 'application/edit/:id', meta: {title: 'Edit Application'}, components: {default: EditApplication, AdminPageTitle} },
+        { path: 'top-up', meta: {title: 'Top Up Management'}, components: {default: TopUp, AdminPageTitle} },
+        { path: 'accounts', meta: {title: 'Accounts'}, components: {default: Adminaccounts, AdminPageTitle} },
+        { path: 'account/edit/:id', meta: {title: 'Edit Accounts'}, components: {default: EditAccount, AdminPageTitle} },
+        { path: 'application-status', meta: {title: 'Application Status'}, component: ApplicationStatusMsg },
+        { path: 'account-updated', meta: {title: 'Account Updated'}, component: AccountMsg },
+        { path: 'account-deleted', meta: {title: 'Account Updated'}, component: AccountMsg },
+
+        { path: 'settings', components: {default: Adminsettings, AdminPageTitle}, children: [
+            { path: '', meta: {title: 'Sub-admin List'}, component: SubAdminUserList },
+            { path: 'cards', meta: {title: 'Cards Management'}, component: CardsList },
+            { path: 'time-slot', meta: {title: 'Timeslot Settings'}, component: TimeSlot },
+            
+        ]},
+        
     ]}
 ];

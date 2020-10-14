@@ -37,6 +37,7 @@
                                 <div class="header_auth">
                                     <router-link to="sign-in" class="btn btn-primary">Sign In</router-link>
                                     <router-link to="sign-up" class="btn btn-outline-primary">Sign Up</router-link>
+                                    <router-link to="/admin/sign-in" class="btn btn-outline-primary">Admin Panel</router-link>
                                 </div>
                             </div>
                         </div>
