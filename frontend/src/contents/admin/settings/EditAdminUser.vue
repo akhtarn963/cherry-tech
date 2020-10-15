@@ -3,14 +3,30 @@
         <div class="col-xl-12">
             <div class="card">
                 <div class="card-header">
-                    <h4 class="card-title">Personal Information</h4>
+                    <h4 class="card-title">Edit User</h4>
                 </div>
                 <div class="card-body">
-                    <form @submit.prevent="submit" name="myform" class="personal_validate">
+                    <form @submit.prevent="submit" method="post" name="myform" class="personal_validate">
                         <div class="form-row">
-                            <validate-field title="First Name" field="first_name" :validations.sync="$v.first_name" class="col-xl-6"/> 
-                             <validate-field title="Last Name" field="last_name" :validations.sync="$v.last_name" class="col-xl-6"/>
-                            <validate-field title="Date of Birth" field="dob" :validations.sync="$v.dob" type="date" class="col-xl-6"/>
+                            <validate-field title="First Name" field="first_name" :validations.sync="$v.form.first_name" class="col-xl-6" placeholder="John"/> 
+                            <validate-field title="Last Name" field="last_name" :validations.sync="$v.form.last_name" class="col-xl-6" placeholder="Doe"/>
+                            <validate-field title="Email" field="email" :validations.sync="$v.form.email" class="col-xl-6" placeholder="john@test.com"/>
+                            <validate-field title="Username" field="username" :validations.sync="$v.form.username" class="col-xl-6" placeholder="john_123"/>
+                            <validate-field type="password" title="Password" field="password" :validations="$v.form.password" class="col-xl-6" placeholder="Password"/>
+                            <validate-field title="Status" field="status" :validations.sync="$v.form.status" class="col-xl-6">
+                                <select
+                                    v-model="$v.form.status.$model"
+                                    id="status"
+                                    class="form-control"
+                                    name="status"
+                                >
+                                    <option value="">Select</option>
+                                    <option value="1">Active</option>
+                                    <option value="0">Inactive</option>
+                                </select>
+                            </validate-field>
+
+                            <!-- <validate-field title="Date of Birth" field="dob" :validations.sync="$v.dob" type="date" class="col-xl-6" />
                             <validate-field title="Present Address" field="present-address" :validations.sync="$v.presentAddress" class="col-xl-6"/>
                             <validate-field title="Permanent Address" field="permanent-address" :validations.sync="$v.permanentAddress" class="col-xl-6"/>
                             <validate-field title="City" field="city" :validations.sync="$v.city" class="col-xl-6"/>
@@ -302,7 +318,7 @@
                                     <option value="Zambia">Zambia</option>
                                     <option value="Zimbabwe">Zimbabwe</option>
                                 </select>
-                            </validate-field>
+                            </validate-field> -->
 
                             <div class="form-group col-12">
                                 <button class="btn btn-success pl-5 pr-5">Save</button>
@@ -326,39 +342,47 @@
 
         data() {
             return {
-                first_name: 'Maria',
-                last_name: 'Pascle',
-                dob: '',
-                presentAddress: '56, Old Street, Singapore',
-                permanentAddress: '123, Central Square, Singapore',
-                city: 'Singapore',
-                postal: '25481',
-                country: 'Singapore',
-                fileName: 'Change Photo'
+                 form: {
+                    first_name: 'Akhtar',
+                    last_name: 'Nawaz',
+                    email: 'akhtar@knkit.pk',
+                    username: 'akhtar123',
+                    password:'123456',
+                    status:'1',
+                    /* dob: '',
+                    presentAddress: '56, Old Street, Singapore',
+                    permanentAddress: '123, Central Square, Singapore',
+                    city: 'Singapore',
+                    postal: '25481',
+                    country: 'Singapore',
+                    fileName: 'Change Photo' */
+                 }
             }
         },
 
         validations: {
-            first_name: {required, minLength: minLength(4)},
-            last_name: {required, minLength: minLength(4)},
-            dob: {required},
-            presentAddress: {required},
-            permanentAddress: {required},
-            city: {required},
-            postal: {required},
-            country: {required}
+             form: {
+                first_name: {required, minLength: minLength(4)},
+                last_name: {required, minLength: minLength(4)},
+                email: {required, email},
+                username: {required, minLength: minLength(5)},
+                password: {required, minLength: minLength(5)},
+                status: {}
+                /* dob: {required},
+                presentAddress: {required},
+                permanentAddress: {required},
+                city: {required},
+                postal: {required},
+                country: {required} */
+             }
         },
 
         methods: {
-            updateFileName($e) {
-                this.fileName = $e.target.value.replace(/.*(\/|\\)/, '');
-            },
-
             submit() {
                 this.$v.$touch();
-
+                console.log(this.form);
                 if (!this.$v.$invalid) {
-                    this.$router.go(0);
+                    this.$router.push('/admin/settings/user-updated');
                 }
             }
         }

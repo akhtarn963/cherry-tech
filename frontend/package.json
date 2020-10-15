@@ -1,10 +1,13 @@
 {
   "name": "elaenia",
   "dependencies": {
+    "@ckeditor/ckeditor5-build-classic": "^23.0.0",
+    "@ckeditor/ckeditor5-vue": "^1.0.3",
     "apexcharts": "^3.19.0",
     "axios": "^0.20.0",
     "bootstrap": "^4.4.1",
     "bootstrap-vue": "^2.11.0",
+    "ckeditor4-vue": "^1.1.0",
     "node-waves": "^0.7.6",
     "path": "^0.12.7",
     "popper.js": "^1.16.1-lts",

@@ -30,8 +30,8 @@
                                     </span> 
                                                             
                                     <span v-else-if="row.column.field == 'action'">
-                                        <router-link :to="'/admin/account/edit/' + row.row.id" ><i class="fa fa-pencil"></i></router-link> 
-                                        <router-link :to="'/admin/account/delete/' + row.row.id" ><i class="fa fa-trash"></i></router-link>
+                                        <router-link :to="'/admin/settings/edit-user/' + row.row.id" class="badge badge-primary"><i class="fa fa-pencil"></i></router-link> 
+                                        <a href="javascript:;" v-on:click="deleteUser(row.row.id)" class="badge badge-danger"><i class="fa fa-trash"></i></a>
                                     </span>
                                     <span v-else>
                                         {{ row.formattedRow[row.column.field] }}
@@ -153,6 +153,14 @@
       ],
     };
   },
+  methods:{
+
+          deleteUser:function(id){
+             if(confirm("Do you really want to delete?")){
+               this.$router.push('/admin/settings/user-deleted');
+             }
+          }
+      },
 };
 </script>
 

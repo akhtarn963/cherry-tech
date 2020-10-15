@@ -59,12 +59,22 @@ import TopUp from '@app/contents/admin/TopUp.vue';
 import AdminPageTitle from '@app/components/admin/PageTitle.vue';
 import Adminaccounts from '@app/contents/admin/Accounts.vue';
 import EditAccount from '@app/contents/admin/EditAccount.vue';
+import ApplicationStatusMsg from '@app/contents/admin/ApplicationStatusMsg.vue';
+import AccountMsg from '@app/contents/admin/AccountMsg.vue';
 import Adminsettings from '@app/contents/admin/settings/Settings.vue';
 import SubAdminUserList from '@app/contents/admin/settings/SubAdminUserList.vue';
 import CardsList from '@app/contents/admin/settings/CardsList.vue';
+import AddAdminCard from '@app/contents/admin/settings/AddAdminCard.vue';
+import EditAdminCard from '@app/contents/admin/settings/EditAdminCard.vue';
+import CardMsg from '@app/contents/admin/settings/CardMsg.vue';
 import TimeSlot from '@app/contents/admin/settings/TimeSlot.vue';
-import ApplicationStatusMsg from '@app/contents/admin/ApplicationStatusMsg.vue';
-import AccountMsg from '@app/contents/admin/AccountMsg.vue';
+import AddAdminUser from '@app/contents/admin/settings/AddAdminUser.vue';
+import EditAdminUser from '@app/contents/admin/settings/EditAdminUser.vue';
+import AddUserMsg from '@app/contents/admin/settings/UserMsg.vue';
+import EmailTemplates from '@app/contents/admin/settings/EmailTemplates.vue';
+import AddEmailTemplate from '@app/contents/admin/settings/AddEmailTemplate.vue';
+import EditEmailTemplate from '@app/contents/admin/settings/EditEmailTemplate.vue';
+import TemplateMsg from '@app/contents/admin/settings/TemplateMsg.vue';
 
 
 export default [
@@ -139,8 +149,24 @@ export default [
 
         { path: 'settings', components: {default: Adminsettings, AdminPageTitle}, children: [
             { path: '', meta: {title: 'Sub-admin List'}, component: SubAdminUserList },
+            { path: 'add-user', meta: {title: 'Add Sub-admin'}, component: AddAdminUser },
+            { path: 'edit-user/:id', meta: {title: 'Edit Sub-admin'}, component: EditAdminUser },
+            { path: 'user-added', meta: {title: 'Add Sub-admin'}, component: AddUserMsg },
+            { path: 'user-updated', meta: {title: 'Add Sub-admin'}, component: AddUserMsg },
+            { path: 'user-deleted', meta: {title: 'Add Sub-admin'}, component: AddUserMsg },
             { path: 'cards', meta: {title: 'Cards Management'}, component: CardsList },
+            { path: 'add-card', meta: {title: 'Cards Management'}, component: AddAdminCard },
+            { path: 'edit-card/:id', meta: {title: 'Cards Management'}, component: EditAdminCard },
+            { path: 'card-added', meta: {title: 'Email Templates'}, component: CardMsg },
+            { path: 'card-updated', meta: {title: 'Email Templates'}, component: CardMsg },
+            { path: 'card-deleted', meta: {title: 'Email Templates'}, component: CardMsg },
             { path: 'time-slot', meta: {title: 'Timeslot Settings'}, component: TimeSlot },
+            { path: 'email-templates', meta: {title: 'Email Templates'}, component: EmailTemplates },
+            { path: 'add-template', meta: {title: 'Email Templates'}, component: AddEmailTemplate },
+            { path: 'edit-template/:id', meta: {title: 'Email Templates'}, component: EditEmailTemplate },
+            { path: 'template-added', meta: {title: 'Email Templates'}, component: TemplateMsg },
+            { path: 'template-updated', meta: {title: 'Email Templates'}, component: TemplateMsg },
+            { path: 'template-deleted', meta: {title: 'Email Templates'}, component: TemplateMsg },
             
         ]},
         

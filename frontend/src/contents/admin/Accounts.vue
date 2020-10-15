@@ -34,8 +34,8 @@
                                     </span> 
                                                             
                                     <span v-else-if="row.column.field == 'action'">
-                                        <router-link :to="'/admin/account/edit/' + row.row.id" ><i class="fa fa-pencil"></i></router-link> 
-                                        <a href="javascript:;" v-on:click="deleteAccount(row.row.id)" ><i class="fa fa-trash"></i></a>
+                                        <router-link :to="'/admin/account/edit/' + row.row.id" class="badge badge-primary"><i class="fa fa-pencil"></i></router-link> 
+                                        <a href="javascript:;" v-on:click="deleteAccount(row.row.id)" class="badge badge-danger"><i class="fa fa-trash"></i></a>
                                     </span>
                                     <span v-else>
                                         {{ row.formattedRow[row.column.field] }}

@@ -26,7 +26,13 @@
                                         <i class="la la-cog"></i>
                                         <span>Timeslot Settings</span>
                                     </router-link>
-                                </li>                                
+                                </li> 
+                                <li class="nav-item">
+                                    <router-link to="/admin/settings/email-templates" class="nav-link">
+                                        <i class="la la-envelope"></i>
+                                        <span>Email Templates</span>
+                                    </router-link>
+                                </li>                                  
                             </ul>
                         </div>
                     </div>
