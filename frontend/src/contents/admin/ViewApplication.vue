@@ -18,7 +18,13 @@
                                 </div>
                             </div>
 
-                            <ul class="card-profile__info">                                
+                            <ul class="card-profile__info"> 
+                            <li>
+                                    <h5 class="mr-4">Application Status</h5>
+                                    <span class="text-muted">
+                                    <span class="badge badge-primary">  Submitted </span>
+                                    </span>
+                                </li>                               
                                 <li class="mb-1">
                                     <h5 class="mr-4">Date of birth</h5>
                                     <span>Feb 01, 1988</span>
@@ -35,17 +41,21 @@
                                     <h5 class="mr-4">Present Address</h5>
                                     <span class="text-muted">House 14, Road 9, Singapore</span>
                                 </li>
+                                <li>
+                                    <h5 class="mr-4">Submission Date</h5>
+                                    <span class="text-muted">Oct 15, 2020</span>
+                                </li>
+                                <li>
+                                    <h5 class="mr-4">Video Meeting Date</h5>
+                                    <span class="text-muted">Oct 20, 2020</span>
+                                </li>
+                                <li>
+                                    <h5 class="mr-4">Video Meeting Status</h5>
+                                    <span class="text-muted">
+                                    <span class="badge badge-warning">  Pending </span>
+                                    </span>
+                                </li>
                             </ul>
-                            <div class="social-icons">
-                                <a class="facebook text-center" href="javascript:void(0)"><span><i
-                                        class="fa fa-facebook"></i></span></a>
-                                <a class="twitter text-center" href="javascript:void(0)"><span><i
-                                        class="fa fa-twitter"></i></span></a>
-                                <a class="youtube text-center" href="javascript:void(0)"><span><i
-                                        class="fa fa-youtube"></i></span></a>
-                                <a class="googlePlus text-center" href="javascript:void(0)"><span><i
-                                        class="fa fa-google"></i></span></a>
-                            </div>
                         </div>
                     </div>
                 </div>

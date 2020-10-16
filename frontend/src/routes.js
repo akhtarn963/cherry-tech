@@ -63,14 +63,17 @@ import ApplicationStatusMsg from '@app/contents/admin/ApplicationStatusMsg.vue';
 import AccountMsg from '@app/contents/admin/AccountMsg.vue';
 import Adminsettings from '@app/contents/admin/settings/Settings.vue';
 import SubAdminUserList from '@app/contents/admin/settings/SubAdminUserList.vue';
+import AddAdminUser from '@app/contents/admin/settings/AddAdminUser.vue';
+import EditAdminUser from '@app/contents/admin/settings/EditAdminUser.vue';
+import AddUserMsg from '@app/contents/admin/settings/UserMsg.vue';
 import CardsList from '@app/contents/admin/settings/CardsList.vue';
 import AddAdminCard from '@app/contents/admin/settings/AddAdminCard.vue';
 import EditAdminCard from '@app/contents/admin/settings/EditAdminCard.vue';
 import CardMsg from '@app/contents/admin/settings/CardMsg.vue';
 import TimeSlot from '@app/contents/admin/settings/TimeSlot.vue';
-import AddAdminUser from '@app/contents/admin/settings/AddAdminUser.vue';
-import EditAdminUser from '@app/contents/admin/settings/EditAdminUser.vue';
-import AddUserMsg from '@app/contents/admin/settings/UserMsg.vue';
+import AddTimeSlot from '@app/contents/admin/settings/AddTimeSlot.vue';
+import EditTimeSlot from '@app/contents/admin/settings/EditTimeSlot.vue';
+import TimeMsg from '@app/contents/admin/settings/TimeMsg.vue';
 import EmailTemplates from '@app/contents/admin/settings/EmailTemplates.vue';
 import AddEmailTemplate from '@app/contents/admin/settings/AddEmailTemplate.vue';
 import EditEmailTemplate from '@app/contents/admin/settings/EditEmailTemplate.vue';
@@ -157,10 +160,15 @@ export default [
             { path: 'cards', meta: {title: 'Cards Management'}, component: CardsList },
             { path: 'add-card', meta: {title: 'Cards Management'}, component: AddAdminCard },
             { path: 'edit-card/:id', meta: {title: 'Cards Management'}, component: EditAdminCard },
-            { path: 'card-added', meta: {title: 'Email Templates'}, component: CardMsg },
-            { path: 'card-updated', meta: {title: 'Email Templates'}, component: CardMsg },
-            { path: 'card-deleted', meta: {title: 'Email Templates'}, component: CardMsg },
+            { path: 'card-added', meta: {title: 'Cards Management'}, component: CardMsg },
+            { path: 'card-updated', meta: {title: 'Cards Management'}, component: CardMsg },
+            { path: 'card-deleted', meta: {title: 'Cards Management'}, component: CardMsg },
             { path: 'time-slot', meta: {title: 'Timeslot Settings'}, component: TimeSlot },
+            { path: 'add-time', meta: {title: 'Timeslot Settings'}, component: AddTimeSlot },
+            { path: 'edit-time/:id', meta: {title: 'Timeslot Settings'}, component: EditTimeSlot },
+            { path: 'time-added', meta: {title: 'Timeslot Settings'}, component: TimeMsg },
+            { path: 'time-updated', meta: {title: 'Timeslot Settings'}, component: TimeMsg },
+            { path: 'time-deleted', meta: {title: 'Timeslot Settings'}, component: TimeMsg },
             { path: 'email-templates', meta: {title: 'Email Templates'}, component: EmailTemplates },
             { path: 'add-template', meta: {title: 'Email Templates'}, component: AddEmailTemplate },
             { path: 'edit-template/:id', meta: {title: 'Email Templates'}, component: EditEmailTemplate },

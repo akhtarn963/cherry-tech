@@ -9,6 +9,8 @@
                     <form @submit.prevent="submit" method="post" name="myform" class="personal_validate">
                         <div class="form-row">
                             <validate-field title="Card Number" field="card_no" :validations.sync="$v.form.card_no" type="number" class="col-xl-6" placeholder="16 digitMmaster Card"/> 
+                            <validate-field title="CVV Number" field="cvv_no" :validations.sync="$v.form.cvv_no" type="number" class="col-xl-6" placeholder="4 digit number"/> 
+                            <validate-field title="Expiry Date" field="expiry_date" :validations.sync="$v.form.expiry_date" type="date" class="col-xl-6" placeholder="Expiry Date"/> 
 
                             <div class="form-group col-12">
                                 <button class="btn btn-success pl-5 pr-5">Save</button>
@@ -33,7 +35,9 @@
         data() {
             return {                
                 form: {                    
-                    card_no: ''
+                    card_no: '',
+                    cvv_no:'',
+                    expiry_date:''
                 }
             }
         },
@@ -41,6 +45,8 @@
         validations: {
              form: {
                 card_no: {required, minLength: minLength(16)},
+                cvv_no: {required, minLength: minLength(4)},
+                expiry_date: {required},
              }
         },
 

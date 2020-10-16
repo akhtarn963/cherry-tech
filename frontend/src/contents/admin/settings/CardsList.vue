@@ -6,6 +6,8 @@
                     <h4 class="card-title">Cards List</h4>
                 </div>
                 <div class="mt-2 mr-4 text-right">
+                    <router-link to="#" class="btn btn-primary px-4"><i class="fa fa-upload"></i> Import</router-link>
+                    <router-link to="#" class="btn btn-secondary px-4"><i class="fa fa-download"></i> Export</router-link>
                     <router-link to="/admin/settings/add-card" class="btn btn-success px-4"><i class="fa fa-plus"></i> Add New Card</router-link>
                 </div>
                  <div class="card-body">
@@ -60,8 +62,22 @@
             thClass: 'col-xl-4',
         },
         {
+            label: 'CVV',
+            field: 'cvv_no',            
+            thClass: 'col-xl-4',
+        },
+        {
+            label: 'Expiry Date',
+            field: 'expiry_date',    
+            type: 'date',
+            dateInputFormat: 'yyyy-MM-dd',
+            dateOutputFormat: 'MMM do, yy',        
+            thClass: 'col-xl-4',
+        },
+        {
             label: 'Action',
-            field: 'action',            
+            field: 'action',    
+            type:'number',        
             thClass: 'col-xl-4',
         }
         
@@ -70,31 +86,43 @@
                 { 
                     id: 1, 
                     card_no: '5412751234123456', 
+                    cvv_no: '1234',
+                    expiry_date: '2023-12-30',
                     action:'' 
                 },
                 { 
                     id: 2, 
                     card_no: '5412751234123456',
+                    cvv_no: '1234',
+                    expiry_date: '2023-12-30',
                     action:'' 
                 },
                 { 
                     id: 3, 
                      card_no: '5412751234123456',
+                     cvv_no: '1234',
+                    expiry_date: '2023-12-30',
                     action:'' 
                 },
                 { 
                     id: 4, 
                      card_no: '5412751234123456',
+                     cvv_no: '1234',
+                    expiry_date: '2023-12-30',
                     action:'' 
                 },
                 { 
                     id: 5, 
                      card_no: '5412751234123456',
+                     cvv_no: '1234',
+                    expiry_date: '2023-12-30',
                     action:'' 
                 },
                 { 
                     id: 6, 
                     card_no: '5412751234123456',
+                    cvv_no: '1234',
+                    expiry_date: '2023-12-30',
                     action:'' 
                 },
       ],

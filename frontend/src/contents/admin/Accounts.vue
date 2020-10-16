@@ -104,6 +104,18 @@
             field: 'status',
             html: true,
             thClass: 'tdwidth',
+            filterOptions: {
+                enabled: true, // enable filter for this column
+                placeholder: 'Filter by Status', // placeholder for filter input
+                filterValue: '', // initial populated value for this filter
+                filterDropdownItems: [], // dropdown (with selected values) instead of text input
+                filterFn: this.columnFilterFn, //custom filter function that
+                trigger: '', //only trigger on enter not on keyup ,
+                filterDropdownItems: [  
+                        { value: '0', text: 'InActive' },  
+                        { value: '1', text: 'Active' } 
+                    ],
+            },
         },
         {
             label: 'Action',
