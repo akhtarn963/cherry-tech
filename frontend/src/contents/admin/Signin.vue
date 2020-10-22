@@ -43,33 +43,92 @@
     import formPage from '@app/components/FormPage.vue';
     import {required, email, minLength} from 'vuelidate/lib/validators';
     import validateField from '@app/components/ValidateField.vue';
+    import axios from 'axios';
+    import { API_BASE_URL } from './../../config';
+
+    import 'izitoast/dist/css/iziToast.min.css'
+    import iZtoast from 'izitoast'
+
+    const toast = {
+        error: (message, title = 'Error') => {
+            return iZtoast.error({
+                title: title,
+                message: message,
+                position: 'bottomCenter'
+            });
+        },
+        success: (message, title = 'Success') => {
+            return iZtoast.success({
+                title: title,
+                message: message,
+                position: 'bottomCenter'
+            });
+        }
+    };
 
     export default {
-        components: {validateField, formPage},
+        components: {validateField, formPage,toast},
 
         data() {
             return {
+                fullPage: false,
                 username: '',
                 password: '',
                 customErrors: {
                     password: {required: 'Please provide a password'}
                 }
             }
-        },
-
+        },     
         validations: {
             username: {required},
             password: {required, minLength: minLength(5)},
         },
-
+        beforeCreate: function () {
+            console.log(process.env.BASE_URL);
+            if (this.$session.exists()) {
+                this.$router.push('/admin/home');
+            }
+            /*if (!this.$session.exists()) {
+            this.$router.push('/');
+            }*/
+        },
         methods: {
             submit() {
                 this.$v.$touch();
-
                 if (!this.$v.$invalid) {
-                    this.$router.push('/admin/home');
+                    let loader = this.$loading.show({
+                        // Optional parameters
+                        container: this.fullPage ? null : this.$refs.formContainer,
+                        canCancel: false,
+                        onCancel: this.onCancel,
+                         color: '#342C58',
+                        });
+                    let formData = {
+                            username: this.username,
+                            password: this.password,
+                        }
+                        axios.post(API_BASE_URL + '/admin/login', formData)
+                        .then((res) => {
+                            this.$session.start();
+                            this.$session.set('authtoken', res.data.response.token);
+                            this.$session.set('name', res.data.response.data.first_name);
+                            this.$router.push('/admin/home');
+                        })
+                        .catch((error) => {
+                           toast.error(error.response.data.error);
+                        }).finally((error) => {
+                           loader.hide();
+                        })               
                 }
-            }
+            },
         }
     }
 </script>
+<style>
+.iziToast.iziToast-color-red{
+    background:red !important;
+}
+.iziToast>.iziToast-body .iziToast-message{
+    color:#000 !important;
+}
+</style>

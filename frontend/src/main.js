@@ -8,6 +8,13 @@ import VueFormWizard from 'vue-form-wizard';
 import VueFormWizardCss from 'vue-form-wizard/dist/vue-form-wizard.min.css';
 import VueGoodTablePlugin from 'vue-good-table';
 import CKEditor from 'ckeditor4-vue';
+import VueSession from 'vue-session';
+import VueIziToast from 'vue-izitoast';
+import 'izitoast/dist/css/iziToast.min.css';
+import Loading from 'vue-loading-overlay';
+import 'vue-loading-overlay/dist/vue-loading.css';
+import lodash from 'lodash';
+    
 // import the styles
 import 'vue-good-table/dist/vue-good-table.css'
 Vue.use(VueRouter);
@@ -18,9 +25,14 @@ Vue.use(VueFormWizardCss);
 Vue.use(axios);
 Vue.use( CKEditor );
 Vue.use(VueGoodTablePlugin);
+Vue.use(VueSession);
+Vue.use(VueIziToast);
+Vue.use(Loading);
+Vue.use(lodash);
 
 import routes from './routes';
 import app from './App.vue';
+
 
 const router = new VueRouter({
     mode: 'history',

@@ -5,7 +5,7 @@
                 <div class="col-xl-12">
                     <div class="page_title-content">
                         <p>
-                            Welcome Back,<span> Maria Pascle</span>
+                            Welcome Back,<span> {{this.$session.get('name')}}</span>
                         </p>
                     </div>
                 </div>

@@ -22,7 +22,7 @@
                                 <div class="profile_log dropdown">
                                     <div class="user" @click="show = !show">
                                         <span class="thumb"><i class="la la-user"></i></span>
-                                        <span class="name">Maria Pascle</span>
+                                        <span class="name">{{this.$session.get('name')}}</span>
                                         <span class="arrow"><i class="la la-angle-down"></i></span>
                                     </div>
                                     <div
@@ -42,9 +42,9 @@
                                         <router-link to="/lock" class="dropdown-item">
                                             <i class="la la-lock"></i> Lock
                                         </router-link>
-                                        <router-link to="/sign-in" class="dropdown-item logout">
+                                        <a href="javascript:;" v-on:click="logout()" class="dropdown-item logout">
                                             <i class="la la-sign-out"></i> Logout
-                                        </router-link>
+                                        </a>
                                     </div>
                                 </div>
                             </div>
@@ -61,6 +61,12 @@
         data() {
             return {
                 show: false
+            }
+        },
+        methods: {
+            logout: function () {
+            this.$session.destroy()
+            this.$router.push('/')
             }
         }
     }

@@ -47,6 +47,13 @@
                 :custom-errors="customErrors.password"
                 :validations="$v.password"
             />
+            <validate-field
+                type="password"
+                title="Confirm Password"
+                field="c_password"
+                :custom-errors="customErrors.c_password"
+                :validations="$v.c_password"
+            />
 
             <div class="text-center mt-4">
                 <button type="submit" class="btn btn-success btn-block">Sign up</button>
@@ -63,18 +70,42 @@
     import formPage from '@app/components/FormPage.vue';
     import {required, email, minLength} from 'vuelidate/lib/validators';
     import validateField from '@app/components/ValidateField.vue';
+    import axios from 'axios';
+    import { API_BASE_URL } from './../config';
+
+    import 'izitoast/dist/css/iziToast.min.css'
+    import iZtoast from 'izitoast'
+
+    const toast = {
+        error: (message, title = 'Error') => {
+            return iZtoast.error({
+                title: title,
+                message: message,
+                position: 'bottomCenter'
+            });
+        },
+        success: (message, title = 'Success') => {
+            return iZtoast.success({
+                title: title,
+                message: message,
+                position: 'bottomCenter'
+            });
+        }
+    };
 
     export default {
-        components: {validateField, formPage},
+        components: {validateField, formPage,toast},
 
         data() {
             return {
+                fullPage: false,
                 first_name: '',
                 last_name: '',
                 company_name: '',
                 company_reg_no: '',
                 email: '',
                 password: '',
+                c_password: '',
                 customErrors: {
                     first_name: {required: 'Please enter your first name'},
                     last_name: {required: 'Please enter your last name'},
@@ -92,16 +123,42 @@
             company_reg_no: {required},
             email: {required, email},
             password: {required, minLength: minLength(5)},
+            c_password: {required, minLength: minLength(5)},
         },
 
         methods: {
-            submit() {
-                this.$v.$touch();
-
-                if (!this.$v.$invalid) {
-                    this.$router.push('sign-up-msg');
+                submit() {
+                    this.$v.$touch();
+                        if (!this.$v.$invalid) {
+                            let loader = this.$loading.show({
+                                // Optional parameters
+                                container: this.fullPage ? null : this.$refs.formContainer,
+                                canCancel: false,
+                                onCancel: this.onCancel,
+                                color: '#342C58',
+                                });
+                            let formData = {
+                                    first_name: this.first_name,
+                                    last_name: this.last_name,
+                                    company_name: this.company_name,
+                                    reg_no: this.company_reg_no,
+                                    email: this.email,
+                                    password: this.password,
+                                    confirm_password: this.c_password,
+                                }
+                                axios.post(API_BASE_URL + '/register/company', formData)
+                                .then((res) => {
+                                    toast.success('Company Registered Successfully, Please check you email.');
+                                    this.$router.push('sign-up-msg');
+                                })
+                                .catch((error) => {
+                                    console.log(error.response.data.error['confirm_password']);
+                                toast.error(error.response.data.error['confirm_password']);
+                                }).finally((error) => {
+                                loader.hide();
+                                })               
+                        }
                 }
-            }
         }
     }
 </script>

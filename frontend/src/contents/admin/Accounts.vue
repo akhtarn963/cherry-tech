@@ -10,26 +10,27 @@
                         <div class="transaction-table">
                             <div class="table-responsive">
                                 <vue-good-table
+                                 mode="remote"
                                 :columns="columns"
                                 :rows="rows"
+                                @on-column-filter="onColumnFilter"
                                 theme="black-rhino"
                                 styleClass="vgt-table striped"
                                 :pagination-options="{
                                     enabled: true,
-                                    perPage:5,
                                 }"
                                 >
                                 <template slot="table-row" slot-scope="row">                                
-                                    <span v-if="row.column.field == 'type' && row.row.type == '0'" class="buy-thumb">     
+                                    <span v-if="row.column.field == 'user_type' && row.row.user_type == 'individual'" class="buy-thumb">     
                                         <i class="la la-user"></i>
                                     </span>     
-                                    <span v-else-if="row.column.field == 'type' && row.row.type == '1'" class="buy-thumb">     
+                                    <span v-else-if="row.column.field == 'user_type' && row.row.user_type == 'company'" class="buy-thumb">     
                                         <i class="la la-university"></i>
                                     </span>  
-                                    <span v-else-if="row.column.field == 'status' && row.row.status == '0'" class="badge badge-danger">     
+                                    <span v-else-if="row.column.field == 'status' && row.row.status == 'inactive'" class="badge badge-danger">     
                                         Inactive
                                     </span>     
-                                    <span v-else-if="row.column.field == 'status' && row.row.status == '1'" class="badge badge-success">     
+                                    <span v-else-if="row.column.field == 'status' && row.row.status == 'active'" class="badge badge-success">     
                                         Active
                                     </span> 
                                                             
@@ -57,6 +58,9 @@
     import 'vue-good-table/dist/vue-good-table.css'
     import { VueGoodTable } from 'vue-good-table';
     import app from '@app/App.vue';
+    import axios from 'axios';
+    import { API_BASE_URL } from './../../config';
+    import lodash from 'lodash';
 
     export default {
         extends: app,
@@ -64,139 +68,139 @@
 
        data(){
     return {
-      columns: [
-        {
-            label: 'First Name',
-            field: 'first_name',            
-            thClass: 'tdwidth',
-        },
-        {
-          label: 'Last Name',
-          field: 'last_name',
-            thClass: 'tdwidth',
-        },
-        {
-            label: 'Email',
-            field: 'email',
-            type: 'email',
-            thClass: 'tdwidth',
-        },
-        {
-            label: 'Type',
-            field: 'type',
-            html: true,
-            thClass: 'tdwidth',
-            filterOptions: {
-                enabled: true, // enable filter for this column
-                placeholder: 'Filter by Type', // placeholder for filter input
-                filterValue: '', // initial populated value for this filter
-                filterDropdownItems: [], // dropdown (with selected values) instead of text input
-                filterFn: this.columnFilterFn, //custom filter function that
-                trigger: '', //only trigger on enter not on keyup ,
-                filterDropdownItems: [  
-                        { value: '0', text: 'Individual User' },  
-                        { value: '1', text: 'Company' } 
-                    ],
+         fullPage: false,
+        users: {
+                searchTerm: '',
+                total: 0,
+                per_page: 2,
+                from: 1,
+                to: 0,
+                current_page: 1
+                },
+                total: 0,
+                per_page: 2,
+                from: 1,
+                to: 0,
+                current_page: 1,
+        offset: 4,
+        columns: [
+            {
+                label: 'First Name',
+                field: 'first_name',            
+                thClass: 'tdwidth',
             },
-        },
-        {
-            label: 'Status',
-            field: 'status',
-            html: true,
-            thClass: 'tdwidth',
-            filterOptions: {
-                enabled: true, // enable filter for this column
-                placeholder: 'Filter by Status', // placeholder for filter input
-                filterValue: '', // initial populated value for this filter
-                filterDropdownItems: [], // dropdown (with selected values) instead of text input
-                filterFn: this.columnFilterFn, //custom filter function that
-                trigger: '', //only trigger on enter not on keyup ,
-                filterDropdownItems: [  
-                        { value: '0', text: 'InActive' },  
-                        { value: '1', text: 'Active' } 
-                    ],
+            {
+            label: 'Last Name',
+            field: 'last_name',
+                thClass: 'tdwidth',
             },
-        },
-        {
-            label: 'Action',
-            field: 'action',
-            html: true,
+            {
+                label: 'Email',
+                field: 'email',
+                type: 'email',
+                thClass: 'tdwidth',
+            },
+            {
+                label: 'User Type',
+                field: 'user_type',
+                html: true,
+                thClass: 'tdwidth',
+                filterOptions: {
+                    enabled: true, // enable filter for this column
+                    placeholder: 'Filter by Type', // placeholder for filter input
+                    filterValue: '', // initial populated value for this filter
+                    filterDropdownItems: [], // dropdown (with selected values) instead of text input
+                    filterFn: this.columnFilterFn, //custom filter function that
+                    trigger: '', //only trigger on enter not on keyup ,
+                    filterDropdownItems: [  
+                            { value: 'individual', text: 'Individual User' },  
+                            { value: 'company', text: 'Company' } 
+                        ],
+                },
+            },
+            {
+                label: 'Status',
+                field: 'status',
+                html: true,
+                thClass: 'tdwidth',
+                filterOptions: {
+                    enabled: true, // enable filter for this column
+                    placeholder: 'Filter by Status', // placeholder for filter input
+                    filterValue: '', // initial populated value for this filter
+                    filterDropdownItems: [], // dropdown (with selected values) instead of text input
+                    filterFn: this.columnFilterFn, //custom filter function that
+                    trigger: '', //only trigger on enter not on keyup ,
+                    filterDropdownItems: [  
+                            { value: 'inactive', text: 'InActive' },  
+                            { value: 'active', text: 'Active' } 
+                        ],
+                },
+            },
+            {
+                label: 'Action',
+                field: 'action',
+                html: true,
+                thClass: 'tdwidth',
+            },
+            /*{
+            label: 'Created On',
+            field: 'createdAt',
+            type: 'date',
+            dateInputFormat: 'yyyy-MM-dd',
+            dateOutputFormat: 'MMM do yy',
             thClass: 'tdwidth',
-        },
-        /*{
-          label: 'Created On',
-          field: 'createdAt',
-          type: 'date',
-         dateInputFormat: 'yyyy-MM-dd',
-          dateOutputFormat: 'MMM do yy',
-           thClass: 'tdwidth',
-        } */
-      ],
-      rows: [
-                { 
-                    id: 1, 
-                    first_name: 'Fred', 
-                    last_name: 'Flintstone',
-                    email: 'abc@test.com',
-                    type:'0',
-                    status:'1',
-                    action:'' 
-                },
-                { 
-                    id: 2, 
-                    first_name: 'Fred', 
-                    last_name: 'Flintstone',
-                    email: 'abc@test.com',
-                    type:'0',
-                    status:'1',
-                    action:'' 
-                },
-                { 
-                    id: 3, 
-                    first_name: 'Fred', 
-                    last_name: 'Flintstone',
-                    email: 'abc@test.com',
-                    type:'1',
-                    status:'1',
-                    action:'' 
-                },
-                { 
-                    id: 4, 
-                    first_name: 'Fred', 
-                    last_name: 'Flintstone',
-                    email: 'abc@test.com',
-                    type:'0',
-                    status:'1',
-                    action:'' 
-                },
-                { 
-                    id: 5, 
-                    first_name: 'Fred', 
-                    last_name: 'Flintstone',
-                    email: 'abc@test.com',
-                    type:'0',
-                    status:'0',
-                    action:'' 
-                },
-                { 
-                    id: 6, 
-                    first_name: 'Fred', 
-                    last_name: 'Flintstone',
-                    email: 'abc@test.com',
-                    type:'0',
-                    status:'1',
-                    action:'' 
-                },
-      ],      
+            } */
+        ],
+        rows: [],      
     };
   },
-  methods:{
+  mounted() {
+            this.getRecords()
+        },
+    beforeCreate: function () {
+            if (!this.$session.exists()) {
+            this.$router.push('/admin/sign-in');
+            }
+        },
+    methods:{
 
           deleteAccount:function(id){
              if(confirm("Do you really want to delete?")){
                this.$router.push('/admin/account-deleted');
              }
-          }
+          },
+          getRecords() {
+                    let loader = this.$loading.show({
+                        // Optional parameters
+                        container: this.fullPage ? null : this.$refs.formContainer,
+                        canCancel: false,
+                        onCancel: this.onCancel,
+                         color: '#342C58',
+                        });
+                let headers = {
+                            Authorization: 'Bearer '+this.$session.get('authtoken'),
+                            Accept: 'application/json',
+                        }
+                //console.log(headers);
+                return axios.get(API_BASE_URL + '/get/users/list?filterstatus='+this.users.columnFilters.status+'&filteruser_type='+this.users.columnFilters.user_type,{headers}).then((res) => {
+                    this.rows = res.data.response;
+                    this.users.total = res.data.countRecords;
+                }).catch((error) => {
+                        //console.log(error.response.data.error['confirm_password']);
+                        //toast.error(error.response.data.error['confirm_password']);
+                }).finally((error) => {
+                        loader.hide();
+                    }) 
+            },
+            onColumnFilter: function (params) {
+                this.updateParams(params);
+                this.getRecords();
+                return false;
+            },
+            updateParams(newProps) {
+                this.users = Object.assign({}, this.users, newProps);
+                console.log(this.users);
+            },
       },
 };
 </script>

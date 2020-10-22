@@ -47,12 +47,35 @@
     import formPage from '@app/components/FormPage.vue';
     import {required, email, minLength} from 'vuelidate/lib/validators';
     import validateField from '@app/components/ValidateField.vue';
+        import axios from 'axios';
+    import { API_BASE_URL } from './../config';
+
+    import 'izitoast/dist/css/iziToast.min.css'
+    import iZtoast from 'izitoast'
+
+    const toast = {
+        error: (message, title = 'Error') => {
+            return iZtoast.error({
+                title: title,
+                message: message,
+                position: 'bottomCenter'
+            });
+        },
+        success: (message, title = 'Success') => {
+            return iZtoast.success({
+                title: title,
+                message: message,
+                position: 'bottomCenter'
+            });
+        }
+    };
 
     export default {
         components: {validateField, formPage},
 
         data() {
             return {
+                fullPage:false,
                 email: '',
                 password: '',
                 customErrors: {
@@ -65,15 +88,59 @@
             email: {required, email},
             password: {required, minLength: minLength(5)},
         },
-
+        beforeCreate: function () {
+            //this.$session.start();
+            if (this.$session.exists()) {
+                this.$router.push('/dashboard/home');
+            }
+            /*if (!this.$session.exists()) {
+            this.$router.push('/');
+            }*/
+        },
         methods: {
             submit() {
                 this.$v.$touch();
 
                 if (!this.$v.$invalid) {
-                    this.$router.push('otp-1');
+                    let loader = this.$loading.show({
+                        // Optional parameters
+                        container: this.fullPage ? null : this.$refs.formContainer,
+                        canCancel: false,
+                        onCancel: this.onCancel,
+                          color: '#342C58',
+                        });
+                     let formData = {
+                            email: this.email,
+                            password: this.password,
+                        }
+                        axios.post(API_BASE_URL + '/login', formData)
+                        .then((res) => {
+                            this.$session.start();
+                            this.$session.set('authtoken', res.data.response.token);
+                            this.$session.set('name', res.data.response.data.first_name);
+                            if(res.data.response.data.user_type=='individual' && res.data.response.data.is_phone_verified==0){
+                               this.$router.push('otp-1'); 
+                            }else{
+                                this.$router.push('/dashboard/home'); 
+                            }
+                             
+                        })
+                        .catch((error) => {
+                           toast.error(error.response.data.error);
+                        }).finally((error) => {
+                           loader.hide();
+                        })    
+                   
                 }
             }
         }
     }
 </script>
+<style>
+.iziToast.iziToast-color-red{
+    background:red !important;
+}
+.iziToast>.iziToast-body .iziToast-message{
+    color:#000 !important;
+}
+</style>
