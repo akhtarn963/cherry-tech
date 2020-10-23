@@ -12,20 +12,30 @@
                         <div class="transaction-table">
                             <div class="table-responsive">
                                 <vue-good-table
+                                mode="remote"
                                 :columns="columns"
                                 :rows="rows"
+                                :totalRows="totalRecords"
+                                :total="totalRecords"
+                                @on-column-filter="onColumnFilter"
+                                @on-per-page-change="onPerPageChange"
+                                @on-page-change="onPageChange"
                                 theme="black-rhino"
                                 styleClass="vgt-table striped"
                                 :pagination-options="{
                                     enabled: true,
-                                    perPage:5,
+                                    mode: 'records',
+                                    perPage: 5,                                    
                                 }"
+                                :sort-options="{
+                                        enabled: false,
+                                    }"
                                 >
                                 <template slot="table-row" slot-scope="row">                                  
-                                    <span v-if="row.column.field == 'status' && row.row.status == '0'" class="badge badge-danger">     
+                                    <span v-if="row.column.field == 'status' && row.row.status == 'inactive'" class="badge badge-danger">     
                                         Inactive
                                     </span>     
-                                    <span v-else-if="row.column.field == 'status' && row.row.status == '1'" class="badge badge-success">     
+                                    <span v-else-if="row.column.field == 'status' && row.row.status == 'active'" class="badge badge-success">     
                                         Active
                                     </span> 
                                                             
@@ -52,6 +62,31 @@
     import 'vue-good-table/dist/vue-good-table.css'
     import { VueGoodTable } from 'vue-good-table';
     import app from '@app/App.vue';
+    import axios from 'axios';
+    import { API_BASE_URL } from './../../../config';
+    import 'izitoast/dist/css/iziToast.min.css';
+    import iZtoast from 'izitoast';
+
+    const toast = {
+        error: (message, title = 'Error') => {
+            return iZtoast.error({
+                title: title,
+                message: message,
+                position: 'topRight',
+                backgroundColor: '#FF788E',
+                messageColor: '#FFF',
+            });
+        },
+        success: (message, title = 'Success') => {
+            return iZtoast.success({
+                title: title,
+                message: message,
+                position: 'topRight',
+                backgroundColor: '#63b43e',
+                messageColor: '#FFF',
+            });
+        }
+    };
 
     export default {
         extends: app,
@@ -59,6 +94,15 @@
 
        data(){
     return {
+        fullPage: false,
+        users: {
+                columnFilters: {
+                },
+                page: 1, // what page I want to show
+                perPage: 5 // how many items I'm showing per page
+        },
+        offset: 4,
+        totalRecords: 0,
       columns: [
         {
             label: 'First Name',
@@ -78,15 +122,27 @@
         },
         {
             label: 'Username',
-            field: 'username',
+            field: 'user_name',
             html: false,
             thClass: 'tdwidth',
         },
         {
             label: 'Status',
-            field: 'status',
-            html: true,
-            thClass: 'tdwidth',
+                field: 'status',
+                html: true,
+                thClass: 'tdwidth',
+                filterOptions: {
+                    enabled: true, // enable filter for this column
+                    placeholder: 'Filter by Status', // placeholder for filter input
+                    filterValue: '', // initial populated value for this filter
+                    filterDropdownItems: [], // dropdown (with selected values) instead of text input
+                    filterFn: this.columnFilterFn, //custom filter function that
+                    trigger: '', //only trigger on enter not on keyup ,
+                    filterDropdownItems: [  
+                            { value: 'inactive', text: 'InActive' },  
+                            { value: 'active', text: 'Active' } 
+                        ],
+                },
         },
         {
             label: 'Action',
@@ -95,71 +151,85 @@
             thClass: 'tdwidth',
         },
       ],
-      rows: [
-                { 
-                    id: 1, 
-                    first_name: 'Fred', 
-                    last_name: 'Flintstone',
-                    email: 'abc@test.com',
-                    username:'admin_user_1',
-                    status:'1',
-                    action:'' 
-                },
-                { 
-                    id: 2, 
-                    first_name: 'Fred', 
-                    last_name: 'Flintstone',
-                    email: 'abc@test.com',
-                    username:'admin_user_2',
-                    status:'1',
-                    action:'' 
-                },
-                { 
-                    id: 3, 
-                    first_name: 'Fred', 
-                    last_name: 'Flintstone',
-                    email: 'abc@test.com',
-                    username:'admin_user_3',
-                    status:'1',
-                    action:'' 
-                },
-                { 
-                    id: 4, 
-                    first_name: 'Fred', 
-                    last_name: 'Flintstone',
-                    email: 'abc@test.com',
-                    username:'admin_user_4',
-                    status:'1',
-                    action:'' 
-                },
-                { 
-                    id: 5, 
-                    first_name: 'Fred', 
-                    last_name: 'Flintstone',
-                    email: 'abc@test.com',
-                    username:'admin_user_5',
-                    status:'0',
-                    action:'' 
-                },
-                { 
-                    id: 6, 
-                    first_name: 'Fred', 
-                    last_name: 'Flintstone',
-                    email: 'abc@test.com',
-                    username:'admin_user_6',
-                    status:'1',
-                    action:'' 
-                },
-      ],
+      rows: [],
     };
   },
+    mounted() {
+            this.getRecords()
+        },
+    beforeCreate: function () {
+            if (!this.$session.exists()) {
+            this.$router.push('/admin/sign-in');
+            }
+        },
   methods:{
+            deleteUser:function(id){
+                if(confirm("Do you really want to delete?")){
+                    let loader = this.$loading.show({
+                        // Optional parameters
+                        container: this.fullPage ? null : this.$refs.formContainer,
+                        canCancel: false,
+                        onCancel: this.onCancel,
+                         color: '#342C58',
+                        });
+                    let headers = {
+                            Authorization: 'Bearer '+this.$session.get('authtoken'),
+                            Accept: 'application/json',
+                        }
+                    //console.log(headers);
+                    return axios.get(API_BASE_URL + '/delete/user/'+id,
+                    {headers}).then((res) => {
+                        toast.success(res.data.response);
+                    }).catch((error) => {
+                            //console.log(error.response.data.error['confirm_password']);
+                            //toast.error(error.response.data.error['confirm_password']);
+                    }).finally((error) => {
+                            this.getRecords();
+                        }) 
+                }
+          },
+            getRecords() {
+                    let loader = this.$loading.show({
+                        // Optional parameters
+                        container: this.fullPage ? null : this.$refs.formContainer,
+                        canCancel: false,
+                        onCancel: this.onCancel,
+                         color: '#342C58',
+                        });
+                let headers = {
+                            Authorization: 'Bearer '+this.$session.get('authtoken'),
+                            Accept: 'application/json',
+                        }
+                //console.log(headers);
+                return axios.get(API_BASE_URL + '/get/sub-admin/users/list?status='+this.users.columnFilters.status+'&perPage='+this.users.perPage+'&page='+this.users.page,
+                {headers}).then((res) => {
+                    this.rows = res.data.response;
+                    this.totalRecords = res.data.countRecords;
+                    this.total = res.data.countRecords;
+                }).catch((error) => {
 
-          deleteUser:function(id){
-             if(confirm("Do you really want to delete?")){
-               this.$router.push('/admin/settings/user-deleted');
-             }
-          }
+                }).finally((error) => {
+                        loader.hide();
+                    }) 
+            },
+            onColumnFilter: function (params) {
+                this.updateParams(params);
+                this.getRecords();
+                return false;
+            },
+            onPageChange(params) {
+                this.updateParams({page: params.currentPage});
+                this.getRecords();
+            },
+            onPerPageChange(params) {
+                console.log(params);
+                this.updateParams({perPage: params.currentPerPage});
+                this.getRecords();
+            },
+            updateParams(newProps) {
+                this.users = Object.assign({}, this.users, newProps);
+                console.log(this.users);
+            },
       },
 };
 </script>

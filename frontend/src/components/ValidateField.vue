@@ -16,6 +16,18 @@
                 rows="5"
             ></textarea>
             <input
+                v-else-if
+                <input
+                v-if="field === 'username'"
+                v-model.trim="validations.$model"
+                :id="field"
+                :type="type || 'text'"
+                class="form-control p-3"
+                :name="field"
+                :placeholder="placeholder"
+                @keydown.space.prevent
+            />
+            <input
                 v-else
                 v-model.trim="validations.$model"
                 :id="field"

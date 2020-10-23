@@ -147,27 +147,130 @@ public $successStatus = 200;
     public function getRecords( Request $request ) {
 
         $query = User::whereIn('user_type', ['individual','company']);
-        if ($request->has('filterstatus')) {
-            $query->where('status', '=', $request->filterstatus);
+        if ($request->has('status')) {
+            $query->where('status', '=', $request->status);
         }
-        if ($request->has('filteruser_type')) {
-            $query->where('user_type', '=', $request->filteruser_type);
+        if ($request->has('user_type')) {
+            $query->where('user_type', '=', $request->user_type);
         }
-        $users = $query->orderBy('id', 'ASC')->paginate($request->perPage);
-
-        $countRecords = $users->count();
-
+        if ($request->has('perPage')) {
+            $users = $query->orderBy('id', 'ASC')->paginate($request->perPage);
+        }else{
+            $users = $query->orderBy('id', 'ASC')->get();
+           
+        }
+        $countRecords = $users->total();
         $data =   (object) array();        
 
         foreach($users as $key=>$value){
             $data->$key = $value;
             $data->$key->action = ''; 
         }
-        /* if ( $search_query ) {
-            $data->searchTerm = $search_query ?: '';
-         } else {
-            $data->searchTerm = $search_query ? null : '';
-         } */
+
+        return response()->json(
+            [
+                'status'=>'success',
+                'response' => $data,
+                'countRecords'=>$countRecords,
+            ],             
+            $this-> successStatus
+        ); 
+     }
+
+     public function getUser($id) 
+    { 
+        $user = User::find($id); 
+        if($user){
+            return response()->json(['status'=>'success','response' => $user], $this-> successStatus); 
+        }else{
+            return response()->json(['status'=>'error','error'=>'User not found.'], 401); 
+        }
+        
+    } 
+
+    public function updateUser($id, Request $request) 
+    { 
+        $data = $request->all(); 
+        /*  $data = array(
+            'first_name'=>$request->first_name,
+            'last_name'=>$request->last_name,
+            'email'=>$request->email,
+            'phone'=>$request->phone,
+            'status'=>$request->status
+        ); */
+        $update =  User::where('id',$id)->update($data);  
+        if($update==1){
+            return response()->json(['status'=>'success'.$update,'response' => "User updated successfully"], $this-> successStatus); 
+        }elseif($update==0){
+            return response()->json(['status'=>'success'.$update,'response' => "Nothing changed."], $this-> successStatus); 
+        }else{
+            return response()->json(['status'=>'error'.$update,'error'=>'Something went wrong.'], 401); 
+        }
+        
+    }
+
+    public function deleteUser($id) 
+    { 
+        $user = User::find($id);
+       $delete =  $user->delete();
+        if($delete){
+            return response()->json(['status'=>'success','response' => "User deleted successfully"], $this-> successStatus); 
+        }else{
+            return response()->json(['status'=>'error','error'=>'Something went wrong.'], 401); 
+        }
+        
+    }
+
+    /** 
+     * Sub admin API functions
+     * 
+     * @return \Illuminate\Http\Response 
+     */ 
+    public function addSubAdminUser(Request $request, User $user) 
+    { 
+        $validator = Validator::make($request->all(), [  
+            'first_name' => 'required', 
+            'last_name' => 'required',             
+            'email' => 'required|email|unique:users,email,{$user->id}', 
+            'user_name' => 'required|unique:users,user_name,{$user->id}',
+            'password' => 'required', 
+            'c_password' => 'required|same:password', 
+        ]);
+        if ($validator->fails()) { 
+                    return response()->json(['status'=>'error','error'=>$validator->errors()], 401);            
+                }                
+                $input = $request->all(); 
+                $input['ref_model_id'] = 0;
+                $input['password'] = bcrypt($input['password']); 
+                $input['user_type'] = 'admin';
+                $input['status'] = 'inactive';
+                //Send Email
+
+                //print_r($input);exit;
+                User::create($input); 
+        return response()->json(['status'=>'success','response'=>"User created successfully!",], $this-> successStatus); 
+    }
+    public function getSubAdminUsers( Request $request ) {
+
+        $query = User::where('user_type', 'admin');
+
+        if ($request->has('status')) {
+            $query->where('status', '=', $request->status);
+        }
+
+        if ($request->has('perPage')) {
+            $users = $query->orderBy('id', 'ASC')->paginate($request->perPage);
+        }else{
+            $users = $query->orderBy('id', 'ASC')->get();
+            $countRecords = $users->count();
+        }
+        $countRecords = $users->total();
+        
+        $data =   (object) array();      
+        foreach($users as $key=>$value){
+            $data->$key = $value;
+            $data->$key->action = ''; 
+        }
 
         return response()->json(
             [

@@ -10,15 +10,24 @@
                         <div class="transaction-table">
                             <div class="table-responsive">
                                 <vue-good-table
-                                 mode="remote"
+                                mode="remote"
                                 :columns="columns"
                                 :rows="rows"
+                                :totalRows="totalRecords"
+                                :total="totalRecords"
                                 @on-column-filter="onColumnFilter"
+                                @on-per-page-change="onPerPageChange"
+                                @on-page-change="onPageChange"
                                 theme="black-rhino"
                                 styleClass="vgt-table striped"
                                 :pagination-options="{
                                     enabled: true,
+                                    mode: 'records',
+                                    perPage: 5,                                    
                                 }"
+                                :sort-options="{
+                                        enabled: false,
+                                    }"
                                 >
                                 <template slot="table-row" slot-scope="row">                                
                                     <span v-if="row.column.field == 'user_type' && row.row.user_type == 'individual'" class="buy-thumb">     
@@ -61,6 +70,29 @@
     import axios from 'axios';
     import { API_BASE_URL } from './../../config';
     import lodash from 'lodash';
+    import 'izitoast/dist/css/iziToast.min.css'
+    import iZtoast from 'izitoast'
+
+    const toast = {
+        error: (message, title = 'Error') => {
+            return iZtoast.error({
+                title: title,
+                message: message,
+                position: 'topRight',
+                backgroundColor: '#FF788E',
+                messageColor: '#FFF',
+            });
+        },
+        success: (message, title = 'Success') => {
+            return iZtoast.success({
+                title: title,
+                message: message,
+                position: 'topRight',
+                backgroundColor: '#63b43e',
+                messageColor: '#FFF',
+            });
+        }
+    };
 
     export default {
         extends: app,
@@ -70,19 +102,13 @@
     return {
          fullPage: false,
         users: {
-                searchTerm: '',
-                total: 0,
-                per_page: 2,
-                from: 1,
-                to: 0,
-                current_page: 1
+                columnFilters: {
                 },
-                total: 0,
-                per_page: 2,
-                from: 1,
-                to: 0,
-                current_page: 1,
+                page: 1, // what page I want to show
+                perPage: 5 // how many items I'm showing per page
+        },
         offset: 4,
+        totalRecords: 0,
         columns: [
             {
                 label: 'First Name',
@@ -166,7 +192,27 @@
 
           deleteAccount:function(id){
              if(confirm("Do you really want to delete?")){
-               this.$router.push('/admin/account-deleted');
+                  let loader = this.$loading.show({
+                        // Optional parameters
+                        container: this.fullPage ? null : this.$refs.formContainer,
+                        canCancel: false,
+                        onCancel: this.onCancel,
+                         color: '#342C58',
+                        });
+                let headers = {
+                            Authorization: 'Bearer '+this.$session.get('authtoken'),
+                            Accept: 'application/json',
+                        }
+                //console.log(headers);
+                return axios.get(API_BASE_URL + '/delete/user/'+id,
+                {headers}).then((res) => {
+                    toast.success(res.data.response);
+                }).catch((error) => {
+                        //console.log(error.response.data.error['confirm_password']);
+                        //toast.error(error.response.data.error['confirm_password']);
+                }).finally((error) => {
+                        this.getRecords();
+                    }) 
              }
           },
           getRecords() {
@@ -182,12 +228,13 @@
                             Accept: 'application/json',
                         }
                 //console.log(headers);
-                return axios.get(API_BASE_URL + '/get/users/list?filterstatus='+this.users.columnFilters.status+'&filteruser_type='+this.users.columnFilters.user_type,{headers}).then((res) => {
+                return axios.get(API_BASE_URL + '/get/users/list?status='+this.users.columnFilters.status+'&user_type='+this.users.columnFilters.user_type+'&perPage='+this.users.perPage+'&page='+this.users.page,
+                {headers}).then((res) => {
                     this.rows = res.data.response;
-                    this.users.total = res.data.countRecords;
+                    this.totalRecords = res.data.countRecords;
+                    this.total = res.data.countRecords;
                 }).catch((error) => {
-                        //console.log(error.response.data.error['confirm_password']);
-                        //toast.error(error.response.data.error['confirm_password']);
+
                 }).finally((error) => {
                         loader.hide();
                     }) 
@@ -196,6 +243,15 @@
                 this.updateParams(params);
                 this.getRecords();
                 return false;
+            },
+            onPageChange(params) {
+                this.updateParams({page: params.currentPage});
+                this.getRecords();
+            },
+            onPerPageChange(params) {
+                console.log(params);
+                this.updateParams({perPage: params.currentPerPage});
+                this.getRecords();
             },
             updateParams(newProps) {
                 this.users = Object.assign({}, this.users, newProps);

@@ -25,7 +25,19 @@ Route::post('register/company', 'API\UserController@register_company');
 
 
 Route::group(['middleware' => 'auth:api'], function(){
-Route::post('details', 'API\UserController@details');
-Route::get('get/users/list', 'API\UserController@getRecords');
+    // Users/company data apis
+    Route::post('details', 'API\UserController@details');
+    Route::get('get/users/list', 'API\UserController@getRecords');
+    Route::get('get/user/{id}', 'API\UserController@getUser');
+    Route::post('update/user/{id}', 'API\UserController@updateUser');
+    Route::get('delete/user/{id}', 'API\UserController@deleteUser');
+
+    // sub-admin user data apis
+    Route::post('add/sub-admin/user', 'API\UserController@addSubAdminUser');
+    Route::get('get/sub-admin/users/list', 'API\UserController@getSubAdminUsers');
+
+    // Cards data apis
+   // Route::post('add/sub-admin/user', 'API\UserController@addSubAdminUser');
+    Route::get('get/cards/list', 'API\CardController@getRecords');
 });
 
