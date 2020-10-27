@@ -45,7 +45,6 @@
     import {required, email, minLength} from 'vuelidate/lib/validators';
     import axios from 'axios';
     import { API_BASE_URL } from './../../config';
-
     import 'izitoast/dist/css/iziToast.min.css'
     import iZtoast from 'izitoast'
 

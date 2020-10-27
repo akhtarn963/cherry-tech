@@ -10,11 +10,10 @@
                                      height="60" alt="">
                                 <div class="media-body">
                                     <span>Hello</span>
-                                    <h4 class="mb-2">Maria Pascle</h4>
-                                    <p class="mb-1"> <span><i class="fa fa-phone mr-2 text-primary"></i></span> +1
-                                        235 5547</p>
+                                    <h4 class="mb-2">{{user_data.first_name}} {{user_data.last_name}}</h4>
+                                    <p class="mb-1"> <span><i class="fa fa-phone mr-2 text-primary"></i></span> {{user_data.phone}}</p>
                                     <p class="mb-1"> <span><i class="fa fa-envelope mr-2 text-primary"></i></span>
-                                        hello@example.com
+                                        {{user_data.email}}
                                     </p>
                                 </div>
                             </div>
@@ -22,7 +21,7 @@
                             <ul class="card-profile__info">
                                 <li>
                                     <h5 class="mr-4">Address</h5>
-                                    <span class="text-muted">House 14, Road 9, Singapore</span>
+                                    <span class="text-muted">{{user_data.present_address}},{{user_data.present_city}}, {{user_data.present_country}}</span>
                                 </li>
                                 <li class="mb-1">
                                     <h5 class="mr-4">Total Log</h5>
@@ -192,3 +191,78 @@
         </div>
     </div>
 </template>
+
+<script>
+    import app from '@app/App.vue';
+    import validateField from '@app/components/ValidateField.vue';
+    import {required, email, minLength} from 'vuelidate/lib/validators';
+    import axios from 'axios';
+    import { API_BASE_URL } from './../../config';
+    import 'izitoast/dist/css/iziToast.min.css'
+    import iZtoast from 'izitoast'
+
+    const toast = {
+        error: (message, title = 'Error') => {
+            return iZtoast.error({
+                title: title,
+                message: message,
+                position: 'topRight',
+                backgroundColor: '#FF788E',
+                messageColor: '#FFF',
+            });
+        },
+        success: (message, title = 'Success') => {
+            return iZtoast.success({
+                title: title,
+                message: message,
+                position: 'topRight',
+                backgroundColor: '#63b43e',
+                messageColor: '#FFF',
+            });
+        }
+    };
+
+    export default {
+        extends: app,
+        components: {validateField},
+
+        data() {
+            return {
+                user_data:{}
+            }
+        },
+
+        validations: {
+            
+        },
+        mounted() {
+            this.userData()
+        },
+        methods: {
+            userData(){
+                let userID = this.$session.get('ref_model_id');
+                let loader = this.$loading.show({
+                        // Optional parameters
+                        container: this.fullPage ? null : this.$refs.formContainer,
+                        canCancel: false,
+                        onCancel: this.onCancel,
+                         color: '#342C58',
+                        });
+                let headers = {
+                            Authorization: 'Bearer '+this.$session.get('authtoken'),
+                            Accept: 'application/json',
+                        }
+
+                return axios.get(API_BASE_URL + '/get/individual/customer/profile/'+userID,
+                {headers}).then((res) => {
+                    this.user_data = res.data.response;
+                    console.log(this.form);
+                }).catch((error) => {
+                        //toast.error(error.response.data.error);
+                }).finally((error) => {
+                        loader.hide();
+                    }) 
+            }
+        }
+    }
+</script>

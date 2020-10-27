@@ -4,9 +4,9 @@
             <div class="row">
                 <div class="col-xl-12">
                     <nav class="navbar navbar-expand-lg navbar-light px-0 justify-content-between">
-                        <router-link  to="/dashboard" class="navbar-brand"><img src="/images/w_logo.png" alt="">
+                        <router-link  to="/admin" class="navbar-brand"><img src="/images/w_logo.png" alt="">
                             <span>CherryTech</span></router-link>
-                        <div class="dashboard_log my-2">
+                        <div class="admin_log my-2">
                             <div class="d-flex align-items-center">
                                 <div class="account_money">
                                     <ul class="d-flex">
@@ -30,18 +30,18 @@
                                         :class="{show: show}"
                                         @click.capture="show = !show"
                                     >
-                                        <router-link to="/dashboard/accounts" class="dropdown-item">
+                                        <router-link to="/admin/accounts" class="dropdown-item">
                                             <i class="la la-user"></i> Account
                                         </router-link>
-                                        <router-link to="/dashboard/history" class="dropdown-item">
+                                        <!-- <router-link to="/admin/history" class="dropdown-item">
                                             <i class="la la-book"></i> History
                                         </router-link>
-                                        <router-link to="/dashboard/settings" class="dropdown-item">
+                                        <router-link to="/admin/settings" class="dropdown-item">
                                             <i class="la la-cog"></i> Setting
                                         </router-link>
                                         <router-link to="/lock" class="dropdown-item">
                                             <i class="la la-lock"></i> Lock
-                                        </router-link>
+                                        </router-link> -->
                                         <a href="javascript:;" v-on:click="logout()" class="dropdown-item logout">
                                             <i class="la la-sign-out"></i> Logout
                                         </a>
@@ -61,6 +61,11 @@
         data() {
             return {
                 show: false
+            }
+        },
+        beforeCreate: function () {
+            if (!this.$session.exists()) {
+            this.$router.push('/admin/sign-in');
             }
         },
         methods: {

@@ -6,7 +6,7 @@
         <div class="card-body">
             <div class="row">
                 <div class="col-xl-12">
-                    <div class="phone_verify">
+                    <div class="phone_verify1">
                         <h4 class="card-title mb-3">Email Address</h4>
                         <form @submit.prevent="submit" name="myform" class="email_validate">
                             <div class="form-row align-items-center">
@@ -20,11 +20,15 @@
                 </div>
                 <div class="col-xl-12">
                     <div class="phone_verified">
-                        <h5> <span><i class="fa fa-envelope"></i></span> hello@example.com</h5>
+                        <h5> <span><i class="fa fa-envelope"></i></span> {{emailData.email}}m</h5>
                         <div class="verify">
-                            <div class="verified">
+                            <div v-if="emailData.is_email_verified == '1'" class="verified">
                                 <span><i class="la la-check"></i></span>
                                 <a href="#">Verified</a>
+                            </div>
+                            <div v-if="emailData.is_email_verified == '0'" class="not-verify">
+                                <span><i class="la la-times"></i></span>
+                                <a href="#">Not Verified</a>
                             </div>
                         </div>
                     </div>
@@ -46,11 +50,15 @@
                 </div>
                 <div class="col-xl-12">
                     <div class="phone_verified">
-                        <h5> <span><i class="fa fa-phone"></i></span> +1 23584 2659</h5>
+                        <h5> <span><i class="fa fa-phone"></i></span> {{phoneData.phone}}</h5>
                         <div class="verify">
-                            <div class="verified">
+                            <div v-if="phoneData.is_phone_verified == '1'" class="verified">
                                 <span><i class="la la-check"></i></span>
                                 <a href="#">Verified</a>
+                            </div>
+                            <div v-if="phoneData.is_phone_verified == '0'" class="not-verify">
+                                <span><i class="la la-times"></i></span>
+                                <a href="#">Not Verified</a>
                             </div>
                         </div>
                     </div>
@@ -77,14 +85,13 @@
                                         :validations="$v.password"
                                         placeholder="New Password"
                                     />
-                                    <!-- <validate-field
+                                    <validate-field
                                         type="password"
                                         title="Confirm Password"
-                                        field="cpassword"
-                                        :validations="$v.cpassword"
-                                        :custom-errors="customErrors.cpassword.sameAs"
+                                        field="c_password"
+                                        :validations="$v.c_password"
                                         placeholder="Confirm Password"
-                                    /> -->
+                                    />
                                     <button class="btn btn-success mt-4">Reset</button>
                                 </div>
                             </div>
@@ -102,6 +109,31 @@
     import app from '@app/App.vue';
     import validateField from '@app/components/ValidateField.vue';
     import {required, email, minLength,sameAs} from 'vuelidate/lib/validators';
+    import axios from 'axios';
+    import { API_BASE_URL } from './../../../config';
+    import 'izitoast/dist/css/iziToast.min.css'
+    import iZtoast from 'izitoast'
+
+    const toast = {
+        error: (message, title = 'Error') => {
+            return iZtoast.error({
+                title: title,
+                message: message,
+                position: 'topRight',
+                backgroundColor: '#FF788E',
+                messageColor: '#FFF',
+            });
+        },
+        success: (message, title = 'Success') => {
+            return iZtoast.success({
+                title: title,
+                message: message,
+                position: 'topRight',
+                backgroundColor: '#63b43e',
+                messageColor: '#FFF',
+            });
+        }
+    };
 
     export default {
         extends: app,
@@ -109,47 +141,161 @@
 
         data() {
             return {
-                email: 'hello@example.com',
-                phone: '+1 23584 2659',
+                emailData:{
+                },
+                phoneData:{
+                },
+                email: this.$session.get('email'),
+                phone: this.$session.get('phone'),
                 old_password: '',
                 password: '',
-                //cpassword: '',
-                /*customErrors: {
-                     cpassword: {sameAs: 'password and confirm password does not match'}
-                }*/
+                c_password: '',
+               
             }
         },
 
         validations: {
-            email: {required, email},
-            phone: {required},
-            old_password: {required},
-            password: {required},
-           // cpassword: {required, sameAsPassword: sameAs('password') },
+            email: {},
+            phone: {},
+            old_password: {},
+            password: {},
+            c_password: {},
             
         },
+        mounted() {
+            this.EditRecord()
+        },
+        methods: {   
 
-        methods: {            
+             EditRecord(){
+                let userID = this.$session.get('ref_model_id');
+                /*let loader = this.$loading.show({
+                        // Optional parameters
+                        container: this.fullPage ? null : this.$refs.formContainer,
+                        canCancel: false,
+                        onCancel: this.onCancel,
+                         color: '#342C58',
+                        }); */
+                let headers = {
+                            Authorization: 'Bearer '+this.$session.get('authtoken'),
+                            Accept: 'application/json',
+                        }
+                //console.log(headers);
+                return axios.get(API_BASE_URL + '/get/individual/customer/profile/'+userID,
+                {headers}).then((res) => {
+                    this.emailData = {
+                        email: res.data.response.email,
+                         is_email_verified: res.data.response.is_verified
+                    };
+                    this.phoneData = {
+                        phone: res.data.response.phone,
+                         is_phone_verified: res.data.response.is_phone_verified
+                    };
+                    console.log(this.form);
+                }).catch((error) => {
+                }).finally((error) => {
+                       // loader.hide();
+                    }) 
+            },    
 
             submit() {
                 this.$v.$touch();
                 
-                if (!this.$v.email.$invalid) {
-                  this.$router.push('/otp-2');
+                if (!this.$v.$invalid) {
+                     let userID = this.$session.get('ref_model_id');
+                    let loader = this.$loading.show({
+                        // Optional parameters
+                        container: this.fullPage ? null : this.$refs.formContainer,
+                        canCancel: false,
+                        onCancel: this.onCancel,
+                         color: '#342C58',
+                        });
+                let headers = {
+                            Authorization: 'Bearer '+this.$session.get('authtoken'),
+                            Accept: 'application/json',
+                        }
+                //console.log(headers);
+                return axios.post(API_BASE_URL + '/reset/customer/email/'+userID,
+                        {email:this.email,user_type:this.$session.get('user_type')},
+                        {headers}
+                        ).then((res) => {
+                            console.log(res.data.response);
+                            toast.success(res.data.response);
+                        }).catch((error) => {
+                               toast.error(error.response.data.error['email']);
+                        }).finally((error) => {
+                                loader.hide();
+                            }) 
                 }
             },
             submit1() {
                 this.$v.$touch();
                
                 if (!this.$v.phone.$invalid) {
-                   this.$router.push('/otp-2');
+                    let userID = this.$session.get('ref_model_id');
+                    let loader = this.$loading.show({
+                        // Optional parameters
+                        container: this.fullPage ? null : this.$refs.formContainer,
+                        canCancel: false,
+                        onCancel: this.onCancel,
+                         color: '#342C58',
+                        });
+                let headers = {
+                            Authorization: 'Bearer '+this.$session.get('authtoken'),
+                            Accept: 'application/json',
+                        }
+                //console.log(headers);
+                return axios.post(API_BASE_URL + '/reset/customer/phone/'+userID,
+                        {phone:this.phone,user_type:this.$session.get('user_type')},
+                        {headers}
+                        ).then((res) => {
+                            console.log(res.data.response);
+                            toast.success(res.data.response);
+                            this.$router.push('/otp-2');
+                        }).catch((error) => {
+                               toast.error(error.response.data.error['phone']);
+                        }).finally((error) => {
+                                loader.hide();
+                            })
                 }
             },
             submit2() {
                 this.$v.$touch();
                 console.log(this.$v);
                 if (!this.$v.old_password.$invalid && !this.$v.password.$invalid) {
-                   this.$router.push('/otp-2')
+                   let userID = this.$session.get('ref_model_id');
+                    let loader = this.$loading.show({
+                        // Optional parameters
+                        container: this.fullPage ? null : this.$refs.formContainer,
+                        canCancel: false,
+                        onCancel: this.onCancel,
+                         color: '#342C58',
+                        });
+                let headers = {
+                            Authorization: 'Bearer '+this.$session.get('authtoken'),
+                            Accept: 'application/json',
+                        }
+                //console.log(headers);
+                return axios.post(API_BASE_URL + '/reset/customer/password/'+userID,
+                        {
+                            old_password:this.old_password,
+                            password:this.password,
+                            confirm_password:this.c_password,
+                            user_type:this.$session.get('user_type'),
+                            },
+                        {headers}
+                        ).then((res) => {
+                            console.log(res.data.response);
+                            toast.success(res.data.response);
+                            this.$router.push('/dashboard/settings');
+                        }).catch((error) => {
+                            if(error.response.data.error['confirm_password'])
+                               toast.error(error.response.data.error['confirm_password']);
+                            else
+                               toast.error(error.response.data.error);
+                        }).finally((error) => {
+                                loader.hide();
+                            }) 
                 }
             }
         }

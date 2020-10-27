@@ -7,6 +7,7 @@ use App\CustIndividual;
 use App\CustCompany; 
 use Illuminate\Support\Facades\Auth; 
 use Validator;
+use Illuminate\Support\Facades\Hash;
 class UserController extends Controller 
 {
 public $successStatus = 200;
@@ -200,11 +201,11 @@ public $successStatus = 200;
         ); */
         $update =  User::where('id',$id)->update($data);  
         if($update==1){
-            return response()->json(['status'=>'success'.$update,'response' => "User updated successfully"], $this-> successStatus); 
+            return response()->json(['status'=>'success','response' => "User updated successfully"], $this-> successStatus); 
         }elseif($update==0){
-            return response()->json(['status'=>'success'.$update,'response' => "Nothing changed."], $this-> successStatus); 
+            return response()->json(['status'=>'success','response' => "Nothing changed."], $this-> successStatus); 
         }else{
-            return response()->json(['status'=>'error'.$update,'error'=>'Something went wrong.'], 401); 
+            return response()->json(['status'=>'error','error'=>'Something went wrong.'], 401); 
         }
         
     }
@@ -281,4 +282,80 @@ public $successStatus = 200;
             $this-> successStatus
         ); 
      }
+
+    public function resetEmail($id, Request $request, User $user) 
+    { 
+       // echo print_r($user);
+        //echo $user->id;exit;
+        $validator = Validator::make($request->all(), [            
+            'email' => 'required|email|max:255|unique:users,email,'.Auth::user()->ref_model_id.',ref_model_id' 
+        ]);
+        if ($validator->fails()) { 
+                    return response()->json(['status'=>'error','error'=>$validator->errors()], 401);            
+                }   
+         $data = array(
+            'email'=>$request->email,
+        );
+        $update =  User::where('ref_model_id',$id)->where('user_type',$request->user_type)->update($data);  
+        if($update==1){
+            return response()->json(['status'=>'success','response' => "Email updated successfully. Please check your email for verification"], $this-> successStatus); 
+        }elseif($update==0){
+            return response()->json(['status'=>'success','response' => "Nothing changed."], $this-> successStatus); 
+        }else{
+            return response()->json(['status'=>'error','error'=>'Something went wrong.'], 401); 
+        }
+        
+    }
+
+    public function resetPhone($id, Request $request, User $user) 
+    { 
+       // echo print_r($user);
+        //echo $user->id;exit;
+        $validator = Validator::make($request->all(), [            
+            'phone' => 'required' 
+        ]);
+        if ($validator->fails()) { 
+                    return response()->json(['status'=>'error','error'=>$validator->errors()], 401);            
+                }   
+         $data = array(
+            'phone'=>$request->phone,
+        );
+        $update =  User::where('ref_model_id',$id)->where('user_type',$request->user_type)->update($data);  
+        if($update==1){
+            return response()->json(['status'=>'success','response' => "Phone updated successfully."], $this-> successStatus); 
+        }elseif($update==0){
+            return response()->json(['status'=>'success','response' => "Nothing changed."], $this-> successStatus); 
+        }else{
+            return response()->json(['status'=>'error','error'=>'Something went wrong.'], 401); 
+        }        
+    }
+    public function resetPassword($id, Request $request, User $user) 
+    { 
+        $validator = Validator::make($request->all(), [  
+            'old_password' => 'required', 
+            'password' => 'required', 
+            'confirm_password' => 'required|same:password', 
+        ]);
+        if ($validator->fails()) { 
+                    return response()->json(['status'=>'error','error'=>$validator->errors()], 401);            
+                }
+
+        if (Hash::check($request->old_password, Auth::user()->password)) { 
+            $password = Hash::make($request->password);
+            $data = array(
+                'password'=>Hash::make($request->password),
+            );
+            $update =  User::where('ref_model_id',$id)->where('user_type',$request->user_type)->update($data);  
+            if($update==1){
+                return response()->json(['status'=>'success','response' => "Password updated successfully."], $this-> successStatus); 
+            }elseif($update==0){
+                return response()->json(['status'=>'success','response' => "Nothing changed."], $this-> successStatus); 
+            }else{
+                return response()->json(['status'=>'error','error'=>'Something went wrong.'], 401); 
+            }        
+        } else {
+            return response()->json(['status'=>'error','error'=>'Old password does not match.'], 401); 
+        }
+       
+    }
 }

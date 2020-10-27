@@ -12,14 +12,24 @@
                         <div class="transaction-table">
                             <div class="table-responsive">
                                 <vue-good-table
+                                mode="remote"
                                 :columns="columns"
                                 :rows="rows"
+                                :totalRows="totalRecords"
+                                :total="totalRecords"
+                                @on-column-filter="onColumnFilter"
+                                @on-per-page-change="onPerPageChange"
+                                @on-page-change="onPageChange"
                                 theme="black-rhino"
                                 styleClass="vgt-table striped"
                                 :pagination-options="{
                                     enabled: true,
-                                    perPage:5,
+                                    mode: 'records',
+                                    perPage: 5,                                    
                                 }"
+                                :sort-options="{
+                                        enabled: false,
+                                    }"
                                 >
                                 <template slot="table-row" slot-scope="row">                                  
                                                             
@@ -46,6 +56,31 @@
     import 'vue-good-table/dist/vue-good-table.css'
     import { VueGoodTable } from 'vue-good-table';
     import app from '@app/App.vue';
+    import axios from 'axios';
+    import { API_BASE_URL } from './../../../config';
+    import 'izitoast/dist/css/iziToast.min.css';
+    import iZtoast from 'izitoast';
+
+    const toast = {
+        error: (message, title = 'Error') => {
+            return iZtoast.error({
+                title: title,
+                message: message,
+                position: 'topRight',
+                backgroundColor: '#FF788E',
+                messageColor: '#FFF',
+            });
+        },
+        success: (message, title = 'Success') => {
+            return iZtoast.success({
+                title: title,
+                message: message,
+                position: 'topRight',
+                backgroundColor: '#63b43e',
+                messageColor: '#FFF',
+            });
+        }
+    };
 
     export default {
         extends: app,
@@ -53,10 +88,19 @@
 
        data(){
     return {
+        fullPage: false,
+        filter: {
+                columnFilters: {
+                },
+                page: 1, // what page I want to show
+                perPage: 5 // how many items I'm showing per page
+        },
+        offset: 4,
+        totalRecords: 0,
       columns: [
         {
             label: 'Template Name',
-            field: 'temp_name',            
+            field: 'title',            
             thClass: 'col-xl-4',
         },
         {
@@ -71,53 +115,74 @@
             thClass: 'col-xl-4',
         },
       ],
-      rows: [
-                { 
-                    id: 1, 
-                    temp_name: 'Template for User Signup Notification', 
-                    subject: 'Signed Up for Cherry Technology',
-                    action:'' 
-                },
-                { 
-                    id: 2, 
-                    temp_name: 'Template for Sign Up Email Comfirmation', 
-                    subject: 'Confirmation Email For Signup',
-                    action:'' 
-                },
-                { 
-                    id: 3, 
-                    temp_name: 'Template for Card Application Notification', 
-                    subject: 'Applied for master Card on Cherry Technology',
-                    action:'' 
-                },
-                { 
-                    id: 4, 
-                    temp_name: 'Template for Card Application Status', 
-                    subject: 'Cherry Technology Master Card Application Status Updated.',
-                    action:'' 
-                },
-                { 
-                    id: 5, 
-                    temp_name: 'Template for Card Assign', 
-                    subject: 'Cherry Technology Master Card Assigned.',
-                    action:'' 
-                },
-                { 
-                    id: 6, 
-                    temp_name: 'Template for TopUp', 
-                    subject: 'Cherry Technology Master Card TopUp.',
-                    action:'' 
-                },
-      ],
+      rows: [],
     };
   },
+  mounted() {
+            this.getRecords()
+        },
   methods:{
+            deleteTemplate:function(id){
+                if(confirm("Do you really want to delete?")){
+                   
+                    let headers = {
+                            Authorization: 'Bearer '+this.$session.get('authtoken'),
+                            Accept: 'application/json',
+                        }
+                    //console.log(headers);
+                    return axios.get(API_BASE_URL + '/delete/email-template/'+id,
+                    {headers}).then((res) => {
+                        toast.success(res.data.response);
+                    }).catch((error) => {
+                            //console.log(error.response.data.error['confirm_password']);
+                            //toast.error(error.response.data.error['confirm_password']);
+                    }).finally((error) => {
+                            this.getRecords();
+                        }) 
+                }
+            },
+            getRecords() {
+                    let loader = this.$loading.show({
+                        // Optional parameters
+                        container: this.fullPage ? null : this.$refs.formContainer,
+                        canCancel: false,
+                        onCancel: this.onCancel,
+                         color: '#342C58',
+                        });
+                let headers = {
+                            Authorization: 'Bearer '+this.$session.get('authtoken'),
+                            Accept: 'application/json',
+                        }
+                //console.log(headers);
+                return axios.get(API_BASE_URL + '/get/email-templates/list?perPage='+this.filter.perPage+'&page='+this.filter.page,
+                {headers}).then((res) => {
+                    this.rows = res.data.response;
+                    this.totalRecords = res.data.countRecords;
+                    this.total = res.data.countRecords;
+                }).catch((error) => {
 
-          deleteTemplate:function(id){
-             if(confirm("Do you really want to delete?")){
-               this.$router.push('/admin/settings/template-deleted');
-             }
-          }
+                }).finally((error) => {
+                        loader.hide();
+                    }) 
+            },
+            onColumnFilter: function (params) {
+                this.updateParams(params);
+                this.getRecords();
+                return false;
+            },
+            onPageChange(params) {
+                this.updateParams({page: params.currentPage});
+                this.getRecords();
+            },
+            onPerPageChange(params) {
+                console.log(params);
+                this.updateParams({perPage: params.currentPerPage});
+                this.getRecords();
+            },
+            updateParams(newProps) {
+                this.filter = Object.assign({}, this.filter, newProps);
+                console.log(this.filter);
+            },
       },
 };
 </script>

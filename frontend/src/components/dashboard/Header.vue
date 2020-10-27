@@ -63,6 +63,11 @@
                 show: false
             }
         },
+        beforeCreate: function () {
+            if (!this.$session.exists()) {
+            this.$router.push('/sign-in');
+            }
+        },
         methods: {
             logout: function () {
             this.$session.destroy()

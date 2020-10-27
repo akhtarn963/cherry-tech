@@ -73,6 +73,7 @@
 
         data() {
             return {
+                 fullPage:false,   
                  form: {}
             }
         },
@@ -88,11 +89,6 @@
         },
         mounted() {
             this.EditRecord()
-        },
-        beforeCreate: function () {
-            if (!this.$session.exists()) {
-            this.$router.push('/admin/sign-in');
-            }
         },
         methods: {
             submit() {

@@ -1,0 +1,43 @@
+<?php
+
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Database\Migrations\Migration;
+
+class CreateCardApplicationsTable extends Migration
+{
+    /**
+     * Run the migrations.
+     *
+     * @return void
+     */
+    public function up()
+    {
+        Schema::create('card_applications', function (Blueprint $table) {
+            $table->increments('id');
+            $table->enum('application_type', ['individual', 'company']);
+            $table->integer('ref_model_id');
+            $table->string('ref_no');
+            $table->date('application_date');
+            $table->datetime('meeting_time_from');
+            $table->datetime('meeting_time_to');
+            $table->enum('meeting_status', ['pending', 'done','cancelled']);
+            $table->enum('status', ['inprogress', 'success','reject']);
+            $table->string('remarks')->nullable();;
+            $table->string('notes')->nullable();;
+            $table->tinyInteger('is_completed')->default('0');
+             $table->date('completion_date')->nullable();
+            $table->timestamps();
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     *
+     * @return void
+     */
+    public function down()
+    {
+        Schema::dropIfExists('card_applications');
+    }
+}

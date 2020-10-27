@@ -14,26 +14,27 @@
                     <div class="card">
                         <div class="card-body">                   
                             <div class="form-row">
-                                <validate-field title="Your Name" ref="full_name" field="full_name" :validations.sync="$v.full_name" class="col-xl-6" placeholder="Your full name"/>
-                                <validate-field title="Date of Birth" ref="dob" field="dob" :validations.sync="$v.dob" type="date" class="col-xl-6"/>
-                                <validate-field title="Gender" ref="gender" field="gender" :validations.sync="$v.gender" class="col-xl-6">
+                                <validate-field title="First Name" ref="first_name" field="first_name" :validations.sync="$v.user_data.first_name" class="col-xl-6" placeholder="First name"/>
+                                <validate-field title="last Name" ref="last_name" field="last_name" :validations.sync="$v.user_data.last_name" class="col-xl-6" placeholder="Last name"/>
+                                <validate-field title="Date of Birth" ref="birth_date" field="birth_date" :validations.sync="$v.user_data.birth_date" type="date" class="col-xl-6"/>
+                                <validate-field title="Gender" ref="gender" field="gender" :validations.sync="$v.user_data.gender" class="col-xl-6">
                                     <select
-                                        v-model="$v.gender.$model"
+                                        v-model="$v.user_data.gender.$model"
                                         id="gender"
                                         class="form-control"
                                         name="gender"
                                     >
                                         <option value="">Select</option>
-                                        <option value="1">Male</option>
-                                        <option value="2">Female</option>
+                                        <option value="male">Male</option>
+                                        <option value="female">Female</option>
                                     </select>
                                 </validate-field>
-                                <validate-field title="Country" ref="country" field="country" :validations.sync="$v.country" class="col-xl-6">
+                                <validate-field title="Country" ref="perm_country" field="perm_country" :validations.sync="$v.user_data.perm_country" class="col-xl-6">
                                     <select
-                                        v-model="$v.country.$model"
-                                        id="country"
+                                        v-model="$v.user_data.perm_country.$model"
+                                        id="perm_country"
                                         class="form-control"
-                                        name="country"
+                                        name="perm_country"
                                     >
                                         <option value="">Select</option>
                                         <option value="Afghanistan">Afghanistan</option>
@@ -315,12 +316,12 @@
                                         <option value="Zimbabwe">Zimbabwe</option>
                                     </select>
                                 </validate-field>
-                                <validate-field title="Residnet Country" ref="resident_country" field="resident_country" :validations.sync="$v.resident_country" class="col-xl-6">
+                                <validate-field title="Resident Country" ref="present_country" field="present_country" :validations.sync="$v.user_data.present_country" class="col-xl-6">
                                     <select
-                                        v-model="$v.resident_country.$model"
-                                        id="resident_country"
+                                        v-model="$v.user_data.present_country.$model"
+                                        id="present_country"
                                         class="form-control"
-                                        name="resident_country"
+                                        name="present_country"
                                     >
                                         <option value="">Select</option>
                                         <option value="Afghanistan">Afghanistan</option>
@@ -602,9 +603,9 @@
                                         <option value="Zimbabwe">Zimbabwe</option>
                                     </select>
                                 </validate-field>
-                                <validate-field title="Present Address" ref="present_address" field="present_address" :validations.sync="$v.present_address" class="col-xl-6"/>
-                                <validate-field title="Phone" ref="phone" field="phone" :validations.sync="$v.phone" class="col-xl-6"/>
-                                <validate-field title="Email" ref="email" field="email" :validations.sync="$v.email" class="col-xl-6"/>                        
+                                <validate-field title="Present Address" ref="present_address" field="present_address" :validations.sync="$v.user_data.present_address" class="col-xl-6"/>
+                                <validate-field title="Phone" ref="phone" field="phone" :validations.sync="$v.user_data.phone" class="col-xl-6"/>
+                                <validate-field title="Email" ref="email" field="email" :validations.sync="$v.user_data.email" class="col-xl-6"/>                        
                             </div>                   
                         </div>
                     </div>
@@ -627,7 +628,7 @@
                                             </p>
                                         </div>
                                     </div>
-                                    <div class="file-upload-wrapper" :data-text="fileName1">
+                                    <div class="file-upload-wrapper" :data-text="user_data.fileName1">
                                         <input name="passport_id_img" id="passport_id_img" type="file" ref="passport_id_img"
                                                 class="file-upload-field" value="" @change="updateFileName1">
                                                 <!-- <label v-if="invalid" class="error" for="passport_id_img">{{ firstError }}</label> -->
@@ -643,7 +644,7 @@
                                             </p>
                                         </div>
                                     </div>
-                                    <div class="file-upload-wrapper" :data-text="fileName2">
+                                    <div class="file-upload-wrapper" :data-text="user_data.fileName2">
                                         <input name="passport_holding_img" id="passport_holding_img" type="file" ref="passport_holding_img"
                                                 class="file-upload-field" value="" @change="updateFileName2">
                                                 <!-- <label v-if="$v.passport_holding_img" class="error" for="passport_holding_img">{{ firstError }}</label> -->
@@ -675,12 +676,26 @@
                                             </p>
                                         </div>
                                     </div>
-                                    <div class="file-upload-wrapper" :data-text="fileName3">
+                                    <div class="file-upload-wrapper" :data-text="user_data.fileName3">
                                         <input name="address_verification" id="address_verification" type="file" ref="address_verification"
                                                 class="file-upload-field" value="" @change="updateFileName3">
                                                 <!-- <label v-if="invalid" class="error" for="address_verification">{{ firstError }}</label> -->
                                     </div> 
-                                </div>                         
+                                </div>                        
+                                
+                            </div>                   
+                        </div>
+                    </div>
+                </div>
+            </tab-content>
+            <tab-content title="Video Meeting"
+                        icon="ti-check">
+                <div class="col-xl-12">
+                    <div class="card">
+                        <div class="card-body">                   
+                            <div class="form-row">
+                                <validate-field title="Meeting Time From" type="datetime-local" ref="meeting_time_from" field="meeting_time_from" :validations.sync="$v.user_data.meeting_time_from" class="col-xl-6"/>  
+                                <validate-field title="Meeting Time To" type="datetime-local" ref="meeting_time_to" field="meeting_time_to" :validations.sync="$v.user_data.meeting_time_to" class="col-xl-6"/>                           
                                 <div class="form-group col-12" style="display:none;">
                                     <button ref="submit" class="btn btn-success pl-5 pr-5">Save</button>
                                 </div>
@@ -706,6 +721,31 @@
     import validateField from '@app/components/ValidateField.vue';
     import {required, email, minLength} from 'vuelidate/lib/validators';
     import {FormWizard, TabContent} from 'vue-form-wizard';
+    import axios from 'axios';
+    import { API_BASE_URL } from './../../../config';
+    import 'izitoast/dist/css/iziToast.min.css'
+    import iZtoast from 'izitoast'
+
+    const toast = {
+        error: (message, title = 'Error') => {
+            return iZtoast.error({
+                title: title,
+                message: message,
+                position: 'topRight',
+                backgroundColor: '#FF788E',
+                messageColor: '#FFF',
+            });
+        },
+        success: (message, title = 'Success') => {
+            return iZtoast.success({
+                title: title,
+                message: message,
+                position: 'topRight',
+                backgroundColor: '#63b43e',
+                messageColor: '#FFF',
+            });
+        }
+    };
 
     // custom validations
     const validateName = name => {
@@ -749,47 +789,103 @@ const validateEmail = email => {
                 loadingWizard: false,
                 errorMsg: '',
                 errors: {},
-                full_name: '',
-                gender: '',
-                dob: '',
-                present_address: '',
-                country: 'Singapore',
-                resident_country: 'Singapore',
-                phone: '',
-                email: '',
-                fileName1: 'Change passport',
-                fileName2: 'Change image',
-                fileName3: 'Change statment/bills',
+                user_data:{},
+                form:{},
             }
         },
 
         validations: {
-            full_name: {required, minLength: minLength(4)},
-            dob: {required},
-            gender: {required},
-            country: {required},
-            resident_country: {required},
-            present_address: {required},
-            phone: {required},
-            email: {required, email},      
+            user_data:{
+                first_name: {required},
+                last_name: {required},
+                birth_date: {required},
+                gender: {required},
+                perm_country: {required},
+                present_country: {required},
+                present_address: {required},
+                phone: {required},
+                email: {required, email},   
+                meeting_time_from:{},
+                meeting_time_to:{},  
+            } ,
+            
 
         },
-
+        mounted() {
+            this.userData();
+        },
         methods: {
             updateFileName1($e) {
-                this.fileName1 = $e.target.value.replace(/.*(\/|\\)/, '');
+                this.user_data.fileName1 = $e.target.value.replace(/.*(\/|\\)/, '');
             },
             updateFileName2($e) {
-                this.fileName2 = $e.target.value.replace(/.*(\/|\\)/, '');
+                this.user_data.fileName2 = $e.target.value.replace(/.*(\/|\\)/, '');
             },
             updateFileName3($e) {
-                this.fileName3 = $e.target.value.replace(/.*(\/|\\)/, '');
+                this.user_data.fileName3 = $e.target.value.replace(/.*(\/|\\)/, '');
+            },
+
+            userData(){
+                let userID = this.$session.get('ref_model_id');
+                let loader = this.$loading.show({
+                        // Optional parameters
+                        container: this.fullPage ? null : this.$refs.formContainer,
+                        canCancel: false,
+                        onCancel: this.onCancel,
+                         color: '#342C58',
+                        });
+                let headers = {
+                            Authorization: 'Bearer '+this.$session.get('authtoken'),
+                            Accept: 'application/json',
+                        }
+
+                return axios.get(API_BASE_URL + '/get/individual/customer/profile/'+userID,
+                {headers}).then((res) => {
+                    this.user_data = res.data.response;
+                    this.user_data.meeting_time_from = '';
+                   this.user_data.meeting_time_to = '';
+                    console.log(this.user_data);
+                }).catch((error) => {
+                        //toast.error(error.response.data.error);
+                }).finally((error) => {
+                        loader.hide();
+                    }) 
             },
 
             submit() {
                 this.$v.$touch();
                 if (!this.$v.$invalid) {
-                    this.$router.push('/dashboard/card-success');
+                    console.log(this.user_data);
+                    let loader = this.$loading.show({
+                                // Optional parameters
+                                container: this.fullPage ? null : this.$refs.formContainer,
+                                canCancel: false,
+                                onCancel: this.onCancel,
+                                color: '#342C58',
+                                });
+                                let headers = {
+                                        Authorization: 'Bearer '+this.$session.get('authtoken'),
+                                        Accept: 'application/json',
+                                    }
+                                this.form = {};
+                                this.form.meeting_time_from = this.user_data.meeting_time_from;
+                                this.form.meeting_time_to = this.user_data.meeting_time_to;
+                                this.form.application_type = this.user_data.user_type;
+ 
+                                axios.post(API_BASE_URL + '/card/application/individual/customer', this.form,{headers})
+                                .then((res) => {
+                                    toast.success(res.data.response);
+                                    this.$router.push('/dashboard/card-success');
+                                })
+                                .catch((error) => {
+                                    console.log(error.response.data.error);
+                                    if(error.response.data.error['meeting_time_from'])
+                                        toast.error(error.response.data.error['meeting_time_from']);
+                                    else if(error.response.data.error['meeting_time_to'])
+                                        toast.error(error.response.data.error['meeting_time_to']);
+                                }).finally((error) => {
+                                loader.hide();
+                                }) 
                 }
             },
             onComplete: function(){
@@ -797,46 +893,52 @@ const validateEmail = email => {
             },
             validateFirstTab: function(){
                 this.errors = {};
-                const full_name = validateName(this.full_name);
+                const first_name = validateName(this.user_data.first_name);
 
-                if (full_name.error) {
-                     this.errors.full_name = full_name.error;
+                if (first_name.error) {
+                     this.errors.first_name = first_name.error;
+                }
+
+                const last_name = validateName(this.user_data.last_name);
+
+                if (last_name.error) {
+                     this.errors.last_name = last_name.error;
                 }
                 
-                const dob = validateName(this.dob);               
-                if (dob.error) {
-                    this.errors.dob = dob.error;
+                const birth_date = validateName(this.user_data.birth_date);               
+                if (birth_date.error) {
+                    this.errors.birth_date = birth_date.error;
                 }
 
-                const gender = validateName(this.gender);               
+                const gender = validateName(this.user_data.gender);               
                 if (gender.error) {
                      this.errors.gender = gender.error;
                 }
 
-                const country = validateName(this.country);                
+                const country = validateName(this.user_data.perm_country);                
                 if (country.error) {
                    this.errors.country = country.error;
                 }
 
-                const resident_country = validateName(this.resident_country);
+                const present_country = validateName(this.user_data.present_country);
                 
-                if (resident_country.error) {
-                   this.errors.resident_country = resident_country.error;
+                if (present_country.error) {
+                   this.errors.present_country = present_country.error;
                 }
 
-                const present_address = validateName(this.present_address);
+                const present_address = validateName(this.user_data.present_address);
                 
                 if (present_address.error) {
                    this.errors.present_address = present_address.error;
                 }
 
-                const phone = validatePhone(this.phone);
+                const phone = validatePhone(this.user_data.phone);
                 
                 if (phone.error) {
                    this.errors.phone = phone.error;
                 }
 
-                const email = validateEmail(this.email);
+                const email = validateEmail(this.user_data.email);
                 
                 if (email.error) {
                    this.errors.email = email.error;

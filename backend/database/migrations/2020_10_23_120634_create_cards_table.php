@@ -16,7 +16,8 @@ class CreateCardsTable extends Migration
         Schema::create('cards', function (Blueprint $table) {
             $table->increments('id');
             $table->string('card_no');
-            $table->integer('cvv_no');
+            //$table->integer('cvv_no');
+            $table->enum('status', ['active', 'inactive','blocked']);
             $table->date('expiry_date')->nullable();
             $table->timestamps();
         });

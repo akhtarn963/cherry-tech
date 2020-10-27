@@ -8,11 +8,11 @@
                 <div class="card-body">
                     <form @submit.prevent="submit" method="post" name="myform" class="personal_validate">
                         <div class="form-row">
-                            <validate-field title="Template Title" field="temp_name" :validations.sync="$v.form.temp_name" class="col-xl-6" placeholder="Template for ..."/> 
+                            <validate-field title="Template Title" field="title" :validations.sync="$v.form.title" class="col-xl-6" placeholder="Template for ..."/> 
                             <validate-field title="Subject" field="subject" :validations.sync="$v.form.subject" class="col-xl-6" placeholder="Subject"/>
                             <div class="form-group col-xl-12">
                             <label class="mr-sm-2">Template</label>
-                            <ckeditor tag-name="textarea" v-model="form.editorData" :config="editorConfig"></ckeditor>
+                            <ckeditor tag-name="textarea" v-model="form.template_body" :config="editorConfig"></ckeditor>
                             </div>
                             <div class="form-group col-12">
                                 <button class="btn btn-success pl-5 pr-5">Save</button>
@@ -30,37 +30,89 @@
     import validateField from '@app/components/ValidateField.vue';
     import {required, email, minLength} from 'vuelidate/lib/validators';
     import CKEditor from 'ckeditor4-vue';
+    import axios from 'axios';
+    import { API_BASE_URL } from './../../../config';
+    import 'izitoast/dist/css/iziToast.min.css'
+    import iZtoast from 'izitoast'
+
+    const toast = {
+        error: (message, title = 'Error') => {
+            return iZtoast.error({
+                title: title,
+                message: message,
+                position: 'topRight',
+                backgroundColor: '#FF788E',
+                messageColor: '#FFF',
+            });
+        },
+        success: (message, title = 'Success') => {
+            return iZtoast.success({
+                title: title,
+                message: message,
+                position: 'topRight',
+                backgroundColor: '#63b43e',
+                messageColor: '#FFF',
+            });
+        }
+    };
 
     export default {
         extends: app,
         components: {validateField,ckeditor: CKEditor.component},
 
         data() {
-            return {                
+            return {       
+                fullPage:false,         
                 editorConfig: {
                     // The configuration of the editor.
                 },
                 form: {                    
-                    temp_name: '',
+                    title: '',
                     subject: '',
-                    editorData: '<p>Content of the editor.</p>'
+                    template_body: ''
                 }
             }
         },
 
         validations: {
              form: {
-                temp_name: {required, minLength: minLength(4)},
+                title: {required, minLength: minLength(4)},
                 subject: {required, minLength: minLength(4)},
              }
         },
 
         methods: {
-            submit() {
+             submit() {
                 this.$v.$touch();
                 console.log(this.form);
                 if (!this.$v.$invalid) {
-                    this.$router.push('/admin/settings/template-added');
+                    let loader = this.$loading.show({
+                        // Optional parameters
+                        container: this.fullPage ? null : this.$refs.formContainer,
+                        canCancel: false,
+                        onCancel: this.onCancel,
+                        color: '#342C58',
+                        });
+                        let headers = {
+                                Authorization: 'Bearer '+this.$session.get('authtoken'),
+                                Accept: 'application/json',
+                            }
+                        axios.post(API_BASE_URL + '/add/email-template', this.form,{headers})
+                        .then((res) => {
+                            toast.success(res.data.response);
+                            this.$router.push('/admin/settings/email-templates');
+                        })
+                        .catch((error) => {
+                            console.log(error.response.data.error);
+                            if(error.response.data.error['title'])
+                                toast.error(error.response.data.error['title']);
+                            elseif(error.response.data.error['subject'])
+                                toast.error(error.response.data.error['subject']);
+                            elseif(error.response.data.error['template_body'])
+                                toast.error(error.response.data.error['template_body']);
+                        }).finally((error) => {
+                            loader.hide();
+                        })
                 }
             }
         }

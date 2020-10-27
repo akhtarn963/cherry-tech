@@ -13,16 +13,31 @@ class CardController extends Controller
     public $successStatus = 200;
 
     /** 
-     * details api 
+     * Cards api 
      * 
      * @return \Illuminate\Http\Response 
      */ 
+    public function addCard(Request $request, Cards $card) 
+    { 
+        $validator = Validator::make($request->all(), [  
+            'card_no' => 'required',  
+            'status' =>'required',        
+            'expiry_date' => 'required', 
+        ]);
+        if ($validator->fails()) { 
+                    return response()->json(['status'=>'error','error'=>$validator->errors()], 401);            
+                }                
+                $input = $request->all(); 
+                Cards::create($input); 
+        return response()->json(['status'=>'success','response'=>"Card created successfully!",], $this-> successStatus); 
+    }
     public function getRecords( Request $request ) {
 
-        $cards = Cards::paginate($request->perPage);
+        $query = Cards::query();
         if ($request->has('status')) {
             $query->where('status', '=', $request->status);
-        }       
+        }
+        $cards = $query->paginate($request->perPage);       
         // Total Records 
             $countRecords = $cards->total();    
 
@@ -42,4 +57,42 @@ class CardController extends Controller
             $this-> successStatus
         ); 
      }
+
+     public function getCard($id) 
+    { 
+        $card = Cards::find($id); 
+        if($card){
+            return response()->json(['status'=>'success','response' => $card], $this-> successStatus); 
+        }else{
+            return response()->json(['status'=>'error','error'=>'Card not found.'], 401); 
+        }
+        
+    } 
+
+    public function updateCard($id, Request $request) 
+    { 
+        $data = $request->all(); 
+        $update =  Cards::where('id',$id)->update($data);  
+        if($update==1){
+            return response()->json(['status'=>'success','response' => "Card updated successfully"], $this-> successStatus); 
+        }elseif($update==0){
+            return response()->json(['status'=>'success','response' => "Nothing changed."], $this-> successStatus); 
+        }else{
+            return response()->json(['status'=>'error','error'=>'Something went wrong.'], 401); 
+        }
+        
+    }
+
+    public function deleteCard($id) 
+    { 
+        $card = Cards::find($id);
+       $delete =  $card->delete();
+        if($delete){
+            return response()->json(['status'=>'success','response' => "Card deleted successfully"], $this-> successStatus); 
+        }else{
+            return response()->json(['status'=>'error','error'=>'Something went wrong.'], 401); 
+        }
+        
+    }
+
 }

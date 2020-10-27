@@ -23,8 +23,9 @@
                                     name="status"
                                 >
                                     <option value="">Select</option>
-                                    <option value="inactive">Active</option>
-                                    <option value="active">Inactive</option>
+                                    <option value="active">Active</option>
+                                    <option value="inactive">Inactive</option>
+                                    <option value="blocked">Blocked</option>
                                 </select>
                             </validate-field>
                             
@@ -75,6 +76,7 @@
 
         data() {
             return {
+                 fullPage:false,   
                 form: {
                     first_name: '',
                     last_name: '',

@@ -11,21 +11,31 @@
                  <div class="card-body">
                         <div class="transaction-table">
                             <div class="table-responsive">
-                                <vue-good-table
+                               <vue-good-table
+                                mode="remote"
                                 :columns="columns"
                                 :rows="rows"
+                                :totalRows="totalRecords"
+                                :total="totalRecords"
+                                @on-column-filter="onColumnFilter"
+                                @on-per-page-change="onPerPageChange"
+                                @on-page-change="onPageChange"
                                 theme="black-rhino"
                                 styleClass="vgt-table striped"
                                 :pagination-options="{
                                     enabled: true,
-                                    perPage:5,
+                                    mode: 'records',
+                                    perPage: 5,                                    
                                 }"
+                                :sort-options="{
+                                        enabled: false,
+                                    }"
                                 >
                                 <template slot="table-row" slot-scope="row">                                 
                                                             
                                     <span v-if="row.column.field == 'action'">
                                         <router-link :to="'/admin/settings/edit-time/' + row.row.id" class="badge badge-primary"><i class="fa fa-pencil"></i></router-link> 
-                                        <a href="javascript:;" v-on:click="deleteTemplate(row.row.id)" class="badge badge-danger"><i class="fa fa-trash"></i></a>
+                                        <a href="javascript:;" v-on:click="deleteSlot(row.row.id)" class="badge badge-danger"><i class="fa fa-trash"></i></a>
                                     </span>
                                     <span v-else>
                                         {{ row.formattedRow[row.column.field] }}
@@ -46,6 +56,31 @@
     import 'vue-good-table/dist/vue-good-table.css'
     import { VueGoodTable } from 'vue-good-table';
     import app from '@app/App.vue';
+    import axios from 'axios';
+    import { API_BASE_URL } from './../../../config';
+    import 'izitoast/dist/css/iziToast.min.css';
+    import iZtoast from 'izitoast';
+
+    const toast = {
+        error: (message, title = 'Error') => {
+            return iZtoast.error({
+                title: title,
+                message: message,
+                position: 'topRight',
+                backgroundColor: '#FF788E',
+                messageColor: '#FFF',
+            });
+        },
+        success: (message, title = 'Success') => {
+            return iZtoast.success({
+                title: title,
+                message: message,
+                position: 'topRight',
+                backgroundColor: '#63b43e',
+                messageColor: '#FFF',
+            });
+        }
+    };
 
     export default {
         extends: app,
@@ -53,6 +88,15 @@
 
        data(){
     return {
+        fullPage: false,
+        filter: {
+                columnFilters: {
+                },
+                page: 1, // what page I want to show
+                perPage: 5 // how many items I'm showing per page
+        },
+        offset: 4,
+        totalRecords: 0,
       columns: [
         {
             label: 'Days',
@@ -77,59 +121,74 @@
         }
         
       ],
-      rows: [
-                { 
-                    id: 1, 
-                    days: 'Monday - Friday', 
-                    time_from: '9:00 AM',
-                    time_to: '10:00 AM',
-                    action:'' 
-                },
-                { 
-                    id: 2, 
-                    days: 'Monday - Friday', 
-                    time_from: '10:00 AM',
-                    time_to: '11:00 AM',
-                    action:'' 
-                },
-                { 
-                    id: 3, 
-                    days: 'Monday - Friday', 
-                    time_from: '11:00 AM',
-                    time_to: '12:00 PM',
-                    action:'' 
-                },
-                { 
-                    id: 4, 
-                    days: 'Monday - Friday', 
-                    time_from: '12:00 PM',
-                    time_to: '01:00 PM',
-                    action:'' 
-                },
-                { 
-                    id: 5, 
-                    days: 'Monday - Friday', 
-                    time_from: '01:00 PM',
-                    time_to: '02:00 PM',
-                    action:'' 
-                },
-                { 
-                    id: 6, 
-                    days: 'Monday - Friday', 
-                    time_from: '02:00 PM',
-                    time_to: '03:00 PM',
-                    action:'' 
-                },
-      ],
+      rows: [],
     };
   },
+  mounted() {
+            this.getRecords()
+        },
   methods:{
+            deleteSlot:function(id){
+                if(confirm("Do you really want to delete?")){
+                   
+                    let headers = {
+                            Authorization: 'Bearer '+this.$session.get('authtoken'),
+                            Accept: 'application/json',
+                        }
+                    //console.log(headers);
+                    return axios.get(API_BASE_URL + '/delete/timeslot/'+id,
+                    {headers}).then((res) => {
+                        toast.success(res.data.response);
+                    }).catch((error) => {
+                            //console.log(error.response.data.error['confirm_password']);
+                            //toast.error(error.response.data.error['confirm_password']);
+                    }).finally((error) => {
+                            this.getRecords();
+                        }) 
+                }
+          },
+            getRecords() {
+                    let loader = this.$loading.show({
+                        // Optional parameters
+                        container: this.fullPage ? null : this.$refs.formContainer,
+                        canCancel: false,
+                        onCancel: this.onCancel,
+                         color: '#342C58',
+                        });
+                let headers = {
+                            Authorization: 'Bearer '+this.$session.get('authtoken'),
+                            Accept: 'application/json',
+                        }
+                //console.log(headers);
+                return axios.get(API_BASE_URL + '/get/timeslots/list?perPage='+this.filter.perPage+'&page='+this.filter.page,
+                {headers}).then((res) => {
+                    this.rows = res.data.response;
+                    this.totalRecords = res.data.countRecords;
+                    this.total = res.data.countRecords;
+                }).catch((error) => {
 
-          deleteTemplate:function(id){
-             if(confirm("Do you really want to delete?")){
-               this.$router.push('/admin/settings/time-deleted');
-             }
-          }
+                }).finally((error) => {
+                        loader.hide();
+                    }) 
+            },
+            onColumnFilter: function (params) {
+                this.updateParams(params);
+                this.getRecords();
+                return false;
+            },
+            onPageChange(params) {
+                this.updateParams({page: params.currentPage});
+                this.getRecords();
+            },
+            onPerPageChange(params) {
+                console.log(params);
+                this.updateParams({perPage: params.currentPerPage});
+                this.getRecords();
+            },
+            updateParams(newProps) {
+                this.filter = Object.assign({}, this.filter, newProps);
+                console.log(this.filter);
+            },
       },
 };
 </script>

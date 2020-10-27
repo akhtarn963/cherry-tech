@@ -3,92 +3,144 @@
         <div class="card-header">
             <h4 class="card-title">My Cards</h4>
         </div>
-        <div class="mt-2 ml-4">
-            <router-link to="/dashboard/settings/apply-card" class="btn btn-success px-4">Apply For Card</router-link> <router-link to="/dashboard/settings/apply-company-card" class="btn btn-primary px-4">Apply For Company Card</router-link>
+        <div class="mt-2 mr-5 text-right">
+            <router-link v-if="this.$session.get('user_type') == 'individual' && aplication_count < 2" to="/dashboard/settings/apply-card" class="btn btn-success px-4">Apply For Card</router-link>
+            <router-link v-if="this.$session.get('user_type') == 'company'" to="/dashboard/settings/apply-company-card" class="btn btn-success px-4">Apply For Card</router-link>  
         </div>
         <div class="card-body">
             <div class="form">
                 <ul class="linked_account">
-                    <li>
+                    <li v-if="user_data.length > '0'" v-for="item in user_data">
                         <div class="row">
                             <div class="col-9">
                                 <div class="media">
                                     <span class="mr-3"><i class="fa fa-credit-card"></i></span>
                                     <div class="media-body">
-                                        <h5 class="mt-0 mb-1">Debit Card</h5>
-                                        <p>Prepaid Card XXX-1818</p>
+                                        <h5 class="mt-0 mb-1">Master Card</h5>
+                                        <p>Prepaid Card {{item.card_no}}</p>
                                     </div>
-                                    <!-- <div class="edit-option">
-                                        <a href="#"><i class="fa fa-eye"></i></a>
-                                        <a href="#"><i class="fa fa-pencil"></i></a>
-                                        <a href="#"><i class="fa fa-trash"></i></a>
-                                    </div> -->
                                 </div>
                             </div>
                             <div class="col-3">
                                 <div class="verify">
-                                    <div class="verified">
+                                    <div class="verified" v-if="item.status =='active'">
                                         <span><i class="la la-check"></i></span>
-                                        <a href="#">Verified</a>
+                                        <a href="#">Active</a>
                                     </div>
-                                </div>
-                            </div>
-                        </div>
-                    </li>
-                    <li>
-                        <div class="row">
-                            <div class="col-9">
-                                <div class="media my-4">
-                                    <span class="mr-3"><i class="fa fa-credit-card"></i></span>
-                                    <div class="media-body">
-                                        <h5 class="mt-0 mb-1">Debit Card</h5>
-                                        <p>Prepaid Card XXX-1818</p>
-                                    </div>
-                                   <!-- <div class="edit-option">
-                                        <a href="#"><i class="fa fa-eye"></i></a>
-                                        <a href="#"><i class="fa fa-pencil"></i></a>
-                                        <a href="#"><i class="fa fa-trash"></i></a>
-                                    </div> -->
-                                </div>
-                            </div>
-                            <div class="col-3">
-                                <div class="verify">
-                                    <div class="verified">
-                                        <span><i class="la la-check"></i></span>
-                                        <a href="#">Verified</a>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </li>
-                    <li>
-                        <div class="row">
-                            <div class="col-9">
-                                <div class="media">
-                                    <span class="mr-3"><i class="fa fa-credit-card"></i></span>
-                                    <div class="media-body">
-                                        <h5 class="mt-0 mb-1">Debit Card</h5>
-                                        <p>Prepaid Card XXX-1818</p>
-                                    </div>
-                                    <!-- <div class="edit-option">
-                                        <a href="#"><i class="fa fa-eye"></i></a>
-                                        <a href="#"><i class="fa fa-pencil"></i></a>
-                                        <a href="#"><i class="fa fa-trash"></i></a>
-                                    </div> -->
-                                </div>
-                            </div>
-                            <div class="col-3">
-                                <div class="verify">
-                                    <div class="not-verify">
+                                    <div v-else-if="item.status =='inactive'" class="not-verify">
                                         <span><i class="la la-times"></i></span>
-                                        <a href="#">Not verified</a>
+                                        <a href="#">Inactive</a>
+                                    </div>
+                                    <div v-else-if="item.status =='blocked'" class="not-verify">
+                                        <span><i class="la la-tasks"></i></span>
+                                        <a href="#">Blocked</a>
                                     </div>
                                 </div>
                             </div>
                         </div>
-                    </li>
+                    </li>    
+                    <li v-if="user_data.length=='0'">
+                        <div class="row">
+                            <div class="col-9">
+                                <div class="media">
+                                    <span class="mr-3"><i class="fa fa-credit-card"></i></span>
+                                    <div class="media-body">
+                                        <h5 class="mt-0 mb-1">No Card Assigned!</h5>
+                                        
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-3">
+                                <div class="verify">
+                                   
+                                </div>
+                            </div>
+                        </div>
+                    </li>          
                 </ul>
+
             </div>
         </div>
     </div>
 </template>
+<script>
+    import app from '@app/App.vue';
+    import validateField from '@app/components/ValidateField.vue';
+    import {required, email, minLength} from 'vuelidate/lib/validators';
+    import axios from 'axios';
+    import { API_BASE_URL } from './../../../config';
+    import 'izitoast/dist/css/iziToast.min.css'
+    import iZtoast from 'izitoast'
+
+    const toast = {
+        error: (message, title = 'Error') => {
+            return iZtoast.error({
+                title: title,
+                message: message,
+                position: 'topRight',
+                backgroundColor: '#FF788E',
+                messageColor: '#FFF',
+            });
+        },
+        success: (message, title = 'Success') => {
+            return iZtoast.success({
+                title: title,
+                message: message,
+                position: 'topRight',
+                backgroundColor: '#63b43e',
+                messageColor: '#FFF',
+            });
+        }
+    };
+
+    export default {
+        extends: app,
+        components: {validateField},
+
+        data() {
+            return {
+                aplication_count:0,
+                user_data:{}
+            }
+        },
+
+        validations: {
+            
+        },
+        mounted() {
+            this.getpApplications()
+        },
+        methods: {
+            getpApplications(){
+                let userID = this.$session.get('ref_model_id');
+                let loader = this.$loading.show({
+                        // Optional parameters
+                        container: this.fullPage ? null : this.$refs.formContainer,
+                        canCancel: false,
+                        onCancel: this.onCancel,
+                         color: '#342C58',
+                        });
+                let headers = {
+                            Authorization: 'Bearer '+this.$session.get('authtoken'),
+                            Accept: 'application/json',
+                        }
+
+                return axios.get(API_BASE_URL + '/get/card/assigned/customer/',
+                {headers}).then((res) => {
+                    this.user_data = res.data.response;
+                    this.aplication_count = res.data.aplication_count;
+                    console.log(this.user_data);
+                }).catch((error) => {
+                        //toast.error(error.response.data.error);
+                }).finally((error) => {
+                        loader.hide();
+                    }) 
+            }
+        }
+    }
+</script>
+<style>
+.linked_account li .verify .inprogress span {
+    background: #FE9431;
+}
+</style>

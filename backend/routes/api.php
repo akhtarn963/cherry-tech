@@ -31,13 +31,44 @@ Route::group(['middleware' => 'auth:api'], function(){
     Route::get('get/user/{id}', 'API\UserController@getUser');
     Route::post('update/user/{id}', 'API\UserController@updateUser');
     Route::get('delete/user/{id}', 'API\UserController@deleteUser');
+    Route::post('reset/customer/email/{id}', 'API\UserController@resetEmail');
+    Route::post('reset/customer/phone/{id}', 'API\UserController@resetPhone');
+    Route::post('reset/customer/password/{id}', 'API\UserController@resetPassword');
 
     // sub-admin user data apis
     Route::post('add/sub-admin/user', 'API\UserController@addSubAdminUser');
     Route::get('get/sub-admin/users/list', 'API\UserController@getSubAdminUsers');
 
     // Cards data apis
-   // Route::post('add/sub-admin/user', 'API\UserController@addSubAdminUser');
+    Route::post('add/card', 'API\CardController@addCard');
     Route::get('get/cards/list', 'API\CardController@getRecords');
+    Route::get('get/card/{id}', 'API\CardController@getCard');
+    Route::post('update/card/{id}', 'API\CardController@updateCard');
+    Route::get('delete/card/{id}', 'API\CardController@deleteCard');
+
+    // TimeSlot data apis
+    Route::post('add/timeslot', 'API\TimeSlotController@addTimeslot');
+    Route::get('get/timeslots/list', 'API\TimeSlotController@getRecords');
+    Route::get('get/timeslot/{id}', 'API\TimeSlotController@getTimeslot');
+    Route::post('update/timeslot/{id}', 'API\TimeSlotController@updateTimeslot');
+    Route::get('delete/timeslot/{id}', 'API\TimeSlotController@deleteTimeslot');
+
+    // EmailTemplate data apis
+    Route::post('add/email-template', 'API\EmailTemplateController@addEmailTemplate');
+    Route::get('get/email-templates/list', 'API\EmailTemplateController@getRecords');
+    Route::get('get/email-template/{id}', 'API\EmailTemplateController@getEmailTemplate');
+    Route::post('update/email-template/{id}', 'API\EmailTemplateController@updateEmailTemplate');
+    Route::get('delete/email-template/{id}', 'API\EmailTemplateController@deleteEmailTemplate');
+
+    // Individual customer data apis
+    Route::get('get/individual/customer/profile/{id}', 'API\CustIndividualController@editProfile');
+    Route::post('update/individual/customer/profile/{id}', 'API\CustIndividualController@updateProfile');
+    // Card Applications
+    Route::post('card/application/individual/customer', 'API\CardApplicationController@card_application');
+    Route::get('get/card/application/customer', 'API\CardApplicationController@get_applications');
+    //Assigned cards
+    Route::get('get/card/assigned/customer', 'API\AssignedCardsController@get_assigned_cards');
+    
+
 });
 
