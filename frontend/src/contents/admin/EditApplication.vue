@@ -128,6 +128,31 @@
     import app from '@app/App.vue';
     import validateField from '@app/components/ValidateField.vue';
     import {required, email, minLength} from 'vuelidate/lib/validators';
+    import axios from 'axios';
+    import { API_BASE_URL } from './../../config';
+    import 'izitoast/dist/css/iziToast.min.css'
+    import iZtoast from 'izitoast'
+
+    const toast = {
+        error: (message, title = 'Error') => {
+            return iZtoast.error({
+                title: title,
+                message: message,
+                position: 'topRight',
+                backgroundColor: '#FF788E',
+                messageColor: '#FFF',
+            });
+        },
+        success: (message, title = 'Success') => {
+            return iZtoast.success({
+                title: title,
+                message: message,
+                position: 'topRight',
+                backgroundColor: '#63b43e',
+                messageColor: '#FFF',
+            });
+        }
+    };
 
     export default {
         extends: app,
@@ -136,8 +161,7 @@
         data() {
             
             return {
-                status: 0,
-                meeting_status: 1,
+                 data: {},
             }
         },
 
@@ -145,8 +169,11 @@
             status: {required},
             meeting_status: {required},
         },
-
+        mounted() {
+            this.getRecords()
+        },
         methods: {
+            
             submit() {
                 this.$v.$touch();
                 if (!this.$v.$invalid) {

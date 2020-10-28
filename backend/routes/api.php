@@ -31,9 +31,9 @@ Route::group(['middleware' => 'auth:api'], function(){
     Route::get('get/user/{id}', 'API\UserController@getUser');
     Route::post('update/user/{id}', 'API\UserController@updateUser');
     Route::get('delete/user/{id}', 'API\UserController@deleteUser');
-    Route::post('reset/customer/email/{id}', 'API\UserController@resetEmail');
-    Route::post('reset/customer/phone/{id}', 'API\UserController@resetPhone');
-    Route::post('reset/customer/password/{id}', 'API\UserController@resetPassword');
+    Route::post('reset/customer/email', 'API\UserController@resetEmail');
+    Route::post('reset/customer/phone', 'API\UserController@resetPhone');
+    Route::post('reset/customer/password', 'API\UserController@resetPassword');
 
     // sub-admin user data apis
     Route::post('add/sub-admin/user', 'API\UserController@addSubAdminUser');
@@ -60,14 +60,30 @@ Route::group(['middleware' => 'auth:api'], function(){
     Route::post('update/email-template/{id}', 'API\EmailTemplateController@updateEmailTemplate');
     Route::get('delete/email-template/{id}', 'API\EmailTemplateController@deleteEmailTemplate');
 
+    /* 
+    * Individual customer data apis
+    */
     // Individual customer data apis
-    Route::get('get/individual/customer/profile/{id}', 'API\CustIndividualController@editProfile');
-    Route::post('update/individual/customer/profile/{id}', 'API\CustIndividualController@updateProfile');
+    Route::get('get/individual/customer/profile', 'API\CustIndividualController@editProfile');
+    Route::post('update/individual/customer/profile', 'API\CustIndividualController@updateProfile');
     // Card Applications
     Route::post('card/application/individual/customer', 'API\CardApplicationController@card_application');
-    Route::get('get/card/application/customer', 'API\CardApplicationController@get_applications');
+    Route::get('get/card/application/customer', 'API\CardApplicationController@get_user_applications');
     //Assigned cards
     Route::get('get/card/assigned/customer', 'API\AssignedCardsController@get_assigned_cards');
+
+    /* 
+    * company customer data apis
+    */
+    // company data apis
+    Route::get('get/company/customer/profile', 'API\CustCompanyController@editProfile');
+    Route::post('update/company/customer/profile', 'API\CustCompanyController@updateProfile');
+    Route::post('card/application/company/customer', 'API\CardApplicationController@company_card_application');
+
+    // applications list fo admin
+    Route::get('get/card/applications/list', 'API\CardApplicationController@card_applications_list');
+    Route::get('view/card/application/{id}', 'API\CardApplicationController@view_application');
+
     
 
 });

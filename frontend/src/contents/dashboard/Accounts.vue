@@ -11,7 +11,8 @@
                                 <div class="media-body">
                                     <span>Hello</span>
                                     <h4 class="mb-2">{{user_data.first_name}} {{user_data.last_name}}</h4>
-                                    <p class="mb-1"> <span><i class="fa fa-phone mr-2 text-primary"></i></span> {{user_data.phone}}</p>
+                                    <p class="mb-1" v-if="this.$session.get('user_type')=='individual'"> <span><i class="fa fa-phone mr-2 text-primary"></i></span> {{user_data.phone}}</p>
+                                    <p class="mb-1" v-if="this.$session.get('user_type')=='company'"> <span><i class="fa fa-phone mr-2 text-primary"></i></span> {{user_data.company_phone}}</p>
                                     <p class="mb-1"> <span><i class="fa fa-envelope mr-2 text-primary"></i></span>
                                         {{user_data.email}}
                                     </p>
@@ -21,7 +22,8 @@
                             <ul class="card-profile__info">
                                 <li>
                                     <h5 class="mr-4">Address</h5>
-                                    <span class="text-muted">{{user_data.present_address}},{{user_data.present_city}}, {{user_data.present_country}}</span>
+                                    <span class="text-muted" v-if="this.$session.get('user_type')=='individual'">{{user_data.present_address}},{{user_data.present_city}}, {{user_data.present_country}}</span>
+                                    <span class="text-muted" v-if="this.$session.get('user_type')=='company'">{{user_data.address}},{{user_data.city}}, {{user_data.country}}</span>
                                 </li>
                                 <li class="mb-1">
                                     <h5 class="mr-4">Total Log</h5>
@@ -252,16 +254,21 @@
                             Authorization: 'Bearer '+this.$session.get('authtoken'),
                             Accept: 'application/json',
                         }
-
-                return axios.get(API_BASE_URL + '/get/individual/customer/profile/'+userID,
-                {headers}).then((res) => {
-                    this.user_data = res.data.response;
-                    console.log(this.form);
-                }).catch((error) => {
-                        //toast.error(error.response.data.error);
-                }).finally((error) => {
-                        loader.hide();
-                    }) 
+                let API_URL = '';
+                if(this.$session.get('user_type')=='company'){
+                    API_URL = API_BASE_URL + '/get/company/customer/profile';
+                }else{
+                    API_URL = API_BASE_URL + '/get/individual/customer/profile';
+                }
+                    return axios.get(API_URL,{headers})
+                        .then((res) => {
+                            this.user_data = res.data.response;
+                            console.log(this.form);
+                        }).catch((error) => {
+                                //toast.error(error.response.data.error);
+                        }).finally((error) => {
+                                loader.hide();
+                        }) 
             }
         }
     }

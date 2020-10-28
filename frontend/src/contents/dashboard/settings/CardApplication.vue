@@ -839,7 +839,7 @@ const validateEmail = email => {
                             Accept: 'application/json',
                         }
 
-                return axios.get(API_BASE_URL + '/get/individual/customer/profile/'+userID,
+                return axios.get(API_BASE_URL + '/get/individual/customer/profile',
                 {headers}).then((res) => {
                     this.user_data = res.data.response;
                     this.user_data.meeting_time_from = '';

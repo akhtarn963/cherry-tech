@@ -89,13 +89,10 @@
             password: {required, minLength: minLength(5)},
         },
         beforeCreate: function () {
-            //this.$session.start();
-            if (this.$session.exists()) {
-                this.$router.push('/dashboard/home');
-            }
-            /*if (!this.$session.exists()) {
-            this.$router.push('/');
-            }*/
+
+           if (this.$session.exists() && (this.$session.get('user_type')== 'individual' || this.$session.get('user_type')== 'company')) {
+                this.$router.push('/dashboard/settings');
+            }           
         },
         methods: {
             submit() {
@@ -125,7 +122,7 @@
                             if(res.data.response.data.user_type=='individual' && res.data.response.data.is_phone_verified==0){
                                this.$router.push('otp-1'); 
                             }else{
-                                this.$router.push('/dashboard/home'); 
+                                this.$router.push('/dashboard/settings'); 
                             }
                              
                         })

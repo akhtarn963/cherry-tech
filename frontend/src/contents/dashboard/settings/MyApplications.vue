@@ -5,8 +5,8 @@
         </div>
         <div class="card-body">
             <div class="form">
-                <ul class="linked_account" v-if="user_data">
-                    <li v-for="item in user_data">
+                <ul class="linked_account">
+                    <li v-if="user_data.length > '0'" v-for="item in user_data">
                         <div class="row">
                             <div class="col-9">
                                 <div class="media">
@@ -37,9 +37,25 @@
                                 </div>
                             </div>
                         </div>
-                    </li>
-                   
-
+                    </li>                   
+                    <li v-if="user_data.length=='0'">
+                        <div class="row">
+                            <div class="col-9">
+                                <div class="media">
+                                    <span class="mr-3"><i class="fa fa-file"></i></span>
+                                    <div class="media-body">
+                                        <h5 class="mt-0 mb-1">No Application found!</h5>
+                                        
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-3">
+                                <div class="verify">
+                                   
+                                </div>
+                            </div>
+                        </div>
+                    </li>    
                 </ul>
 
                 <!-- <div class="mt-5">

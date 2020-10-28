@@ -65,7 +65,7 @@
         },
         beforeCreate: function () {
             if (!this.$session.exists()) {
-            this.$router.push('/admin/sign-in');
+             this.$router.push('/admin/sign-in');
             }
         },
         methods: {

@@ -84,13 +84,11 @@
             password: {required, minLength: minLength(5)},
         },
         beforeCreate: function () {
-            console.log(process.env.BASE_URL);
-            if (this.$session.exists()) {
+            console.log(this.$session.get('user_type'));
+            if (this.$session.exists() && (this.$session.get('user_type')== 'super-admin' || this.$session.get('user_type')== 'admin')) {
                 this.$router.push('/admin/home');
             }
-            /*if (!this.$session.exists()) {
-            this.$router.push('/');
-            }*/
+
         },
         methods: {
             submit() {
@@ -112,6 +110,7 @@
                             this.$session.start();
                             this.$session.set('authtoken', res.data.response.token);
                             this.$session.set('name', res.data.response.data.first_name);
+                            this.$session.set('user_type', res.data.response.data.user_type);
                             this.$router.push('/admin/home');
                         })
                         .catch((error) => {

@@ -20,7 +20,7 @@
                 </div>
                 <div class="col-xl-12">
                     <div class="phone_verified">
-                        <h5> <span><i class="fa fa-envelope"></i></span> {{emailData.email}}m</h5>
+                        <h5> <span><i class="fa fa-envelope"></i></span> {{emailData.email}}</h5>
                         <div class="verify">
                             <div v-if="emailData.is_email_verified == '1'" class="verified">
                                 <span><i class="la la-check"></i></span>
@@ -181,21 +181,27 @@
                             Accept: 'application/json',
                         }
                 //console.log(headers);
-                return axios.get(API_BASE_URL + '/get/individual/customer/profile/'+userID,
-                {headers}).then((res) => {
-                    this.emailData = {
-                        email: res.data.response.email,
-                         is_email_verified: res.data.response.is_verified
-                    };
-                    this.phoneData = {
-                        phone: res.data.response.phone,
-                         is_phone_verified: res.data.response.is_phone_verified
-                    };
-                    console.log(this.form);
-                }).catch((error) => {
-                }).finally((error) => {
-                       // loader.hide();
-                    }) 
+                let API_URL = '';
+                if(this.$session.get('user_type')=='company'){
+                    API_URL = API_BASE_URL + '/get/company/customer/profile';
+                }else{
+                    API_URL = API_BASE_URL + '/get/individual/customer/profile';
+                }
+                    return axios.get(API_URL,{headers})
+                        .then((res) => {
+                            this.emailData = {
+                            email: res.data.response.email,
+                            is_email_verified: res.data.response.is_verified
+                        };
+                            this.phoneData = {
+                            phone: res.data.response.phone,
+                            is_phone_verified: res.data.response.is_phone_verified
+                        };                        
+                        }).catch((error) => {
+
+                        }).finally((error) => {
+                            // loader.hide();
+                        }) 
             },    
 
             submit() {
@@ -215,8 +221,8 @@
                             Accept: 'application/json',
                         }
                 //console.log(headers);
-                return axios.post(API_BASE_URL + '/reset/customer/email/'+userID,
-                        {email:this.email,user_type:this.$session.get('user_type')},
+                return axios.post(API_BASE_URL + '/reset/customer/email',
+                        {email:this.email},
                         {headers}
                         ).then((res) => {
                             console.log(res.data.response);
@@ -245,8 +251,8 @@
                             Accept: 'application/json',
                         }
                 //console.log(headers);
-                return axios.post(API_BASE_URL + '/reset/customer/phone/'+userID,
-                        {phone:this.phone,user_type:this.$session.get('user_type')},
+                return axios.post(API_BASE_URL + '/reset/customer/phone',
+                        {phone:this.phone},
                         {headers}
                         ).then((res) => {
                             console.log(res.data.response);
@@ -276,12 +282,11 @@
                             Accept: 'application/json',
                         }
                 //console.log(headers);
-                return axios.post(API_BASE_URL + '/reset/customer/password/'+userID,
+                return axios.post(API_BASE_URL + '/reset/customer/password',
                         {
                             old_password:this.old_password,
                             password:this.password,
                             confirm_password:this.c_password,
-                            user_type:this.$session.get('user_type'),
                             },
                         {headers}
                         ).then((res) => {

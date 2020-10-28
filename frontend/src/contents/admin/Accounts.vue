@@ -69,7 +69,6 @@
     import app from '@app/App.vue';
     import axios from 'axios';
     import { API_BASE_URL } from './../../config';
-    import lodash from 'lodash';
     import 'izitoast/dist/css/iziToast.min.css'
     import iZtoast from 'izitoast'
 
@@ -182,11 +181,6 @@
   },
   mounted() {
             this.getRecords()
-        },
-    beforeCreate: function () {
-            if (!this.$session.exists()) {
-            this.$router.push('/admin/sign-in');
-            }
         },
     methods:{
 

@@ -9,50 +9,45 @@
                                 <img class="mr-3 rounded-circle mr-0 mr-sm-3" src="/frontend/public/images/profile/2.png" width="60"
                                      height="60" alt="">
                                 <div class="media-body">
-                                    <h4 class="mb-2">Maria Pascle</h4>
-                                    <p class="mb-1"> <span><i class="fa fa-phone mr-2 text-primary"></i></span> +1
-                                        235 5547</p>
+                                    <h4 class="mb-2">{{data.first_name}} {{data.last_name}}</h4>
+                                    <p class="mb-1"> <span><i class="fa fa-phone mr-2 text-primary"></i></span> {{data.phone}}</p>
                                     <p class="mb-1"> <span><i class="fa fa-envelope mr-2 text-primary"></i></span>
-                                        hello@example.com
+                                       {{data.email}}
                                     </p>
                                 </div>
                             </div>
 
                             <ul class="card-profile__info"> 
                             <li>
-                                    <h5 class="mr-4">Application Status</h5>
+                                    <h5 class="mr-4">Application Ref#</h5>
+                                    <span class="text-muted">{{data.ref_no}}</span>
+                                </li>  
+                            <li>
+                                    <h5 class="mr-4">Application Status :</h5>
                                     <span class="text-muted">
-                                    <span class="badge badge-primary">  Submitted </span>
+                                   <span class="badge badge-warning" v-if="data.status=='inprogress'">  In progress </span>
+                                    <span class="badge badge-success" v-if="data.status=='success'">  Success </span>
+                                    <span class="badge badge-danger" v-if="data.status=='reject'">  Rejected </span>
                                     </span>
-                                </li>                               
-                                <li class="mb-1">
-                                    <h5 class="mr-4">Date of birth</h5>
-                                    <span>Feb 01, 1988</span>
+                                </li>                              
+                                <li>
+                                    <h5 class="mr-4">Submission Date :</h5>
+                                    <span class="text-muted">{{data.application_date}}</span>
                                 </li>
                                 <li>
-                                    <h5 class="mr-4">Gender</h5>
-                                    <span class="">Female</span>
+                                    <h5 class="mr-4">Video Meeting Date :</h5>
+                                    <span class="text-muted">{{data.meeting_date}}</span>
                                 </li>
                                 <li>
-                                    <h5 class="mr-4">Country</h5>
-                                    <span class="text-muted">Singapore</span>
+                                    <h5 class="mr-4">Video Meeting Time :</h5>
+                                    <span class="text-muted">{{data.meeting_time}}</span>
                                 </li>
                                 <li>
-                                    <h5 class="mr-4">Present Address</h5>
-                                    <span class="text-muted">House 14, Road 9, Singapore</span>
-                                </li>
-                                <li>
-                                    <h5 class="mr-4">Submission Date</h5>
-                                    <span class="text-muted">Oct 15, 2020</span>
-                                </li>
-                                <li>
-                                    <h5 class="mr-4">Video Meeting Date</h5>
-                                    <span class="text-muted">Oct 20, 2020</span>
-                                </li>
-                                <li>
-                                    <h5 class="mr-4">Video Meeting Status</h5>
+                                    <h5 class="mr-4">Video Meeting Status :</h5>
                                     <span class="text-muted">
-                                    <span class="badge badge-warning">  Pending </span>
+                                    <span class="badge badge-warning" v-if="data.meeting_status=='pending'">  Pending </span>
+                                    <span class="badge badge-success" v-if="data.meeting_status=='done'">  Done </span>
+                                    <span class="badge badge-danger" v-if="data.meeting_status=='cancelled'">  Cancelled </span>
                                     </span>
                                 </li>
                             </ul>
@@ -96,3 +91,91 @@
         </div>
     </div>
 </template>
+
+<script>
+    import contentBody from '@app/components/admin/ContentBody.vue';
+    import 'vue-good-table/dist/vue-good-table.css'
+    import { VueGoodTable } from 'vue-good-table';
+    import app from '@app/App.vue';
+    import axios from 'axios';
+    import { API_BASE_URL } from './../../config';
+    import 'izitoast/dist/css/iziToast.min.css'
+    import iZtoast from 'izitoast'
+
+    const toast = {
+        error: (message, title = 'Error') => {
+            return iZtoast.error({
+                title: title,
+                message: message,
+                position: 'topRight',
+                backgroundColor: '#FF788E',
+                messageColor: '#FFF',
+            });
+        },
+        success: (message, title = 'Success') => {
+            return iZtoast.success({
+                title: title,
+                message: message,
+                position: 'topRight',
+                backgroundColor: '#63b43e',
+                messageColor: '#FFF',
+            });
+        }
+    };
+
+    export default {
+        extends: app,
+        components: {contentBody,VueGoodTable},
+
+       data(){
+    return {
+         data: {},      
+    };
+  },
+  mounted() {
+            this.getRecords()
+        },
+    methods:{
+
+         getRecords() {
+                    let loader = this.$loading.show({
+                        // Optional parameters
+                        container: this.fullPage ? null : this.$refs.formContainer,
+                        canCancel: false,
+                        onCancel: this.onCancel,
+                         color: '#342C58',
+                        });
+                let headers = {
+                            Authorization: 'Bearer '+this.$session.get('authtoken'),
+                            Accept: 'application/json',
+                        }
+                //console.log(headers);
+                    let ID = this.$route.params.id;
+                return axios.get(API_BASE_URL + '/view/card/application/'+ID,{headers})
+                .then((res) => {
+                    this.data = res.data.response;
+                    console.log( this.data);
+                }).catch((error) => {
+
+                }).finally((error) => {
+                        loader.hide();
+                    }) 
+            },            
+      },
+};
+</script>
+
+<style>
+th.tdwidth{
+    width: 15% !important;
+    min-width: 15% !important;
+}
+h5, .h5 {
+    /* font-size: 1rem; */
+    font-size: 14px;
+}
+.text-muted {
+    color: #AEAED5 !important;
+    font-size: 14px;
+}
+</style>

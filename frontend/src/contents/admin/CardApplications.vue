@@ -10,43 +10,51 @@
                         <div class="transaction-table">
                             <div class="table-responsive">
                                 <vue-good-table
+                                mode="remote"
                                 :columns="columns"
                                 :rows="rows"
+                                :totalRows="totalRecords"
+                                :total="totalRecords"
+                                @on-column-filter="onColumnFilter"
+                                @on-per-page-change="onPerPageChange"
+                                @on-page-change="onPageChange"
                                 theme="black-rhino"
                                 styleClass="vgt-table striped"
                                 :pagination-options="{
                                     enabled: true,
-                                    perPage:5,
+                                    mode: 'records',
+                                    perPage: 5,                                    
                                 }"
+                                :sort-options="{
+                                        enabled: false,
+                                    }"
                                 >
                                 <template slot="table-row" slot-scope="row">                                
-                                    <span v-if="row.column.field == 'type' && row.row.type == '0'" class="buy-thumb">     
+                                    <span v-if="row.column.field == 'application_type' && row.row.application_type == 'individual'" class="buy-thumb">     
                                         <i class="la la-user"></i>
                                     </span>     
-                                    <span v-else-if="row.column.field == 'type' && row.row.type == '1'" class="buy-thumb">     
+                                    <span v-else-if="row.column.field == 'application_type' && row.row.application_type == 'company'" class="buy-thumb">     
                                         <i class="la la-university"></i>
-                                    </span>  
-                                     <span v-else-if="row.column.field == 'status' && row.row.status == '0'" class="badge badge-primary">     
-                                        Submitted
-                                    </span>     
-                                    <span v-else-if="row.column.field == 'status' && row.row.status == '1'" class="badge badge-warning">     
+                                    </span> 
+                                    <span v-else-if="row.column.field == 'status' && row.row.status == 'inprogress'" class="badge badge-warning">     
                                         In Progress
                                     </span>  
-                                     <span v-else-if="row.column.field == 'status' && row.row.status == '2'" class="badge badge-success">     
+                                     <span v-else-if="row.column.field == 'status' && row.row.status == 'success'" class="badge badge-success">     
                                         Success
                                     </span>  
-                                    <span v-else-if="row.column.field == 'status' && row.row.status == '3'" class="badge badge-danger">     
+                                    <span v-else-if="row.column.field == 'status' && row.row.status == 'reject'" class="badge badge-danger">     
                                         Rejected
                                     </span>   
-                                    <span v-else-if="row.column.field == 'meeting_status' && row.row.meeting_status == '0'" class="badge badge-primary">     
-                                        Not Set
-                                    </span>     
-                                    <span v-else-if="row.column.field == 'meeting_status' && row.row.meeting_status == '1'" class="badge badge-warning">     
+                                    <span v-else-if="row.column.field == 'meeting_status' && row.row.meeting_status == 'pending'" class="badge badge-warning">     
                                         Pending
                                     </span>  
-                                     <span v-else-if="row.column.field == 'meeting_status' && row.row.meeting_status == '2'" class="badge badge-success">     
+                                     <span v-else-if="row.column.field == 'meeting_status' && row.row.meeting_status == 'done'" class="badge badge-success">     
                                         Done
-                                    </span>                      
+                                    </span>   
+                                    <span v-else-if="row.column.field == 'meeting_status' && row.row.meeting_status == 'cancelled'" class="badge badge-primary">     
+                                        Not Set
+                                    </span>     
+                                                       
                                     <span v-else-if="row.column.field == 'action'">
                                         <router-link :to="'/admin/application/view/' + row.row.id" class="badge badge-info"><i class="fa fa-eye"></i></router-link> 
                                         <router-link :to="'/admin/application/edit/' + row.row.id" class="badge badge-primary"><i class="fa fa-pencil"></i></router-link>
@@ -71,6 +79,31 @@
     import 'vue-good-table/dist/vue-good-table.css'
     import { VueGoodTable } from 'vue-good-table';
     import app from '@app/App.vue';
+    import axios from 'axios';
+    import { API_BASE_URL } from './../../config';
+    import 'izitoast/dist/css/iziToast.min.css'
+    import iZtoast from 'izitoast'
+
+    const toast = {
+        error: (message, title = 'Error') => {
+            return iZtoast.error({
+                title: title,
+                message: message,
+                position: 'topRight',
+                backgroundColor: '#FF788E',
+                messageColor: '#FFF',
+            });
+        },
+        success: (message, title = 'Success') => {
+            return iZtoast.success({
+                title: title,
+                message: message,
+                position: 'topRight',
+                backgroundColor: '#63b43e',
+                messageColor: '#FFF',
+            });
+        }
+    };
 
     export default {
         extends: app,
@@ -78,191 +111,166 @@
 
        data(){
     return {
-      columns: [
-        {
-            label: 'First Name',
-            field: 'first_name',            
+        fullPage: false,
+        filter: {
+                columnFilters: {
+                },
+                page: 1, // what page I want to show
+                perPage: 5 // how many items I'm showing per page
         },
-        {
-          label: 'Last Name',
-          field: 'last_name',
-        },
-        {
-            label: 'Email',
-            field: 'email',
-            type: 'email',
-        },
-        {
-            label: 'Phone',
-            field: 'phone',
-            type: 'string',
-        },
-        {
-            label: 'Address',
-            field: 'address',
-            type: 'text',
-        },
-        {
-            label: 'Type',
-            field: 'type',
-            html: true,
+        offset: 4,
+        totalRecords: 0,
+        columns: [
+            {
+                label: 'First Name',
+                field: 'first_name',            
+            },
+            {
+            label: 'Last Name',
+            field: 'last_name',
+            },
+            {
+                label: 'Email',
+                field: 'email',
+                type: 'email',
+            },
+            {
+                label: 'Phone',
+                field: 'phone',
+                type: 'string',
+            },
+            {
+                label: 'Address',
+                field: 'address',
+                type: 'text',
+            },
+            {
+                label: 'Type',
+                field: 'application_type',
+                html: true,
+                filterOptions: {
+                    enabled: true, // enable filter for this column
+                    placeholder: 'Filter by Type', // placeholder for filter input
+                    filterValue: '', // initial populated value for this filter
+                    filterDropdownItems: [], // dropdown (with selected values) instead of text input
+                    filterFn: this.columnFilterFn, //custom filter function that
+                    trigger: '', //only trigger on enter not on keyup ,
+                    filterDropdownItems: [  
+                            { value: 'individual', text: 'Individual' },  
+                            { value: 'company', text: 'Company' } 
+                        ],
+                },
+            },
+            {
+                label: 'Status',
+                field: 'status',
+                html: false,
+                filterOptions: {
+                    enabled: true, // enable filter for this column
+                    placeholder: 'Filter by Status', // placeholder for filter input
+                    filterValue: '', // initial populated value for this filter
+                    filterDropdownItems: [], // dropdown (with selected values) instead of text input
+                    filterFn: this.columnFilterFn, //custom filter function that
+                    trigger: '', //only trigger on enter not on keyup ,
+                    filterDropdownItems: [  
+                            { value: 'inprogress', text: 'In Progress' },
+                            { value: 'success', text: 'Success' },  
+                            { value: 'reject', text: 'Rejected' } 
+                        ],
+                },
+            },
+            {
+            label: 'Application Date',
+            field: 'application_date',
+            type: 'date',
+            dateInputFormat: 'yyyy-MM-dd',
+            dateOutputFormat: 'MMM do, yy',
+            },
+            {
+            label: 'Meeting Date',
+            field: 'meeting_date',
+            type: 'date',
+            dateInputFormat: 'yyyy-MM-dd',
+            dateOutputFormat: 'MMM do, yy',
+            },
+            {
+            label: 'Meeting Time',
+            field: 'meeting_time',
+            },
+            {
+            label: 'Meeting Status',
+            field: 'meeting_status',
             filterOptions: {
-                enabled: true, // enable filter for this column
-                placeholder: 'Filter by Type', // placeholder for filter input
-                filterValue: '', // initial populated value for this filter
-                filterDropdownItems: [], // dropdown (with selected values) instead of text input
-                filterFn: this.columnFilterFn, //custom filter function that
-                trigger: '', //only trigger on enter not on keyup ,
-                filterDropdownItems: [  
-                        { value: '0', text: 'Individual User' },  
-                        { value: '1', text: 'Company' } 
-                    ],
+                    enabled: true, // enable filter for this column
+                    placeholder: 'Filter by Status', // placeholder for filter input
+                    filterValue: '', // initial populated value for this filter
+                    filterDropdownItems: [], // dropdown (with selected values) instead of text input
+                    filterFn: this.columnFilterFn, //custom filter function that
+                    trigger: '', //only trigger on enter not on keyup ,
+                    filterDropdownItems: [  
+                            { value: 'pending', text: 'Pending' },  
+                            { value: 'done', text: 'Done' },
+                            { value: 'cancelled', text: 'Cancelled' } 
+                        ],
+                },
             },
-        },
-        {
-            label: 'Status',
-            field: 'status',
-            html: false,
-            filterOptions: {
-                enabled: true, // enable filter for this column
-                placeholder: 'Filter by Status', // placeholder for filter input
-                filterValue: '', // initial populated value for this filter
-                filterDropdownItems: [], // dropdown (with selected values) instead of text input
-                filterFn: this.columnFilterFn, //custom filter function that
-                trigger: '', //only trigger on enter not on keyup ,
-                filterDropdownItems: [  
-                        { value: '0', text: 'Submitted' },  
-                        { value: '1', text: 'In Progress' },
-                        { value: '2', text: 'Success' },  
-                        { value: '3', text: 'Rejected' } 
-                    ],
-            },
-        },
-        {
-          label: 'Submission Date',
-          field: 'createdAt',
-          type: 'date',
-         dateInputFormat: 'yyyy-MM-dd',
-          dateOutputFormat: 'MMM do, yy',
-        },
-        {
-          label: 'Video Meeting Date',
-          field: 'meeting_date',
-          type: 'date',
-         dateInputFormat: 'yyyy-MM-dd',
-          dateOutputFormat: 'MMM do, yy',
-        },
-        {
-          label: 'Video Meeting Status',
-          field: 'meeting_status',
-          filterOptions: {
-                enabled: true, // enable filter for this column
-                placeholder: 'Filter by Status', // placeholder for filter input
-                filterValue: '', // initial populated value for this filter
-                filterDropdownItems: [], // dropdown (with selected values) instead of text input
-                filterFn: this.columnFilterFn, //custom filter function that
-                trigger: '', //only trigger on enter not on keyup ,
-                filterDropdownItems: [  
-                        { value: '0', text: 'Not Set' },  
-                        { value: '1', text: 'Pending' },
-                        { value: '2', text: 'Done' } 
-                    ],
-            },
-        },
-        {
-            label: 'Action',
-            field: 'action',
-            html: true,
-        }
-      ],
-      rows: [
-                { 
-                    id: 1, 
-                    first_name: 'Fred', 
-                    last_name: 'Flintstone',
-                    email: 'abc@test.com',
-                    phone:'+92123456789',
-                    address:'123, Central Square, Singapore', 
-                    type:'0',
-                    status:'0',
-                    createdAt: '2020-10-15',
-                    meeting_date: '2020-10-20',
-                    meeting_status: '0',
-                    action:'' 
-                },
-                { 
-                    id: 2, 
-                    first_name: 'Fred', 
-                    last_name: 'Flintstone',
-                    email: 'abc@test.com',
-                    phone:'+92123456789',
-                    address:'123, Central Square, Singapore', 
-                    type:'0',
-                    status:'1',
-                    createdAt: '2020-10-15',
-                    meeting_date: '2020-10-20',
-                    meeting_status: '1',
-                    action:'' 
-                },
-                { 
-                    id: 3, 
-                    first_name: 'Fred', 
-                    last_name: 'Flintstone',
-                    email: 'abc@test.com',
-                    phone:'+92123456789',
-                    address:'123, Central Square, Singapore', 
-                    type:'1',
-                    status:'1',
-                    createdAt: '2020-10-15',
-                    meeting_date: '2020-10-20',
-                    meeting_status: '1',
-                    action:'' 
-                },
-                { 
-                    id: 4, 
-                    first_name: 'Fred', 
-                    last_name: 'Flintstone',
-                    email: 'abc@test.com',
-                    phone:'+92123456789',
-                    address:'123, Central Square, Singapore', 
-                    type:'0',
-                    status:'2',
-                    createdAt: '2020-10-15',
-                    meeting_date: '2020-10-15',
-                    meeting_status: '2',
-                    action:'' 
-                },
-                { 
-                    id: 5, 
-                    first_name: 'Fred', 
-                    last_name: 'Flintstone',
-                    email: 'abc@test.com',
-                    phone:'+92123456789',
-                    address:'123, Central Square, Singapore', 
-                    type:'0',
-                    status:'3',
-                    createdAt: '2020-10-15',
-                    meeting_date: '2020-10-20',
-                    meeting_status: '0',
-                    action:'' 
-                },
-                { 
-                    id: 6, 
-                    first_name: 'Fred', 
-                    last_name: 'Flintstone',
-                    email: 'abc@test.com',
-                    phone:'+92123456789',
-                    address:'123, Central Square, Singapore', 
-                    type:'0',
-                    status:'3',
-                    createdAt: '2020-10-15',
-                    meeting_date: '2020-10-20',
-                    meeting_status: '0',
-                    action:'' 
-                },
-      ],
+            {
+                label: 'Action',
+                field: 'action',
+                html: true,
+            }
+        ],
+      rows: [],      
     };
   },
+  mounted() {
+            this.getRecords()
+        },
+  methods:{
+
+         getRecords() {
+                    let loader = this.$loading.show({
+                        // Optional parameters
+                        container: this.fullPage ? null : this.$refs.formContainer,
+                        canCancel: false,
+                        onCancel: this.onCancel,
+                         color: '#342C58',
+                        });
+                let headers = {
+                            Authorization: 'Bearer '+this.$session.get('authtoken'),
+                            Accept: 'application/json',
+                        }
+                //console.log(headers);
+                return axios.get(API_BASE_URL + '/get/card/applications/list?status='+this.filter.columnFilters.status+'&meeting_status='+this.filter.columnFilters.meeting_status+'&application_type='+this.filter.columnFilters.application_type+'&perPage='+this.filter.perPage+'&page='+this.filter.page,
+                {headers}).then((res) => {
+                    this.rows = res.data.response;
+                    this.totalRecords = res.data.countRecords;
+                    this.total = res.data.countRecords;
+                }).catch((error) => {
+
+                }).finally((error) => {
+                        loader.hide();
+                    }) 
+            },
+            onColumnFilter: function (params) {
+                this.updateParams(params);
+                this.getRecords();
+                return false;
+            },
+            onPageChange(params) {
+                this.updateParams({page: params.currentPage});
+                this.getRecords();
+            },
+            onPerPageChange(params) {
+                console.log(params);
+                this.updateParams({perPage: params.currentPerPage});
+                this.getRecords();
+            },
+            updateParams(newProps) {
+                this.filter = Object.assign({}, this.filter, newProps);
+                console.log(this.filter);
+            },
+      },
 };
 </script>
 
