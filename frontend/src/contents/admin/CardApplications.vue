@@ -51,8 +51,8 @@
                                      <span v-else-if="row.column.field == 'meeting_status' && row.row.meeting_status == 'done'" class="badge badge-success">     
                                         Done
                                     </span>   
-                                    <span v-else-if="row.column.field == 'meeting_status' && row.row.meeting_status == 'cancelled'" class="badge badge-primary">     
-                                        Not Set
+                                    <span v-else-if="row.column.field == 'meeting_status' && row.row.meeting_status == 'cancelled'" class="badge badge-danger">     
+                                        Cancelled
                                     </span>     
                                                        
                                     <span v-else-if="row.column.field == 'action'">

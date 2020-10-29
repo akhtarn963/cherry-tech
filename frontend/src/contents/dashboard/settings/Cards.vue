@@ -125,7 +125,7 @@
                             Accept: 'application/json',
                         }
 
-                return axios.get(API_BASE_URL + '/get/card/assigned/customer/',
+                return axios.get(API_BASE_URL + '/get/card/assigned/customer',
                 {headers}).then((res) => {
                     this.user_data = res.data.response;
                     this.aplication_count = res.data.aplication_count;

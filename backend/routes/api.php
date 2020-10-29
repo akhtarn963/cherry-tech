@@ -83,6 +83,7 @@ Route::group(['middleware' => 'auth:api'], function(){
     // applications list fo admin
     Route::get('get/card/applications/list', 'API\CardApplicationController@card_applications_list');
     Route::get('view/card/application/{id}', 'API\CardApplicationController@view_application');
+    Route::post('update/card/application/status/{id}', 'API\CardApplicationController@update_application_status');
 
     
 

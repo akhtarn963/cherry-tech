@@ -21,7 +21,7 @@ class CreateUsersTable extends Migration
             $table->string('email')->unique();
             $table->string('user_name')->nullable();
             $table->string('password');
-            $table->enum('user_type', ['individual', 'company','admin','super-admin']);
+            $table->enum('user_type', ['individual', 'company','staff','admin','super-admin']);
             $table->integer('ref_model_id')->nullable();
             $table->enum('status', ['active', 'inactive','blocked']);
             $table->rememberToken();

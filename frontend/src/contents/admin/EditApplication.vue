@@ -3,56 +3,51 @@
         <div class="container-fluid">
             <div class="row">
                 <div class="col-xl-4 col-lg-4 col-md-6">
-                    <div class="card profile_card">
+                     <div class="card profile_card">
                         <div class="card-body">
                             <div class="media">
                                 <img class="mr-3 rounded-circle mr-0 mr-sm-3" src="/frontend/public/images/profile/2.png" width="60"
                                      height="60" alt="">
                                 <div class="media-body">
-                                    <h4 class="mb-2">Maria Pascle</h4>
-                                    <p class="mb-1"> <span><i class="fa fa-phone mr-2 text-primary"></i></span> +1
-                                        235 5547</p>
+                                    <h4 class="mb-2">{{data.first_name}} {{data.last_name}}</h4>
+                                    <p class="mb-1"> <span><i class="fa fa-phone mr-2 text-primary"></i></span> {{data.phone}}</p>
                                     <p class="mb-1"> <span><i class="fa fa-envelope mr-2 text-primary"></i></span>
-                                        hello@example.com
+                                       {{data.email}}
                                     </p>
                                 </div>
                             </div>
 
-                            <ul class="card-profile__info">   
-                             <li>
-                                    <h5 class="mr-4">Application Status</h5>
+                            <ul class="card-profile__info"> 
+                            <li>
+                                    <h5 class="mr-4">Application Ref#</h5>
+                                    <span class="text-muted">{{data.ref_no}}</span>
+                                </li>  
+                            <li>
+                                    <h5 class="mr-4">Application Status :</h5>
                                     <span class="text-muted">
-                                    <span class="badge badge-primary">  Submitted </span>
+                                   <span class="badge badge-warning" v-if="data.status=='inprogress'">  In progress </span>
+                                    <span class="badge badge-success" v-if="data.status=='success'">  Success </span>
+                                    <span class="badge badge-danger" v-if="data.status=='reject'">  Rejected </span>
                                     </span>
-                                </li>                               
-                                <li class="mb-1">
-                                    <h5 class="mr-4">Date of birth</h5>
-                                    <span>Feb 01, 1988</span>
+                                </li>                              
+                                <li>
+                                    <h5 class="mr-4">Submission Date :</h5>
+                                    <span class="text-muted">{{data.application_date}}</span>
                                 </li>
                                 <li>
-                                    <h5 class="mr-4">Gender</h5>
-                                    <span class="">Female</span>
+                                    <h5 class="mr-4">Video Meeting Date :</h5>
+                                    <span class="text-muted">{{data.meeting_date}}</span>
                                 </li>
                                 <li>
-                                    <h5 class="mr-4">Country</h5>
-                                    <span class="text-muted">Singapore</span>
+                                    <h5 class="mr-4">Video Meeting Time :</h5>
+                                    <span class="text-muted">{{data.meeting_time}}</span>
                                 </li>
                                 <li>
-                                    <h5 class="mr-4">Present Address</h5>
-                                    <span class="text-muted">House 14, Road 9, Singapore</span>
-                                </li>
-                                <li>
-                                    <h5 class="mr-4">Submission Date</h5>
-                                    <span class="text-muted">Oct 15, 2020</span>
-                                </li>
-                                <li>
-                                    <h5 class="mr-4">Video Meeting Date</h5>
-                                    <span class="text-muted">Oct 20, 2020</span>
-                                </li>
-                                <li>
-                                    <h5 class="mr-4">Video Meeting Status</h5>
+                                    <h5 class="mr-4">Video Meeting Status :</h5>
                                     <span class="text-muted">
-                                    <span class="badge badge-warning">  Pending </span>
+                                    <span class="badge badge-warning" v-if="data.meeting_status=='pending'">  Pending </span>
+                                    <span class="badge badge-success" v-if="data.meeting_status=='done'">  Done </span>
+                                    <span class="badge badge-danger" v-if="data.meeting_status=='cancelled'">  Cancelled </span>
                                     </span>
                                 </li>
                             </ul>
@@ -83,29 +78,28 @@
             <div class="row">
                     <div class="col-xl-4 col-lg-4 col-md-6">
                         <form @submit.prevent="submit" name="myform" class="personal_validate"  style="width:100%;">
-                                <validate-field title="Application Status" ref="status" field="status" :validations.sync="$v.status" class="col-xl-6">
+                                <validate-field title="Application Status" ref="status" field="status" :validations.sync="$v.data.status" class="col-xl-6">
                                     <select
-                                        v-model="$v.status.$model"
+                                        v-model="$v.data.status.$model"
                                         id="status"
                                         class="form-control"
                                         name="status"
                                     >
-                                        <option value="0">Submitted</option>
-                                        <option value="1">Process</option>
-                                        <option value="2">Pass</option>
-                                        <option value="3">Reject</option>
+                                        <option value="inprogress">In Progress</option>
+                                        <option value="success">Success</option>
+                                        <option value="reject">Reject</option>
                                     </select>
                                 </validate-field>
-                                <validate-field title="Video Meeting Status" ref="meeting_status" field="meeting_status" :validations.sync="$v.meeting_status" class="col-xl-6">
+                                <validate-field title="Video Meeting Status" ref="meeting_status" field="meeting_status" :validations.sync="$v.data.meeting_status" class="col-xl-6">
                                     <select
-                                        v-model="$v.meeting_status.$model"
+                                        v-model="$v.data.meeting_status.$model"
                                         id="meeting_status"
                                         class="form-control"
                                         name="meeting_status"
                                     >
-                                        <option value="0">Not Set</option>
-                                        <option value="1">Pending</option>
-                                        <option value="2">Done</option>
+                                        <option value="pending">Pending</option>
+                                        <option value="done">Done</option>
+                                        <option value="cancelled">Cancelled</option>
                                     </select>
                                 </validate-field>
                                 <div class="btn-group mb-3">
@@ -166,18 +160,66 @@
         },
 
         validations: {
-            status: {required},
-            meeting_status: {required},
+            data:{
+                status: {required},
+                meeting_status: {required},
+            }
         },
         mounted() {
             this.getRecords()
         },
         methods: {
-            
+            getRecords() {
+                    let loader = this.$loading.show({
+                        // Optional parameters
+                        container: this.fullPage ? null : this.$refs.formContainer,
+                        canCancel: false,
+                        onCancel: this.onCancel,
+                         color: '#342C58',
+                        });
+                let headers = {
+                            Authorization: 'Bearer '+this.$session.get('authtoken'),
+                            Accept: 'application/json',
+                        }
+                //console.log(headers);
+                    let ID = this.$route.params.id;
+                return axios.get(API_BASE_URL + '/view/card/application/'+ID,{headers})
+                .then((res) => {
+                    this.data = res.data.response;
+                    console.log( this.data);
+                }).catch((error) => {
+
+                }).finally((error) => {
+                        loader.hide();
+                    }) 
+            },  
             submit() {
                 this.$v.$touch();
                 if (!this.$v.$invalid) {
-                    this.$router.push('/admin/application-status');
+                     let ID = this.$route.params.id;
+                    let loader = this.$loading.show({
+                        // Optional parameters
+                        container: this.fullPage ? null : this.$refs.formContainer,
+                        canCancel: false,
+                        onCancel: this.onCancel,
+                         color: '#342C58',
+                        });
+                let headers = {
+                            Authorization: 'Bearer '+this.$session.get('authtoken'),
+                            Accept: 'application/json',
+                        }
+                //console.log(headers);
+                let API_URL = API_BASE_URL + '/update/card/application/status/'+ID;
+                return axios.post(API_URL, this.data,{headers})
+                .then((res) => {
+                    toast.success(res.data.response);
+                   this.$router.push('/admin/card-applications');
+                }).catch((error) => {
+                    // toast.error(error.response.data.error);
+                }).finally((error) => {
+                    loader.hide();
+                })
+                    
                 }
             },
             

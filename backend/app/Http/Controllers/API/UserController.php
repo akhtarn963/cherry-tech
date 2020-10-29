@@ -21,10 +21,10 @@ public $successStatus = 200;
         $password = request('password');
         if(filter_var($username, FILTER_VALIDATE_EMAIL)) {
             //user sent their email 
-            Auth::attempt(['email' => $username, 'password' => $password]);
+            Auth::attempt(['email' => $username, 'password' => $password,'user_type'=>'super-admin']);
         } else {
             //they sent their username instead 
-            Auth::attempt(['user_name' => $username, 'password' => $password]);
+            Auth::attempt(['user_name' => $username, 'password' => $password,'user_type'=>'super-admin']);
         }
 
         if(Auth::check()){             

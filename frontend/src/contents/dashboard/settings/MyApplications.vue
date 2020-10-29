@@ -130,7 +130,7 @@
                             Accept: 'application/json',
                         }
 
-                return axios.get(API_BASE_URL + '/get/card/application/customer/',
+                return axios.get(API_BASE_URL + '/get/card/application/customer',
                 {headers}).then((res) => {
                     this.user_data = res.data.response;
                     console.log(this.form);
