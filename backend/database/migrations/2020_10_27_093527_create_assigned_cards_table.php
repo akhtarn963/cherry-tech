@@ -15,8 +15,9 @@ class CreateAssignedCardsTable extends Migration
     {
         Schema::create('assigned_cards', function (Blueprint $table) {
             $table->increments('id');
-            $table->enum('assigned_type', ['individual', 'company']);
-            $table->integer('ref_model_id');
+            //$table->enum('assigned_type', ['individual', 'company']);
+            $table->integer('user_id');
+            //$table->integer('ref_model_id');
             $table->integer('card_id');
             $table->enum('status', ['active', 'inactive','blocked']);
             $table->timestamps();

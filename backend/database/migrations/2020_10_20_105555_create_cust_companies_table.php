@@ -15,6 +15,7 @@ class CreateCustCompaniesTable extends Migration
     {
         Schema::create('cust_companies', function (Blueprint $table) {
             $table->increments('id');
+            $table->integer('user_id');
             $table->string('company_name')->nullable();
             $table->string('reg_no')->nullable();
             $table->string('company_phone')->nullable();

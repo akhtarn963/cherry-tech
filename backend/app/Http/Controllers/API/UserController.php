@@ -43,7 +43,7 @@ public $successStatus = 200;
         if(Auth::attempt(['email' => request('email'), 'password' => request('password')])){             
             $user = Auth::user();  
             if($user->user_type=='individual') {
-              $user['is_phone_verified'] = CustIndividual::where('id',$user->ref_model_id)->first()->is_phone_verified;      
+              $user['is_phone_verified'] = CustIndividual::where('user_id',$user->id)->first()->is_phone_verified;      
             }  
                 
             $success['token'] =  $user->createToken('Cherry-Tech')-> accessToken; 
@@ -72,13 +72,14 @@ public $successStatus = 200;
         if ($validator->fails()) { 
                     return response()->json(['status'=>'error','error'=>$validator->errors()], 401);            
                 }
-                $input = $request->all();                  
-                $CustIndividual = CustIndividual::create($input); 
-                $input['ref_model_id'] = $CustIndividual->id;
+                $input = $request->all();                
+                
                 $input['password'] = bcrypt($input['password']);
                 $input['user_type'] = 'individual';
                 $input['status'] = 'inactive';
-                $user = User::create($input);                 
+                $user = User::create($input);    
+                $input['user_id'] = $user->id;   
+                $CustIndividual = CustIndividual::create($input);           
                 $success['token'] =  $user->createToken('Cherry-Tech')-> accessToken; 
                 $success['name'] =  $user->first_name;
         return response()->json(['status'=>'success','response'=>$success], $this-> successStatus); 
@@ -98,13 +99,13 @@ public $successStatus = 200;
         if ($validator->fails()) { 
                     return response()->json(['status'=>'error','error'=>$validator->errors()], 401);            
                 }                
-                $input = $request->all(); 
-                $CustCompany = CustCompany::create($input); 
-                $input['ref_model_id'] = $CustCompany->id;
+                $input = $request->all();                
                 $input['password'] = bcrypt($input['password']); 
                 $input['user_type'] = 'company';
                 $input['status'] = 'inactive';
-                $user = User::create($input); 
+                $user = User::create($input);                
+                $input['user_id'] = $user->id;
+                $CustCompany = CustCompany::create($input); 
             // print_r($user);exit;
                 $success['token'] =  $user->createToken('Cherry-Tech')-> accessToken; 
                 $success['name'] =  $user->first_name;
@@ -288,7 +289,7 @@ public $successStatus = 200;
        // echo print_r($user);
         //echo $user->id;exit;
         $validator = Validator::make($request->all(), [            
-            'email' => 'required|email|max:255|unique:users,email,'.Auth::user()->ref_model_id.',ref_model_id' 
+            'email' => 'required|email|max:255|unique:users,email,'.Auth::user()->id.',id' 
         ]);
         if ($validator->fails()) { 
                     return response()->json(['status'=>'error','error'=>$validator->errors()], 401);            

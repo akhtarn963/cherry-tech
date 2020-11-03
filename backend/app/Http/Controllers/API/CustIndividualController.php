@@ -15,11 +15,11 @@ class CustIndividualController extends Controller
     public $successStatus = 200;
     public function editProfile() 
     { 
-        $id = Auth::User()->ref_model_id;
+        $id = Auth::User()->id;
         $user = DB::table('cust_individuals as cust')
-            ->join('users as u', 'u.ref_model_id', '=', 'cust.id')
+            ->join('users as u', 'u.id', '=', 'cust.user_id')
             ->select('cust.*','u.first_name', 'u.last_name', 'u.email','u.phone','u.status','u.user_type')
-            ->where('cust.id',$id)
+            ->where('u.id',$id)
             ->where('u.user_type','individual')
             ->get()->first();
         if($user){
@@ -32,13 +32,13 @@ class CustIndividualController extends Controller
 
     public function updateProfile(Request $request) 
     { 
-        $id = Auth::User()->ref_model_id;
+        $id = Auth::User()->id;
         $user_type = Auth::User()->user_type;
          $user_data = array(
             'first_name'=>$request->first_name,
             'last_name'=>$request->last_name,
         );
-        User::where('ref_model_id',$id)->where('user_type',$user_type)->update($user_data);  
+        User::where('id',$id)->where('user_type',$user_type)->update($user_data);  
 
         $data = array(
             'birth_date'=>$request->birth_date,
@@ -53,7 +53,7 @@ class CustIndividualController extends Controller
             'perm_country'=>$request->perm_country,
         );
 
-        $update =  CustIndividual::where('id',$id)->update($data);
+        $update =  CustIndividual::where('user_id',$id)->update($data);
         if($update==1){
             return response()->json(['status'=>'success','response' => "Profile updated successfully"], $this-> successStatus); 
         }elseif($update==0){

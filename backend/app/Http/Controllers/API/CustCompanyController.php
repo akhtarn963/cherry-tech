@@ -16,11 +16,11 @@ class CustCompanyController extends Controller
     public $successStatus = 200;
     public function editProfile() 
     { 
-        $id = Auth::User()->ref_model_id;
+        $id = Auth::User()->id;
         $user = DB::table('cust_companies as cust')
-            ->join('users as u', 'u.ref_model_id', '=', 'cust.id')
+            ->join('users as u', 'u.id', '=', 'cust.user_id')
             ->select('cust.*','u.first_name', 'u.last_name', 'u.email','u.phone','u.status','u.user_type')
-            ->where('cust.id',$id)
+            ->where('u.id',$id)
             ->where('u.user_type','company')
             ->get()->first();
         if($user){
@@ -33,14 +33,14 @@ class CustCompanyController extends Controller
 
     public function updateProfile(Request $request) 
     { 
-        $id = Auth::User()->ref_model_id;
+        $id = Auth::User()->id;
         $user_type = Auth::User()->user_type;
          $user_data = array(
             'first_name'=>$request->first_name,
             'last_name'=>$request->last_name,
             
         );
-        User::where('ref_model_id',$id)->where('user_type',$user_type)->update($user_data);  
+        User::where('id',$id)->where('user_type',$user_type)->update($user_data);  
 
         $data = array(
             'company_name'=>$request->company_name,
@@ -52,7 +52,7 @@ class CustCompanyController extends Controller
             'country'=>$request->country,
         );
 
-        $update =  CustCompany::where('id',$id)->update($data);
+        $update =  CustCompany::where('user_id',$id)->update($data);
         if($update==1){
             return response()->json(['status'=>'success','response' => "Profile updated successfully"], $this-> successStatus); 
         }elseif($update==0){

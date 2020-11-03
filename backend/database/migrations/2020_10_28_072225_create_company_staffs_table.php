@@ -16,6 +16,7 @@ class CreateCompanyStaffsTable extends Migration
         Schema::create('company_staffs', function (Blueprint $table) {
             $table->increments('id');
             $table->integer('company_id');
+            $table->integer('user_id');
             $table->string('designation')->nullable();
             $table->date('birth_date')->nullable();
             $table->enum('gender', ['male', 'female'])->nullable();

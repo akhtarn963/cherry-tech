@@ -21,6 +21,12 @@
                                         <span>Cards List</span>
                                     </router-link>
                                 </li>
+                                <li class="nav-item">
+                                    <router-link to="/admin/settings/assign/cards" class="nav-link">
+                                        <i class="las la-credit-card"></i>
+                                        <span>Assign Cards</span>
+                                    </router-link>
+                                </li>
                                  <li class="nav-item">
                                     <router-link to="/admin/settings/time-slot" class="nav-link">
                                         <i class="la la-cog"></i>

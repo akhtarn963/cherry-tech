@@ -68,7 +68,8 @@ import EditAdminUser from '@app/contents/admin/settings/EditAdminUser.vue';
 //import AddUserMsg from '@app/contents/admin/settings/UserMsg.vue';
 import CardsList from '@app/contents/admin/settings/CardsList.vue';
 import AddAdminCard from '@app/contents/admin/settings/AddAdminCard.vue';
-import EditAdminCard from '@app/contents/admin/settings/EditAdminCard.vue';
+import EditAdminCard from '@app/contents/admin/settings/CardsList.vue';
+import AssignCards from '@app/contents/admin/settings/AssignCards.vue';
 //import CardMsg from '@app/contents/admin/settings/CardMsg.vue';
 import TimeSlot from '@app/contents/admin/settings/TimeSlot.vue';
 import AddTimeSlot from '@app/contents/admin/settings/AddTimeSlot.vue';
@@ -160,6 +161,7 @@ export default [
             { path: 'cards', meta: {title: 'Cards Management'}, component: CardsList },
             { path: 'add-card', meta: {title: 'Cards Management'}, component: AddAdminCard },
             { path: 'edit-card/:id', meta: {title: 'Cards Management'}, component: EditAdminCard },
+            { path: 'assign/cards', meta: {title: 'Assign Cards'}, component: AssignCards },
             /* { path: 'card-added', meta: {title: 'Cards Management'}, component: CardMsg },
             { path: 'card-updated', meta: {title: 'Cards Management'}, component: CardMsg },
             { path: 'card-deleted', meta: {title: 'Cards Management'}, component: CardMsg }, */

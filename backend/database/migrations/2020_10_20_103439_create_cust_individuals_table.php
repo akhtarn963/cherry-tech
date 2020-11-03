@@ -15,6 +15,7 @@ class CreateCustIndividualsTable extends Migration
     {
         Schema::create('cust_individuals', function (Blueprint $table) {
             $table->increments('id');
+            $table->integer('user_id');
             $table->date('birth_date')->nullable();
             $table->enum('gender', ['male', 'female'])->nullable();
             $table->string('present_address')->nullable();

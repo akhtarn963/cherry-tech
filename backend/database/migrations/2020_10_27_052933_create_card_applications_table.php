@@ -16,7 +16,8 @@ class CreateCardApplicationsTable extends Migration
         Schema::create('card_applications', function (Blueprint $table) {
             $table->increments('id');
             $table->enum('application_type', ['individual', 'company']);
-            $table->integer('ref_model_id');
+            //$table->integer('ref_model_id');
+            $table->integer('user_id');
             $table->string('ref_no');
             $table->date('application_date');
             $table->datetime('meeting_time_from');
