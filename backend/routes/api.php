@@ -83,7 +83,10 @@ Route::group(['middleware' => 'auth:api'], function(){
     // applications list fo admin
     Route::get('get/card/applications/list', 'API\CardApplicationController@card_applications_list');
     Route::get('view/card/application/{id}', 'API\CardApplicationController@view_application');
+    Route::get('view/company/card/application/{id}', 'API\CardApplicationController@view_company_application');
     Route::post('update/card/application/status/{id}', 'API\CardApplicationController@update_application_status');
+    Route::post('update/card/application/{id}', 'API\CardApplicationController@update_application');
+    Route::post('update/company/card/application/{id}', 'API\CardApplicationController@update_company_application');
     // get user and cards to assign card
     Route::get('get/cards/users/list', 'API\AssignedCardsController@users_cards_list');
     Route::post('assign/card', 'API\AssignedCardsController@assign_card');

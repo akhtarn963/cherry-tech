@@ -613,33 +613,39 @@
             </tab-content>
             <tab-content title="Identity Proof"
                         icon="ti-settings">
-                <div class="col-xl-12">
+                 <div class="col-xl-12">
                     <div class="card">
                         <div class="card-body">                   
                             <div class="form-row">
-                                <div class="form-group col-xl-12">
-                                <label class="mr-sm-2">Passport / Personal ID</label>
-                                    <div class="media align-items-center mb-3">
-                                        <img class="mr-3 rounded-circle mr-0 mr-sm-3"
-                                                src="/images/profile/2.png" width="55" height="55" alt="">
-                                        <div class="media-body">
-                                            <!-- <h4 class="mb-0">John Doe</h4> -->
-                                            <p class="mb-0">Max file size is 20mb
-                                            </p>
+                                <div class="form-group col-xl-4">
+                                        <label class="mr-sm-2">Passport / Personal ID</label>
+                                        <div class="media align-items-center mb-3">
+                                            <div class="media-body">
+                                                <p class="mb-0">Max file size is 20mb
+                                                </p>
+                                            </div>
+                                        </div>
+                                        <div class="file-upload-wrapper" :data-text="user_data.fileName1">
+                                            <input name="passport_id_img" id="passport_id_img" type="file" ref="passport_id_img"
+                                                    class="file-upload-field" value="" @change="updateFileName1">
+                                        </div> 
+                                    </div>
+                                    <div class="form-group col-xl-4  mb-3">
+                                        <div id="preview">
+                                        <img v-if="url_1" :src="url_1" style="width:230px;" />
                                         </div>
                                     </div>
-                                    <div class="file-upload-wrapper" :data-text="user_data.fileName1">
-                                        <input name="passport_id_img" id="passport_id_img" type="file" ref="passport_id_img"
-                                                class="file-upload-field" value="" @change="updateFileName1">
-                                                <!-- <label v-if="invalid" class="error" for="passport_id_img">{{ firstError }}</label> -->
+                                <div class="form-group col-xl-4  mb-3">
+                                    <label class="mr-sm-2">Sample</label>
+                                    <div>
+                                        <img src="/frontend/public/images/id.png" style="width:230px;" />
                                     </div> 
-                                    <div class="form-group col-xl-12 mt-3">
+                                </div>
+                                     
+                                    <div class="form-group col-xl-4 mt-3">
                                     <label class="mr-sm-2">Passport Holding Selfie</label>
                                     <div class="media align-items-center mb-3">
-                                        <img class="mr-3 rounded-circle mr-0 mr-sm-3"
-                                                src="/images/profile/2.png" width="55" height="55" alt="">
                                         <div class="media-body">
-                                            <!-- <h4 class="mb-0">John Doe</h4> -->
                                             <p class="mb-0">Max file size is 20mb
                                             </p>
                                         </div>
@@ -650,7 +656,18 @@
                                                 <!-- <label v-if="$v.passport_holding_img" class="error" for="passport_holding_img">{{ firstError }}</label> -->
                                     </div> 
                                 </div>
-                                </div>                      
+                                <div class="form-group col-xl-4  mt-3">
+                                        <div id="preview">
+                                        <img v-if="url_2" :src="url_2" style="width:230px;" />
+                                        </div>
+                                    </div>
+                                <div class="form-group col-xl-4 mt-3">
+                                    <label class="mr-sm-2">Sample</label>
+                                    <div>
+                                        <img src="/frontend/public/images/id.png" style="width:230px;" />
+                                    </div>
+                                </div>
+                                                 
                                 <!-- <div class="form-group col-12">
                                     <button class="btn btn-success pl-5 pr-5">Save</button>
                                 </div> -->
@@ -665,13 +682,10 @@
                     <div class="card">
                         <div class="card-body">                   
                             <div class="form-row">
-                                <div class="form-group col-xl-12">
+                                <div class="form-group col-xl-4">
                                     <label class="mr-sm-2">Utility bills/Bank Statement/Phone bills</label>
                                     <div class="media align-items-center mb-3">
-                                        <img class="mr-3 rounded-circle mr-0 mr-sm-3"
-                                                src="/images/profile/2.png" width="55" height="55" alt="">
-                                        <div class="media-body">
-                                            <!-- <h4 class="mb-0">John Doe</h4> -->
+                                        <div class="media-body">                                            
                                             <p class="mb-0">Max file size is 20mb
                                             </p>
                                         </div>
@@ -679,9 +693,20 @@
                                     <div class="file-upload-wrapper" :data-text="user_data.fileName3">
                                         <input name="address_verification" id="address_verification" type="file" ref="address_verification"
                                                 class="file-upload-field" value="" @change="updateFileName3">
-                                                <!-- <label v-if="invalid" class="error" for="address_verification">{{ firstError }}</label> -->
                                     </div> 
-                                </div>                        
+                                </div>
+                                <div class="form-group col-xl-4  mb-3">
+                                        <div id="preview">
+                                        <img v-if="url_3" :src="url_3" style="width:230px;" />
+                                        </div>
+                                    </div>
+                                <div class="form-group col-xl-4">
+                                    <label class="mr-sm-2">Sample</label>
+                                   <div>
+                                        <img src="/frontend/public/images/id.png" style="width:230px;" />
+                                    </div>
+                                </div>
+                                                        
                                 
                             </div>                   
                         </div>
@@ -791,6 +816,9 @@ const validateEmail = email => {
                 errors: {},
                 user_data:{},
                 form:{},
+                url_1:null,
+                url_2:null,
+                url_3:null,
             }
         },
 
@@ -815,14 +843,20 @@ const validateEmail = email => {
             this.userData();
         },
         methods: {
-            updateFileName1($e) {
+            updateFileName1($e) {              
                 this.user_data.fileName1 = $e.target.value.replace(/.*(\/|\\)/, '');
+                const file = $e.target.files[0];
+                this.url_1 = URL.createObjectURL(file);
             },
             updateFileName2($e) {
                 this.user_data.fileName2 = $e.target.value.replace(/.*(\/|\\)/, '');
+                const file = $e.target.files[0];
+                this.url_2 = URL.createObjectURL(file);
             },
             updateFileName3($e) {
                 this.user_data.fileName3 = $e.target.value.replace(/.*(\/|\\)/, '');
+                const file = $e.target.files[0];
+                this.url_3 = URL.createObjectURL(file);
             },
 
             userData(){
@@ -867,12 +901,16 @@ const validateEmail = email => {
                                         Authorization: 'Bearer '+this.$session.get('authtoken'),
                                         Accept: 'application/json',
                                     }
-                                this.form = {};
-                                this.form.meeting_time_from = this.user_data.meeting_time_from;
-                                this.form.meeting_time_to = this.user_data.meeting_time_to;
-                                this.form.application_type = this.user_data.user_type;
+                                
+                                let formData = new FormData();
+                                formData.append('meeting_time_from', this.user_data.meeting_time_from);
+                                formData.append('meeting_time_to', this.user_data.meeting_time_to);
+                                formData.append('application_type', this.user_data.user_type);
+                                formData.append('address_verification', this.$refs.address_verification.files[0]);
+                                formData.append('passport_id_img', this.$refs.passport_id_img.files[0]);
+                                formData.append('passport_holding_img', this.$refs.passport_holding_img.files[0]);
  
-                                axios.post(API_BASE_URL + '/card/application/individual/customer', this.form,{headers})
+                                axios.post(API_BASE_URL + '/card/application/individual/customer', formData,{headers})
                                 .then((res) => {
                                     toast.success(res.data.response);
                                     this.$router.push('/dashboard/card-success');

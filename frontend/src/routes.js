@@ -47,6 +47,7 @@ import CompanyCardApplication from '@app/contents/dashboard/settings/CompanyCard
 import CardSuccessMsg from '@app/contents/dashboard/settings/CardSuccessMsg.vue';
 import MyApplications from '@app/contents/dashboard/settings/MyApplications.vue';
 import ResumeApplication from '@app/contents/dashboard/settings/ResumeApplication.vue';
+import ResumeCompanyApplication from '@app/contents/dashboard/settings/ResumeCompanyApplication.vue';
 import UserGuide from '@app/contents/dashboard/UserGuide.vue';
 // Admin panel
 import AdminDashboard from '@app/pages/AdminDashboard.vue';
@@ -134,6 +135,7 @@ export default [
             { path: 'apply-company-card', meta: {title: 'Company Card Application'}, component: CompanyCardApplication },
             { path: 'applications', meta: {title: 'My Applications'}, component: MyApplications },
             { path: 'application/:id', meta: {title: 'Resume Applications'}, component: ResumeApplication },
+            { path: 'company/application/:id', meta: {title: 'Resume Applications'}, component: ResumeCompanyApplication },
             
         ]},
     ]},

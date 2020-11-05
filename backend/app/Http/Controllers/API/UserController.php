@@ -149,13 +149,13 @@ public $successStatus = 200;
     public function getRecords( Request $request ) {
 
         $query = User::whereIn('user_type', ['individual','company']);
-        if ($request->has('status')) {
+        if ($request->has('status') && $request->status) {
             $query->where('status', '=', $request->status);
         }
-        if ($request->has('user_type')) {
+        if ($request->has('user_type') && $request->user_type) {
             $query->where('user_type', '=', $request->user_type);
         }
-        if ($request->has('perPage')) {
+        if ($request->has('perPage') && $request->perPage) {
             $users = $query->orderBy('id', 'ASC')->paginate($request->perPage);
         }else{
             $users = $query->orderBy('id', 'ASC')->get();
@@ -256,11 +256,11 @@ public $successStatus = 200;
 
         $query = User::where('user_type', 'admin');
 
-        if ($request->has('status')) {
+        if ($request->has('status') && $request->status) {
             $query->where('status', '=', $request->status);
         }
 
-        if ($request->has('perPage')) {
+        if ($request->has('perPage') && $request->perPage) {
             $users = $query->orderBy('id', 'ASC')->paginate($request->perPage);
         }else{
             $users = $query->orderBy('id', 'ASC')->get();

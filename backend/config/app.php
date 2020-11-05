@@ -164,6 +164,7 @@ return [
         Illuminate\View\ViewServiceProvider::class,
         \Barryvdh\Cors\ServiceProvider::class,
         Laravel\Passport\PassportServiceProvider::class,
+        Spatie\MediaLibrary\MediaLibraryServiceProvider::class,
 
         /*
          * Package Service Providers...

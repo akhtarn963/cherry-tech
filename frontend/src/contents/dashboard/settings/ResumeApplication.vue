@@ -7,33 +7,35 @@
                         @on-error="handleErrorMessage"
                         shape="circle"
                         color="#77C454">
-            <tab-content title="Personal Information"
-                        :before-change="validateFirstTab"
+            <tab-content title="Personal Information"                        
                         icon="ti-user">
                 <div class="col-xl-12">
                     <div class="card">
                         <div class="card-body">                   
                             <div class="form-row">
-                                <validate-field title="Your Name" ref="full_name" field="full_name" :validations.sync="$v.full_name" class="col-xl-6" placeholder="Your full name"/>
-                                <validate-field title="Date of Birth" ref="dob" field="dob" :validations.sync="$v.dob" type="date" class="col-xl-6"/>
-                                <validate-field title="Gender" ref="gender" field="gender" :validations.sync="$v.gender" class="col-xl-6">
+                                <validate-field title="First Name" ref="first_name" field="first_name" :validations.sync="$v.user_data.first_name" class="col-xl-6" placeholder="First name" disable_validate="1"/>
+                                <validate-field title="last Name" ref="last_name" field="last_name" :validations.sync="$v.user_data.last_name" class="col-xl-6" placeholder="Last name" disable_validate="1"/>
+                                <validate-field title="Date of Birth" ref="birth_date" field="birth_date" :validations.sync="$v.user_data.birth_date" type="date" class="col-xl-6" disable_validate="1"/>
+                                <validate-field title="Gender" ref="gender" field="gender" :validations.sync="$v.user_data.gender" class="col-xl-6" disable_validate="1">
                                     <select
-                                        v-model="$v.gender.$model"
+                                        v-model="$v.user_data.gender.$model"
                                         id="gender"
                                         class="form-control"
                                         name="gender"
+                                        disabled
                                     >
                                         <option value="">Select</option>
-                                        <option value="1">Male</option>
-                                        <option value="2">Female</option>
+                                        <option value="male">Male</option>
+                                        <option value="female">Female</option>
                                     </select>
                                 </validate-field>
-                                <validate-field title="Country" ref="country" field="country" :validations.sync="$v.country" class="col-xl-6">
+                                <validate-field title="Country" ref="perm_country" field="perm_country" :validations.sync="$v.user_data.perm_country" class="col-xl-6" disable_validate="1">
                                     <select
-                                        v-model="$v.country.$model"
-                                        id="country"
+                                        v-model="$v.user_data.perm_country.$model"
+                                        id="perm_country"
                                         class="form-control"
-                                        name="country"
+                                        name="perm_country"
+                                        disabled
                                     >
                                         <option value="">Select</option>
                                         <option value="Afghanistan">Afghanistan</option>
@@ -315,12 +317,13 @@
                                         <option value="Zimbabwe">Zimbabwe</option>
                                     </select>
                                 </validate-field>
-                                <validate-field title="Residnet Country" ref="resident_country" field="resident_country" :validations.sync="$v.resident_country" class="col-xl-6">
+                                <validate-field title="Resident Country" ref="present_country" field="present_country" :validations.sync="$v.user_data.present_country" class="col-xl-6" disable_validate="1">
                                     <select
-                                        v-model="$v.resident_country.$model"
-                                        id="resident_country"
+                                        v-model="$v.user_data.present_country.$model"
+                                        id="present_country"
                                         class="form-control"
-                                        name="resident_country"
+                                        name="present_country"
+                                        disabled
                                     >
                                         <option value="">Select</option>
                                         <option value="Afghanistan">Afghanistan</option>
@@ -602,9 +605,9 @@
                                         <option value="Zimbabwe">Zimbabwe</option>
                                     </select>
                                 </validate-field>
-                                <validate-field title="Present Address" ref="present_address" field="present_address" :validations.sync="$v.present_address" class="col-xl-6"/>
-                                <validate-field title="Phone" ref="phone" field="phone" :validations.sync="$v.phone" class="col-xl-6"/>
-                                <validate-field title="Email" ref="email" field="email" :validations.sync="$v.email" class="col-xl-6"/>                        
+                                <validate-field title="Present Address" ref="present_address" field="present_address" :validations.sync="$v.user_data.present_address" class="col-xl-6" disable_validate="1"/>
+                                <validate-field title="Phone" ref="phone" field="phone" :validations.sync="$v.user_data.phone" class="col-xl-6" disable_validate="1"/>
+                                <validate-field title="Email" ref="email" field="email" :validations.sync="$v.user_data.email" class="col-xl-6" disable_validate="1"/>                        
                             </div>                   
                         </div>
                     </div>
@@ -616,40 +619,57 @@
                     <div class="card">
                         <div class="card-body">                   
                             <div class="form-row">
-                                <div class="form-group col-xl-12">
-                                <label class="mr-sm-2">Passport / Personal ID</label>
-                                    <div class="media align-items-center mb-3">
-                                        <img class="mr-3 rounded-circle mr-0 mr-sm-3"
-                                                src="/images/profile/2.png" width="55" height="55" alt="">
-                                        <div class="media-body">
-                                            <!-- <h4 class="mb-0">John Doe</h4> -->
-                                            <p class="mb-0">Max file size is 20mb
-                                            </p>
+                                <div class="form-group col-xl-4">
+                                        <label class="mr-sm-2">Passport / Personal ID</label>
+                                        <div class="media align-items-center mb-3">
+                                            <div class="media-body">
+                                                <p class="mb-0">Max file size is 20mb
+                                                </p>
+                                            </div>
+                                        </div>
+                                        <div class="file-upload-wrapper" :data-text="user_data.fileName1">
+                                            <input name="passport_id_img" id="passport_id_img" type="file" ref="passport_id_img"
+                                                    class="file-upload-field" value="" @change="updateFileName1">
+                                        </div> 
+                                    </div>
+                                    <div class="form-group col-xl-4  mb-3">
+                                        <div id="preview">
+                                        <img v-if="url_1" :src="url_1" style="width:230px;" />
                                         </div>
                                     </div>
-                                    <div class="file-upload-wrapper" :data-text="fileName1">
-                                        <input name="passport_id_img" id="passport_id_img" type="file" ref="passport_id_img"
-                                                class="file-upload-field" value="" @change="updateFileName1">
-                                                <!-- <label v-if="invalid" class="error" for="passport_id_img">{{ firstError }}</label> -->
+                                <div class="form-group col-xl-4  mb-3">
+                                    <label class="mr-sm-2">Sample</label>
+                                    <div>
+                                        <img src="/frontend/public/images/id.png" style="width:230px;" />
                                     </div> 
-                                    <div class="form-group col-xl-12 mt-3">
+                                </div>
+                                     
+                                    <div class="form-group col-xl-4 mt-3">
                                     <label class="mr-sm-2">Passport Holding Selfie</label>
                                     <div class="media align-items-center mb-3">
-                                        <img class="mr-3 rounded-circle mr-0 mr-sm-3"
-                                                src="/images/profile/2.png" width="55" height="55" alt="">
                                         <div class="media-body">
-                                            <!-- <h4 class="mb-0">John Doe</h4> -->
                                             <p class="mb-0">Max file size is 20mb
                                             </p>
                                         </div>
                                     </div>
-                                    <div class="file-upload-wrapper" :data-text="fileName2">
+                                    <div class="file-upload-wrapper" :data-text="user_data.fileName2">
                                         <input name="passport_holding_img" id="passport_holding_img" type="file" ref="passport_holding_img"
                                                 class="file-upload-field" value="" @change="updateFileName2">
                                                 <!-- <label v-if="$v.passport_holding_img" class="error" for="passport_holding_img">{{ firstError }}</label> -->
                                     </div> 
                                 </div>
-                                </div>                      
+                                <div class="form-group col-xl-4  mt-3">
+                                        <div id="preview">
+                                        <img v-if="url_2" :src="url_2" style="width:230px;" />
+                                        </div>
+                                    </div>
+                                <div class="form-group col-xl-4 mt-3">
+                                    <label class="mr-sm-2">Sample</label>
+                                    <div>
+                                        <img src="/frontend/public/images/id.png" style="width:230px;" />
+                                    </div>
+                                </div>
+                                                 
                                 <!-- <div class="form-group col-12">
                                     <button class="btn btn-success pl-5 pr-5">Save</button>
                                 </div> -->
@@ -664,23 +684,45 @@
                     <div class="card">
                         <div class="card-body">                   
                             <div class="form-row">
-                                <div class="form-group col-xl-12">
+                                <div class="form-group col-xl-4">
                                     <label class="mr-sm-2">Utility bills/Bank Statement/Phone bills</label>
                                     <div class="media align-items-center mb-3">
-                                        <img class="mr-3 rounded-circle mr-0 mr-sm-3"
-                                                src="/images/profile/2.png" width="55" height="55" alt="">
-                                        <div class="media-body">
-                                            <!-- <h4 class="mb-0">John Doe</h4> -->
+                                        <div class="media-body">                                            
                                             <p class="mb-0">Max file size is 20mb
                                             </p>
                                         </div>
                                     </div>
-                                    <div class="file-upload-wrapper" :data-text="fileName3">
+                                    <div class="file-upload-wrapper" :data-text="user_data.fileName3">
                                         <input name="address_verification" id="address_verification" type="file" ref="address_verification"
                                                 class="file-upload-field" value="" @change="updateFileName3">
-                                                <!-- <label v-if="invalid" class="error" for="address_verification">{{ firstError }}</label> -->
                                     </div> 
-                                </div>                         
+                                </div>
+                                <div class="form-group col-xl-4  mb-3">
+                                        <div id="preview">
+                                        <img v-if="url_3" :src="url_3" style="width:230px;" />
+                                        </div>
+                                    </div>
+                                <div class="form-group col-xl-4">
+                                    <label class="mr-sm-2">Sample</label>
+                                   <div>
+                                        <img src="/frontend/public/images/id.png" style="width:230px;" />
+                                    </div>
+                                </div>
+                                                        
+                                
+                            </div>                   
+                        </div>
+                    </div>
+                </div>
+            </tab-content>
+            <tab-content title="Video Meeting"
+                        icon="ti-check">
+                <div class="col-xl-12">
+                    <div class="card">
+                        <div class="card-body">                   
+                            <div class="form-row">
+                                <validate-field title="Meeting Time From" type="datetime-local" ref="meeting_time_from" field="meeting_time_from" :validations.sync="$v.user_data.meeting_time_from" class="col-xl-6"/>  
+                                <validate-field title="Meeting Time To" type="datetime-local" ref="meeting_time_to" field="meeting_time_to" :validations.sync="$v.user_data.meeting_time_to" class="col-xl-6"/>                           
                                 <div class="form-group col-12" style="display:none;">
                                     <button ref="submit" class="btn btn-success pl-5 pr-5">Save</button>
                                 </div>
@@ -706,6 +748,32 @@
     import validateField from '@app/components/ValidateField.vue';
     import {required, email, minLength} from 'vuelidate/lib/validators';
     import {FormWizard, TabContent} from 'vue-form-wizard';
+    import axios from 'axios';
+    import { API_BASE_URL } from './../../../config';
+    import 'izitoast/dist/css/iziToast.min.css';
+    import iZtoast from 'izitoast';
+    import moment from 'moment';
+
+    const toast = {
+        error: (message, title = 'Error') => {
+            return iZtoast.error({
+                title: title,
+                message: message,
+                position: 'topRight',
+                backgroundColor: '#FF788E',
+                messageColor: '#FFF',
+            });
+        },
+        success: (message, title = 'Success') => {
+            return iZtoast.success({
+                title: title,
+                message: message,
+                position: 'topRight',
+                backgroundColor: '#63b43e',
+                messageColor: '#FFF',
+            });
+        }
+    };
 
     // custom validations
     const validateName = name => {
@@ -749,185 +817,149 @@ const validateEmail = email => {
                 loadingWizard: false,
                 errorMsg: '',
                 errors: {},
-                full_name: '',
-                gender: '',
-                dob: '',
-                present_address: '',
-                country: 'Singapore',
-                resident_country: 'Singapore',
-                phone: '',
-                email: '',
-                fileName1: 'Change passport',
-                fileName2: 'Change image',
-                fileName3: 'Change statment/bills',
+                user_data:{},
+                form:{},
+                url_1:null,
+                url_2:null,
+                url_3:null,
             }
         },
 
         validations: {
-            full_name: {required, minLength: minLength(4)},
-            dob: {required},
-            gender: {required},
-            country: {required},
-            resident_country: {required},
-            present_address: {required},
-            phone: {required},
-            email: {required, email},      
+            user_data:{
+                first_name: {required},
+                last_name: {required},
+                birth_date: {required},
+                gender: {required},
+                perm_country: {required},
+                present_country: {required},
+                present_address: {required},
+                phone: {required},
+                email: {required, email},   
+                meeting_time_from:{},
+                meeting_time_to:{},  
+            } ,
+            
 
         },
+        mounted() {
+            this.ApplicationData();
+        },
+        methods: {           
 
-        methods: {
-            updateFileName1($e) {
-                this.fileName1 = $e.target.value.replace(/.*(\/|\\)/, '');
-            },
-            updateFileName2($e) {
-                this.fileName2 = $e.target.value.replace(/.*(\/|\\)/, '');
-            },
-            updateFileName3($e) {
-                this.fileName3 = $e.target.value.replace(/.*(\/|\\)/, '');
+            ApplicationData(){
+                 let AppID = this.$route.params.id;
+                let loader = this.$loading.show({
+                        // Optional parameters
+                        container: this.fullPage ? null : this.$refs.formContainer,
+                        canCancel: false,
+                        onCancel: this.onCancel,
+                         color: '#342C58',
+                        });
+                let headers = {
+                            Authorization: 'Bearer '+this.$session.get('authtoken'),
+                            Accept: 'application/json',
+                        }
+
+                return axios.get(API_BASE_URL + '/view/card/application/'+AppID,
+                {headers}).then((res) => {
+                    this.user_data = res.data.response;
+                    var media = res.data.media;
+                    this.user_data.meeting_time_from = moment(res.data.response.meeting_time_from).format('YYYY-MM-DDThh:mm');
+                    this.user_data.meeting_time_to = moment(res.data.response.meeting_time_to).format('YYYY-MM-DDThh:mm');
+                    this.user_data.fileName1 = '';
+                    this.user_data.fileName2 = '';
+                    this.user_data.fileName3 = '';
+                     console.log(media);
+                    if(media){
+                        media.forEach((value, index) => {
+                            if(value.name=='passport_id_img'){
+                                this.url_1 = value.url;
+                                this.user_data.fileName1 = value.filename;
+                            }
+                            if(value.name=='passport_holding_img'){
+                                this.url_2 = value.url;
+                                this.user_data.fileName2 = value.filename;
+                            }
+                            if(value.name=='address_verification'){
+                                this.url_3 = value.url;
+                                this.user_data.fileName3 = value.filename;
+                            }
+                        });
+                      
+                        console.log(this.url_1);
+                        console.log(this.url_2);
+                        console.log(this.url_3);
+                    }                 
+
+                }).catch((error) => {
+                        //toast.error(error.response.data.error);
+                }).finally((error) => {
+                        loader.hide();
+                    }) 
             },
 
             submit() {
                 this.$v.$touch();
                 if (!this.$v.$invalid) {
-                    this.$router.push('/dashboard/card-success');
+                    console.log(this.user_data);
+                     let AppID = this.$route.params.id;
+                    let loader = this.$loading.show({
+                                // Optional parameters
+                                container: this.fullPage ? null : this.$refs.formContainer,
+                                canCancel: false,
+                                onCancel: this.onCancel,
+                                color: '#342C58',
+                                });
+                                let headers = {
+                                        Authorization: 'Bearer '+this.$session.get('authtoken'),
+                                        Accept: 'application/json',
+                                    }
+                               
+                                let formData = new FormData();
+                                formData.append('meeting_time_from', this.user_data.meeting_time_from);
+                                formData.append('meeting_time_to', this.user_data.meeting_time_to);
+                                formData.append('address_verification', this.$refs.address_verification.files[0]);
+                                formData.append('passport_id_img', this.$refs.passport_id_img.files[0]);
+                                formData.append('passport_holding_img', this.$refs.passport_holding_img.files[0]);
+                                console.log(formData);
+ 
+                                axios.post(API_BASE_URL + '/update/card/application/'+AppID, formData,{headers})
+                                .then((res) => {
+                                    toast.success(res.data.response);
+                                    this.$router.push('/dashboard/settings/applications');
+                                })
+                                .catch((error) => {
+                                    console.log(error.response.data.error);
+                                    if(error.response.data.error['meeting_time_from'])
+                                        toast.error(error.response.data.error['meeting_time_from']);
+                                    else if(error.response.data.error['meeting_time_to'])
+                                        toast.error(error.response.data.error['meeting_time_to']);
+                                    else
+                                        toast.error(error.response.data.error);
+                                }).finally((error) => {
+                                loader.hide();
+                                }) 
                 }
             },
             onComplete: function(){
                 this.$refs.submit.click();  
             },
-            validateFirstTab: function(){
-                this.errors = {};
-                const full_name = validateName(this.full_name);
-
-                if (full_name.error) {
-                     this.errors.full_name = full_name.error;
-                }
-                
-                const dob = validateName(this.dob);               
-                if (dob.error) {
-                    this.errors.dob = dob.error;
-                }
-
-                const gender = validateName(this.gender);               
-                if (gender.error) {
-                     this.errors.gender = gender.error;
-                }
-
-                const country = validateName(this.country);                
-                if (country.error) {
-                   this.errors.country = country.error;
-                }
-
-                const resident_country = validateName(this.resident_country);
-                
-                if (resident_country.error) {
-                   this.errors.resident_country = resident_country.error;
-                }
-
-                const present_address = validateName(this.present_address);
-                
-                if (present_address.error) {
-                   this.errors.present_address = present_address.error;
-                }
-
-                const phone = validatePhone(this.phone);
-                
-                if (phone.error) {
-                   this.errors.phone = phone.error;
-                }
-
-                const email = validateEmail(this.email);
-                
-                if (email.error) {
-                   this.errors.email = email.error;
-                }
-                
-                console.log(this.errors);
-               console.log(Object.keys(this.errors).length);
-
-               // 1. Loop the keys
-                for (let key in Object.keys(this.errors)) {
-                // 2. Extract the input
-                const input = Object.keys(this.errors)[key];
-                // 3. Remove special properties
-                if (input.includes("$")) return false;
-
-                // 4. Check for errors
-                if (this.errors[input]) {
-                    // 5. Focus the input with the error
-                    console.log(this.$refs[input].$el.lastElementChild);
-                    //this.$refs[input].$el.children[1].add('error');
-                    this.$refs[input].$el.children[1].focus();
-                    // 6. Break out of the loop
-                    break;
-                }
-                }
-
-               return new Promise((resolve, reject) => {
-                setTimeout(() => {
-                    if(Object.keys(this.errors).length >0){
-                        reject(this.errors)
-                    }else{
-                        this.errors='';
-                        resolve(true)
-                    }
-                }, 1000)
-                }) 
-               
+            updateFileName1($e) {              
+                this.user_data.fileName1 = $e.target.value.replace(/.*(\/|\\)/, '');
+                const file = $e.target.files[0];
+                this.url_1 = URL.createObjectURL(file);
             },
-            /*
-            validateSecondTab: function(){
-                this.errors = {};
-                const passport_id_img = this.$refs.passport_id_img.files[0];
-               
-                if (!passport_id_img) {
-                     this.errors.passport_id_img = "Please upload passport / personal ID";
-                }
-
-                const passport_holding_img = this.$refs.passport_holding_img.files[0];
-               
-                if (!passport_holding_img) {
-                     this.errors.passport_holding_img = "Please upload passport holding selfie";
-                }
-
-                console.log(this.errors);
-               console.log(Object.keys(this.errors).length);
-
-               return new Promise((resolve, reject) => {
-                setTimeout(() => {
-                    if(Object.keys(this.errors).length >0){
-                        reject(this.errors)
-                    }else{
-                        this.errors='';
-                        resolve(true)
-                    }
-                }, 1000)
-                })
-                
+            updateFileName2($e) {
+                this.user_data.fileName2 = $e.target.value.replace(/.*(\/|\\)/, '');
+                const file = $e.target.files[0];
+                this.url_2 = URL.createObjectURL(file);
             },
-            validateThirdTab: function(){
-                this.errors = {};
-                const address_verification = this.$refs.address_verification.files[0];
-               
-                if (!address_verification) {
-                     this.errors.address_verification = "Please upload utility /phone bill";
-                }
-                 console.log(this.errors);
-                console.log(Object.keys(this.errors).length);
-
-                return new Promise((resolve, reject) => {
-                    setTimeout(() => {
-                        if(Object.keys(this.errors).length >0){
-                            reject(this.errors)
-                        }else{
-                            this.errors='';
-                            resolve(true)
-                        }
-                    }, 1000)
-                    })
-
+            updateFileName3($e) {
+                this.user_data.fileName3 = $e.target.value.replace(/.*(\/|\\)/, '');
+                const file = $e.target.files[0];
+                this.url_3 = URL.createObjectURL(file);
             },
-            */
             setLoading: function(value) {
                 this.loadingWizard = value
             },

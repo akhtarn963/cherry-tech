@@ -34,7 +34,7 @@ class CardController extends Controller
     public function getRecords( Request $request ) {
 
         $query = Cards::query();
-        if ($request->has('status')) {
+        if ($request->has('status') && $request->status) {
             $query->where('status', '=', $request->status);
         }
         $cards = $query->paginate($request->perPage);       

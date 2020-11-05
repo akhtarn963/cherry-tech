@@ -14,6 +14,7 @@
                 :name="field"
                 :placeholder="placeholder"
                 rows="5"
+                :disabled="disable_validate"
             ></textarea>
             <input
                 v-else-if
@@ -26,6 +27,7 @@
                 :name="field"
                 :placeholder="placeholder"
                 @keydown.space.prevent
+                :disabled="disable_validate"
             />
             <input
                 v-else
@@ -35,10 +37,11 @@
                 class="form-control"
                 :name="field"
                 :placeholder="placeholder"
+               :disabled="disable_validate"
             />
         </slot>
 
-        <label v-if="invalid" class="error" :for="field">{{ firstError }}</label>
+        <label v-if="invalid" class="error" :for="field">{{ firstError }} </label>
     </div>
 </template>
 
@@ -53,7 +56,7 @@
     };
 
     export default {
-        props: ['title', 'field', 'validations', 'type', 'placeholder', 'customErrors'],
+        props: ['title', 'field', 'validations', 'type', 'placeholder', 'customErrors','disable_validate'],
 
         computed: {
             invalid() {

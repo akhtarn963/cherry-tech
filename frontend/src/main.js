@@ -14,7 +14,8 @@ import 'izitoast/dist/css/iziToast.min.css';
 import Loading from 'vue-loading-overlay';
 import 'vue-loading-overlay/dist/vue-loading.css';
 import lodash from 'lodash';
-import Multiselect from 'vue-multiselect'
+import Multiselect from 'vue-multiselect';
+import moment from 'moment';
     
 // import the styles
 import 'vue-good-table/dist/vue-good-table.css'
@@ -30,7 +31,8 @@ Vue.use(VueSession);
 Vue.use(VueIziToast);
 Vue.use(Loading);
 Vue.use(lodash);
-Vue.component('multiselect', Multiselect)
+Vue.component('multiselect', Multiselect);
+Vue.use(moment);
 
 import routes from './routes';
 import app from './App.vue';
@@ -46,7 +48,7 @@ const router = new VueRouter({
 
 const main = new Vue({
     el: '#app',
-    components: { app,Multiselect },
+    components: { app,Multiselect,moment },
 
     render: function(createElement) {
         return createElement(app);

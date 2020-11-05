@@ -9,6 +9,7 @@
     "bootstrap-vue": "^2.11.0",
     "ckeditor4-vue": "^1.1.0",
     "lodash": "^4.17.20",
+    "moment": "^2.29.1",
     "node-waves": "^0.7.6",
     "path": "^0.12.7",
     "popper.js": "^1.16.1-lts",
