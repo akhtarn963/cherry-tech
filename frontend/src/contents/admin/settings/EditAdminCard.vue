@@ -8,8 +8,12 @@
                 <div class="card-body">
                     <form @submit.prevent="submit" method="post" name="myform" class="personal_validate">
                         <div class="form-row">
-                            <validate-field title="Card Number" field="card_no" :validations.sync="$v.form.card_no" type="number" class="col-xl-6" placeholder="16 digitMmaster Card"/> 
-                            <!-- <validate-field title="CVV Number" field="cvv_no" :validations.sync="$v.form.cvv_no" type="number" class="col-xl-6" placeholder="4 digit number"/> -->
+                            <div class="form-group col-xl-6">
+                                <label class="mr-sm-2">Card Number</label> 
+                                <input-mask id="card_no" type="text" name="card_no" v-model="form.card_no" placeholder="16 digitMmaster Card" mask="9999 9999 9999 9999" class="form-control" required></input-mask>
+                            </div> 
+                            <!--<validate-field title="Card Number" field="card_no" :validations.sync="$v.form.card_no" type="number" class="col-xl-6" placeholder="16 digitMmaster Card"/> 
+                            <validate-field title="CVV Number" field="cvv_no" :validations.sync="$v.form.cvv_no" type="number" class="col-xl-6" placeholder="4 digit number"/> -->
                             <validate-field title="Expiry Date" field="expiry_date" :validations.sync="$v.form.expiry_date" type="date" class="col-xl-6" placeholder="Expiry Date"/> 
                             <validate-field title="Status" field="status" :validations.sync="$v.form.status" class="col-xl-6">
                                 <select

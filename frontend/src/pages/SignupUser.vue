@@ -19,12 +19,16 @@
                 placeholder="Doe"
             />
 
-            <validate-field
+           <!-- <validate-field
                 title="Phone"
                 field="phone"
                 :validations="$v.phone"
                 placeholder="123456"
-            />
+            /> -->
+            <div class="form-group">
+            <label class="mr-sm-2">Phone</label>
+            <input-mask id="phone" type="text" ref="phone" name="phone" v-model="phone" placeholder="Phone" class="form-control" mask="+6\5 99 999 999" required> </input-mask>
+        </div>
 
             <validate-field
                 title="Email"

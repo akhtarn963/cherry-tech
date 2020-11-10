@@ -42,6 +42,9 @@
                                     <span v-else-if="row.column.field == 'status' && row.row.status == 'active'" class="badge badge-success">     
                                         Active
                                     </span> 
+                                    <span v-else-if="row.column.field == 'status' && row.row.status == 'blocked'" class="badge badge-danger">     
+                                        Blocked
+                                    </span> 
                                                             
                                     <span v-else-if="row.column.field == 'action'">
                                         <router-link :to="'/admin/account/edit/' + row.row.id" class="badge badge-primary"><i class="fa fa-pencil"></i></router-link> 
@@ -155,9 +158,10 @@
                     filterDropdownItems: [], // dropdown (with selected values) instead of text input
                     filterFn: this.columnFilterFn, //custom filter function that
                     trigger: '', //only trigger on enter not on keyup ,
-                    filterDropdownItems: [  
+                    filterDropdownItems: [                              
+                            { value: 'active', text: 'Active' },
                             { value: 'inactive', text: 'InActive' },  
-                            { value: 'active', text: 'Active' } 
+                            { value: 'blocked', text: 'Blocked' }
                         ],
                 },
             },

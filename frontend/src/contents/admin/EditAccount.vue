@@ -12,7 +12,11 @@
                             <validate-field title="First Name" field="first_name" :validations.sync="$v.user.first_name" class="col-xl-6"/> 
                              <validate-field title="Last Name" field="last_name" :validations.sync="$v.user.last_name" class="col-xl-6"/>
                             <validate-field title="Email" field="email" :validations.sync="$v.user.email" type="email" class="col-xl-6"/>
-                            <validate-field title="Phone" field="phone" :validations.sync="$v.user.phone" class="col-xl-6"/>
+                            <!-- <validate-field title="Phone" field="phone" :validations.sync="$v.user.phone" class="col-xl-6"/> -->
+                            <div class="form-group col-xl-6">
+                                <label class="mr-sm-2">Phone</label>
+                                <input-mask id="phone" type="text" name="phone" v-model="user.phone" class="form-control" mask="+6\5 99 999 999"> </input-mask>
+                            </div>
                             <validate-field title="Status" field="status" :validations.sync="$v.user.status" class="col-xl-6">
                                 <select
                                     v-model="$v.user.status.$model"
@@ -81,8 +85,8 @@
 
         validations: {
             user:{
-                first_name: {required, minLength: minLength(4)},
-                last_name: {required, minLength: minLength(4)},
+                first_name: {required},
+                last_name: {required},
                 email: {required, email},
                 phone: {required},
                 status: {required},
@@ -101,13 +105,13 @@
                 this.$v.$touch();
 
                 if (!this.$v.$invalid) {
-                    let loader = this.$loading.show({
+                    /*let loader = this.$loading.show({
                         // Optional parameters
                         container: this.fullPage ? null : this.$refs.formContainer,
                         canCancel: false,
                         onCancel: this.onCancel,
                          color: '#342C58',
-                        });
+                        }); */
                 let headers = {
                             Authorization: 'Bearer '+this.$session.get('authtoken'),
                             Accept: 'application/json',
@@ -130,13 +134,7 @@
             },
             EditRecord(){
                 let userID = this.$route.params.id;
-                let loader = this.$loading.show({
-                        // Optional parameters
-                        container: this.fullPage ? null : this.$refs.formContainer,
-                        canCancel: false,
-                        onCancel: this.onCancel,
-                         color: '#342C58',
-                        });
+                
                 let headers = {
                             Authorization: 'Bearer '+this.$session.get('authtoken'),
                             Accept: 'application/json',
@@ -148,7 +146,7 @@
                 }).catch((error) => {
                         //toast.error(error.response.data.error);
                 }).finally((error) => {
-                        loader.hide();
+                       //loader.hide();
                     }) 
             }
         }

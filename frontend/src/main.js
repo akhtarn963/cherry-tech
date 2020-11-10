@@ -16,7 +16,12 @@ import 'vue-loading-overlay/dist/vue-loading.css';
 import lodash from 'lodash';
 import Multiselect from 'vue-multiselect';
 import moment from 'moment';
-    
+import InputMask from 'vue-input-mask';
+import Datepicker from 'vuejs-datepicker';
+//import datetime from 'vuejs-datetimepicker';
+import DateTimePicker from 'vue-vanilla-datetime-picker';
+import "vue-vanilla-datetime-picker/dist/DateTimePicker.css";
+
 // import the styles
 import 'vue-good-table/dist/vue-good-table.css'
 Vue.use(VueRouter);
@@ -33,6 +38,11 @@ Vue.use(Loading);
 Vue.use(lodash);
 Vue.component('multiselect', Multiselect);
 Vue.use(moment);
+Vue.component('input-mask', InputMask)
+Vue.component("datepicker", Datepicker);
+//Vue.component("datetime", datetime);
+Vue.component('date-time-picker', DateTimePicker);
+
 
 import routes from './routes';
 import app from './App.vue';
@@ -48,7 +58,7 @@ const router = new VueRouter({
 
 const main = new Vue({
     el: '#app',
-    components: { app,Multiselect,moment },
+    components: { app,Multiselect,moment,InputMask,Datepicker,DateTimePicker},
 
     render: function(createElement) {
         return createElement(app);

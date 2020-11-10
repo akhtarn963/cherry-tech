@@ -24,7 +24,7 @@
                                     
                                 </div>
                             </div>
-                            <div class="col-3">
+                           <!--<div class="col-3">
                                 <div class="verify">
                                     <div class="verified" v-if="item.is_completed == '1' && item.status =='success'">
                                         <span><i class="la la-check"></i></span>
@@ -39,7 +39,7 @@
                                         <a href="#">In Progress</a>
                                     </div>
                                 </div>
-                            </div>
+                            </div> -->
                         </div>
                     </li>                   
                     <li v-if="user_data.length=='0'">

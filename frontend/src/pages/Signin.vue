@@ -47,7 +47,7 @@
     import formPage from '@app/components/FormPage.vue';
     import {required, email, minLength} from 'vuelidate/lib/validators';
     import validateField from '@app/components/ValidateField.vue';
-        import axios from 'axios';
+    import axios from 'axios';
     import { API_BASE_URL } from './../config';
 
     import 'izitoast/dist/css/iziToast.min.css'
@@ -119,8 +119,8 @@
                             this.$session.set('phone', res.data.response.data.phone);
                             this.$session.set('user_type', res.data.response.data.user_type);
                             this.$session.set('ref_model_id', res.data.response.data.ref_model_id);
-                            if(res.data.response.data.user_type=='individual' && res.data.response.data.is_phone_verified==0){
-                               this.$router.push('otp-1'); 
+                            if(res.data.response.data.user_type=='individual' && res.data.response.data.is_otp==1){
+                               this.$router.push('otp-2'); 
                             }else{
                                 this.$router.push('/dashboard/settings'); 
                             }

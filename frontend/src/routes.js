@@ -3,6 +3,8 @@ import landing from '@app/pages/Landing.vue';
 import dashboard from '@app/pages/Dashboard.vue';
 import signIn from '@app/pages/SignIn.vue';
 import signUp from '@app/pages/SignUp.vue';
+import UserVerification from '@app/pages/UserVerification.vue';
+import ResetPassword from '@app/pages/ResetPassword.vue';
 import reset from '@app/pages/Reset.vue';
 import lock from '@app/pages/Lock.vue';
 import oneTimePassword1 from '@app/pages/OneTimePassword1.vue';
@@ -69,7 +71,7 @@ import EditAdminUser from '@app/contents/admin/settings/EditAdminUser.vue';
 //import AddUserMsg from '@app/contents/admin/settings/UserMsg.vue';
 import CardsList from '@app/contents/admin/settings/CardsList.vue';
 import AddAdminCard from '@app/contents/admin/settings/AddAdminCard.vue';
-import EditAdminCard from '@app/contents/admin/settings/CardsList.vue';
+import EditAdminCard from '@app/contents/admin/settings/EditAdminCard.vue';
 import AssignCards from '@app/contents/admin/settings/AssignCards.vue';
 //import CardMsg from '@app/contents/admin/settings/CardMsg.vue';
 import TimeSlot from '@app/contents/admin/settings/TimeSlot.vue';
@@ -98,6 +100,8 @@ export default [
 
     { path: '/sign-in', meta: {title: 'Sign-In'}, component: signIn },
     { path: '/sign-up', meta: {title: 'Sign-Up'}, component: signUp },
+    { path: '/email-verification/:link', meta: {title: 'verification'}, component: UserVerification },
+    { path: '/reset-password/:link', meta: {title: 'Reset Password'}, component: ResetPassword },
     { path: '/sign-up-user', meta: {title: 'Sign-Up-User'}, component: signUpUser },
     { path: '/sign-up-company', meta: {title: 'Sign-Up-Company'}, component: SignUpCompany },
     { path: '/sign-up-msg', meta: {title: 'Sign-Up-Message'}, component: SignUpMsg },

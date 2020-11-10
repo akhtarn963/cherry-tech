@@ -10,6 +10,6 @@ class CardApplications extends Model implements HasMedia
 {
     use HasMediaTrait;
     protected $fillable = [
-        'application_type','user_id','ref_no','application_date','meeting_time_from','meeting_time_to','meeting_status','status',
+        'application_type','user_id','ref_no','application_date','meeting_time_from','time_slot_id','meeting_status','status',
         ];
 }

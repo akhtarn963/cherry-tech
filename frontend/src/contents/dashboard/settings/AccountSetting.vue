@@ -4,9 +4,28 @@
             <h4 class="card-title">Account Settings</h4>
         </div>
         <div class="card-body">
-            <div class="row">
+        <div class="row" v-if="this.$session.get('user_type')=='individual'">
                 <div class="col-xl-12">
                     <div class="phone_verify1">
+                        <h4 class="card-title mb-3">OTP</h4>
+                            <div class="form-row align-items-center">
+                                <div class="form-group col-xl-6">
+                                   <input v-on:change="otp_code()" type="checkbox" name="is_otp" id="is_otp" v-model="is_otp" value="1"> <label class="otp_label" for="is_otp"> 2 Factor authentication for login</label>     
+                                </div>
+                            </div>
+                    </div>
+                </div>
+                <div class="col-xl-12">
+                    <div class="phone_verified">
+                        <div class="verify">
+                            <p style="font-size:14px;">By Checking the above you will get a code on mobile and email to verify on every login.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-xl-12">
+                    <div class="phone_verify">
                         <h4 class="card-title mb-3">Email Address</h4>
                         <form @submit.prevent="submit" name="myform" class="email_validate">
                             <div class="form-row align-items-center">
@@ -141,6 +160,7 @@
 
         data() {
             return {
+                is_otp:'1',
                 emailData:{
                 },
                 phoneData:{
@@ -155,6 +175,7 @@
         },
 
         validations: {
+            is_otp:{},
             email: {},
             phone: {},
             old_password: {},
@@ -196,7 +217,10 @@
                             this.phoneData = {
                             phone: res.data.response.phone,
                             is_phone_verified: res.data.response.is_phone_verified
-                        };                        
+                        };      
+                        if(res.data.response.user_type=='individual'){
+                            this.is_otp = res.data.response.is_otp;
+                        }                  
                         }).catch((error) => {
 
                         }).finally((error) => {
@@ -302,7 +326,37 @@
                                 loader.hide();
                             }) 
                 }
+            },
+            otp_code(){
+
+                let userID = this.$session.get('ref_model_id');
+                let headers = {
+                            Authorization: 'Bearer '+this.$session.get('authtoken'),
+                            Accept: 'application/json',
+                        }
+                let otp_data = (this.is_otp) ? 1 : 0;
+                return axios.post(API_BASE_URL + '/reset/user/otp',
+                        {is_otp:otp_data},
+                        {headers}
+                        ).then((res) => {
+                            console.log(res.data.response);
+                            //toast.success(res.data.response);
+                        }).catch((error) => {
+                               toast.error(error.response.data.error);
+                        }).finally((error) => {
+                                //loader.hide();
+                            }) 
             }
         }
     }
 </script>
+<style>
+#is_otp{
+    width:20px;
+    min-height:20px;
+    float:left;
+}
+.otp_label{
+    margin-left: 10px;
+}
+</style>

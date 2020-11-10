@@ -15,7 +15,11 @@
                             <div class="form-row">
                                 <validate-field title="First Name" ref="first_name" field="first_name" :validations.sync="$v.user_data.first_name" class="col-xl-6" placeholder="First name" disable_validate="1"/>
                                 <validate-field title="last Name" ref="last_name" field="last_name" :validations.sync="$v.user_data.last_name" class="col-xl-6" placeholder="Last name" disable_validate="1"/>
-                                <validate-field title="Date of Birth" ref="birth_date" field="birth_date" :validations.sync="$v.user_data.birth_date" type="date" class="col-xl-6" disable_validate="1"/>
+                                <!--<validate-field title="Date of Birth" ref="birth_date" field="birth_date" :validations.sync="$v.user_data.birth_date" type="date" class="col-xl-6" disable_validate="1"/> -->
+                                <div class="form-group col-xl-6">
+                                    <label class="mr-sm-2">Date of Birth</label>
+                                    <datepicker v-model="user_data.birth_date" name="birth_date" input-class="form-control" disabled></datepicker>
+                            </div>
                                 <validate-field title="Gender" ref="gender" field="gender" :validations.sync="$v.user_data.gender" class="col-xl-6" disable_validate="1">
                                     <select
                                         v-model="$v.user_data.gender.$model"
@@ -606,7 +610,11 @@
                                     </select>
                                 </validate-field>
                                 <validate-field title="Present Address" ref="present_address" field="present_address" :validations.sync="$v.user_data.present_address" class="col-xl-6" disable_validate="1"/>
-                                <validate-field title="Phone" ref="phone" field="phone" :validations.sync="$v.user_data.phone" class="col-xl-6" disable_validate="1"/>
+                                <!--<validate-field title="Phone" ref="phone" field="phone" :validations.sync="$v.user_data.phone" class="col-xl-6" disable_validate="1"/> -->
+                                <div class="form-group col-xl-6">
+                                    <label class="mr-sm-2">Phone</label>
+                                    <input-mask id="phone" ref="phone" type="text" name="phone" v-model="user_data.phone" class="form-control" mask="+6\5 99 999 999" disabled> </input-mask>
+                                </div>
                                 <validate-field title="Email" ref="email" field="email" :validations.sync="$v.user_data.email" class="col-xl-6" disable_validate="1"/>                        
                             </div>                   
                         </div>
@@ -619,37 +627,41 @@
                     <div class="card">
                         <div class="card-body">                   
                             <div class="form-row">
-                                <div class="form-group col-xl-4">
-                                        <label class="mr-sm-2">Passport / Personal ID</label>
-                                        <div class="media align-items-center mb-3">
-                                            <div class="media-body">
-                                                <p class="mb-0">Max file size is 20mb
-                                                </p>
-                                            </div>
-                                        </div>
-                                        <div class="file-upload-wrapper" :data-text="user_data.fileName1">
-                                            <input name="passport_id_img" id="passport_id_img" type="file" ref="passport_id_img"
-                                                    class="file-upload-field" value="" @change="updateFileName1">
-                                        </div> 
-                                    </div>
-                                    <div class="form-group col-xl-4  mb-3">
-                                        <div id="preview">
-                                        <img v-if="url_1" :src="url_1" style="width:230px;" />
+                                <div class="form-group col-xl-4 box-arround">
+                                    <label class="mr-sm-2">Passport / Personal ID</label>
+                                    <div class="media align-items-center mb-3">
+                                        <div class="media-body">
+                                            <p class="mb-0">Upload your passport image or your personal ID image for the verification as shown in the sample image.
+                                            </p>
+                                            <p class="mb-0">Max file size should be 20mb
+                                            </p>
                                         </div>
                                     </div>
-                                <div class="form-group col-xl-4  mb-3">
+                                    <div class="file-upload-wrapper" :data-text="user_data.fileName1">
+                                        <input name="passport_id_img" id="passport_id_img" type="file" ref="passport_id_img"
+                                                class="file-upload-field" value="" @change="updateFileName1">
+                                    </div> 
+                                    <div id="preview" class="form-group mt-3">
+                                        <a v-if="url_1" href="#">Click to Preview</a>
+                                        <img v-if="url_1" :src="url_1" style="width:230px; display:none;" />
+                                    </div>
+                                </div>
+                                <div class="form-group col-xl-4 ml-5 box-arround">
                                     <label class="mr-sm-2">Sample</label>
                                     <div>
-                                        <img src="/frontend/public/images/id.png" style="width:230px;" />
+                                        <img src="/images/sample_passport.jpg" style="width:100%;" />
                                     </div> 
-                                </div>
-                                     
-                                    <div class="form-group col-xl-4 mt-3">
+                                </div> 
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group col-xl-4 box-arround">
                                     <label class="mr-sm-2">Passport Holding Selfie</label>
                                     <div class="media align-items-center mb-3">
                                         <div class="media-body">
-                                            <p class="mb-0">Max file size is 20mb
-                                            </p>
+                                            <p class="mb-0">Upload your selfie holding your passport for the verification as shown in the sample image.
+                                                </p>
+                                                <p class="mb-0">Max file size should be 20mb
+                                                </p>
                                         </div>
                                     </div>
                                     <div class="file-upload-wrapper" :data-text="user_data.fileName2">
@@ -657,23 +669,18 @@
                                                 class="file-upload-field" value="" @change="updateFileName2">
                                                 <!-- <label v-if="$v.passport_holding_img" class="error" for="passport_holding_img">{{ firstError }}</label> -->
                                     </div> 
-                                </div>
-                                <div class="form-group col-xl-4  mt-3">
-                                        <div id="preview">
-                                        <img v-if="url_2" :src="url_2" style="width:230px;" />
-                                        </div>
+                                    <div id="preview" class="form-group mt-3">
+                                       <a v-if="url_2" href="#">Click to Preview</a>
+                                        <img v-if="url_2" :src="url_2" style="width:230px; display:none;" />
                                     </div>
-                                <div class="form-group col-xl-4 mt-3">
+                                </div>
+                                <div class="form-group col-xl-4 ml-5 box-arround">
                                     <label class="mr-sm-2">Sample</label>
                                     <div>
-                                        <img src="/frontend/public/images/id.png" style="width:230px;" />
+                                        <img src="/images/sample_selfie.png" style="width:100%;" />
                                     </div>
                                 </div>
-                                                 
-                                <!-- <div class="form-group col-12">
-                                    <button class="btn btn-success pl-5 pr-5">Save</button>
-                                </div> -->
-                            </div>                
+                            </div>              
                         </div>
                     </div>
                 </div>
@@ -684,28 +691,29 @@
                     <div class="card">
                         <div class="card-body">                   
                             <div class="form-row">
-                                <div class="form-group col-xl-4">
+                                <div class="form-group col-xl-4 box-arround">
                                     <label class="mr-sm-2">Utility bills/Bank Statement/Phone bills</label>
                                     <div class="media align-items-center mb-3">
                                         <div class="media-body">                                            
-                                            <p class="mb-0">Max file size is 20mb
-                                            </p>
+                                             <p class="mb-0">Upload your utility bill or bank statment or phone bills so that we can verify your address.
+                                                </p>
+                                                <p class="mb-0">Max file size should be 20mb
+                                                </p>
                                         </div>
                                     </div>
                                     <div class="file-upload-wrapper" :data-text="user_data.fileName3">
                                         <input name="address_verification" id="address_verification" type="file" ref="address_verification"
                                                 class="file-upload-field" value="" @change="updateFileName3">
                                     </div> 
-                                </div>
-                                <div class="form-group col-xl-4  mb-3">
-                                        <div id="preview">
-                                        <img v-if="url_3" :src="url_3" style="width:230px;" />
-                                        </div>
+                                    <div id="preview" class="form-group mt-3">
+                                       <a v-if="url_3" href="#">Click to Preview</a>
+                                        <img v-if="url_3" :src="url_3" style="width:230px; display:none;" />
                                     </div>
-                                <div class="form-group col-xl-4">
+                                </div>                               
+                                <div class="form-group col-xl-6 ml-5 box-arround">
                                     <label class="mr-sm-2">Sample</label>
                                    <div>
-                                        <img src="/frontend/public/images/id.png" style="width:230px;" />
+                                        <img src="/images/id.png" style="width:80%" />
                                     </div>
                                 </div>
                                                         
@@ -721,8 +729,37 @@
                     <div class="card">
                         <div class="card-body">                   
                             <div class="form-row">
-                                <validate-field title="Meeting Time From" type="datetime-local" ref="meeting_time_from" field="meeting_time_from" :validations.sync="$v.user_data.meeting_time_from" class="col-xl-6"/>  
-                                <validate-field title="Meeting Time To" type="datetime-local" ref="meeting_time_to" field="meeting_time_to" :validations.sync="$v.user_data.meeting_time_to" class="col-xl-6"/>                           
+                                <!--<validate-field title="Meeting Time From" type="datetime-local" ref="meeting_time_from" field="meeting_time_from" :validations.sync="$v.user_data.meeting_time_from" class="col-xl-6"/> -->
+                                <div class="form-group col-xl-4">
+                                    <label class="mr-sm-2">Meeting Time From</label>
+                                     <!--<date-time-picker
+                                        v-model="user_data.meeting_time_from"
+                                        name="meeting_time_from"
+                                        :inline="true"
+                                        :no-toggle-time-picker="false"
+                                        format="yyyy-LL-dd HH:mm"
+                                    ></date-time-picker> -->
+                                    <datepicker v-model="user_data.meeting_time_from" name="meeting_time_from" format="yyyy-mm-dd" :inline="true" input-class="form-control"></datepicker>
+                                </div>                            
+                                <!--<validate-field title="Meeting Time To" type="datetime-local" ref="meeting_time_to" field="meeting_time_to" :validations.sync="$v.user_data.meeting_time_to" class="col-xl-6"/>   --> 
+                                <div class="form-group col-xl-2 col-sm-6 col-6">
+                                 <label class="mr-sm-2">Available slots</label>
+                                    <div class="chart-stat-app">
+                                        <h5 v-for="(slot,index) in slots" :key="index" :class="{'selected': (slot_id == slot.id)}">
+                                        <input
+                                        class="radio_btn"
+                                        type="radio"
+                                        :value="slot.id"
+                                        name="time_slots"
+                                        :id="'slot_id_'+slot.id"
+                                        v-model="slot_id"
+                                        @click="handleChange(slot,slot.id)"
+                                        :disabled="slot.count == 3"
+                                        />
+                                        <label :class="{'booked': (slot.count == 3)}" :for="'slot_id_'+slot.id">{{slot.time_from}} - {{slot.time_to}}</label>
+                                        </h5>
+                                    </div>
+                                </div>                   
                                 <div class="form-group col-12" style="display:none;">
                                     <button ref="submit" class="btn btn-success pl-5 pr-5">Save</button>
                                 </div>
@@ -822,6 +859,8 @@ const validateEmail = email => {
                 url_1:null,
                 url_2:null,
                 url_3:null,
+                slots:{},
+                slot_id:0
             }
         },
 
@@ -837,7 +876,7 @@ const validateEmail = email => {
                 phone: {required},
                 email: {required, email},   
                 meeting_time_from:{},
-                meeting_time_to:{},  
+                //meeting_time_to:{},  
             } ,
             
 
@@ -846,7 +885,13 @@ const validateEmail = email => {
             this.ApplicationData();
         },
         methods: {           
-
+             handleChange(e,id){
+            this.slots.filter(o=>o.id===id)
+            {
+                this.slot_id=id;
+                this.user_data.time_slot_id=id;
+            }
+            },
             ApplicationData(){
                  let AppID = this.$route.params.id;
                 let loader = this.$loading.show({
@@ -865,12 +910,14 @@ const validateEmail = email => {
                 {headers}).then((res) => {
                     this.user_data = res.data.response;
                     var media = res.data.media;
-                    this.user_data.meeting_time_from = moment(res.data.response.meeting_time_from).format('YYYY-MM-DDThh:mm');
-                    this.user_data.meeting_time_to = moment(res.data.response.meeting_time_to).format('YYYY-MM-DDThh:mm');
+                    this.user_data.meeting_time_from = moment(res.data.response.meeting_time_from).format('YYYY-MM-DD');
+                    //this.user_data.meeting_time_to = moment(res.data.response.meeting_time_to).format('YYYY-MM-DDThh:mm');
                     this.user_data.fileName1 = '';
                     this.user_data.fileName2 = '';
                     this.user_data.fileName3 = '';
+                    this.slot_id = this.user_data.time_slot_id;
                      console.log(media);
+                      this.getSlots();
                     if(media){
                         media.forEach((value, index) => {
                             if(value.name=='passport_id_img'){
@@ -898,6 +945,23 @@ const validateEmail = email => {
                         loader.hide();
                     }) 
             },
+            getSlots() {
+
+            let headers = {
+                Authorization: 'Bearer ' + this.$session.get('authtoken'),
+                Accept: 'application/json',
+            }
+
+            return axios.get(API_BASE_URL + '/get/time/slots', {
+                headers
+            }).then((res) => {
+                var currentDate = new Date();
+                this.slots = res.data.response;
+                console.log(this.slots);
+            }).catch((error) => {
+                //toast.error(error.response.data.error);
+            })
+        },
 
             submit() {
                 this.$v.$touch();
@@ -915,10 +979,10 @@ const validateEmail = email => {
                                         Authorization: 'Bearer '+this.$session.get('authtoken'),
                                         Accept: 'application/json',
                                     }
-                               
+                               let meeting_time_from = moment(this.user_data.meeting_time_from).format('YYYY-MM-DDThh:mm');
                                 let formData = new FormData();
-                                formData.append('meeting_time_from', this.user_data.meeting_time_from);
-                                formData.append('meeting_time_to', this.user_data.meeting_time_to);
+                                formData.append('meeting_time_from', meeting_time_from);
+                                formData.append('time_slot_id', this.user_data.time_slot_id);
                                 formData.append('address_verification', this.$refs.address_verification.files[0]);
                                 formData.append('passport_id_img', this.$refs.passport_id_img.files[0]);
                                 formData.append('passport_holding_img', this.$refs.passport_holding_img.files[0]);
@@ -933,8 +997,8 @@ const validateEmail = email => {
                                     console.log(error.response.data.error);
                                     if(error.response.data.error['meeting_time_from'])
                                         toast.error(error.response.data.error['meeting_time_from']);
-                                    else if(error.response.data.error['meeting_time_to'])
-                                        toast.error(error.response.data.error['meeting_time_to']);
+                                    else if(error.response.data.error['time_slot_id'])
+                                        toast.error(error.response.data.error['time_slot_id']);
                                     else
                                         toast.error(error.response.data.error);
                                 }).finally((error) => {
@@ -973,49 +1037,3 @@ const validateEmail = email => {
     }
 </script>
 
-<style>
-/* This is a css loader. It's not related to vue-form-wizard */
-.loader,
-.loader:after {
-  border-radius: 50%;
-  width: 10em;
-  height: 10em;
-}
-.loader {
-  margin: 60px auto;
-  font-size: 10px;
-  position: relative;
-  text-indent: -9999em;
-  border-top: 1.1em solid rgba(255, 255, 255, 0.2);
-  border-right: 1.1em solid rgba(255, 255, 255, 0.2);
-  border-bottom: 1.1em solid rgba(255, 255, 255, 0.2);
-  border-left: 1.1em solid #77C454;
-  -webkit-transform: translateZ(0);
-  -ms-transform: translateZ(0);
-  transform: translateZ(0);
-  -webkit-animation: load8 1.1s infinite linear;
-  animation: load8 1.1s infinite linear;
-}
-@-webkit-keyframes load8 {
-  0% {
-    -webkit-transform: rotate(0deg);
-    transform: rotate(0deg);
-  }
-  100% {
-    -webkit-transform: rotate(360deg);
-    transform: rotate(360deg);
-  }
-}
-@keyframes load8 {
-  0% {
-    -webkit-transform: rotate(0deg);
-    transform: rotate(0deg);
-  }
-  100% {
-    -webkit-transform: rotate(360deg);
-    transform: rotate(360deg);
-  }
-}
-.vue-form-wizard {width:100%;}
-.vue-form-wizard .wizard-header {display:none;}
-</style>

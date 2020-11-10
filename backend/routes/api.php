@@ -22,7 +22,10 @@ Route::post('login', 'API\UserController@login');
 //Route::post('register/super-admin', 'API\UserController@super_admin');
 Route::post('register', 'API\UserController@register');
 Route::post('register/company', 'API\UserController@register_company');
-
+Route::get('mail/test', 'API\UserController@test_mail');
+Route::post('verify/user/email', 'API\UserController@verify_user');
+Route::post('forgot-password', 'API\UserController@forgot_password');
+Route::post('reset/password', 'API\UserController@reset_password');
 
 Route::group(['middleware' => 'auth:api'], function(){
     // Users/company data apis
@@ -34,6 +37,7 @@ Route::group(['middleware' => 'auth:api'], function(){
     Route::post('reset/customer/email', 'API\UserController@resetEmail');
     Route::post('reset/customer/phone', 'API\UserController@resetPhone');
     Route::post('reset/customer/password', 'API\UserController@resetPassword');
+    Route::post('reset/user/otp', 'API\UserController@update_otp');
 
     // sub-admin user data apis
     Route::post('add/sub-admin/user', 'API\UserController@addSubAdminUser');
@@ -81,6 +85,7 @@ Route::group(['middleware' => 'auth:api'], function(){
     Route::post('card/application/company/customer', 'API\CardApplicationController@company_card_application');
 
     // applications list fo admin
+    Route::get('get/time/slots', 'API\CardApplicationController@get_time_slots');
     Route::get('get/card/applications/list', 'API\CardApplicationController@card_applications_list');
     Route::get('view/card/application/{id}', 'API\CardApplicationController@view_application');
     Route::get('view/company/card/application/{id}', 'API\CardApplicationController@view_company_application');

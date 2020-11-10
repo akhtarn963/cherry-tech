@@ -8,6 +8,10 @@ use App\CustCompany;
 use Illuminate\Support\Facades\Auth; 
 use Validator;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Crypt;
+use Mail;
+use App\Mail\CherryMailer;
+
 class UserController extends Controller 
 {
 public $successStatus = 200;
@@ -40,19 +44,65 @@ public $successStatus = 200;
 
     public function login(){ 
         
-        if(Auth::attempt(['email' => request('email'), 'password' => request('password')])){             
+        if(Auth::attempt(['email' => request('email'), 'password' => request('password'),'status' => 'active'])){             
             $user = Auth::user();  
             if($user->user_type=='individual') {
-              $user['is_phone_verified'] = CustIndividual::where('user_id',$user->id)->first()->is_phone_verified;      
+              $user['is_phone_verified'] = CustIndividual::where('user_id',$user->id)->first()->is_phone_verified;    
+              $user['is_otp'] = CustIndividual::where('user_id',$user->id)->first()->is_otp;  
             }  
-                
+             
             $success['token'] =  $user->createToken('Cherry-Tech')-> accessToken; 
             $success['data'] =  $user; 
             return response()->json(['status'=>'success','response' => $success], $this-> successStatus); 
         } 
         else{ 
-            return response()->json(['status'=>'error','error'=>'Email or password is invalid.'], 401); 
+            return response()->json(['status'=>'error','error'=>'Email or password is invalid or you have no permission to login'], 401); 
         } 
+    }
+
+    public function verify_user(){ 
+        $user_email = Crypt::decryptString(request('link'));
+           
+            $user = User::where('email',$user_email)->get()->first();  
+            if($user) {
+                $data = array('status'=>'active');
+                $update =  User::where('email',$user_email)->update($data);  
+                return response()->json(['status'=>'success','response' => 'Email verification is susscesfull.'], $this-> successStatus);  
+            } else{
+                return response()->json(['status'=>'error','error'=>'Verification link is invalid.'], 401); 
+            }            
+    }
+
+     public function forgot_password(Request $request){ 
+            $user = User::where('email',$request->email)->get()->first();  
+           //echo $user->id;exit;
+            if($user) {      
+                // send email
+                Mail::to($request->email)
+                ->send(new CherryMailer($user, 2)); // second param is the template id
+
+                return response()->json(['status'=>'success','response' => 'Reset password link is sent to this email.'], $this-> successStatus);  
+            } else{
+                return response()->json(['status'=>'error','error'=>'Email is not registered.'], 401); 
+            }            
+    }
+    public function reset_password(Request $request){ 
+        $user_email = Crypt::decryptString($request->link);
+           
+            $user = User::where('email',$user_email)->get()->first();  
+            if($user) {
+                $data = array('password'=>bcrypt($request->password));
+                $update =  User::where('email',$user_email)->update($data);  
+                return response()->json(['status'=>'success','response' => 'Password has been updated.'], $this-> successStatus);  
+            } else{
+                return response()->json(['status'=>'error','error'=>'User not found.'], 401); 
+            }            
+    }
+    public function test_mail(){ 
+            $user = User::find(5);
+            Mail::to('muhammad.akhtar@knkit.pk')
+                        ->send(new CherryMailer($user, 1));
+           
     }
 /** 
      * Register api 
@@ -82,6 +132,11 @@ public $successStatus = 200;
                 $CustIndividual = CustIndividual::create($input);           
                 $success['token'] =  $user->createToken('Cherry-Tech')-> accessToken; 
                 $success['name'] =  $user->first_name;
+
+                // send email
+                Mail::to($user->email)
+                ->send(new CherryMailer($user, 1)); // second param is the template id
+        
         return response()->json(['status'=>'success','response'=>$success], $this-> successStatus); 
     }
 
@@ -109,6 +164,11 @@ public $successStatus = 200;
             // print_r($user);exit;
                 $success['token'] =  $user->createToken('Cherry-Tech')-> accessToken; 
                 $success['name'] =  $user->first_name;
+
+                // send email
+                Mail::to($user->email)
+                ->send(new CherryMailer($user, 1)); // second param is the template id
+
         return response()->json(['status'=>'success','response'=>$success], $this-> successStatus); 
     }
 
@@ -202,6 +262,10 @@ public $successStatus = 200;
         ); */
         $update =  User::where('id',$id)->update($data);  
         if($update==1){
+            $user = User::find($id);
+            // send email
+            Mail::to($user->email)
+            ->send(new CherryMailer($user, 4,$request->status)); // second param is the template id, 3rd param is status
             return response()->json(['status'=>'success','response' => "User updated successfully"], $this-> successStatus); 
         }elseif($update==0){
             return response()->json(['status'=>'success','response' => "Nothing changed."], $this-> successStatus); 
@@ -214,9 +278,14 @@ public $successStatus = 200;
     public function deleteUser($id) 
     { 
         $user = User::find($id);
-       $delete =  $user->delete();
+       //$delete =  $user->delete();
+       $delete =  User::where('id',$id)->update(['status'=>'blocked']);  
         if($delete){
-            return response()->json(['status'=>'success','response' => "User deleted successfully"], $this-> successStatus); 
+            $user = User::find($id);
+            // send email
+            Mail::to($user->email)
+            ->send(new CherryMailer($user, 4,'blocked')); // second param is the template id, 3rd param is status
+            return response()->json(['status'=>'success','response' => "User blocked successfully"], $this-> successStatus); 
         }else{
             return response()->json(['status'=>'error','error'=>'Something went wrong.'], 401); 
         }
@@ -358,5 +427,23 @@ public $successStatus = 200;
             return response()->json(['status'=>'error','error'=>'Old password does not match.'], 401); 
         }
        
+    }
+
+    public function update_otp(Request $request) 
+    { 
+  
+         $data = array(
+            'is_otp'=>$request->is_otp,
+        );
+        $user_id = Auth::user()->id;
+        $update =  CustIndividual::where('user_id',$user_id)->update($data);  
+        if($update==1){
+            return response()->json(['status'=>'success','response' => "Otp updated successfully"], $this-> successStatus); 
+        }elseif($update==0){
+            return response()->json(['status'=>'success','response' => "Nothing changed."], $this-> successStatus); 
+        }else{
+            return response()->json(['status'=>'error','error'=>'Something went wrong.'], 401); 
+        }
+        
     }
 }

@@ -9,15 +9,19 @@
                     <form @submit.prevent="submit" name="myform" class="personal_validate">
                     <!-- for individal -->
                         <div class="form-row" v-if="this.$session.get('user_type')=='individual'">
-                            <validate-field title="First Name" field="first_name" :validations.sync="$v.form.first_name" class="col-xl-6"/> 
-                             <validate-field title="Last Name" field="last_name" :validations.sync="$v.form.last_name" class="col-xl-6"/>
-                            <validate-field title="Date of Birth" field="birth_date" :validations.sync="$v.form.birth_date" type="date" class="col-xl-6"/>
+                            <validate-field title="First Name" field="first_name" :validations.sync="$v.form.first_name" class="col-xl-6" disable_validate="1"/> 
+                             <validate-field title="Last Name" field="last_name" :validations.sync="$v.form.last_name" class="col-xl-6" disable_validate="1"/>
+                            <div class="form-group col-xl-6">
+                                    <label class="mr-sm-2">Date of Birth</label>
+                                    <datepicker v-model="form.birth_date" name="birth_date" input-class="form-control"></datepicker>
+                            </div>
                             <validate-field title="Gender" ref="gender" field="gender" :validations.sync="$v.form.gender" class="col-xl-6">
                                     <select
                                         v-model="$v.form.gender.$model"
                                         id="gender"
                                         class="form-control"
                                         name="gender"
+                                       :disabled="form.gender ? '' : 'disabled'" 
                                     >
                                         <option value="">Select</option>
                                         <option value="male">Male</option>
@@ -983,6 +987,11 @@
 
             }
         },
+        computed: {
+            isDisable(val) {
+                return (val) ? 1 : 0;
+            }
+         },
          mounted() {
             this.EditRecord()
         },
@@ -1053,3 +1062,22 @@
         }
     }
 </script>
+<style>
+.vdp-datepicker__calendar {
+    position: absolute;
+    z-index: 100;
+    background: #3e3177 !important;
+    width: 300px;
+    border: 1px solid #ccc;
+    color: #FFF !important;
+}
+.vdp-datepicker__calendar header .prev:not(.disabled):hover, .vdp-datepicker__calendar header .next:not(.disabled):hover, .vdp-datepicker__calendar header .up:not(.disabled):hover {
+    background: #342c58 !important;
+}
+.vdp-datepicker__calendar .cell.selected {
+    background: #342c58 !important;
+}
+.day:hover{
+     border: 1px solid #342c58 !important;
+}
+</style>

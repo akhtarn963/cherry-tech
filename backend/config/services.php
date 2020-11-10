@@ -15,8 +15,8 @@ return [
     */
 
     'mailgun' => [
-        'domain' => env('MAILGUN_DOMAIN'),
-        'secret' => env('MAILGUN_SECRET'),
+        'domain' => env('MAILGUN_DOMAIN', 'mg.cherrytech.tswtech.sg'),
+        'secret' => env('MAILGUN_SECRET', 'key-16949bb437c645ae61d1418c1df0492b'),
     ],
 
     'ses' => [

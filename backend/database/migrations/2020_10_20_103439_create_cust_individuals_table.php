@@ -27,6 +27,7 @@ class CreateCustIndividualsTable extends Migration
             $table->string('perm_post_code')->nullable();
             $table->string('perm_country')->nullable();
             $table->tinyInteger('is_phone_verified')->default('0');
+            $table->tinyInteger('is_otp')->default('1');
             $table->tinyInteger('is_verified')->default('0');            
             $table->date('verified_date')->nullable();
             $table->timestamps();

@@ -6,7 +6,7 @@
                     <div class="card profile_card">
                         <div class="card-body">
                             <div class="media">
-                                <img class="mr-3 rounded-circle mr-0 mr-sm-3" src="/frontend/public/images/profile/2.png" width="60"
+                                <img class="mr-3 rounded-circle mr-0 mr-sm-3" src="/images/profile/2.png" width="60"
                                      height="60" alt="">
                                 <div class="media-body">
                                     <h4 class="mb-2">{{data.first_name}} {{data.last_name}}</h4>
@@ -60,7 +60,7 @@
                             <h4 class="card-title">Identity Proof</h4>
                         </div>
                         <div class="card-body">
-                                <img class="mr-3 mr-0 mr-sm-3" src="/frontend/public/images/id.png" alt="" style="width:100%;">
+                                <img class="mr-3 mr-0 mr-sm-3" src="/images/id.png" alt="" style="width:100%;">
                         </div>
                     </div>
                 </div>
@@ -70,7 +70,7 @@
                             <h4 class="card-title">Address Verification</h4>
                         </div>
                         <div class="card-body">
-                            <img class="mr-3 mr-0 mr-sm-3" src="/frontend/public/images/routing.png" alt="" style="width:100%;">
+                            <img class="mr-3 mr-0 mr-sm-3" src="/images/routing.png" alt="" style="width:100%;">
                         </div>
                     </div>
                 </div>

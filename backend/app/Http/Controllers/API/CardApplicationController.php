@@ -13,6 +13,8 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Spatie\MediaLibrary\Models\Media;
+use Mail;
+use App\Mail\CherryMailer;
 
 class CardApplicationController extends Controller
 {
@@ -25,9 +27,9 @@ class CardApplicationController extends Controller
      */ 
     public function check_schedule($id =0, $start, $end){
             if($id>0){
-                $check =   CardApplications::where('meeting_time_from','>=',$start)->where('meeting_time_to','>=',$end)->where('id',$id)->get()->count();   
+                $check =   CardApplications::whereDate('meeting_time_from','>=',Date($start))->where('time_slot_id',$end)->where('id',$id)->get()->count();   
             }else{
-                $check =   CardApplications::where('meeting_time_from','>=',$start)->where('meeting_time_to','>=',$end)->get()->count();   
+                $check =   CardApplications::whereDate('meeting_time_from','>=',Date($start))->where('time_slot_id',$end)->get()->count();   
             }
             
             //$check =  DB::table('card_applications')->where('meeting_time_from','>=',$start)->where('meeting_time_to','>=',$end)->toSQL();  
@@ -38,7 +40,7 @@ class CardApplicationController extends Controller
 
         $validator = Validator::make($request->all(), [  
             'meeting_time_from' => 'required',  
-            'meeting_time_to' =>'required' 
+            'time_slot_id' =>'required' 
         ]);
         if ($validator->fails()) { 
                     return response()->json(['status'=>'error','error'=>$validator->errors()], 401);            
@@ -55,8 +57,7 @@ class CardApplicationController extends Controller
                 }else{
                     $input['ref_no'] = 'APL-0000001';
                 }
-                $input['meeting_time_from'] = date("Y-m-d H:i:s",strtotime($request->meeting_time_from));
-                $input['meeting_time_to'] = date("Y-m-d H:i:s",strtotime($request->meeting_time_to));
+                $input['meeting_time_from'] = date("Y-m-d H:i:s",strtotime($request->meeting_time_from));                
                 $input['user_id'] = Auth::User()->id;
                 $input['application_date'] = date("Y-m-d");
                
@@ -78,7 +79,7 @@ class CardApplicationController extends Controller
 
         $validator = Validator::make($request->all(), [  
             'meeting_time_from' => 'required',  
-            'meeting_time_to' =>'required' 
+            'time_slot_id' =>'required' 
         ]);
         if ($validator->fails()) { 
                     return response()->json(['status'=>'error','error'=>$validator->errors()], 401);            
@@ -125,7 +126,7 @@ class CardApplicationController extends Controller
                     'ref_no'=>$new_ref_no,
                     'application_date'=>date("Y-m-d"),
                     'meeting_time_from'=>date("Y-m-d H:i:s",strtotime($request->meeting_time_from)),
-                    'meeting_time_to'=>date("Y-m-d H:i:s",strtotime($request->meeting_time_to))
+                    'time_slot_id'=>$request->time_slot_id
                 );    
                
                 $application = CardApplications::create($input); 
@@ -178,8 +179,9 @@ class CardApplicationController extends Controller
     public function card_applications_list( Request $request ) {
 
         $query = DB::table('card_applications as ca')
+                    ->leftJoin('time_slots as ts', 'ca.time_slot_id', '=', 'ts.id')
                     ->leftJoin('users as u', 'u.id', '=', 'ca.user_id')    
-                    ->select('ca.*','u.first_name', 'u.last_name', 'u.email','u.phone');
+                    ->select('ca.*','u.first_name', 'u.last_name', 'u.email','u.phone','ts.time_from','ts.time_to');
                     if ($request->has('application_type') && $request->application_type) {
                         $query->where('ca.application_type', '=', $request->application_type);
                     }
@@ -198,8 +200,8 @@ class CardApplicationController extends Controller
 
         foreach($applications as $key=>$value){
             $data->$key = $value;
-            $from_time = Date("H:i",strtotime($value->meeting_time_from));
-            $from_to = Date("H:i",strtotime($value->meeting_time_to));
+            $from_time = Date("H:i",strtotime($value->time_from));
+            $from_to = Date("H:i",strtotime($value->time_to));
             $data->$key->meeting_date = Date("Y-m-d",strtotime($value->meeting_time_from));
             $data->$key->meeting_time = $from_time.' - '.$from_to;
             $data->$key->action = ''; 
@@ -218,19 +220,19 @@ class CardApplicationController extends Controller
      public function view_application( $id ) {
 
         $application = DB::table('card_applications as ca')
-                        // ->leftJoin('users as u', 'u.ref_model_id', '=', 'ca.ref_model_id')
+                         ->leftJoin('time_slots as ts', 'ca.time_slot_id', '=', 'ts.id')
                         ->leftJoin('users as u', 'u.id', '=', 'ca.user_id') 
                         ->leftJoin('cust_individuals as cust', 'cust.user_id', '=', 'ca.user_id') 
-                        ->select('ca.*','u.first_name', 'u.last_name', 'u.email','u.phone','cust.birth_date','cust.gender','cust.present_address','cust.present_country','cust.perm_country')
+                        ->select('ca.*','u.first_name', 'u.last_name', 'u.email','u.phone','cust.birth_date','cust.gender','cust.present_address','cust.present_country','cust.perm_country','ts.time_from','ts.time_to')
                         ->where('ca.id',$id)
                         ->groupBy('ca.id')
                         ->get()->first();
                      
-                    $from_time = Date("H:i",strtotime($application->meeting_time_from));
-                    $from_to = Date("H:i",strtotime($application->meeting_time_to));
+                    $application->time_from = Date("H:i",strtotime($application->time_from));
+                    $application->time_to = Date("H:i",strtotime($application->time_to));
                     $application->application_date = Date("M d,Y",strtotime($application->application_date));
                     $application->meeting_date = Date("M d,Y",strtotime($application->meeting_time_from));
-                    $application->meeting_time = $from_time.' - '.$from_to;
+                    $application->meeting_time = $application->time_from.' - '.$application->time_to;
 
                     $CardApplications = CardApplications::find($id);
                     $media = $CardApplications->getMedia('documents');
@@ -256,20 +258,20 @@ class CardApplicationController extends Controller
      public function view_company_application( $id ) {
 
         $application = DB::table('card_applications as ca')
-                        // ->leftJoin('users as u', 'u.ref_model_id', '=', 'ca.ref_model_id')
+                        ->leftJoin('time_slots as ts', 'ca.time_slot_id', '=', 'ts.id')
                         ->leftJoin('users as u', 'u.id', '=', 'ca.user_id')                        
                         ->leftJoin('company_staffs as staff', 'staff.user_id', '=', 'u.id') 
                         ->leftJoin('cust_companies as com', 'com.user_id', '=', 'staff.company_id') 
-                        ->select('ca.*','u.first_name', 'u.last_name', 'u.email','u.phone','staff.designation','staff.birth_date','staff.gender','staff.present_address','staff.present_city','staff.present_post_code','staff.present_country','staff.perm_address','staff.perm_city','staff.perm_post_code','staff.perm_country','com.company_name','com.reg_no','com.company_phone','com.address','com.country')
+                        ->select('ca.*','u.first_name', 'u.last_name', 'u.email','u.phone','staff.designation','staff.birth_date','staff.gender','staff.present_address','staff.present_city','staff.present_post_code','staff.present_country','staff.perm_address','staff.perm_city','staff.perm_post_code','staff.perm_country','com.company_name','com.reg_no','com.company_phone','com.address','com.country','ts.time_from','ts.time_to')
                         ->where('ca.id',$id)
                         ->groupBy('ca.id')
                         ->get()->first();
                      
-                    $from_time = Date("H:i",strtotime($application->meeting_time_from));
-                    $from_to = Date("H:i",strtotime($application->meeting_time_to));
+                    $application->time_from = Date("H:i",strtotime($application->time_from));
+                    $application->time_to = Date("H:i",strtotime($application->time_to));
                     $application->application_date = Date("M d,Y",strtotime($application->application_date));
                     $application->meeting_date = Date("M d,Y",strtotime($application->meeting_time_from));
-                    $application->meeting_time = $from_time.' - '.$from_to;
+                    $application->meeting_time = $application->time_from.' - '.$application->time_to;
 
                     $CardApplications = CardApplications::find($id);
                     $media = $CardApplications->getMedia('documents');
@@ -303,8 +305,14 @@ class CardApplicationController extends Controller
         }else{
             $data['is_completed'] = 0;
         }
+        $user_id = CardApplications::find($id)->user_id;  
         $update =  CardApplications::where('id',$id)->update($data);  
         if($update==1){
+            $user = User::find($user_id);
+            // send email
+            Mail::to($user->email)
+            ->send(new CherryMailer($user, 3,$request->status)); // second param is the template id, 3rd param is status
+
             return response()->json(['status'=>'success','response' => "Application status successfully"], $this-> successStatus); 
         }elseif($update==0){
             return response()->json(['status'=>'success','response' => "Nothing changed."], $this-> successStatus); 
@@ -317,10 +325,10 @@ class CardApplicationController extends Controller
     public function update_application($id, Request $request){
 
         $CardApplications = CardApplications::find($id);
-        $CardApplications->meeting_time_from = $request->meeting_time_from;
-        $CardApplications->meeting_time_to = $request->meeting_time_to;
+        $CardApplications->meeting_time_from = date("Y-m-d H:i:s",strtotime($request->meeting_time_from));
+        $CardApplications->time_slot_id = $request->time_slot_id;
 
-        $check_schedule = $this->check_schedule($id,$request->meeting_time_from,$request->meeting_time_to);
+        $check_schedule = $this->check_schedule($id,$request->meeting_time_from,$request->time_slot_id);
         if($check_schedule <3){
             if ($request->file()  &&  $request->file('passport_id_img') &&  $request->file('passport_id_img')->isValid()) {
                 $media = Media::whereName('passport_id_img')->where('model_id',$id)->first();
@@ -350,10 +358,10 @@ class CardApplicationController extends Controller
     public function update_company_application($id, Request $request){
 
         $CardApplications = CardApplications::find($id);
-        $CardApplications->meeting_time_from = $request->meeting_time_from;
-        $CardApplications->meeting_time_to = $request->meeting_time_to;
+        $CardApplications->meeting_time_from = date("Y-m-d H:i:s",strtotime($request->meeting_time_from));
+        $CardApplications->time_slot_id = $request->time_slot_id;
 
-        $check_schedule = $this->check_schedule($id,$request->meeting_time_from,$request->meeting_time_to);
+        $check_schedule = $this->check_schedule($id,$request->meeting_time_from,$request->time_slot_id);
         if($check_schedule <3){
             if ($request->file()  &&  $request->file('company_verification') && $request->file('company_verification')->isValid()) {
                 $media = Media::whereName('company_verification')->where('model_id',$id)->first();
@@ -378,5 +386,17 @@ class CardApplicationController extends Controller
         }else{
             return response()->json(['status'=>'error','error'=>'This meeting slot is full. Please choose another.'], 401); 
         }
+    }
+
+    public function get_time_slots() 
+    { 
+        //$id = Auth::User()->id;
+        $slots = DB::table('time_slots as ts')
+            ->leftjoin('card_applications as ca', 'ca.time_slot_id', '=', 'ts.id')
+            ->select("ts.id",DB::raw("TIME_FORMAT(ts.time_from, '%h:%i %p') as time_from"),DB::raw("TIME_FORMAT(ts.time_to, '%h:%i %p') as time_to"),DB::raw("count(ca.time_slot_id) as count"))
+            ->groupBy('ts.id')
+            ->get();
+            return response()->json(['status'=>'success','response' => $slots], $this-> successStatus); 
+        
     }
 }
