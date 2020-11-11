@@ -81,7 +81,8 @@ import EditTimeSlot from '@app/contents/admin/settings/EditTimeSlot.vue';
 import EmailTemplates from '@app/contents/admin/settings/EmailTemplates.vue';
 import AddEmailTemplate from '@app/contents/admin/settings/AddEmailTemplate.vue';
 import EditEmailTemplate from '@app/contents/admin/settings/EditEmailTemplate.vue';
-//import TemplateMsg from '@app/contents/admin/settings/TemplateMsg.vue';
+import Rules from '@app/contents/admin/settings/Rules.vue';
+import GetRule from '@app/contents/admin/settings/EditRule.vue';
 
 
 export default [
@@ -180,8 +181,9 @@ export default [
             { path: 'email-templates', meta: {title: 'Email Templates'}, component: EmailTemplates },
             { path: 'add-template', meta: {title: 'Email Templates'}, component: AddEmailTemplate },
             { path: 'edit-template/:id', meta: {title: 'Email Templates'}, component: EditEmailTemplate },
-            /* { path: 'template-added', meta: {title: 'Email Templates'}, component: TemplateMsg },
-            { path: 'template-updated', meta: {title: 'Email Templates'}, component: TemplateMsg },
+            { path: 'rules', meta: {title: 'Rules'}, component: Rules },
+            { path: 'edit-rule/:id', meta: {title: 'Edit Rule'}, component: GetRule },
+            /*{ path: 'template-updated', meta: {title: 'Email Templates'}, component: TemplateMsg },
             { path: 'template-deleted', meta: {title: 'Email Templates'}, component: TemplateMsg }, */
             
         ]},

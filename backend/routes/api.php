@@ -95,6 +95,12 @@ Route::group(['middleware' => 'auth:api'], function(){
     // get user and cards to assign card
     Route::get('get/cards/users/list', 'API\AssignedCardsController@users_cards_list');
     Route::post('assign/card', 'API\AssignedCardsController@assign_card');
+
+    //Rules
+    Route::get('get/rules', 'API\RulesController@gettAllRules');
+    Route::post('add/rule', 'API\RulesController@addRule');
+    Route::get('edit/rule/{id}', 'API\RulesController@editRule');
+    Route::post('update/rule', 'API\RulesController@updateRule');
     
 
 });

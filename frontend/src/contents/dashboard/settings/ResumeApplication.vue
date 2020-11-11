@@ -742,7 +742,7 @@
                                     <datepicker v-model="user_data.meeting_time_from" name="meeting_time_from" format="yyyy-mm-dd" :inline="true" input-class="form-control"></datepicker>
                                 </div>                            
                                 <!--<validate-field title="Meeting Time To" type="datetime-local" ref="meeting_time_to" field="meeting_time_to" :validations.sync="$v.user_data.meeting_time_to" class="col-xl-6"/>   --> 
-                                <div class="form-group col-xl-2 col-sm-6 col-6">
+                                <div class="form-group col-xl-3 col-sm-6 col-6">
                                  <label class="mr-sm-2">Available slots</label>
                                     <div class="chart-stat-app">
                                         <h5 v-for="(slot,index) in slots" :key="index" :class="{'selected': (slot_id == slot.id)}">

@@ -25,6 +25,7 @@
                             <li>
                                     <h5 class="mr-4">Application Status :</h5>
                                     <span class="text-muted">
+                                    <span class="badge badge-info" v-if="data.status=='submitted'">  Submitted </span>
                                    <span class="badge badge-warning" v-if="data.status=='inprogress'">  In progress </span>
                                     <span class="badge badge-success" v-if="data.status=='success'">  Success </span>
                                     <span class="badge badge-danger" v-if="data.status=='reject'">  Rejected </span>
@@ -85,6 +86,7 @@
                                         class="form-control"
                                         name="status"
                                     >
+                                        <option value="submitted">Submitted</option>
                                         <option value="inprogress">In Progress</option>
                                         <option value="success">Success</option>
                                         <option value="reject">Reject</option>

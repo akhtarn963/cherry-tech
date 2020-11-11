@@ -14,7 +14,11 @@
                             </div>                      
                             <!--<validate-field title="Card Number" field="card_no" :validations.sync="$v.form.card_no" class="col-xl-6" placeholder="16 digitMmaster Card"/> -->
                             <!-- <validate-field title="CVV Number" field="cvv_no" :validations.sync="$v.form.cvv_no" type="number" class="col-xl-6" placeholder="4 digit number"/> -->
-                            <validate-field title="Expiry Date" field="expiry_date" :validations.sync="$v.form.expiry_date" type="date" class="col-xl-6" placeholder="Expiry Date"/> 
+                            <!--<validate-field title="Expiry Date" field="expiry_date" :validations.sync="$v.form.expiry_date" type="date" class="col-xl-6" placeholder="Expiry Date"/> -->
+                            <div class="form-group col-xl-4">
+                                    <label class="mr-sm-2">Expiry Date</label>
+                                    <datepicker v-model="form.expiry_date" name="expiry_date" format="yyyy-MM-dd" input-class="form-control" placeholder="Expiry Date"></datepicker>
+                                </div>   
                             <validate-field title="Status" field="status" :validations.sync="$v.form.status" class="col-xl-6">
                                 <select
                                     v-model="$v.form.status.$model"

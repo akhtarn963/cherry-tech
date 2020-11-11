@@ -38,7 +38,13 @@
                                         <i class="la la-envelope"></i>
                                         <span>Email Templates</span>
                                     </router-link>
-                                </li>                                  
+                                </li>    
+                                <li class="nav-item">
+                                    <router-link to="/admin/settings/rules" class="nav-link">
+                                       <i class="las la-clipboard-list"></i>
+                                        <span>Rules</span>
+                                    </router-link>
+                                </li>                                 
                             </ul>
                         </div>
                     </div>
@@ -52,3 +58,9 @@
         </div>
     </div>
 </template>
+
+<style>
+.table thead th {
+    font-size: 19px;
+}
+</style>

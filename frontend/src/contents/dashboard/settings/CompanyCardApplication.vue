@@ -1053,7 +1053,7 @@
                                     ></date-time-picker> -->
                                     <datepicker v-model="form.meeting_time_from" name="meeting_time_from" format="yyyy-mm-dd" :inline="true" input-class="form-control"></datepicker>
                                 </div>                              
-                                <div class="form-group col-xl-2 col-sm-6 col-6">
+                                <div class="form-group col-xl-3 col-sm-6 col-6">
                                  <label class="mr-sm-2">Available slots</label>
                                     <div class="chart-stat-app">
                                         <h5 v-for="(slot,index) in slots" :key="index" :class="{'selected': (slot_id == slot.id)}">
@@ -1070,7 +1070,8 @@
                                         <label :class="{'booked': (slot.count == 3)}" :for="'slot_id_'+slot.id">{{slot.time_from}} - {{slot.time_to}}</label>
                                         </h5>
                                     </div>
-                                </div>                 
+                                </div>    
+                                <validate-field title="Number of Cards" type="number" ref="no_of_cards" field="no_of_cards" :validations.sync="$v.form.no_of_cards" class="col-xl-5"/>            
                                 <div class="form-group col-12" style="display:none;">
                                     <button ref="submit" class="btn btn-success pl-5 pr-5">Save</button>
                                 </div>

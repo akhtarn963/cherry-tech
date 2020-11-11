@@ -162,11 +162,6 @@
     mounted() {
             this.getRecords()
         },
-    beforeCreate: function () {
-            if (!this.$session.exists()) {
-            this.$router.push('/admin/sign-in');
-            }
-        },
   methods:{
             deleteUser:function(id){
                 if(confirm("Do you really want to delete?")){

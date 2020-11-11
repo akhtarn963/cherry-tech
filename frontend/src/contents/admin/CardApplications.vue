@@ -36,6 +36,9 @@
                                     <span v-else-if="row.column.field == 'application_type' && row.row.application_type == 'company'" class="buy-thumb">     
                                         <i class="la la-university"></i>
                                     </span> 
+                                    <span v-else-if="row.column.field == 'status' && row.row.status == 'submitted'" class="badge badge-info">     
+                                        Submitted
+                                    </span>  
                                     <span v-else-if="row.column.field == 'status' && row.row.status == 'inprogress'" class="badge badge-warning">     
                                         In Progress
                                     </span>  
@@ -173,7 +176,8 @@
                     filterFn: this.columnFilterFn, //custom filter function that
                     trigger: '', //only trigger on enter not on keyup ,
                     filterDropdownItems: [  
-                            { value: 'inprogress', text: 'In Progress' },
+                            { value: 'submitted', text: 'Submitted' },
+                             { value: 'inprogress', text: 'In Progress' },
                             { value: 'success', text: 'Success' },  
                             { value: 'reject', text: 'Rejected' } 
                         ],

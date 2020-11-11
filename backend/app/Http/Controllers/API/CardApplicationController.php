@@ -79,7 +79,8 @@ class CardApplicationController extends Controller
 
         $validator = Validator::make($request->all(), [  
             'meeting_time_from' => 'required',  
-            'time_slot_id' =>'required' 
+            'time_slot_id' =>'required' ,
+            'no_of_cards' =>'required' 
         ]);
         if ($validator->fails()) { 
                     return response()->json(['status'=>'error','error'=>$validator->errors()], 401);            
@@ -126,7 +127,8 @@ class CardApplicationController extends Controller
                     'ref_no'=>$new_ref_no,
                     'application_date'=>date("Y-m-d"),
                     'meeting_time_from'=>date("Y-m-d H:i:s",strtotime($request->meeting_time_from)),
-                    'time_slot_id'=>$request->time_slot_id
+                    'time_slot_id'=>$request->time_slot_id,
+                    'no_of_cards'=>$request->no_of_cards
                 );    
                
                 $application = CardApplications::create($input); 

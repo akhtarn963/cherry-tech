@@ -22,9 +22,10 @@ class CreateCardApplicationsTable extends Migration
             $table->date('application_date');
             $table->datetime('meeting_time_from');
            // $table->datetime('meeting_time_to');
-            $table->integer('time_slot_id');
+            $table->integer('time_slot_id')->default('0');
+            $table->integer('no_of_cards')->default('1');
             $table->enum('meeting_status', ['pending', 'done','cancelled']);
-            $table->enum('status', ['inprogress', 'success','reject']);
+            $table->enum('status', ['submitted','inprogress', 'success','reject']);
             $table->string('remarks')->nullable();;
             $table->string('notes')->nullable();;
             $table->tinyInteger('is_completed')->default('0');
