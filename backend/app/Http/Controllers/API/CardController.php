@@ -7,6 +7,9 @@ use App\Http\Controllers\Controller;
 use App\Cards; 
 use Illuminate\Support\Facades\Auth; 
 use Validator;
+use App\Exports\DataExport;
+use Maatwebsite\Excel\Facades\Excel;
+use App\Imports\DataImport;
 
 class CardController extends Controller
 {
@@ -93,6 +96,19 @@ class CardController extends Controller
             return response()->json(['status'=>'error','error'=>'Something went wrong.'], 401); 
         }
         
+    }
+
+    public function export() 
+    {
+       return Excel::download(new DataExport, 'cards.xlsx');
+       //Excel::store(new DataExport, 'cards.xlsx');
+    }
+
+    public function import(Request $request) 
+    {
+        Excel::import(new DataImport, $request->file('cards'));
+        
+        return response()->json(['status'=>'success','response' => "Card imported successfully"], $this-> successStatus); 
     }
 
 }

@@ -10,7 +10,13 @@ module.exports = {
     output: {
         path: path.resolve(__dirname, 'public/js'),
         filename: 'app.js',
-        publicPath: './public'
+        //publicPath: './public'
+        publicPath: 'https://cdn.example.com/assets/', // CDN (always HTTPS)
+        publicPath: '//cdn.example.com/assets/', // CDN (same protocol)
+        publicPath: '/assets/', // server-relative
+        publicPath: 'assets/', // relative to HTML page
+        publicPath: '../assets/', // relative to HTML page
+        publicPath: '', // relative to HTML page (same directory)
     },
 
     resolve: {

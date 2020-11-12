@@ -12,7 +12,13 @@
                                 <!--<validate-field title="Date of Birth" ref="birth_date" field="birth_date" :validations.sync="$v.user_data.birth_date" type="date" class="col-xl-6"/>-->
                                 <div class="form-group col-xl-6">
                                     <label class="mr-sm-2">Date of Birth</label>
-                                    <datepicker v-model="user_data.birth_date" name="birth_date" input-class="form-control"></datepicker>
+                                     <datepicker 
+                                        v-model="user_data.birth_date" 
+                                        name="birth_date"
+                                        :disabledDates="disableddatesdob"
+                                        input-class="form-control"
+                                        >
+                                    </datepicker>
                                 </div>
                                 <validate-field title="Gender" ref="gender" field="gender" :validations.sync="$v.user_data.gender" class="col-xl-6">
                                     <select v-model="$v.user_data.gender.$model" id="gender" class="form-control" name="gender">
@@ -589,7 +595,7 @@
                                 <!--<validate-field title="Phone" ref="phone" field="phone" :validations.sync="$v.user_data.phone" class="col-xl-6"/> -->
                                 <div class="form-group col-xl-6">
                                     <label class="mr-sm-2">Phone</label>
-                                    <input-mask id="phone" type="text" ref="phone" name="phone" v-model="user_data.phone" class="form-control" mask="+6\5 99 999 999" disabled> </input-mask>
+                                    <input-mask id="phone" type="text" ref="phone" name="phone" v-model="user_data.phone" class="form-control" mask="+99 99 999 999" disabled> </input-mask>
                                 </div>
                                 <validate-field title="Email" ref="email" field="email" :validations.sync="$v.user_data.email" class="col-xl-6" disable_validate="1" />
                             </div>
@@ -700,14 +706,16 @@
                             <div class="form-row">
                                 <div class="form-group col-xl-4">
                                     <label class="mr-sm-2">Meeting Time From</label>
-                                     <!--<date-time-picker
-                                        v-model="user_data.meeting_time_from"
-                                        name="meeting_time_from"
-                                        :inline="true"
-                                        :no-toggle-time-picker="false"
-                                        format="yyyy-LL-dd HH:mm"
-                                    ></date-time-picker> -->
-                                    <datepicker v-model="user_data.meeting_time_from" name="meeting_time_from" format="yyyy-mm-dd" :inline="true" input-class="form-control"></datepicker>
+                                     <datepicker 
+                                        v-model="user_data.meeting_time_from" 
+                                        name="meeting_time_from" 
+                                        :format="DatePickerFormat"
+                                        :disabledDates="disabledDates"
+                                        :inline="true" 
+                                        input-class="form-control"
+                                        @selected="dateSelected()"
+                                        >
+                                    </datepicker>
                                 </div>   
                                 <div class="form-group col-xl-3 col-sm-6 col-6">
                                  <label class="mr-sm-2">Available slots</label>
@@ -715,15 +723,15 @@
                                         <h5 v-for="(slot,index) in slots" :key="index" :class="{'selected': (slot_id == slot.id)}">
                                         <input
                                         class="radio_btn"
-                                        type="radio"
-                                        :value="slot.id"
-                                        name="time_slots"
-                                        :id="'slot_id_'+slot.id"
-                                        v-model="slot_id"
-                                        @click="handleChange(slot,slot.id)"
-                                        :disabled="slot.count == 3"
+                                            type="radio"
+                                            :value="slot.id"
+                                            name="time_slots"
+                                            :id="'slot_id_'+slot.id"
+                                            v-model="slot_id"
+                                            @click="handleChange(slot,slot.id)"
+                                            :disabled="(slot.count == 3  || (slot.org_time_from < currentTime && selectedDate == CurrentDate) )"
                                         />
-                                        <label :class="{'booked': (slot.count == 3)}" :for="'slot_id_'+slot.id">{{slot.time_from}} - {{slot.time_to}}</label>
+                                        <label :class="{'booked': (slot.count == 3 || (slot.org_time_from < currentTime && selectedDate == CurrentDate) )}" :for="'slot_id_'+slot.id">{{slot.time_from}} - {{slot.time_to}}</label>
                                         </h5>
                                     </div>
                                 </div>  
@@ -832,7 +840,19 @@ export default {
             url_2: null,
             url_3: null,
             slots: {},
-            slot_id:0
+            slot_id:0,
+            currentTime:'',
+            CurrentDate:'',
+            selectedDate:'',
+            DatePickerFormat: "yyyy-MM-dd",
+            disabledDates: {
+                        to: new Date(new Date().setDate(new Date().getDate()-1)),
+                        from: new Date(new Date().setDate(new Date().getDate()+7)),
+                        days: [6, 0],
+                    },
+            disableddatesdob: {
+                       from: new Date(new Date().setFullYear(new Date().getFullYear()-18)),
+                    }
         }
     },
 
@@ -853,16 +873,26 @@ export default {
 
     },
     mounted() {
+    //var a = new Date(); ;
+        //console.log(new Date(new Date().setDate(a.getDate()+1)));
+        const today = new Date();
+        this.currentTime = moment(today).format("H:mm:00");
+        console.log(this.currentTime);
         this.userData();
     },
     methods: {
-      handleChange(e,id){
-       this.slots.filter(o=>o.id===id)
-       {
-           this.slot_id=id;
-           this.user_data.time_slot_id=id;
-       }
-     },
+        dateSelected(){
+                this.selectedDate = moment(this.user_data.meeting_time_from).format('YYYY-MM-DD');
+                console.log('dateSelected');
+                console.log(this.selectedDate);
+            },
+        handleChange(e,id){
+            this.slots.filter(o=>o.id===id)
+            {
+                this.slot_id=id;
+                this.user_data.time_slot_id=id;
+            }
+        },
         updateFileName1($e) {
             this.user_data.fileName1 = $e.target.value.replace(/.*(\/|\\)/, '');
             const file = $e.target.files[0];
@@ -896,10 +926,12 @@ export default {
             return axios.get(API_BASE_URL + '/get/individual/customer/profile', {
                 headers
             }).then((res) => {
-                var currentDate = new Date();
+                var today = new Date();
                 this.user_data = res.data.response;
-                this.user_data.meeting_time_from = currentDate;
-                this.user_data.time_slot_id = 0;
+                this.user_data.meeting_time_from = today;
+                this.CurrentDate = moment(new Date()).format('YYYY-MM-DD');
+                this.selectedDate = moment(today).format('YYYY-MM-DD');
+                this.user_data.time_slot_id = '';
                 console.log(this.user_data);
                 // get slots
                 this.getSlots();

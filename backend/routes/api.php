@@ -101,6 +101,12 @@ Route::group(['middleware' => 'auth:api'], function(){
     Route::post('add/rule', 'API\RulesController@addRule');
     Route::get('edit/rule/{id}', 'API\RulesController@editRule');
     Route::post('update/rule', 'API\RulesController@updateRule');
+
+    //exports
+    Route::get('card/export', 'API\CardController@export');
+
+    //imports
+    Route::post('card/import', 'API\CardController@import');
     
 
 });

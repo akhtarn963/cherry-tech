@@ -19,7 +19,7 @@
                                     <!--<validate-field title="Company Phone" field="company_phone" ref="company_phone" :validations.sync="$v.form.company_phone" class="col-xl-6" placeholder="Company Phone"/>-->
                                     <div class="form-group col-xl-6">
                                         <label class="mr-sm-2">Company Phone</label>
-                                        <input-mask id="company_phone" type="text" name="company_phone" ref="company_phone" v-model="form.company_phone" class="form-control" mask="+6\5 99 999 999" disabled> </input-mask>
+                                        <input-mask id="company_phone" type="text" name="company_phone" ref="company_phone" v-model="form.company_phone" class="form-control" mask="+99 99 999 999" disabled> </input-mask>
                                     </div>
                                     <validate-field title="Country" field="country" ref="country" :validations.sync="$v.form.country" class="col-xl-6" disable_validate="1">
                                     <select
@@ -994,7 +994,7 @@
                                 <!--<validate-field title="Phone" ref="phone" field="phone" :validations.sync="$v.form.phone" class="col-xl-6"/>-->
                                 <div class="form-group col-xl-6">
                                     <label class="mr-sm-2">Phone</label>
-                                    <input-mask id="phone" ref="phone" type="text" name="phone" v-model="form.phone" class="form-control" mask="+6\5 99 999 999" disabled> </input-mask>
+                                    <input-mask id="phone" ref="phone" type="text" name="phone" v-model="form.phone" class="form-control" mask="+99 99 999 999" disabled> </input-mask>
                                 </div>
                                 <validate-field title="Email" ref="email" field="email" :validations.sync="$v.form.email" class="col-xl-6" disable_validate="1"/>                        
                             </div>                   
@@ -1047,14 +1047,16 @@
                                 <!--<validate-field title="Meeting Time From" type="datetime-local" ref="meeting_time_from" field="meeting_time_from" :validations.sync="$v.form.meeting_time_from" class="col-xl-6"/> -->
                                 <div class="form-group col-xl-4">
                                     <label class="mr-sm-2">Meeting Time From</label>
-                                     <!--<date-time-picker
-                                        v-model="form.meeting_time_from"
-                                        name="meeting_time_from"
-                                        :inline="true"
-                                        :no-toggle-time-picker="false"
-                                        format="yyyy-LL-dd HH:mm"
-                                    ></date-time-picker> -->
-                                    <datepicker v-model="form.meeting_time_from" name="meeting_time_from" format="yyyy-mm-dd" :inline="true" input-class="form-control"></datepicker>
+                                      <datepicker 
+                                        v-model="form.meeting_time_from" 
+                                        name="meeting_time_from" 
+                                        :format="DatePickerFormat"
+                                        :disabledDates="disabledDates"
+                                        :inline="true" 
+                                        input-class="form-control"
+                                        @selected="dateSelected()"
+                                        >
+                                    </datepicker>
                                 </div>                            
                                 <div class="form-group col-xl-3 col-sm-6 col-6">
                                  <label class="mr-sm-2">Available slots</label>
@@ -1062,15 +1064,15 @@
                                         <h5 v-for="(slot,index) in slots" :key="index" :class="{'selected': (slot_id == slot.id)}">
                                         <input
                                         class="radio_btn"
-                                        type="radio"
-                                        :value="slot.id"
-                                        name="time_slots"
-                                        :id="'slot_id_'+slot.id"
-                                        v-model="slot_id"
-                                        @click="handleChange(slot,slot.id)"
-                                        :disabled="slot.count == 3"
+                                            type="radio"
+                                            :value="slot.id"
+                                            name="time_slots"
+                                            :id="'slot_id_'+slot.id"
+                                            v-model="slot_id"
+                                            @click="handleChange(slot,slot.id)"
+                                            :disabled="(slot.count == 3  || (slot.org_time_from < currentTime && selectedDate == CurrentDate) )"
                                         />
-                                        <label :class="{'booked': (slot.count == 3)}" :for="'slot_id_'+slot.id">{{slot.time_from}} - {{slot.time_to}}</label>
+                                        <label :class="{'booked': (slot.count == 3 || (slot.org_time_from < currentTime && selectedDate == CurrentDate) )}" :for="'slot_id_'+slot.id">{{slot.time_from}} - {{slot.time_to}}</label>
                                         </h5>
                                     </div>
                                 </div>    
@@ -1172,7 +1174,16 @@ const validateEmail = email => {
                 url_2:null,
                 url_3:null,
                 slots: {},
-                slot_id:0
+                slot_id:0,
+                currentTime:'',
+                CurrentDate:'',
+                selectedDate:'',
+                DatePickerFormat: "yyyy-MM-dd",
+                disabledDates: {
+                    to: new Date(new Date().setDate(new Date().getDate()-1)),
+                    from: new Date(new Date().setDate(new Date().getDate()+7)),
+                    days: [6, 0],
+                }
             }
         },
 
@@ -1198,9 +1209,19 @@ const validateEmail = email => {
             } ,
         },
         mounted() {
+            //var a = new Date(); ;
+            //console.log(new Date(new Date().setDate(a.getDate()+1)));
+            const today = new Date();
+            this.currentTime = moment(today).format("H:mm:00");
+            console.log(this.currentTime);
             this.companyData();
         },
         methods: {
+            dateSelected(){
+                this.selectedDate = moment(this.form.meeting_time_from).format('YYYY-MM-DD');
+                console.log('dateSelected');
+                console.log(this.selectedDate);
+            },
             handleChange(e,id){
                 this.slots.filter(o=>o.id===id)
                 {
@@ -1227,6 +1248,8 @@ const validateEmail = email => {
                     this.form = res.data.response;
                     var media = res.data.media;
                     this.form.meeting_time_from = moment(res.data.response.meeting_time_from).format('YYYY-MM-DD');
+                    this.CurrentDate = moment(new Date()).format('YYYY-MM-DD');
+                    this.selectedDate = moment(res.data.response.meeting_time_to).format('YYYY-MM-DD');
                     this.form.fileName1 = '';
                     this.form.fileName2 = '';
                     this.form.fileName3 = '';

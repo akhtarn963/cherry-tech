@@ -131,7 +131,10 @@
 .day:hover {
     border: 1px solid #342c58 !important;
 }
-
+.vdp-datepicker__calendar .disabled {
+    color: #342c58 !important;
+    background: #ddd;
+}
 .radio_btn{ 
     width:1px; 
     height:1px; 

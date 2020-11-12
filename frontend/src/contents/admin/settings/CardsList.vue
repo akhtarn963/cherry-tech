@@ -6,8 +6,10 @@
                     <h4 class="card-title">Cards List</h4>
                 </div>
                 <div class="mt-2 mr-4 text-right">
-                    <router-link to="#" class="btn btn-primary px-4"><i class="fa fa-upload"></i> Import</router-link>
-                    <router-link to="#" class="btn btn-secondary px-4"><i class="fa fa-download"></i> Export</router-link>
+                    <router-link to="/images/sample/Card_Sample.xlsx" class="btn btn-warning px-4"><i class="fa fa-download"></i> Sample</router-link>
+                    <button @click="choose_file()" class="btn btn-primary px-4"><i class="fa fa-upload"></i> Import</button>
+                    <input id="import_card"  ref="import_card" type="file" hidden  @change="import_data()">
+                    <button @click="export_data()" class="btn btn-secondary px-4"><i class="fa fa-download"></i> Export</button>
                     <router-link to="/admin/settings/add-card" class="btn btn-success px-4"><i class="fa fa-plus"></i> Add New Card</router-link>
                 </div>
                  <div class="card-body">
@@ -20,7 +22,7 @@
                                 :totalRows="totalRecords"
                                 :total="totalRecords"
                                 @on-column-filter="onColumnFilter"
-                                @on-per-page-change="onPerPageChange"
+                                @on-per-page-change="onPerPageChange" 
                                 @on-page-change="onPageChange"
                                 theme="black-rhino"
                                 styleClass="vgt-table striped"
@@ -100,6 +102,7 @@
        data(){
     return {
         fullPage: false,
+        import_card:'',
         filter: {
                 columnFilters: {
                 },
@@ -216,6 +219,67 @@
             updateParams(newProps) {
                 this.filter = Object.assign({}, this.filter, newProps);
                 console.log(this.filter);
+            },
+            export_data(){
+                    var fileDownload = require('js-file-download');
+                    let loader = this.$loading.show({
+                        // Optional parameters
+                        container: this.fullPage ? null : this.$refs.formContainer,
+                        canCancel: false,
+                        onCancel: this.onCancel,
+                         color: '#342C58',
+                        });
+                let headers = {
+                            Authorization: 'Bearer '+this.$session.get('authtoken'),
+                            'Accept': 'application/vnd.ms-excel'
+                        }
+
+                    axios({
+                        url: API_BASE_URL + '/card/export',
+                        method: 'GET',
+                        responseType: 'blob',
+                        headers: headers,
+                        }).then((res) => {
+                            fileDownload(res.data, 'cards.csv');
+                        }).catch((error) => {
+
+                        }).finally((error) => {
+                                loader.hide();
+                        })
+            },
+            choose_file() {
+                document.getElementById("import_card").click()
+            },
+            import_data() {
+                //this.import_card = this.$refs.import_card.files[0];
+                var fileDownload = require('js-file-download');
+                    let loader = this.$loading.show({
+                        // Optional parameters
+                        container: this.fullPage ? null : this.$refs.formContainer,
+                        canCancel: false,
+                        onCancel: this.onCancel,
+                         color: '#342C58',
+                        });
+                let headers = {
+                            Authorization: 'Bearer '+this.$session.get('authtoken'),
+                            'Accept': 'application/vnd.ms-excel'
+                        }
+                let formData = new FormData();
+                formData.append('cards', this.$refs.import_card.files[0]);
+                    axios({
+                        url: API_BASE_URL + '/card/import',
+                        method: 'POST',
+                        responseType: 'blob',
+                        headers: headers,
+                        data: formData,
+                        }).then((res) => {
+                           toast.success(res.data.response);
+                           this.getRecords();
+                        }).catch((error) => {
+
+                        }).finally((error) => {
+                                loader.hide();
+                        })
             },
       },
 };

@@ -13,7 +13,13 @@
                              <validate-field title="Last Name" field="last_name" :validations.sync="$v.form.last_name" class="col-xl-6" disable_validate="1"/>
                             <div class="form-group col-xl-6">
                                     <label class="mr-sm-2">Date of Birth</label>
-                                    <datepicker v-model="form.birth_date" name="birth_date" input-class="form-control"></datepicker>
+                                   <datepicker 
+                                        v-model="form.birth_date" 
+                                        name="birth_date"
+                                        :disabledDates="disabledDates"
+                                        input-class="form-control"
+                                        >
+                                    </datepicker>
                             </div>
                             <validate-field title="Gender" ref="gender" field="gender" :validations.sync="$v.form.gender" class="col-xl-6">
                                     <select
@@ -21,7 +27,7 @@
                                         id="gender"
                                         class="form-control"
                                         name="gender"
-                                       :disabled="form.gender ? '' : 'disabled'" 
+                                       :disabled="form.gender" 
                                     >
                                         <option value="">Select</option>
                                         <option value="male">Male</option>
@@ -959,7 +965,11 @@
 
         data() {
             return {
-                form:{}
+                form:{},
+                disabledDates: {
+                        //to: new Date(new Date().setDate(new Date().getDate()-1)),
+                       from: new Date(new Date().setFullYear(new Date().getFullYear()-18)),
+                    }
             }
         },
 
@@ -1052,6 +1062,7 @@
                 return axios.get(API_URL,{headers})
                 .then((res) => {
                     this.form = res.data.response;
+                    this.form.birth_date = new Date(new Date().setFullYear(new Date().getFullYear()-18));
                     console.log(this.form);
                 }).catch((error) => {
                         //toast.error(error.response.data.error);

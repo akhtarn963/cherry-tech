@@ -7,20 +7,20 @@
                         @on-error="handleErrorMessage"
                         shape="circle"
                         color="#77C454">
-            <tab-content title="Basic Information"
-                        :before-change="validateFirstTab"
+            <tab-content title="Basic Information" 
+                        :before-change="validateFirstTab"                       
                         icon="ti-user">
                 <div class="col-xl-12">
                     <div class="card">
                         <div class="card-body">                   
                                 <div class="form-row">
                                     <validate-field title="Company Name" field="company_name" ref="company_name" :validations.sync="$v.form.company_name" class="col-xl-6" placeholder="Company Name" disable_validate="1"/>
-                                    <validate-field title="Company Address" field="address" ref="address" :validations.sync="$v.form.address" class="col-xl-6" placeholder="Company Address"/>
+                                    <validate-field title="Company Address" field="address" ref="address" :validations.sync="$v.form.address" class="col-xl-6" placeholder="Company Address" />
                                     <validate-field title="Company Registration No." field="reg_no" ref="reg_no" :validations.sync="$v.form.reg_no" class="col-xl-6" placeholder="Company Registration No." disable_validate="1"/>
-                                    <!--<validate-field title="Company Phone" field="company_phone" ref="company_phone" :validations.sync="$v.form.company_phone" class="col-xl-6" placeholder="Company Phone" />-->
+                                    <!--<validate-field title="Company Phone" field="company_phone" ref="company_phone" :validations.sync="$v.form.company_phone" class="col-xl-6" placeholder="Company Phone"/>-->
                                     <div class="form-group col-xl-6">
                                         <label class="mr-sm-2">Company Phone</label>
-                                        <input-mask id="company_phone" type="text" name="company_phone" ref="company_phone" v-model="form.company_phone" class="form-control" mask="+6\5 99 999 999" disabled> </input-mask>
+                                        <input-mask id="company_phone" type="text" name="company_phone" ref="company_phone" v-model="form.company_phone" class="form-control" mask="+99 99 999 999"> </input-mask>
                                     </div>
                                     <validate-field title="Country" field="country" ref="country" :validations.sync="$v.form.country" class="col-xl-6">
                                     <select
@@ -28,6 +28,7 @@
                                         id="country"
                                         class="form-control"
                                         name="country"
+                                        disabled
                                     >
                                         <option value="">Select</option>
                                         <option value="Afghanistan">Afghanistan</option>
@@ -317,10 +318,10 @@
             </tab-content>
             <tab-content title="Company Verification"
                         icon="ti-settings">
-                <div class="col-xl-12">
+                 <div class="col-xl-12">
                     <div class="card">
                         <div class="card-body">                   
-                        <div class="form-row">
+                            <div class="form-row">
                                 <div class="form-group col-xl-4 box-arround">
                                     <label class="mr-sm-2">Company Registration / Official Statment</label>
                                     <div class="media align-items-center mb-3">
@@ -346,17 +347,17 @@
                                         <img src="/images/id.png" style="width:80%;" />
                                     </div>
                                 </div>                                                      
-                            </div>                  
-                </div>
+                            </div>                   
+                        </div>
                     </div>
                 </div>
             </tab-content>
             <tab-content title="Address Verification"
                         icon="ti-settings">
-                <div class="col-xl-12">
+                 <div class="col-xl-12">
                     <div class="card">
-                       <div class="card-body">                   
-                           <div class="form-row">
+                        <div class="card-body">                   
+                            <div class="form-row">
                                 <div class="form-group col-xl-4 box-arround">
                                     <label class="mr-sm-2">Utility bills/Bank Statement/Phone bills</label>
                                     <div class="media align-items-center mb-3">
@@ -382,13 +383,13 @@
                                         <img src="/images/id.png" style="width:80%;" />
                                     </div>
                                 </div>
-                            </div>                    
-                        </div> 
+                            </div>                   
+                        </div>
                     </div>
                 </div>
             </tab-content>
-            <tab-content title="Person In Charge Information"  
-                        :before-change="validateFourTab"                      
+           <tab-content title="Person In Charge Information"   
+                        :before-change="validateFourTab"                   
                         icon="ti-check">
                 <div class="col-xl-12">
                     <div class="card">
@@ -396,10 +397,17 @@
                             <div class="form-row">
                                 <validate-field title="First Name" ref="first_name" field="first_name" :validations.sync="$v.form.first_name" class="col-xl-6" placeholder="First name"/>
                                 <validate-field title="last Name" ref="last_name" field="last_name" :validations.sync="$v.form.last_name" class="col-xl-6" placeholder="Last name"/>
-                                <validate-field title="Designation" ref="designation" field="designation" :validations.sync="$v.form.designation" class="col-xl-6" placeholder="Designation"/>
-                               <div class="form-group col-xl-6">
+                                <validate-field title="Designation" ref="designation" field="designation" :validations.sync="$v.form.designation" class="col-xl-6" placeholder="Designation" />
+                                <!--<validate-field title="Date of Birth" ref="birth_date" field="birth_date" :validations.sync="$v.form.birth_date" type="date" class="col-xl-6"/> -->
+                                <div class="form-group col-xl-6">
                                     <label class="mr-sm-2">Date of Birth</label>
-                                    <datepicker v-model="form.birth_date" name="birth_date" input-class="form-control"></datepicker>
+                                   <datepicker 
+                                        v-model="form.birth_date" 
+                                        name="birth_date"
+                                        :disabledDates="disableddatesdob"
+                                        input-class="form-control"
+                                        >
+                                    </datepicker>
                             </div>
                                 <validate-field title="Gender" ref="gender" field="gender" :validations.sync="$v.form.gender" class="col-xl-6">
                                     <select
@@ -407,6 +415,7 @@
                                         id="gender"
                                         class="form-control"
                                         name="gender"
+                                        
                                     >
                                         <option value="">Select</option>
                                         <option value="male">Male</option>
@@ -419,6 +428,7 @@
                                         id="perm_country"
                                         class="form-control"
                                         name="perm_country"
+                                        
                                     >
                                         <option value="">Select</option>
                                         <option value="Afghanistan">Afghanistan</option>
@@ -991,7 +1001,7 @@
                                 <!--<validate-field title="Phone" ref="phone" field="phone" :validations.sync="$v.form.phone" class="col-xl-6"/>-->
                                 <div class="form-group col-xl-6">
                                     <label class="mr-sm-2">Phone</label>
-                                    <input-mask id="phone" ref="phone" type="text" name="phone" v-model="form.phone" class="form-control" mask="+6\5 99 999 999"> </input-mask>
+                                    <input-mask id="phone" ref="phone" type="text" name="phone" v-model="form.phone" class="form-control" mask="+99 99 999 999"> </input-mask>
                                 </div>
                                 <validate-field title="Email" ref="email" field="email" :validations.sync="$v.form.email" class="col-xl-6"/>                        
                             </div>                   
@@ -1001,10 +1011,10 @@
             </tab-content>
             <tab-content title="Employment Proof"
                         icon="ti-settings">
-                <div class="col-xl-12">
+                 <div class="col-xl-12">
                     <div class="card">
                         <div class="card-body">                   
-                             <div class="form-row">
+                            <div class="form-row">
                                 <div class="form-group col-xl-4 box-arround">
                                     <label class="mr-sm-2">Employment Letter</label>
                                     <div class="media align-items-center mb-3">
@@ -1030,7 +1040,7 @@
                                         <img src="/images/id.png" style="width:80%;" />
                                     </div>
                                 </div>
-                            </div>              
+                            </div>                   
                         </div>
                     </div>
                 </div>
@@ -1044,34 +1054,36 @@
                                 <!--<validate-field title="Meeting Time From" type="datetime-local" ref="meeting_time_from" field="meeting_time_from" :validations.sync="$v.form.meeting_time_from" class="col-xl-6"/> -->
                                 <div class="form-group col-xl-4">
                                     <label class="mr-sm-2">Meeting Time From</label>
-                                     <!--<date-time-picker
-                                        v-model="form.meeting_time_from"
-                                        name="meeting_time_from"
-                                        :inline="true"
-                                        :no-toggle-time-picker="false"
-                                        format="yyyy-LL-dd HH:mm"
-                                    ></date-time-picker> -->
-                                    <datepicker v-model="form.meeting_time_from" name="meeting_time_from" format="yyyy-mm-dd" :inline="true" input-class="form-control"></datepicker>
-                                </div>                              
+                                      <datepicker 
+                                        v-model="form.meeting_time_from" 
+                                        name="meeting_time_from" 
+                                        :format="DatePickerFormat"
+                                        :disabledDates="disabledDates"
+                                        :inline="true" 
+                                        input-class="form-control"
+                                        @selected="dateSelected()"
+                                        >
+                                    </datepicker>
+                                </div>                            
                                 <div class="form-group col-xl-3 col-sm-6 col-6">
                                  <label class="mr-sm-2">Available slots</label>
                                     <div class="chart-stat-app">
                                         <h5 v-for="(slot,index) in slots" :key="index" :class="{'selected': (slot_id == slot.id)}">
                                         <input
                                         class="radio_btn"
-                                        type="radio"
-                                        :value="slot.id"
-                                        name="time_slots"
-                                        :id="'slot_id_'+slot.id"
-                                        v-model="slot_id"
-                                        @click="handleChange(slot,slot.id)"
-                                        :disabled="slot.count == 3"
+                                            type="radio"
+                                            :value="slot.id"
+                                            name="time_slots"
+                                            :id="'slot_id_'+slot.id"
+                                            v-model="slot_id"
+                                            @click="handleChange(slot,slot.id)"
+                                            :disabled="(slot.count == 3  || (slot.org_time_from < currentTime && selectedDate == CurrentDate) )"
                                         />
-                                        <label :class="{'booked': (slot.count == 3)}" :for="'slot_id_'+slot.id">{{slot.time_from}} - {{slot.time_to}}</label>
+                                        <label :class="{'booked': (slot.count == 3 || (slot.org_time_from < currentTime && selectedDate == CurrentDate) )}" :for="'slot_id_'+slot.id">{{slot.time_from}} - {{slot.time_to}}</label>
                                         </h5>
                                     </div>
                                 </div>    
-                                <validate-field title="Number of Cards" type="number" ref="no_of_cards" field="no_of_cards" :validations.sync="$v.form.no_of_cards" class="col-xl-5"/>            
+                                 <validate-field title="Number of Cards" type="number" ref="no_of_cards" field="no_of_cards" :validations.sync="$v.form.no_of_cards" class="col-xl-5"/>                  
                                 <div class="form-group col-12" style="display:none;">
                                     <button ref="submit" class="btn btn-success pl-5 pr-5">Save</button>
                                 </div>
@@ -1157,7 +1169,19 @@ const validateEmail = email => {
                 url_2:null,
                 url_3:null,
                 slots: {},
-                slot_id:0
+                slot_id:0,
+                currentTime:'',
+                CurrentDate:'',
+                selectedDate:'',
+                DatePickerFormat: "yyyy-MM-dd",
+                disabledDates: {
+                    to: new Date(new Date().setDate(new Date().getDate()-1)),
+                    from: new Date(new Date().setDate(new Date().getDate()+7)),
+                    days: [6, 0],
+                },
+            disableddatesdob: {
+                       from: new Date(new Date().setFullYear(new Date().getFullYear()-18)),
+                    }
             }
         },
 
@@ -1180,12 +1204,23 @@ const validateEmail = email => {
                 email: {required, email},   
                 meeting_time_from:{},
                 meeting_time_to:{},  
+                no_of_cards:{},  
             } ,
         },
         mounted() {
+        //var a = new Date(); ;
+            //console.log(new Date(new Date().setDate(a.getDate()+1)));
+            const today = new Date();
+            this.currentTime = moment(today).format("H:mm:00");
+            console.log(this.currentTime);
             this.companyData();
         },
         methods: {
+        dateSelected(){
+                this.selectedDate = moment(this.form.meeting_time_from).format('YYYY-MM-DD');
+                console.log('dateSelected');
+                console.log(this.selectedDate);
+            },
             handleChange(e,id){
                 this.slots.filter(o=>o.id===id)
                 {
@@ -1237,9 +1272,10 @@ const validateEmail = email => {
                     this.form.perm_country = '';
                     this.form.phone = '';
                     this.form.email = '';
-                     this.form.time_slot_id = 0;
+                     this.form.time_slot_id = '';
                     this.form.meeting_time_from = moment(currentDate).format('YYYY-MM-DD HH:mm:ss');
-                   //this.form.meeting_time_to = moment(currentDate).format('YYYY-MM-DD HH:mm:ss');
+                    this.CurrentDate = moment(new Date()).format('YYYY-MM-DD');
+                    this.selectedDate = moment(res.data.response.meeting_time_to).format('YYYY-MM-DD');
                     console.log(this.form);
                     this.getSlots();
                 }).catch((error) => {
@@ -1292,6 +1328,8 @@ const validateEmail = email => {
                                         toast.error(error.response.data.error['meeting_time_from']);
                                     else if(error.response.data.error['time_slot_id'])
                                         toast.error(error.response.data.error['time_slot_id']);
+                                    else if(error.response.data.error['no_of_cards'])
+                                        toast.error(error.response.data.error['no_of_cards']);     
                                 }).finally((error) => {
                                 loader.hide();
                                 }) 
@@ -1381,7 +1419,7 @@ const validateEmail = email => {
                 if (designation.error) {
                      this.errors.designation = designation.error;
                 }
-                let birth_date_conv = moment(this.form.birth_date).format('YYYY-MM-DDThh:mm');
+                let birth_date_conv = (this.form.birth_date) ? moment(this.form.birth_date).format('YYYY-MM-DDThh:mm') : this.form.birth_date;
                 const birth_date = validateName(birth_date_conv);               
                 if (birth_date.error) {
                     this.errors.birth_date = birth_date.error;

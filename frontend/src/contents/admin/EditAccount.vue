@@ -15,7 +15,7 @@
                             <!-- <validate-field title="Phone" field="phone" :validations.sync="$v.user.phone" class="col-xl-6"/> -->
                             <div class="form-group col-xl-6">
                                 <label class="mr-sm-2">Phone</label>
-                                <input-mask id="phone" type="text" name="phone" v-model="user.phone" class="form-control" mask="+6\5 99 999 999"> </input-mask>
+                                <input-mask id="phone" type="text" name="phone" v-model="user.phone" class="form-control" mask="+99 99 999 999"> </input-mask>
                             </div>
                             <validate-field title="Status" field="status" :validations.sync="$v.user.status" class="col-xl-6">
                                 <select

@@ -609,7 +609,7 @@
                                 <!--<validate-field title="Phone" ref="phone" field="phone" :validations.sync="$v.user_data.phone" class="col-xl-6" disable_validate="1"/> -->
                                 <div class="form-group col-xl-6">
                                     <label class="mr-sm-2">Phone</label>
-                                    <input-mask id="phone" ref="phone" type="text" name="phone" v-model="user_data.phone" class="form-control" mask="+6\5 99 999 999" disabled> </input-mask>
+                                    <input-mask id="phone" ref="phone" type="text" name="phone" v-model="user_data.phone" class="form-control" mask="+99 99 999 999" disabled> </input-mask>
                                 </div>
                                 <validate-field title="Email" ref="email" field="email" :validations.sync="$v.user_data.email" class="col-xl-6" disable_validate="1"/>                        
                             </div>                   
