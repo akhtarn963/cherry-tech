@@ -133,7 +133,7 @@
 }
 .vdp-datepicker__calendar .disabled {
     color: #342c58 !important;
-    background: #ddd;
+    background: #a09c9c  !important;
 }
 .radio_btn{ 
     width:1px; 

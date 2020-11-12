@@ -89,7 +89,7 @@
             password: {required, minLength: minLength(5)},
         },
         beforeCreate: function () {
-
+            console.log(process.env.NODE_ENV);
            if (this.$session.exists() && (this.$session.get('user_type')== 'individual' || this.$session.get('user_type')== 'company')) {
                 this.$router.push('/dashboard/settings');
             }           

@@ -6,7 +6,7 @@
                     <h4 class="card-title">Cards List</h4>
                 </div>
                 <div class="mt-2 mr-4 text-right">
-                    <router-link to="/images/sample/Card_Sample.xlsx" class="btn btn-warning px-4"><i class="fa fa-download"></i> Sample</router-link>
+                    <router-link target="_blank" to="/images/sample/Card_Sample.xlsx" class="btn btn-warning px-4"><i class="fa fa-download"></i> Sample</router-link>
                     <button @click="choose_file()" class="btn btn-primary px-4"><i class="fa fa-upload"></i> Import</button>
                     <input id="import_card"  ref="import_card" type="file" hidden  @change="import_data()">
                     <button @click="export_data()" class="btn btn-secondary px-4"><i class="fa fa-download"></i> Export</button>

@@ -1,13 +1,18 @@
 <template>
     <verification-body>
         <form @submit.prevent="$router.push('/sign-in')" class="identity-upload">
-            <div class="identity-content">
+            <div class="identity-content" v-if="!verification_message">
+                <span class="icon"><i class="fa fa-check"></i></span>
+                <h4>Wait</h4>
+                <p><b>Your email is being verified!</b></p>                
+            </div>
+            <div class="identity-content" v-if="verification_message">
                 <span class="icon"><i class="fa fa-check"></i></span>
                 <h4>Verification</h4>
-                <p>{{verification_message}}</p>
+                <p><b>Congrats! Your email is verified.</b></p>                
             </div>
 
-            <div class="text-center mb-4">
+            <div class="text-center mb-4" v-if="verification_message">
                 <button type="submit" class="btn btn-success pl-5 pr-5">Continue</button>
             </div>
         </form>
@@ -24,7 +29,7 @@
 
         data() {
             return {
-                verification_message: '',
+                verification_message: false,
             }
         },
         mounted() {
@@ -38,10 +43,10 @@
                 API_URL = API_BASE_URL + '/verify/user/email';
                     return axios.post(API_URL,{'link':link})
                         .then((res) => {
-                            //this.verification_message = res.data.response;
+                            this.verification_message = true;
                             console.log(this.form);
                         }).catch((error) => {
-                               // this.verification_message = error.response.data.error;
+                                this.verification_message = error.response.data.error;
                         }).finally((error) => {
                                // loader.hide();
                         }) 
