@@ -37,3 +37,12 @@
         extends: app
     }
 </script>
+
+<style scoped>
+.footer{
+    position: relative;
+    width: 100%;
+    bottom: auto;
+    background: transparent;
+}
+</style>

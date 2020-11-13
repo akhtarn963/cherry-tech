@@ -17,6 +17,11 @@
                         <span><i class="la la-user"></i></span>
                     </router-link>
                 </li>
+                <li v-if="this.$session.get('user_type') == 'company'">
+                    <router-link to="/dashboard/company-staff" v-b-tooltip.hover="{placement: 'right'}" title="Company Staff">
+                        <span><i class="la la-users"></i></span>
+                    </router-link>
+                </li>
                 <li>
                     <router-link to="/dashboard/settings" v-b-tooltip.hover="{placement: 'right'}" title="Setting">
                         <span><i class="la la-tools"></i></span>

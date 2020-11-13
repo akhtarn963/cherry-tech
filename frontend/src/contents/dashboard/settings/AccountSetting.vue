@@ -60,7 +60,7 @@
                          <form @submit.prevent="submit1" name="myform1" class="pphone_validate">
                             <div class="form-row align-items-center">
                                 <div class="form-group col-xl-6">
-                                    <validate-field title="" field="phone" :validations.sync="$v.phone" placeholder="+1 2335 2458 "/>
+                                    <input-mask id="phone" type="text" ref="phone" name="phone" v-model="phone" class="form-control" mask="+99 99 999 999"> </input-mask>
                                     <button class="btn btn-success mt-4">Reset</button>
                                 </div>
                             </div>
@@ -189,14 +189,7 @@
         methods: {   
 
              EditRecord(){
-                let userID = this.$session.get('ref_model_id');
-                /*let loader = this.$loading.show({
-                        // Optional parameters
-                        container: this.fullPage ? null : this.$refs.formContainer,
-                        canCancel: false,
-                        onCancel: this.onCancel,
-                         color: '#342C58',
-                        }); */
+                let userID = this.$session.get('ref_model_id');               
                 let headers = {
                             Authorization: 'Bearer '+this.$session.get('authtoken'),
                             Accept: 'application/json',
@@ -250,6 +243,7 @@
                         {headers}
                         ).then((res) => {
                             console.log(res.data.response);
+                            this.$session.set('email', this.email);
                             toast.success(res.data.response);
                         }).catch((error) => {
                                toast.error(error.response.data.error['email']);
@@ -280,6 +274,7 @@
                         {headers}
                         ).then((res) => {
                             console.log(res.data.response);
+                             this.$session.set('phone', this.phone);
                             toast.success(res.data.response);
                             this.$router.push('/otp-2');
                         }).catch((error) => {

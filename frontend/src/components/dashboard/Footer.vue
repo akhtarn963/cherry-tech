@@ -143,6 +143,23 @@
 .selected {
     background-color: #342c58;
 }
+.vdp-datepicker__calendar .cell.selected.disabled {
+    background: #342c58 !important;
+    color: #fff !important;
+}
 .error{color:red;}
 .booked{ text-decoration:line-through; }
+.box-arround-staff {
+    border: 1px solid #423a6f;
+}
+.content-body {
+    margin-bottom: 75px;
+}
+.footer{
+    position: fixed;
+    width: 100%;
+    text-align: center;
+    bottom: 0;
+    background: #3e3767;
+}
 </style>

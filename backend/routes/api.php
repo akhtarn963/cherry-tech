@@ -83,6 +83,9 @@ Route::group(['middleware' => 'auth:api'], function(){
     Route::get('get/company/customer/profile', 'API\CustCompanyController@editProfile');
     Route::post('update/company/customer/profile', 'API\CustCompanyController@updateProfile');
     Route::post('card/application/company/customer', 'API\CardApplicationController@company_card_application');
+    Route::get('get/company/staff', 'API\CompanyStaffController@get_staff');
+    Route::get('get/company-staff/{id}', 'API\CompanyStaffController@get_staff_by_id');
+    Route::get('block/company-staff/{id}', 'API\CompanyStaffController@block_staff');
 
     // applications list fo admin
     Route::get('get/time/slots', 'API\CardApplicationController@get_time_slots');

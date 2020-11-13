@@ -38,10 +38,7 @@
                                         </router-link>
                                         <router-link to="/dashboard/settings" class="dropdown-item">
                                             <i class="la la-cog"></i> Setting
-                                        </router-link>
-                                        <router-link to="/lock" class="dropdown-item">
-                                            <i class="la la-lock"></i> Lock
-                                        </router-link>
+                                        </router-link>                                       
                                         <a href="javascript:;" v-on:click="logout()" class="dropdown-item logout">
                                             <i class="la la-sign-out"></i> Logout
                                         </a>

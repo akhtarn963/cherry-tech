@@ -50,6 +50,8 @@ import CardSuccessMsg from '@app/contents/dashboard/settings/CardSuccessMsg.vue'
 import MyApplications from '@app/contents/dashboard/settings/MyApplications.vue';
 import ResumeApplication from '@app/contents/dashboard/settings/ResumeApplication.vue';
 import ResumeCompanyApplication from '@app/contents/dashboard/settings/ResumeCompanyApplication.vue';
+import CompanyStaff from '@app/contents/dashboard/CompanyStaff.vue';
+import StaffAccount from '@app/contents/dashboard/StaffAccount.vue';
 import UserGuide from '@app/contents/dashboard/UserGuide.vue';
 // Admin panel
 import AdminDashboard from '@app/pages/AdminDashboard.vue';
@@ -118,6 +120,8 @@ export default [
         { path: 'home', meta: {title: 'Dashboard'}, components: {default: home, dashboardPageTitle} },
         { path: 'buy-sell', meta: {title: 'Exchange'}, components: {default: buySell, dashboardPageTitle} },
         { path: 'accounts', meta: {title: 'Accounts'}, components: {default: accounts, dashboardPageTitle} },
+        { path: 'company-staff', meta: {title: 'Company Staff'}, components: {default: CompanyStaff, dashboardPageTitle} },
+        { path: 'staff-account/:id', meta: {title: 'Company Staff'}, components: {default: StaffAccount, dashboardPageTitle} },
         { path: 'history', meta: {title: 'History'}, components: {default: history, dashboardPageTitle} },
         { path: 'add-bank-acc', meta: {title: 'Add Bank Account'}, component: addBankAcc },
         { path: 'add-debit-card', meta: {title: 'Add Debit Card'}, component: addDebitCard },

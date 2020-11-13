@@ -6,10 +6,10 @@
 
         <form @submit.prevent="submit" class="signin_validate">
             <validate-field
-                title="Email"
+                title="Email or Mobile No."
                 field="email"
                 :validations="$v.email"
-                placeholder="hello@example.com"
+                placeholder="Email or Mobile No."
             />
 
             <validate-field
@@ -18,6 +18,7 @@
                 field="password"
                 :custom-errors="customErrors.password"
                 :validations="$v.password"
+                placeholder="Password"
             />
 
             <div class="form-row d-flex justify-content-between mt-4 mb-2">
@@ -85,7 +86,7 @@
         },
 
         validations: {
-            email: {required, email},
+            email: {required},
             password: {required, minLength: minLength(5)},
         },
         beforeCreate: function () {

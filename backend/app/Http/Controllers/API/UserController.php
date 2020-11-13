@@ -44,7 +44,17 @@ public $successStatus = 200;
 
     public function login(){ 
         
-        if(Auth::attempt(['email' => request('email'), 'password' => request('password'),'status' => 'active'])){             
+        $email = request('email'); 
+        $password = request('password');
+        if(filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            //user sent their email 
+            Auth::attempt(['email' => $email, 'password' => $password,'status' => 'active']);
+        } else {
+            //they sent their username instead 
+            Auth::attempt(['phone' => $email, 'password' => $password,'status' => 'active']);
+        }
+
+        if(Auth::check()){                 
             $user = Auth::user();  
             if($user->user_type=='individual') {
               $user['is_phone_verified'] = CustIndividual::where('user_id',$user->id)->first()->is_phone_verified;    
@@ -127,6 +137,7 @@ public $successStatus = 200;
                 $input['password'] = bcrypt($input['password']);
                 $input['user_type'] = 'individual';
                 $input['status'] = 'inactive';
+                $input['phone'] = str_replace(' ','',$input['phone']);
                 $user = User::create($input);    
                 $input['user_id'] = $user->id;   
                 $CustIndividual = CustIndividual::create($input);           
@@ -167,7 +178,7 @@ public $successStatus = 200;
 
                 // send email
                 Mail::to($user->email)
-                ->send(new CherryMailer($user, 1)); // second param is the template id
+                ->send(new CherryMailer($user, 6)); // second param is the template id
 
         return response()->json(['status'=>'success','response'=>$success], $this-> successStatus); 
     }
@@ -388,7 +399,7 @@ public $successStatus = 200;
                     return response()->json(['status'=>'error','error'=>$validator->errors()], 401);            
                 }   
          $data = array(
-            'phone'=>$request->phone,
+            'phone'=>str_replace(' ','',$request->phone),
         );
         $update =  User::where('id',Auth::user()->id)->update($data);  
         if($update==1){

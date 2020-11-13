@@ -6,7 +6,7 @@
                     <div class="card profile_card">
                         <div class="card-body">
                             <div class="media">
-                                <img class="mr-3 rounded-circle mr-0 mr-sm-3" src="/images/profile/2.png" width="60"
+                                <img class="mr-3 rounded-circle mr-0 mr-sm-3" src="/images/profile/3.png" width="60"
                                      height="60" alt="">
                                 <div class="media-body">
                                     <span>Hello</span>
