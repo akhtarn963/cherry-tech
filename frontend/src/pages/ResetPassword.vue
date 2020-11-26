@@ -1,7 +1,7 @@
 <template>
     <form-page>
         <template #header>
-            <h4 class="card-title">Reset your password</h4>
+            <h4 class="card-title">Choose A New Password</h4>
         </template>
 
         <form @submit.prevent="submit" name="myform" class="signup_validate">
@@ -9,14 +9,12 @@
                 type="password"
                 title="Password"
                 field="password"
-                :custom-errors="customErrors.password"
                 :validations="$v.password"
             />
             <validate-field
                 type="password"
                 title="Confirm Password"
                 field="c_password"
-                :custom-errors="customErrors.c_password"
                 :validations="$v.c_password"
             />
 
@@ -90,7 +88,7 @@
                         axios.post(API_BASE_URL + '/reset/password', formData)
                         .then((res) => {
                             toast.success('Your password has been updated.');
-                            this.$router.push('sign-in');
+                            this.$router.push('/sign-in');
                         })
                         .catch((error) => {
                             console.log(error.response.data.error['confirm_password']);

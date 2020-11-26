@@ -11,10 +11,18 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Crypt;
 use Mail;
 use App\Mail\CherryMailer;
+use App\Verify\Service;
+use Illuminate\Support\MessageBag;
 
 class UserController extends Controller 
 {
 public $successStatus = 200;
+protected $verify;
+public function __construct(Service $verify)
+    {
+        $this->verify = $verify;
+       // $this->middleware('guest');
+    }
 /** 
      * login api 
      * 
@@ -42,6 +50,27 @@ public $successStatus = 200;
         } 
     }
 
+    protected function sendCode(Request $request, User $user)
+    {
+        $verification = $this->verify->startVerification($user->phone, 'sms');
+        if (!$verification->isValid()) {
+
+            $errors = new MessageBag();
+            foreach($verification->getErrors() as $error) {
+                $errors->add('verification', $error);
+            }
+
+            //return view('auth.register')->withErrors($errors);
+            return response()->json(['status'=>'error','error'=>$error], 401); 
+        }
+
+        $messages = new MessageBag();
+        $messages->add('verification', "Code sent to {$user->phone}");
+        return $messages;
+
+        //return redirect('/verify')->with('messages', $messages);
+    }
+
     public function login(){ 
         
         $email = request('email'); 
@@ -56,18 +85,45 @@ public $successStatus = 200;
 
         if(Auth::check()){                 
             $user = Auth::user();  
+            $messages='';
             if($user->user_type=='individual') {
               $user['is_phone_verified'] = CustIndividual::where('user_id',$user->id)->first()->is_phone_verified;    
               $user['is_otp'] = CustIndividual::where('user_id',$user->id)->first()->is_otp;  
+              if($user['is_otp'] == 1){
+                $messages =   $this->sendCode(request(),$user);
+              }
             }  
              
             $success['token'] =  $user->createToken('Cherry-Tech')-> accessToken; 
             $success['data'] =  $user; 
+            $success['msg'] =  $messages; 
             return response()->json(['status'=>'success','response' => $success], $this-> successStatus); 
         } 
         else{ 
             return response()->json(['status'=>'error','error'=>'Email or password is invalid or you have no permission to login'], 401); 
         } 
+    }
+
+    public function code_verification(Request $request){ 
+        
+        $code = $request->code; 
+        $phone = $request->phone;
+        $verification = $this->verify->checkVerification($phone, $code);
+        if (!$verification->isValid()) {
+
+            $errors = new MessageBag();
+            foreach($verification->getErrors() as $error) {
+                $errors->add('verification', $error);
+            }
+
+            //return view('auth.register')->withErrors($errors);
+            return response()->json(['status'=>'error','error'=>$error], 401); 
+        }
+        if(CustIndividual::where('user_id',$request->user_id)->first()->is_phone_verified==0){
+            $data  =  array('is_phone_verified'=>1);
+            CustIndividual::where('user_id',$request->user_id)->update($data);    
+        }
+        return response()->json(['status'=>'success','response' => 'Code verified'], $this-> successStatus); 
     }
 
     public function verify_user(){ 
@@ -83,19 +139,53 @@ public $successStatus = 200;
             }            
     }
 
+    public function search_user(Request $request){ 
+        $user = User::where('email',$request->email)->orwhere('phone',$request->email)->get()->first();  
+       //echo $user->id;exit;
+        if($user) {      
+            return response()->json(['status'=>'success','response' => $user], $this-> successStatus);  
+        } else{
+            return response()->json(['status'=>'error','error'=>'Email is not registered.'], 401); 
+        }            
+}
+
      public function forgot_password(Request $request){ 
             $user = User::where('email',$request->email)->get()->first();  
            //echo $user->id;exit;
-            if($user) {      
+            if($request->reset_link == 1) {      
                 // send email
                 Mail::to($request->email)
                 ->send(new CherryMailer($user, 2)); // second param is the template id
 
                 return response()->json(['status'=>'success','response' => 'Reset password link is sent to this email.'], $this-> successStatus);  
+            } elseif($request->reset_link == 2) {      
+                $messages =   $this->sendCode($request,$user);
+
+                return response()->json(['status'=>'success','response' => 'Reset password code is sent to phone.'], $this-> successStatus);  
             } else{
                 return response()->json(['status'=>'error','error'=>'Email is not registered.'], 401); 
             }            
     }
+
+    public function resetpassword_code_verification(Request $request){ 
+        
+        $code = $request->code; 
+        $phone = $request->phone;
+        $verification = $this->verify->checkVerification($phone, $code);
+        if (!$verification->isValid()) {
+
+            $errors = new MessageBag();
+            foreach($verification->getErrors() as $error) {
+                $errors->add('verification', $error);
+            }
+
+            //return view('auth.register')->withErrors($errors);
+            return response()->json(['status'=>'error','error'=>$error], 401); 
+        }
+        $verify_link = Crypt::encryptString($request->email);
+        return response()->json(['status'=>'success','response' => $verify_link], $this-> successStatus); 
+    }
+
     public function reset_password(Request $request){ 
         $user_email = Crypt::decryptString($request->link);
            

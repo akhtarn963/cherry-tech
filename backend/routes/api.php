@@ -19,15 +19,19 @@ use Illuminate\Http\Request;
 }); */
 Route::post('admin/login', 'API\UserController@admin_login');
 Route::post('login', 'API\UserController@login');
+Route::post('verify-code', 'API\UserController@code_verification');
 //Route::post('register/super-admin', 'API\UserController@super_admin');
 Route::post('register', 'API\UserController@register');
 Route::post('register/company', 'API\UserController@register_company');
 Route::get('mail/test', 'API\UserController@test_mail');
 Route::post('verify/user/email', 'API\UserController@verify_user');
+Route::post('search-user', 'API\UserController@search_user');
 Route::post('forgot-password', 'API\UserController@forgot_password');
+Route::post('resetpassword-code-verification', 'API\UserController@resetpassword_code_verification');
 Route::post('reset/password', 'API\UserController@reset_password');
 
 Route::group(['middleware' => 'auth:api'], function(){
+
     // Users/company data apis
     Route::post('details', 'API\UserController@details');
     Route::get('get/users/list', 'API\UserController@getRecords');
