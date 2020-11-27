@@ -184,8 +184,8 @@ class CardApplicationController extends Controller
     public function card_applications_list( Request $request ) {
 
         $query = DB::table('card_applications as ca')
-                    ->leftJoin('time_slots as ts', 'ca.time_slot_id', '=', 'ts.id')
-                    ->leftJoin('users as u', 'u.id', '=', 'ca.user_id')    
+                    ->Join('users as u', 'u.id', '=', 'ca.user_id')   
+                    ->leftJoin('time_slots as ts', 'ca.time_slot_id', '=', 'ts.id')                     
                     ->select('ca.*','u.first_name', 'u.last_name', 'u.email','u.phone','ts.time_from','ts.time_to');
                     if ($request->has('application_type') && $request->application_type) {
                         $query->where('ca.application_type', '=', $request->application_type);

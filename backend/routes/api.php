@@ -101,7 +101,7 @@ Route::group(['middleware' => 'auth:api'], function(){
     Route::post('update/company/card/application/{id}', 'API\CardApplicationController@update_company_application');
     // get user and cards to assign card
     Route::get('get/cards/users/list', 'API\AssignedCardsController@users_cards_list');
-    Route::post('assign/card', 'API\AssignedCardsController@assign_card');
+    Route::post('assign/card', 'API\AssignedCardsController@assign_card');    
 
     //Rules
     Route::get('get/rules', 'API\RulesController@gettAllRules');
@@ -114,6 +114,14 @@ Route::group(['middleware' => 'auth:api'], function(){
 
     //imports
     Route::post('card/import', 'API\CardController@import');
+
+    // top up
+    Route::get('get/user-cards', 'API\TopUpController@customer_cards');
+    Route::post('top-up-request', 'API\TopUpController@topup_request');
+    Route::get('get/top-ups', 'API\TopUpController@get_top_ups');
+    Route::get('get/top-up/list', 'API\TopUpController@top_up_list');
+    Route::get('edit/top-up/{id}', 'API\TopUpController@edit_top_up');
+    Route::post('top-up-update/{id}', 'API\TopUpController@topup_update');
     
 
 });
