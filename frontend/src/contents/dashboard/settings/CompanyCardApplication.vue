@@ -1,5 +1,5 @@
 <template>
-    <div class="row">   
+    <div class="row" v-if="verified_application == '0'">   
         <form @submit.prevent="submit" name="myform" class="personal_validate" enctype="multipart/form-data" style="width:100%;"> 
             <form-wizard @on-complete="onComplete"
                         @on-loading="setLoading"
@@ -1083,7 +1083,7 @@
                                         </h5>
                                     </div>
                                 </div>    
-                                 <validate-field title="Number of Cards" type="number" ref="no_of_cards" field="no_of_cards" :validations.sync="$v.form.no_of_cards" class="col-xl-5"/>                  
+                                <!-- <validate-field title="Number of Cards" type="number" ref="no_of_cards" field="no_of_cards" :validations.sync="$v.form.no_of_cards" class="col-xl-5"/>  -->                
                                 <div class="form-group col-12" style="display:none;">
                                     <button ref="submit" class="btn btn-success pl-5 pr-5">Save</button>
                                 </div>
@@ -1100,6 +1100,20 @@
             
             </form-wizard>
      </form>
+    </div>
+    <div class="row" v-else>
+        <form @submit.prevent="AddCardRequest">
+            <validate-field
+                title="Verification process for this company is completed. Please enter the number of cards you need."
+                field="no_of_cards"
+                type="number"
+                :validations="$v.no_of_cards"
+                placeholder="Enter number of Cards"
+            />
+            <div class="text-center">
+            <button type="submit" class="btn btn-success btn-block">Submit</button>
+            </div>
+        </form>
     </div>
 
 </template>
@@ -1181,7 +1195,9 @@ const validateEmail = email => {
                 },
             disableddatesdob: {
                        from: new Date(new Date().setFullYear(new Date().getFullYear()-18)),
-                    }
+                    },
+            verified_application:0,
+            no_of_cards:'',
             }
         },
 
@@ -1203,9 +1219,10 @@ const validateEmail = email => {
                 phone: {},
                 email: {required, email},   
                 meeting_time_from:{},
-                meeting_time_to:{},  
-                no_of_cards:{},  
+                meeting_time_to:{},
+               
             } ,
+             no_of_cards:{},  
         },
         mounted() {
         //var a = new Date(); ;
@@ -1213,10 +1230,11 @@ const validateEmail = email => {
             const today = new Date();
             this.currentTime = moment(today).format("H:mm:00");
             console.log(this.currentTime);
-            this.companyData();
+            this.checkCompanyDocs();
+           //this.companyData();
         },
         methods: {
-        dateSelected(){
+            dateSelected(){
                 this.selectedDate = moment(this.form.meeting_time_from).format('YYYY-MM-DD');
                 console.log('dateSelected');
                 console.log(this.selectedDate);
@@ -1243,6 +1261,32 @@ const validateEmail = email => {
                 const file = $e.target.files[0];
                 this.url_3 = URL.createObjectURL(file);
             },
+            checkCompanyDocs(){
+                let userID = this.$session.get('ref_model_id');
+                let loader = this.$loading.show({
+                        // Optional parameters
+                        container: this.fullPage ? null : this.$refs.formContainer,
+                        canCancel: false,
+                        onCancel: this.onCancel,
+                         color: '#342C58',
+                        });
+                let headers = {
+                            Authorization: 'Bearer '+this.$session.get('authtoken'),
+                            Accept: 'application/json',
+                        }
+
+                return axios.get(API_BASE_URL + '/check/company/docs',
+                {headers}).then((res) => {    
+                    this.verified_application =   res.data.response;  
+                    if(this.verified_application==0){           
+                        this.companyData();
+                    }
+                }).catch((error) => {
+                        //toast.error(error.response.data.error);
+                }).finally((error) => {
+                        loader.hide();
+                    }) 
+            },
             companyData(){
                 let userID = this.$session.get('ref_model_id');
                 let loader = this.$loading.show({
@@ -1260,7 +1304,8 @@ const validateEmail = email => {
                 return axios.get(API_BASE_URL + '/get/company/customer/profile',
                 {headers}).then((res) => {
                      var currentDate = new Date();
-                    this.form = res.data.response;                    
+                    this.form = res.data.response;    
+                          
                     this.form.first_name = '';
                     this.form.last_name = '';
                     this.form.designation = '';
@@ -1328,8 +1373,8 @@ const validateEmail = email => {
                                         toast.error(error.response.data.error['meeting_time_from']);
                                     else if(error.response.data.error['time_slot_id'])
                                         toast.error(error.response.data.error['time_slot_id']);
-                                    else if(error.response.data.error['no_of_cards'])
-                                        toast.error(error.response.data.error['no_of_cards']);     
+                                   // else if(error.response.data.error['no_of_cards'])
+                                        //toast.error(error.response.data.error['no_of_cards']);     
                                 }).finally((error) => {
                                 loader.hide();
                                 }) 
@@ -1497,6 +1542,40 @@ const validateEmail = email => {
             },
             handleErrorMessage: function(errorMsg){
                 this.errorMsg = errorMsg
+            },
+            AddCardRequest() {
+                this.$v.$touch();
+                console.log(this.no_of_cards);
+               if (!this.$v.no_of_cards.$invalid) {             
+                   let loader = this.$loading.show({
+                                // Optional parameters
+                                container: this.fullPage ? null : this.$refs.formContainer,
+                                canCancel: false,
+                                onCancel: this.onCancel,
+                                color: '#342C58',
+                                });
+                                let headers = {
+                                        Authorization: 'Bearer '+this.$session.get('authtoken'),
+                                        Accept: 'application/json',
+                                    }
+                                 let formData = {
+                                    no_of_cards: this.no_of_cards
+                                }
+                                axios.post(API_BASE_URL + '/company/card/request', formData,{headers})
+                                .then((res) => {
+                                    toast.success(res.data.response);
+                                    this.$router.push('/dashboard/settings/cards');
+                                })
+                                .catch((error) => {
+                                    console.log(error.response.data.error);
+                                    if(error.response.data.error['no_of_cards'])
+                                        toast.error(error.response.data.error['no_of_cards']);
+                                    else
+                                     toast.error(error.response.data.error);     
+                                }).finally((error) => {
+                                loader.hide();
+                                }) 
+                }
             },
             
         }

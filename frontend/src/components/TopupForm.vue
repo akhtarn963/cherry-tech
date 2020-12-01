@@ -157,7 +157,7 @@
                     .then((res) => {
                         toast.success(res.data.response);
                         this.topup = {};
-                        this.$router.push('/dashboard/top-up');
+                        location.reload();
                     })
                     .catch((error) => {   
                         toast.error(error.response.data.error);                              

@@ -18,6 +18,7 @@
                                         name="birth_date"
                                         :disabledDates="disabledDates"
                                         input-class="form-control"
+                                        :disabled="!is_default_birth_date" 
                                         >
                                     </datepicker>
                             </div>
@@ -966,6 +967,7 @@
         data() {
             return {
                 form:{},
+                is_default_birth_date:true,
                 disabledDates: {
                         //to: new Date(new Date().setDate(new Date().getDate()-1)),
                        from: new Date(new Date().setFullYear(new Date().getFullYear()-18)),
@@ -1062,7 +1064,9 @@
                 return axios.get(API_URL,{headers})
                 .then((res) => {
                     this.form = res.data.response;
-                    this.form.birth_date = new Date(new Date().setFullYear(new Date().getFullYear()-18));
+                    var default_dob = new Date(new Date().setFullYear(new Date().getFullYear()-18));
+                    this.is_default_birth_date = (this.form.birth_date) ? false : true;
+                    this.form.birth_date = (this.form.birth_date) ? this.form.birth_date : default_dob;                    
                     console.log(this.form);
                 }).catch((error) => {
                         //toast.error(error.response.data.error);

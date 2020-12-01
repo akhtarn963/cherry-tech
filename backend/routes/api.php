@@ -84,9 +84,11 @@ Route::group(['middleware' => 'auth:api'], function(){
     * company customer data apis
     */
     // company data apis
+    Route::get('check/company/docs', 'API\CustCompanyController@checkVerifiedCompanyDocs');
     Route::get('get/company/customer/profile', 'API\CustCompanyController@editProfile');
     Route::post('update/company/customer/profile', 'API\CustCompanyController@updateProfile');
     Route::post('card/application/company/customer', 'API\CardApplicationController@company_card_application');
+    Route::post('company/card/request', 'API\CardApplicationController@company_card_request');
     Route::get('get/company/staff', 'API\CompanyStaffController@get_staff');
     Route::get('get/company-staff/{id}', 'API\CompanyStaffController@get_staff_by_id');
     Route::get('block/company-staff/{id}', 'API\CompanyStaffController@block_staff');

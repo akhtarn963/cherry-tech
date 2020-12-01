@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\CardApplications; 
 use App\User; 
 use App\CompanyStaff; 
+use App\CompanyCard; 
 use Illuminate\Support\Facades\Auth; 
 use Validator;
 use Illuminate\Support\Facades\DB;
@@ -71,7 +72,7 @@ class CardApplicationController extends Controller
                 if ($request->file()  && $request->file('passport_holding_img') && $request->file('passport_holding_img')->isValid()) {
                     $application->addMediaFromRequest('passport_holding_img')->usingName('passport_holding_img')->toMediaCollection('documents'); 
                 }
-        return response()->json(['status'=>'success','response'=>"Your Application sent successfully!",], $this-> successStatus); 
+        return response()->json(['status'=>'success','response'=>"Your Application is sent successfully!",], $this-> successStatus); 
     }
 
     public function company_card_application(Request $request, User $User) 
@@ -80,7 +81,6 @@ class CardApplicationController extends Controller
         $validator = Validator::make($request->all(), [  
             'meeting_time_from' => 'required',  
             'time_slot_id' =>'required' ,
-            'no_of_cards' =>'required' 
         ]);
         if ($validator->fails()) { 
                     return response()->json(['status'=>'error','error'=>$validator->errors()], 401);            
@@ -128,7 +128,6 @@ class CardApplicationController extends Controller
                     'application_date'=>date("Y-m-d"),
                     'meeting_time_from'=>date("Y-m-d H:i:s",strtotime($request->meeting_time_from)),
                     'time_slot_id'=>$request->time_slot_id,
-                    'no_of_cards'=>$request->no_of_cards
                 );    
                
                 $application = CardApplications::create($input); 
@@ -143,7 +142,21 @@ class CardApplicationController extends Controller
                 }
         return response()->json(['status'=>'success','response'=>"Your Application sent successfully!",], $this-> successStatus); 
     }
+    public function company_card_request(Request $request){
+        $validator = Validator::make($request->all(), [  
+            'no_of_cards' => 'required',  
+        ]);
+        if ($validator->fails()) { 
+                    return response()->json(['status'=>'error','error'=>$validator->errors()], 401);            
+                }   
+        $data = array(
+            'user_id' => Auth::User()->id,
+            'no_of_cards' =>$request->no_of_cards
+        );
 
+        $application =  CompanyCard::create($data); 
+        return response()->json(['status'=>'success','response'=>"Your Card request is sent successfully!",], $this-> successStatus); 
+    }
     public function get_user_applications() 
     { 
         $ref_model_id = Auth::User()->ref_model_id;

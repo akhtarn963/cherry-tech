@@ -1,9 +1,43 @@
 <template>
     <form-page v-if="isValidUser">
-        <template #header>
-            <h4 class="card-title">Reset Your Password</h4>
+    <template #header>
+            <h4 class="card-title">Find Your Account</h4>
         </template>
-        <form @submit.prevent="submit">
+
+        <form @submit.prevent="finduser">
+            <validate-field
+                title="Please enter your registered email address or phone number to search for your account."
+                field="email"
+                :validations="$v.email"
+                placeholder="Phone number or email address"
+            />
+            <div class="text-center">
+               <button type="submit" class="btn btn-success btn-block">Search</button>
+            </div>
+        </form>
+    </form-page>
+    <form-page v-else-if="addCode">
+        <h3 class="text-center">Enter Code</h3>
+        <form @submit.prevent="VerifyCode" class="signin_validate">
+            <div class="form-group">
+                <label>Your OTP Code</label>
+                <input type="text" class="form-control text-center font-weight-bold" name="code" id="code" v-model="code">
+            </div>
+            <div class="text-center">
+                <button type="submit" class="btn btn-success btn-block">Verify</button>
+            </div>
+        </form>
+        </form>
+        <!--<div class="new-account mt-3">
+            <p class="mb-1">Not Received? </p>
+            <a class="text-primary" href="#" @click="$router.go()">Resend</a>
+        </div> -->
+    </form-page>
+    <form-page v-else>
+        <template #header>
+            <h4 class="card-title">Reset Your Password</h4> {{isValidUser}}
+        </template>
+        <form @submit.prevent="chooseOption">
             <div class="form-group">
             <label class="mr-sm-2">How do you want to reset your password?</label> 
             <h5>
@@ -29,44 +63,6 @@
             </div>
             <div class="text-center">
                <button type="submit" class="btn btn-success btn-block">Send</button>
-            </div>
-        </form>
-        <!--<div class="new-account mt-3">
-            <p class="mb-1">Not Received? </p>
-            <a class="text-primary" href="#" @click="$router.go()">Resend</a>
-        </div> -->
-    </form-page>
-    <form-page v-else-if="addCode">
-        <h3 class="text-center">Enter Code</h3>
-        <form @submit.prevent="VerifyCode" class="signin_validate">
-            <div class="form-group">
-                <label>Your OTP Code</label>
-                <input type="text" class="form-control text-center font-weight-bold" name="code" id="code" v-model="code">
-            </div>
-            <div class="text-center">
-                <button type="submit" class="btn btn-success btn-block">Verify</button>
-            </div>
-        </form>
-        </form>
-        <!--<div class="new-account mt-3">
-            <p class="mb-1">Not Received? </p>
-            <a class="text-primary" href="#" @click="$router.go()">Resend</a>
-        </div> -->
-    </form-page>
-    <form-page v-else>
-        <template #header>
-            <h4 class="card-title">Find Your Account</h4>
-        </template>
-
-        <form @submit.prevent="finduser">
-            <validate-field
-                title="Please enter your registered email address or phone number to search for your account."
-                field="email"
-                :validations="$v.email"
-                placeholder="Phone number or email address"
-            />
-            <div class="text-center">
-               <button type="submit" class="btn btn-success btn-block">Search</button>
             </div>
         </form>
         <!--<div class="new-account mt-3">
@@ -122,6 +118,11 @@
         },
 
         methods: {
+        chooseOption() {
+                console.log(this.isValidUser); 
+                this.isValidUser =true;      
+                console.log(this.isValidUser);        
+            },
         finduser() {
                 this.$v.$touch();
                  if (!this.$v.$invalid) {
@@ -129,9 +130,9 @@
                             email: this.email
                         }
                         axios.post(API_BASE_URL + '/search-user', formData)
-                        .then((res) => {
-                            this.isValidUser =true;
+                        .then((res) => {                            
                             this.user = res.data.response;
+                            this.submit();
                         })
                         .catch((error) => {
                             console.log(error.response.data.error['email']);

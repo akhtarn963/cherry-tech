@@ -16,7 +16,7 @@ class CreateTopUpsTable extends Migration
         Schema::create('top_ups', function (Blueprint $table) {
             $table->increments('id');
             $table->string('currency');
-            $table->string('paymen_method');
+            $table->string('payment_method');
             $table->integer('card_id');
             $table->integer('user_id');
             $table->double('amount');

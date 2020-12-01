@@ -36,10 +36,11 @@ class CompanyStaffController extends Controller
             ->get()->first();
 
         $applications = DB::table('card_applications as ca')
+            ->leftjoin('company_cards as cc', 'cc.user_id', '=', 'ca.user_id')
             ->where('ca.user_id',$id)
             ->where('ca.application_type','company')
             ->where('ca.status','!=','reject')
-            ->select('ca.*',DB::raw('DATE_FORMAT(ca.application_date, "%d %b,%Y") as application_date'))->get(); 
+            ->select('ca.*','cc.no_of_cards',DB::raw('DATE_FORMAT(ca.application_date, "%d %b,%Y") as application_date'))->get(); 
 
             return response()->json(['status'=>'success','response' => $staff,'applications'=>$applications], $this-> successStatus); 
      }
@@ -49,7 +50,7 @@ class CompanyStaffController extends Controller
        $data = array('status'=>'blocked');
        User::where('id',$id)->update($data);
 
-            return response()->json(['status'=>'success','response' => 'Company staff member is blocked.'], $this-> successStatus); 
+        return response()->json(['status'=>'success','response' => 'Company staff member is blocked.'], $this-> successStatus); 
      }
 }
 

@@ -14,15 +14,33 @@ use Illuminate\Support\Facades\DB;
 class CustCompanyController extends Controller
 {
     public $successStatus = 200;
+    public function checkVerifiedCompanyDocs(){
+        $id = Auth::User()->id;
+        $user_type = Auth::User()->user_type;
+        $verified_application = 0;
+        if($user_type=='company'){
+            $verified_application = DB::table('card_applications as ca')
+            ->leftjoin('company_staffs as cs', 'cs.user_id', '=', 'ca.user_id')
+            ->select(DB::raw("count(ca.id) as verified_application"))
+            ->where('cs.company_id',$id)
+            ->where('ca.status','success')
+            ->where('ca.meeting_status','done')
+            ->get()->first()->verified_application;
+        }
+        return response()->json(['status'=>'success','response' => $verified_application], $this-> successStatus); 
+        
+    }
     public function editProfile() 
     { 
         $id = Auth::User()->id;
+        $user_type = Auth::User()->user_type;
         $user = DB::table('cust_companies as cust')
             ->join('users as u', 'u.id', '=', 'cust.user_id')
             ->select('cust.*','u.first_name', 'u.last_name', 'u.email','u.phone','u.status','u.user_type')
             ->where('u.id',$id)
             ->where('u.user_type','company')
             ->get()->first();
+    
         if($user){
             return response()->json(['status'=>'success','response' => $user], $this-> successStatus); 
         }else{
