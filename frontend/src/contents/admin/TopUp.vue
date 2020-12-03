@@ -46,21 +46,19 @@
                                     </span>             
                                     <span v-else-if="row.column.field == 'action'">
                                         <!--<router-link :to="'/admin/application/view/' + row.row.id" class="badge badge-info"><i class="fa fa-eye"></i></router-link>--> 
-                                        <router-link :to="'/admin/topup/edit/' + row.row.id" class="badge badge-primary"><i class="fa fa-pencil"></i></router-link>
-                                        <!--<select
-                                        v-model="$v.updateStatus.$model"
+                                        <!--<router-link :to="'/admin/topup/edit/' + row.row.id" class="badge badge-primary"><i class="fa fa-pencil"></i></router-link>-->
+                                        <select
                                         id="status"
                                         class="form-control"
                                         name="updateStatus"
-                                        @v-on-change="changeStatus(row.row.id)"
-                                        :key="row.row.id"
+                                       onchange="changeStatus(this.value)"
                                     >
                                         <option value="">Select</option>
                                         <option value="submitted">Submitted</option>
                                         <option value="inprogress">In Progress</option>
                                         <option value="success">Success</option>
                                         <option value="failed">Failed</option>
-                                    </select>-->
+                                    </select>
                                     </span>
                                     <span v-else>
                                         {{ row.formattedRow[row.column.field] }}
@@ -282,8 +280,9 @@
                 this.filter = Object.assign({}, this.filter, newProps);
                 console.log(this.filter);
             },
-            changeStatus(id) {
-                this.$v.$touch();
+            changeStatus(event) {
+            console.log(event);
+                /*this.$v.$touch();
                 let ID = id;
                  let headers = {
                                 Authorization: 'Bearer '+this.$session.get('authtoken'),
@@ -298,7 +297,7 @@
                     .catch((error) => {   
                         toast.error(error.response.data.error);                              
                     }).finally((error) => {
-                    })
+                    }) */
             }
       },
 };

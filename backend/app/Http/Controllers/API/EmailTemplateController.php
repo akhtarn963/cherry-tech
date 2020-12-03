@@ -25,11 +25,11 @@ class EmailTemplateController extends Controller
             'template_body' => 'required',
         ]);
         if ($validator->fails()) { 
-                    return response()->json(['status'=>'error','error'=>$validator->errors()], 401);            
+                    return response()->json(['success'=>0,'message'=>$validator->errors(),'error'=>$validator->errors()], 401);            
                 }                
                 $input = $request->all(); 
                 EmailTemplate::create($input); 
-        return response()->json(['status'=>'success','response'=>"Email Template created successfully!",], $this-> successStatus); 
+        return response()->json(['success'=>1,'message'=>"Email Template created successfully!",'response'=>"Email Template created successfully!",], $this-> successStatus); 
     }
 
     public function getRecords( Request $request ) {
@@ -50,7 +50,9 @@ class EmailTemplateController extends Controller
 
         return response()->json(
             [
-                'status'=>'success',
+                'success'=>1,
+                'message'=>"",
+                
                 'response' => $data,
                 'countRecords'=>$countRecords,
             ],             
@@ -62,9 +64,9 @@ class EmailTemplateController extends Controller
     { 
         $EmailTemplate = EmailTemplate::find($id); 
         if($EmailTemplate){
-            return response()->json(['status'=>'success','response' => $EmailTemplate], $this-> successStatus); 
+            return response()->json(['success'=>1,'message'=>"",'response' => $EmailTemplate], $this-> successStatus); 
         }else{
-            return response()->json(['status'=>'error','error'=>'Email Template not found.'], 401); 
+            return response()->json(['success'=>0,'message'=>"Email Template not found.",'error'=>'Email Template not found.'], 401); 
         }
         
     } 
@@ -74,11 +76,11 @@ class EmailTemplateController extends Controller
         $data = $request->all(); 
         $update =  EmailTemplate::where('id',$id)->update($data);  
         if($update==1){
-            return response()->json(['status'=>'success','response' => "Email Template updated successfully"], $this-> successStatus); 
+            return response()->json(['success'=>1,'message'=>"Email Template updated successfully",'response' => "Email Template updated successfully"], $this-> successStatus); 
         }elseif($update==0){
-            return response()->json(['status'=>'success','response' => "Nothing changed."], $this-> successStatus); 
+            return response()->json(['success'=>1,'message'=>"Nothing changed.",'response' => "Nothing changed."], $this-> successStatus); 
         }else{
-            return response()->json(['status'=>'error','error'=>'Something went wrong.'], 401); 
+            return response()->json(['success'=>0,'message'=>"Something went wrong.",'error'=>'Something went wrong.'], 401); 
         }
         
     }
@@ -88,9 +90,9 @@ class EmailTemplateController extends Controller
         $EmailTemplate = EmailTemplate::find($id);
         $delete =  $EmailTemplate->delete();
         if($delete){
-            return response()->json(['status'=>'success','response' => "Email Template deleted successfully"], $this-> successStatus); 
+            return response()->json(['success'=>1,'message'=>"Email Template deleted successfully",'response' => "Email Template deleted successfully"], $this-> successStatus); 
         }else{
-            return response()->json(['status'=>'error','error'=>'Something went wrong.'], 401); 
+            return response()->json(['success'=>0,'message'=>"Something went wrong.",'error'=>'Something went wrong.'], 401); 
         }
         
     }

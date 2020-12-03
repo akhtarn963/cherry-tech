@@ -27,9 +27,9 @@ class TopUpController extends Controller
             ->get();
         
         if($cards){
-            return response()->json(['status'=>'success','response' => $cards], $this-> successStatus); 
+            return response()->json(['success'=>1,'message'=>"",'response' => $cards], $this-> successStatus); 
         }else{
-            return response()->json(['status'=>'error','error'=>'No card found.'], 401); 
+            return response()->json(['success'=>0,'message'=>"No Card found.",'error'=>'No card found.'], 401); 
         }
         
     } 
@@ -42,7 +42,7 @@ class TopUpController extends Controller
         $input = $request->all(); 
         $input['user_id'] = $user_id;
         TopUp::create($input); 
-        return response()->json(['status'=>'success','response'=>"Top Up request sent successfully!",], $this-> successStatus); 
+        return response()->json(['success'=>1,'message'=>"Top Up request is sent successfully!",'response'=>"Top Up request is sent successfully!",], $this-> successStatus); 
     } 
 
     public function topup_update($id,Request $request) 
@@ -50,7 +50,7 @@ class TopUpController extends Controller
         $input = array('status'=>$request['status']); 
 
         TopUp::where('id',$id)->update($input);  
-        return response()->json(['status'=>'success','response'=>"Top Up updated successfully!",], $this-> successStatus); 
+        return response()->json(['success'=>1,'message'=>"Top Up updated successfully!",'response'=>"Top Up updated successfully!",], $this-> successStatus); 
     } 
     public function get_top_ups() 
     { 
@@ -63,9 +63,9 @@ class TopUpController extends Controller
             ->get();
         
         if($cards){
-            return response()->json(['status'=>'success','response' => $cards], $this-> successStatus); 
+            return response()->json(['success'=>1,'message'=>"",'response' => $cards], $this-> successStatus); 
         }else{
-            return response()->json(['status'=>'error','error'=>'No card found.'], 401); 
+            return response()->json(['success'=>0,'message'=>"No Top Up found.",'error'=>'No top up found.'], 401); 
         }        
     } 
 
@@ -103,7 +103,9 @@ class TopUpController extends Controller
 
         return response()->json(
             [
-                'status'=>'success',
+                'success'=>1,
+                'message'=>"",
+                
                 'response' => $data,
                 'countRecords'=>$countRecords,
             ],             
@@ -120,9 +122,9 @@ class TopUpController extends Controller
             ->get()->first();
         
         if($cards){
-            return response()->json(['status'=>'success','response' => $cards], $this-> successStatus); 
+            return response()->json(['success'=>1,'message'=>"",'response' => $cards], $this-> successStatus); 
         }else{
-            return response()->json(['status'=>'error','error'=>'No card found.'], 401); 
+            return response()->json(['success'=>0,'message'=>"No Top Up found.",'error'=>'No Top Up found.'], 401); 
         }        
     }
 }

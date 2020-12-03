@@ -14,7 +14,7 @@ class RulesController extends Controller
     public function gettAllRules() 
     { 
         $rules = Rules::get();
-            return response()->json(['status'=>'success','response' => $rules], $this-> successStatus); 
+            return response()->json(['success'=>1,'message'=>"",'response' => $rules], $this-> successStatus); 
         
     } 
 
@@ -26,12 +26,12 @@ class RulesController extends Controller
             'value' =>'required' 
         ]);
         if ($validator->fails()) { 
-                    return response()->json(['status'=>'error','error'=>$validator->errors()], 401);            
+                    return response()->json(['success'=>0,'message'=>$validator->errors(),'error'=>$validator->errors()], 401);            
                 }                 
                 $input = $request->all(); 
               
                $rules =  Rules::create($input);                
-            return response()->json(['status'=>'success','response'=>"Rule created successfully!",], $this-> successStatus); 
+            return response()->json(['success'=>1,'message'=>"Rule created successfully!",'response'=>"Rule created successfully!",], $this-> successStatus); 
         
     } 
 
@@ -40,9 +40,9 @@ class RulesController extends Controller
         $rule = Rules::where('id',$id)
             ->get()->first();
         if($rule){
-            return response()->json(['status'=>'success','response' => $rule], $this-> successStatus); 
+            return response()->json(['success'=>1,'message'=>"",'response' => $rule], $this-> successStatus); 
         }else{
-            return response()->json(['status'=>'error','error'=>'Invalid rule id.'], 401); 
+            return response()->json(['success'=>0,'message'=>"Invalid rule id",'error'=>'Invalid rule id.'], 401); 
         }
         
     } 
@@ -55,12 +55,12 @@ class RulesController extends Controller
             'value' =>'required' 
         ]);
         if ($validator->fails()) { 
-                    return response()->json(['status'=>'error','error'=>$validator->errors()], 401);            
+                    return response()->json(['success'=>0,'message'=>$validator->errors(),'error'=>$validator->errors()], 401);            
                 }                 
                 $input = $request->all(); 
               
                $rules =  Rules::where('id',$request->id)->update($input);             
-            return response()->json(['status'=>'success','response'=>"Rule updated successfully!",], $this-> successStatus); 
+            return response()->json(['success'=>1,'message'=>"Rule updated successfully!",'response'=>"Rule updated successfully!",], $this-> successStatus); 
         
     }
 }

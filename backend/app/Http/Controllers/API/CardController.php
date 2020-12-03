@@ -28,11 +28,11 @@ class CardController extends Controller
             'expiry_date' => 'required', 
         ]);
         if ($validator->fails()) { 
-                    return response()->json(['status'=>'error','error'=>$validator->errors()], 401);            
+                    return response()->json(['success'=>0,'message'=>$validator->errors(),'error'=>$validator->errors()], 401);            
                 }                
                 $input = $request->all(); 
                 Cards::create($input); 
-        return response()->json(['status'=>'success','response'=>"Card created successfully!",], $this-> successStatus); 
+        return response()->json(['success'=>1,'message'=>"Card created successfully!",'response'=>"Card created successfully!",], $this-> successStatus); 
     }
     public function getRecords( Request $request ) {
 
@@ -53,7 +53,9 @@ class CardController extends Controller
 
         return response()->json(
             [
-                'status'=>'success',
+                'success'=>1,
+                'message'=>"",
+                
                 'response' => $data,
                 'countRecords'=>$countRecords,
             ],             
@@ -65,9 +67,9 @@ class CardController extends Controller
     { 
         $card = Cards::find($id); 
         if($card){
-            return response()->json(['status'=>'success','response' => $card], $this-> successStatus); 
+            return response()->json(['success'=>1,'message'=>"",'response' => $card], $this-> successStatus); 
         }else{
-            return response()->json(['status'=>'error','error'=>'Card not found.'], 401); 
+            return response()->json(['success'=>0,'message'=>"Card not found.",'error'=>'Card not found.'], 401); 
         }
         
     } 
@@ -77,11 +79,11 @@ class CardController extends Controller
         $data = $request->all(); 
         $update =  Cards::where('id',$id)->update($data);  
         if($update==1){
-            return response()->json(['status'=>'success','response' => "Card updated successfully"], $this-> successStatus); 
+            return response()->json(['success'=>1,'message'=>"Card updated successfull",'response' => "Card updated successfully"], $this-> successStatus); 
         }elseif($update==0){
-            return response()->json(['status'=>'success','response' => "Nothing changed."], $this-> successStatus); 
+            return response()->json(['success'=>1,'message'=>"Nothing changed.",'response' => "Nothing changed."], $this-> successStatus); 
         }else{
-            return response()->json(['status'=>'error','error'=>'Something went wrong.'], 401); 
+            return response()->json(['success'=>0,'message'=>"Something went wrong.",'error'=>'Something went wrong.'], 401); 
         }
         
     }
@@ -91,9 +93,9 @@ class CardController extends Controller
         $card = Cards::find($id);
        $delete =  $card->delete();
         if($delete){
-            return response()->json(['status'=>'success','response' => "Card deleted successfully"], $this-> successStatus); 
+            return response()->json(['success'=>1,'message'=>"Card deleted successfull",'response' => "Card deleted successfully"], $this-> successStatus); 
         }else{
-            return response()->json(['status'=>'error','error'=>'Something went wrong.'], 401); 
+            return response()->json(['success'=>0,'message'=>"Something went wrong",'error'=>'Something went wrong.'], 401); 
         }
         
     }
@@ -108,7 +110,7 @@ class CardController extends Controller
     {
         Excel::import(new DataImport, $request->file('cards'));
         
-        return response()->json(['status'=>'success','response' => "Card imported successfully"], $this-> successStatus); 
+        return response()->json(['success'=>1,'message'=>"Cards imported successfully",'response' => "Cards imported successfully"], $this-> successStatus); 
     }
 
 }

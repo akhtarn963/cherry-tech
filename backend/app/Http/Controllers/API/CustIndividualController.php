@@ -33,9 +33,9 @@ class CustIndividualController extends Controller
             ->where('ac.user_id',$id)
             ->get();
         if($user){
-            return response()->json(['status'=>'success','response' => $user,'cards'=>$cards], $this-> successStatus); 
+            return response()->json(['success'=>1,'message'=>"",'response' => $user,'cards'=>$cards], $this-> successStatus); 
         }else{
-            return response()->json(['status'=>'error','error'=>'User not found.'], 401); 
+            return response()->json(['success'=>0,'message'=>"User not found.",'error'=>'User not found.'], 401); 
         }
         
     } 
@@ -65,11 +65,11 @@ class CustIndividualController extends Controller
 
         $update =  CustIndividual::where('user_id',$id)->update($data);
         if($update==1){
-            return response()->json(['status'=>'success','response' => "Profile updated successfully"], $this-> successStatus); 
+            return response()->json(['success'=>1,'message'=>"profile updated successfully!",'response' => "Profile updated successfully"], $this-> successStatus); 
         }elseif($update==0){
-            return response()->json(['status'=>'success','response' => "Nothing changed."], $this-> successStatus); 
+            return response()->json(['success'=>1,'message'=>"Nothing changed",'response' => "Nothing changed."], $this-> successStatus); 
         }else{
-            return response()->json(['status'=>'error','error'=>'Something went wrong.'], 401); 
+            return response()->json(['success'=>0,'message'=>"Something went wrong",'error'=>'Something went wrong.'], 401); 
         }
         
     }

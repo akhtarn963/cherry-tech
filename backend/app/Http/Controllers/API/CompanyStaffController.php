@@ -22,7 +22,7 @@ class CompanyStaffController extends Controller
             ->where('s.company_id',$company_id)
            // ->where('u.user_type','individual')
             ->get();
-            return response()->json(['status'=>'success','response' => $staff], $this-> successStatus); 
+            return response()->json(['success'=>1,'message'=>"",'response' => $staff], $this-> successStatus); 
      }
 
      public function get_staff_by_id( $id ) {
@@ -42,7 +42,7 @@ class CompanyStaffController extends Controller
             ->where('ca.status','!=','reject')
             ->select('ca.*','cc.no_of_cards',DB::raw('DATE_FORMAT(ca.application_date, "%d %b,%Y") as application_date'))->get(); 
 
-            return response()->json(['status'=>'success','response' => $staff,'applications'=>$applications], $this-> successStatus); 
+            return response()->json(['success'=>1,'message'=>"",'response' => $staff,'applications'=>$applications], $this-> successStatus); 
      }
 
      public function block_staff( $id ) {
@@ -50,7 +50,7 @@ class CompanyStaffController extends Controller
        $data = array('status'=>'blocked');
        User::where('id',$id)->update($data);
 
-        return response()->json(['status'=>'success','response' => 'Company staff member is blocked.'], $this-> successStatus); 
+        return response()->json(['success'=>1,'message'=>"Company staff member is blocked.",'response' => 'Company staff member is blocked.'], $this-> successStatus); 
      }
 }
 
