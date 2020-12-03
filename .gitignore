@@ -10,3 +10,7 @@ yarn-error.log*
 
 # Editor settings
 .vscode
+frontend/src/config.js
+backend/composer.lock
+frontend/public/css/app.css
+frontend/public/css/app.css.map
