@@ -77,6 +77,11 @@ public $successStatus = 200;
             if($user) {
                 $data = array('status'=>'active');
                 $update =  User::where('email',$user_email)->update($data);  
+
+                $data = array("is_verified" => 1);
+                CustCompany::where('user_id',$user->id)->update($data);
+                CustIndividual::where('user_id',$user->id)->update($data);  
+  
                 return response()->json(['status'=>'success','response' => 'Email verification is susscesfull.'], $this-> successStatus);  
             } else{
                 return response()->json(['status'=>'error','error'=>'Verification link is invalid.'], 401); 
@@ -414,13 +419,12 @@ public $successStatus = 200;
     { 
         $validator = Validator::make($request->all(), [  
             'old_password' => 'required', 
-            'password' => 'required', 
+            'password' => 'required|different:old_password', 
             'confirm_password' => 'required|same:password', 
         ]);
         if ($validator->fails()) { 
                     return response()->json(['status'=>'error','error'=>$validator->errors()], 401);            
                 }
-
         if (Hash::check($request->old_password, Auth::user()->password)) { 
             $password = Hash::make($request->password);
             $data = array(

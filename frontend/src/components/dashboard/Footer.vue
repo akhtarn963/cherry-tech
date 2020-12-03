@@ -135,6 +135,19 @@
     color: #342c58 !important;
     background: #a09c9c  !important;
 }
+
+.vdp-datepicker__calendar .blank {
+    background: #a09c9c !important;
+}
+
+.vdp-datepicker__calendar .day-header {
+    background: grey !important;
+}
+
+.vdp-datepicker__calendar .day__month_btn {
+    background: grey !important;
+}
+
 .radio_btn{ 
     width:1px; 
     height:1px; 

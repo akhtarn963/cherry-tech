@@ -311,10 +311,13 @@
                         ).then((res) => {
                             console.log(res.data.response);
                             toast.success(res.data.response);
-                            this.$router.push('/dashboard/settings');
+                            this.$session.destroy();
+                            this.$router.push('/');
                         }).catch((error) => {
                             if(error.response.data.error['confirm_password'])
                                toast.error(error.response.data.error['confirm_password']);
+                            else if(error.response.data.error['password'])
+                               toast.error(error.response.data.error['password']);
                             else
                                toast.error(error.response.data.error);
                         }).finally((error) => {

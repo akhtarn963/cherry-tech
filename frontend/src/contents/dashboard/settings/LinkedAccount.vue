@@ -4,6 +4,7 @@
             <h4 class="card-title">Linked Account or Card</h4>
         </div>
         <div class="card-body">
+            <!--
             <div class="form">
                 <ul class="linked_account">
                     <li>
@@ -93,6 +94,7 @@
                         Account</router-link>
                 </div>
             </div>
+            -->
         </div>
     </div>
 </template>
