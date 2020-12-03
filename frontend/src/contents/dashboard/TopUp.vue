@@ -1,0 +1,128 @@
+<template>
+    <content-body>
+        <div class="row">
+            <div class="col-xl-5 col-lg-5 col-md-12">
+                <div class="card">
+                    <div class="card-body">
+                        <div class="buy-sell-widget">
+                            <b-tabs>
+                                <b-tab :active="selected_tab_name === 'topup'" title="TopUp" v-on:click="selected_tab_name = 'topup'"><currency-form2/></b-tab>
+                                <b-tab :active="selected_tab_name === 'transfer'" title="Transfers" v-on:click="selected_tab_name = 'transfer'"><currency-form/></b-tab>
+                            </b-tabs>
+                        </div>
+
+                    </div>
+                </div>
+                <p class="p-4">Note: Lorem ipsum dolor sit amet consectetur adipisicing elit. Modi cupiditate suscipit explicabo voluptas eos in tenetur error temporibus dolorum. Nulla!</p>
+            </div>
+            <div class="col-xl-7 col-lg-7 col-md-12">
+                <div class="card">
+                   <div class="card-body">
+                        <div class="transaction-table">
+                            <div class="table-responsive">
+                                <table class="table mb-0 table-responsive-sm" v-if="selected_tab_name == 'topup'">
+                                    <tbody>
+                                    <tr v-if="topups.length > 0" v-for="top in topups">
+                                        <td><span class="buy-thumb"><i class="la la-arrow-up"></i></span>
+                                        </td>
+                                        <td>
+                                            Using - {{top.payment_method}}
+                                        </td>
+                                        <td>
+                                            {{top.card_no}}
+                                        </td>
+                                        <td class="text-success">{{top.amount}} USD</td>
+                                       <td>
+                                            <span v-if="top.status== 'submitted'" class="badge badge-info">Submitted</span>
+                                            <span v-else-if="top.status== 'inprogress'" class="badge badge-warning">In Progress</span>
+                                            <span v-else-if="top.status== 'success'" class="badge badge-success">Success</span>
+                                            <span v-else-if="top.status== 'failed'" class="badge badge-danger">Failed</span>
+                                        </td>
+                                    </tr>
+                                    <tr v-if="topups.length == 0">
+                                        <td colspan="5" class="text-center">No Top Up found</td>
+                                    </tr>
+                                    
+                                    </tbody>
+                                </table>
+                                <table class="table mb-0 table-responsive-sm" v-if="selected_tab_name == 'transfer'">
+                                    <tbody>
+                                    <!--<tr v-if="topups.length > 0" v-for="top in topups">
+                                        <td><span class="buy-thumb"><i class="la la-arrow-up"></i></span>
+                                        </td>
+                                        <td>
+                                            Using - {{top.payment_method}}
+                                        </td>
+                                        <td>
+                                            {{top.card_no}}
+                                        </td>
+                                        <td class="text-success">{{top.amount}} USD</td>
+                                       <td>
+                                            <span v-if="top.status== 'submitted'" class="badge badge-info">Submitted</span>
+                                            <span v-else-if="top.status== 'inprogress'" class="badge badge-warning">In Progress</span>
+                                            <span v-else-if="top.status== 'success'" class="badge badge-success">Success</span>
+                                            <span v-else-if="top.status== 'failed'" class="badge badge-danger">Failed</span>
+                                        </td>
+                                    </tr> -->
+                                    <tr>
+                                        <td colspan="5" class="text-center">No Transfer found</td>
+                                    </tr>
+                                    
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        
+                    </div>
+                </div>
+            </div>
+        </div>
+       
+    </content-body>
+</template>
+
+<script>
+    import contentBody from '@app/components/dashboard/ContentBody.vue';
+    import currencyForm from "@app/components/CurrencyForm.vue";
+    import currencyForm2 from "@app/components/TopupForm.vue";
+    import app from '@app/App.vue';
+    import axios from 'axios';
+    import { API_BASE_URL } from './../../config';
+
+    export default {
+        extends: app,
+        components: {currencyForm2,currencyForm, contentBody},
+
+    data() {
+            return {
+            topups:{},
+            selected_tab_name:'topup',
+            }
+        },
+        mounted() {
+             this.selected_tab_name = (this.$route.params.tab) ? this.$route.params.tab : 'topup';
+            this.topUps();
+        },
+        methods: {
+        topUps() {
+                let headers = {
+                            Authorization: 'Bearer '+this.$session.get('authtoken'),
+                            Accept: 'application/json',
+                        }
+                //console.log(headers);
+                return axios.get(API_BASE_URL + '/get/top-ups',
+                {headers}).then((res) => {
+                    this.topups = res.data.response;
+                }).catch((error) => {
+
+                }).finally((error) => {
+                    }) 
+            }
+        }
+    }
+</script>
+<style scoped>
+.table-responsive-sm {
+    min-width: 47rem;
+}
+</style>

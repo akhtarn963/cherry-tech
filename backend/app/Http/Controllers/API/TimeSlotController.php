@@ -24,11 +24,11 @@ class TimeSlotController extends Controller
             'time_to' => 'required',
         ]);
         if ($validator->fails()) { 
-                    return response()->json(['status'=>'error','error'=>$validator->errors()], 401);            
+                    return response()->json(['success'=>0,'message'=>$validator->errors(),'error'=>$validator->errors()], 401);            
                 }                
                 $input = $request->all(); 
                 TimeSlot::create($input); 
-        return response()->json(['status'=>'success','response'=>"Time Slot created successfully!",], $this-> successStatus); 
+        return response()->json(['success'=>1,'message'=>"Time Slot created successfully!",'response'=>"Time Slot created successfully!",], $this-> successStatus); 
     }
 
     public function getRecords( Request $request ) {
@@ -52,7 +52,9 @@ class TimeSlotController extends Controller
 
         return response()->json(
             [
-                'status'=>'success',
+                'success'=>1,
+                'message'=>"",
+                
                 'response' => $data,
                 'countRecords'=>$countRecords,
             ],             
@@ -64,9 +66,9 @@ class TimeSlotController extends Controller
     { 
         $timeslot = TimeSlot::find($id); 
         if($timeslot){
-            return response()->json(['status'=>'success','response' => $timeslot], $this-> successStatus); 
+            return response()->json(['success'=>1,'message'=>"",'response' => $timeslot], $this-> successStatus); 
         }else{
-            return response()->json(['status'=>'error','error'=>'Timeslot not found.'], 401); 
+            return response()->json(['success'=>0,'message'=>"Timeslot not found.",'error'=>'Timeslot not found.'], 401); 
         }
         
     } 
@@ -76,11 +78,11 @@ class TimeSlotController extends Controller
         $data = $request->all(); 
         $update =  TimeSlot::where('id',$id)->update($data);  
         if($update==1){
-            return response()->json(['status'=>'success','response' => "Time Slot updated successfully"], $this-> successStatus); 
+            return response()->json(['success'=>1,'message'=>"Time Slot updated successfully",'response' => "Time Slot updated successfully"], $this-> successStatus); 
         }elseif($update==0){
-            return response()->json(['status'=>'success','response' => "Nothing changed."], $this-> successStatus); 
+            return response()->json(['success'=>1,'message'=>"Nothing changed.",'response' => "Nothing changed."], $this-> successStatus); 
         }else{
-            return response()->json(['status'=>'error','error'=>'Something went wrong.'], 401); 
+            return response()->json(['success'=>0,'message'=>"Something went wrong.",'error'=>'Something went wrong.'], 401); 
         }
         
     }
@@ -90,9 +92,9 @@ class TimeSlotController extends Controller
         $timeslot = TimeSlot::find($id);
        $delete =  $timeslot->delete();
         if($delete){
-            return response()->json(['status'=>'success','response' => "Time Slot deleted successfully"], $this-> successStatus); 
+            return response()->json(['success'=>1,'message'=>"Time Slot deleted successfully",'response' => "Time Slot deleted successfully"], $this-> successStatus); 
         }else{
-            return response()->json(['status'=>'error','error'=>'Something went wrong.'], 401); 
+            return response()->json(['success'=>0,'message'=>"Something went wrong.",'error'=>'Something went wrong.'], 401); 
         }
         
     }

@@ -8,7 +8,7 @@
                     </router-link>
                 </li>
                 <li>
-                    <router-link to="/dashboard/buy-sell" v-b-tooltip.hover="{placement: 'right'}" title="TopUp">
+                    <router-link to="/dashboard/top-up" v-b-tooltip.hover="{placement: 'right'}" title="TopUp">
                         <span><i class="la la-exchange-alt"></i></span>
                     </router-link>
                 </li>

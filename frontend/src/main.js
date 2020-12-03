@@ -21,6 +21,10 @@ import Datepicker from 'vuejs-datepicker';
 //import datetime from 'vuejs-datetimepicker';
 import DateTimePicker from 'vue-vanilla-datetime-picker';
 import "vue-vanilla-datetime-picker/dist/DateTimePicker.css";
+import VuePhoneNumberInput from 'vue-phone-number-input';
+import 'vue-phone-number-input/dist/vue-phone-number-input.css';
+
+Vue.component('vue-phone-number-input', VuePhoneNumberInput);
 
 // import the styles
 import 'vue-good-table/dist/vue-good-table.css'
@@ -58,7 +62,7 @@ const router = new VueRouter({
 
 const main = new Vue({
     el: '#app',
-    components: { app,Multiselect,moment,InputMask,Datepicker,DateTimePicker},
+    components: { app,Multiselect,moment,InputMask,Datepicker,DateTimePicker,VuePhoneNumberInput},
 
     render: function(createElement) {
         return createElement(app);

@@ -5,10 +5,10 @@
         </router-link>
         <h3 class="text-center">OTP Verification</h3>
         <p class="text-center mb-5">We will send one time code on this number</p>
-        <form @submit.prevent="$router.push('/dashboard/home')">
+        <form @submit.prevent="submit" class="signin_validate">
             <div class="form-group">
                 <label>Your OTP Code</label>
-                <input type="text" class="form-control text-center font-weight-bold" value="11 22 33">
+                <input type="text" class="form-control text-center font-weight-bold" name="code" id="code" v-model="code">
             </div>
             <div class="text-center">
                 <button type="submit" class="btn btn-success btn-block">Verify</button>
@@ -22,8 +22,75 @@
 
 <script>
     import formPage from '@app/components/FormPage.vue';
+    import {required, email, minLength} from 'vuelidate/lib/validators';
+    import validateField from '@app/components/ValidateField.vue';
+    import axios from 'axios';
+    import { API_BASE_URL } from './../config';
+
+    import 'izitoast/dist/css/iziToast.min.css'
+    import iZtoast from 'izitoast'
+
+    const toast = {
+        error: (message, title = 'Error') => {
+            return iZtoast.error({
+                title: title,
+                message: message,
+                position: 'bottomCenter'
+            });
+        },
+        success: (message, title = 'Success') => {
+            return iZtoast.success({
+                title: title,
+                message: message,
+                position: 'bottomCenter'
+            });
+        }
+    };
 
     export default {
-        components: { formPage }
+        components: {validateField, formPage},
+
+        data() {
+            return {
+                fullPage:false,
+                code: '',
+            }
+        },
+
+        validations: {
+            code: {required},
+        },
+        methods: {
+            submit() {
+                this.$v.$touch();
+
+                if (!this.$v.$invalid) {
+                     let formData = {
+                            code: this.code,
+                            phone: this.$session.get('phone'),
+                            user_id: this.$session.get('user_id'),
+                        }
+                        axios.post(API_BASE_URL + '/verify-code', formData)
+                        .then((res) => {
+                            this.$router.push('/dashboard/settings'); 
+                             
+                        })
+                        .catch((error) => {
+                           toast.error(error.response.data.error);
+                        }).finally((error) => {
+                           loader.hide();
+                        })    
+                   
+                }
+            }
+        }
     }
 </script>
+<style>
+.iziToast.iziToast-color-red{
+    background:red !important;
+}
+.iziToast>.iziToast-body .iziToast-message{
+    color:#000 !important;
+}
+</style>

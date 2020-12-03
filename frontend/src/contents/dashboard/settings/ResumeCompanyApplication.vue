@@ -991,11 +991,11 @@
                                     </select>
                                 </validate-field>
                                 <validate-field title="Present Address" ref="present_address" field="present_address" :validations.sync="$v.form.present_address" class="col-xl-6" disable_validate="1"/>
-                                <!--<validate-field title="Phone" ref="phone" field="phone" :validations.sync="$v.form.phone" class="col-xl-6"/>-->
-                                <div class="form-group col-xl-6">
+                                <validate-field title="Phone" ref="phone" field="phone" :validations.sync="$v.form.phone" class="col-xl-6" disable_validate="1"/>
+                                <!--<div class="form-group col-xl-6">
                                     <label class="mr-sm-2">Phone</label>
                                     <input-mask id="phone" ref="phone" type="text" name="phone" v-model="form.phone" class="form-control" mask="+99 99 999 999" disabled> </input-mask>
-                                </div>
+                                </div>-->
                                 <validate-field title="Email" ref="email" field="email" :validations.sync="$v.form.email" class="col-xl-6" disable_validate="1"/>                        
                             </div>                   
                         </div>

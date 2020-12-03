@@ -1,0 +1,130 @@
+<?php
+
+namespace App\Http\Controllers\API;
+
+use Illuminate\Http\Request;
+use App\Http\Controllers\Controller;
+use App\TopUp; 
+use App\Cards; 
+use App\AssignedCards; 
+use Validator;
+use Illuminate\Support\Facades\Auth; 
+use Illuminate\Support\Facades\DB;
+
+class TopUpController extends Controller
+{
+    public $successStatus = 200;
+
+    public function customer_cards() 
+    { 
+        $user_id = Auth::User()->id;
+        $user_type = Auth::User()->user_type;
+
+        $cards = DB::table('assigned_cards as ac')
+            ->join('cards as c', 'ac.card_id', '=', 'c.id')
+            ->select('c.id','c.card_no')
+            ->where('ac.user_id',$user_id)
+            ->get();
+        
+        if($cards){
+            return response()->json(['success'=>1,'message'=>"",'response' => $cards], $this-> successStatus); 
+        }else{
+            return response()->json(['success'=>0,'message'=>"No Card found.",'error'=>'No card found.'], 401); 
+        }
+        
+    } 
+
+    public function topup_request(Request $request) 
+    { 
+        $user_id = Auth::User()->id;
+        $user_type = Auth::User()->user_type;
+
+        $input = $request->all(); 
+        $input['user_id'] = $user_id;
+        TopUp::create($input); 
+        return response()->json(['success'=>1,'message'=>"Top Up request is sent successfully!",'response'=>"Top Up request is sent successfully!",], $this-> successStatus); 
+    } 
+
+    public function topup_update($id,Request $request) 
+    { 
+        $input = array('status'=>$request['status']); 
+
+        TopUp::where('id',$id)->update($input);  
+        return response()->json(['success'=>1,'message'=>"Top Up updated successfully!",'response'=>"Top Up updated successfully!",], $this-> successStatus); 
+    } 
+    public function get_top_ups() 
+    { 
+        $user_id = Auth::User()->id;
+
+        $cards = DB::table('top_ups as tu')
+            ->leftjoin('cards as c', 'tu.card_id', '=', 'c.id')
+            ->select('tu.*','c.card_no')
+            ->where('tu.user_id',$user_id)
+            ->get();
+        
+        if($cards){
+            return response()->json(['success'=>1,'message'=>"",'response' => $cards], $this-> successStatus); 
+        }else{
+            return response()->json(['success'=>0,'message'=>"No Top Up found.",'error'=>'No top up found.'], 401); 
+        }        
+    } 
+
+    public function top_up_list( Request $request ) {
+
+        $query = DB::table('top_ups as tu')
+                    ->Join('users as u', 'u.id', '=', 'tu.user_id')   
+                    ->leftJoin('cards as c', 'c.id', '=', 'tu.card_id')                     
+                    ->select('tu.*','u.first_name', 'u.last_name', 'c.card_no');
+                   
+                    if ($request->has('status') && $request->status) {
+                        $query->where('tu.status', '=', $request->status);
+                    }
+                    if ($request->has('sort') && $request->sort) {
+                        $sorting = json_decode($request->sort);
+                        $query->orderBy('created_at', $sorting[0]->type);
+                    }else{
+                        $query->orderBy('created_at', 'desc');
+                    }
+                    
+        
+        $topups = $query->paginate($request->perPage);       
+        // Total Records 
+        $countRecords = $topups->total();    
+
+        $data =   (object) array();        
+
+        foreach($topups as $key=>$value){
+            $data->$key = $value;
+            $data->$key->payment_method = ucfirst($value->payment_method);
+            $data->$key->currency = strtoupper($value->currency);
+            $data->$key->request_date = Date("Y-m-d",strtotime($value->created_at));
+            $data->$key->action = ''; 
+        }
+
+        return response()->json(
+            [
+                'success'=>1,
+                'message'=>"",
+                
+                'response' => $data,
+                'countRecords'=>$countRecords,
+            ],             
+            $this-> successStatus
+        ); 
+     }
+
+     public function edit_top_up($id) 
+    { 
+        $cards = DB::table('top_ups as tu')
+            ->leftjoin('cards as c', 'tu.card_id', '=', 'c.id')
+            ->select('tu.*','c.card_no')
+            ->where('tu.id',$id)
+            ->get()->first();
+        
+        if($cards){
+            return response()->json(['success'=>1,'message'=>"",'response' => $cards], $this-> successStatus); 
+        }else{
+            return response()->json(['success'=>0,'message'=>"No Top Up found.",'error'=>'No Top Up found.'], 401); 
+        }        
+    }
+}

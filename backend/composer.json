@@ -12,6 +12,7 @@
         "laravel/framework": "5.6.*",
         "laravel/passport": "^4.0",
         "laravel/tinker": "~1.0",
+        "spatie/laravel-activitylog": "3.2",
         "spatie/laravel-medialibrary": "7.0.0",
         "spatie/laravel-permission": "^1.18"
     },

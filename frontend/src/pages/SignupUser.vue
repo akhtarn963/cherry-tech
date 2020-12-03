@@ -27,7 +27,18 @@
             /> -->
             <div class="form-group">
             <label class="mr-sm-2">Phone</label>
-            <input-mask id="phone" type="text" ref="phone" name="phone" v-model="phone" placeholder="Phone" class="form-control" mask="+99 99 999 999" required> </input-mask>
+            <!--<input-mask id="phone" type="text" ref="phone" name="phone" v-model="phone" placeholder="Phone" class="form-control" mask="+99 99 999 999" required> </input-mask>-->
+            <vue-phone-number-input 
+                v-model="phone" 
+                name="phone" 
+                id="phone" 
+                :no-flags="true" 
+                :show-code-on-list="true"
+                size="lg"
+                :preferred-countries="['SG', 'PK']"
+                :border-radius="15"
+                @update="results = JSON.stringify($event)"
+                />    
         </div>
 
             <validate-field
@@ -95,6 +106,7 @@
 
         data() {
             return {
+                results: null,
                 fullPage: false,
                 first_name: '',
                 last_name: '',
@@ -131,10 +143,12 @@
                         onCancel: this.onCancel,
                          color: '#342C58',
                         });
+                    let result1 = JSON.parse(this.results);
                     let formData = {
                             first_name: this.first_name,
                             last_name: this.last_name,
-                            phone: this.phone,
+                            phone: result1.formatInternational,
+                            country_code:result1.countryCode,
                             email: this.email,
                             password: this.password,
                             c_password: this.c_password,

@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\CardApplications; 
 use App\User; 
 use App\CompanyStaff; 
+use App\CompanyCard; 
 use Illuminate\Support\Facades\Auth; 
 use Validator;
 use Illuminate\Support\Facades\DB;
@@ -43,7 +44,7 @@ class CardApplicationController extends Controller
             'time_slot_id' =>'required' 
         ]);
         if ($validator->fails()) { 
-                    return response()->json(['status'=>'error','error'=>$validator->errors()], 401);            
+                    return response()->json(['success'=>0,'message'=>$validator->errors(),'error'=>$validator->errors()], 401);            
                 }                 
                 $input = $request->all(); 
 
@@ -71,7 +72,7 @@ class CardApplicationController extends Controller
                 if ($request->file()  && $request->file('passport_holding_img') && $request->file('passport_holding_img')->isValid()) {
                     $application->addMediaFromRequest('passport_holding_img')->usingName('passport_holding_img')->toMediaCollection('documents'); 
                 }
-        return response()->json(['status'=>'success','response'=>"Your Application sent successfully!",], $this-> successStatus); 
+        return response()->json(['success'=>1,'message'=>"Your Application is sent successfully!",'response'=>"Your Application is sent successfully!",], $this-> successStatus); 
     }
 
     public function company_card_application(Request $request, User $User) 
@@ -80,10 +81,9 @@ class CardApplicationController extends Controller
         $validator = Validator::make($request->all(), [  
             'meeting_time_from' => 'required',  
             'time_slot_id' =>'required' ,
-            'no_of_cards' =>'required' 
         ]);
         if ($validator->fails()) { 
-                    return response()->json(['status'=>'error','error'=>$validator->errors()], 401);            
+                    return response()->json(['success'=>0,'message'=>$validator->errors(),'error'=>$validator->errors()], 401);            
                 }  
                 // create user
                 $password = Str::lower($request->first_name).'_123';
@@ -92,7 +92,8 @@ class CardApplicationController extends Controller
                     'last_name'=>$request->last_name,
                     'email'=>$request->email,
                     'password'=>Hash::make($password),
-                    'phone'=>$request->phone,
+                    'phone'=>str_replace(' ','',$request->phone),
+                    'country_code'=>$request->country_code,
                     'user_type'=>'staff',
                     'status'=>'inactive',
                 );    
@@ -128,7 +129,6 @@ class CardApplicationController extends Controller
                     'application_date'=>date("Y-m-d"),
                     'meeting_time_from'=>date("Y-m-d H:i:s",strtotime($request->meeting_time_from)),
                     'time_slot_id'=>$request->time_slot_id,
-                    'no_of_cards'=>$request->no_of_cards
                 );    
                
                 $application = CardApplications::create($input); 
@@ -141,9 +141,23 @@ class CardApplicationController extends Controller
                 if ($request->file()  && $request->file('employment_letter') && $request->file('employment_letter')->isValid()) {
                    $application->addMediaFromRequest('employment_letter')->usingName('employment_letter')->toMediaCollection('documents'); 
                 }
-        return response()->json(['status'=>'success','response'=>"Your Application sent successfully!",], $this-> successStatus); 
+        return response()->json(['success'=>1,'message'=>"Your Application sent successfully!",'response'=>"Your Application sent successfully!",], $this-> successStatus); 
     }
+    public function company_card_request(Request $request){
+        $validator = Validator::make($request->all(), [  
+            'no_of_cards' => 'required',  
+        ]);
+        if ($validator->fails()) { 
+                    return response()->json(['success'=>1,'message'=>$validator->errors(),'error'=>$validator->errors()], 401);            
+                }   
+        $data = array(
+            'user_id' => Auth::User()->id,
+            'no_of_cards' =>$request->no_of_cards
+        );
 
+        $application =  CompanyCard::create($data); 
+        return response()->json(['success'=>1,'message'=>"Your Card request is sent successfully!",'response'=>"Your Card request is sent successfully!",], $this-> successStatus); 
+    }
     public function get_user_applications() 
     { 
         $ref_model_id = Auth::User()->ref_model_id;
@@ -174,9 +188,9 @@ class CardApplicationController extends Controller
                             ->select('ca.*',DB::raw('DATE_FORMAT(ca.application_date, "%d %b,%Y") as application_date'))->get(); 
             }
         if($applications){
-            return response()->json(['status'=>'success','response' => $applications], $this-> successStatus); 
+            return response()->json(['success'=>1,'message'=>"",'response' => $applications], $this-> successStatus); 
         }else{
-            return response()->json(['status'=>'error','error'=>'User not found.'], 401); 
+            return response()->json(['success'=>0,'message'=>"User not found.",'error'=>'User not found.'], 401); 
         }
         
     } 
@@ -184,8 +198,8 @@ class CardApplicationController extends Controller
     public function card_applications_list( Request $request ) {
 
         $query = DB::table('card_applications as ca')
-                    ->leftJoin('time_slots as ts', 'ca.time_slot_id', '=', 'ts.id')
-                    ->leftJoin('users as u', 'u.id', '=', 'ca.user_id')    
+                    ->Join('users as u', 'u.id', '=', 'ca.user_id')   
+                    ->leftJoin('time_slots as ts', 'ca.time_slot_id', '=', 'ts.id')                     
                     ->select('ca.*','u.first_name', 'u.last_name', 'u.email','u.phone','ts.time_from','ts.time_to');
                     if ($request->has('application_type') && $request->application_type) {
                         $query->where('ca.application_type', '=', $request->application_type);
@@ -214,7 +228,9 @@ class CardApplicationController extends Controller
 
         return response()->json(
             [
-                'status'=>'success',
+                'success'=>1,
+                'message'=>"",
+                
                 'response' => $data,
                 'countRecords'=>$countRecords,
             ],             
@@ -252,7 +268,9 @@ class CardApplicationController extends Controller
                     }
         return response()->json(
             [
-                'status'=>'success',
+                'success'=>1,
+                'message'=>"",
+                
                 'response' => $application,
                 'media' => $media_link,
             ],             
@@ -291,7 +309,9 @@ class CardApplicationController extends Controller
                     }
         return response()->json(
             [
-                'status'=>'success',
+                'success'=>1,
+                'message'=>"",
+                
                 'response' => $application,
                 'media' => $media_link,
             ],             
@@ -318,11 +338,11 @@ class CardApplicationController extends Controller
             Mail::to($user->email)
             ->send(new CherryMailer($user, 3,$request->status)); // second param is the template id, 3rd param is status
 
-            return response()->json(['status'=>'success','response' => "Application status successfully"], $this-> successStatus); 
+            return response()->json(['success'=>1,'message'=>"Application status successfully",'response' => "Application status successfully"], $this-> successStatus); 
         }elseif($update==0){
-            return response()->json(['status'=>'success','response' => "Nothing changed."], $this-> successStatus); 
+            return response()->json(['success'=>1,'message'=>"Nothing changed.",'response' => "Nothing changed."], $this-> successStatus); 
         }else{
-            return response()->json(['status'=>'error','error'=>'Something went wrong.'], 401); 
+            return response()->json(['success'=>0,'message'=>"Something went wrong.",'error'=>'Something went wrong.'], 401); 
         }
         
     }
@@ -354,9 +374,9 @@ class CardApplicationController extends Controller
                 $CardApplications->addMediaFromRequest('address_verification')->usingName('address_verification')->toMediaCollection('documents'); 
             }
             $CardApplications->save();
-            return response()->json(['status'=>'success','response' => "Application updated successfully"], $this-> successStatus); 
+            return response()->json(['success'=>1,'message'=>"Application updated successfull",'response' => "Application updated successfully"], $this-> successStatus); 
         }else{
-            return response()->json(['status'=>'error','error'=>'This meeting slot is full. Please choose another.'], 401); 
+            return response()->json(['success'=>0,'message'=>"This meeting slot is full. Please choose another.",'error'=>'This meeting slot is full. Please choose another.'], 401); 
         }
     }
 
@@ -387,9 +407,9 @@ class CardApplicationController extends Controller
                 $CardApplications->addMediaFromRequest('employment_letter')->usingName('employment_letter')->toMediaCollection('documents'); 
             }
             $CardApplications->save();
-            return response()->json(['status'=>'success','response' => "Application updated successfully"], $this-> successStatus); 
+            return response()->json(['success'=>1,'message'=>"Application updated successfull",'response' => "Application updated successfully"], $this-> successStatus); 
         }else{
-            return response()->json(['status'=>'error','error'=>'This meeting slot is full. Please choose another.'], 401); 
+            return response()->json(['success'=>0,'message'=>"This meeting slot is full. Please choose another.",'error'=>'This meeting slot is full. Please choose another.'], 401); 
         }
     }
 
@@ -401,7 +421,7 @@ class CardApplicationController extends Controller
             ->select("ts.id",DB::raw("TIME_FORMAT(ts.time_from, '%h:%i %p') as time_from"),DB::raw("TIME_FORMAT(ts.time_to, '%h:%i %p') as time_to"),DB::raw("count(ca.time_slot_id) as count"),DB::raw("ts.time_from as org_time_from"),DB::raw("ts.time_to as org_time_to"))
             ->groupBy('ts.id')
             ->get();
-            return response()->json(['status'=>'success','response' => $slots], $this-> successStatus); 
+            return response()->json(['success'=>1,'message'=>"",'response' => $slots], $this-> successStatus); 
         
     }
 }

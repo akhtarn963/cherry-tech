@@ -32,12 +32,12 @@ class AssignedCardsController extends Controller
             'card_id' =>'required' 
         ]);
         if ($validator->fails()) { 
-                    return response()->json(['status'=>'error','error'=>$validator->errors()], 401);            
+                    return response()->json(['success'=>0,'message'=>$validator->errors(),'error'=>$validator->errors()], 401);            
                 } 
                 $count = count($request->card_id);
                $user_type = User::where('id', $request->user_id)->get()->first()->user_type;
                if($user_type=='individual' && $count >1){
-                return response()->json(['status'=>'error','error'=>'You cannot assign more than 1 card to individual user!'], 401);  
+                return response()->json(['success'=>0,'message'=>"You cannot assign more than 1 card to individual user!",'error'=>'You cannot assign more than 1 card to individual user!'], 401);  
                }
                 foreach($request->card_id as $card){
                     $input = array();
@@ -51,7 +51,7 @@ class AssignedCardsController extends Controller
                 Mail::to($user->email)
                 ->send(new CherryMailer($user, 5)); // second param is the template id
                 
-        return response()->json(['status'=>'success','response'=>"Card Assiged successfully!",], $this-> successStatus); 
+        return response()->json(['success'=>1,'message'=>"Card Assiged successfully!",'response'=>"Card Assiged successfully!",], $this-> successStatus); 
     }
 
     public function users_cards_list() 
@@ -82,7 +82,10 @@ class AssignedCardsController extends Controller
                     ->get();
                    // echo $cards;exit;
         return response()->json(
-            ['status'=>'success',
+            [
+            'success'=>1,
+            'message'=>"",   
+            
             'users' => $user,
             'cards' => $cards,
         ], 
@@ -103,18 +106,18 @@ class AssignedCardsController extends Controller
             ->select('ac.*','c.card_no', 'c.status', 'c.expiry_date')
             ->where('ac.user_id',$user_id)
             ->get();
-        $data =   new \stdClass();
-        foreach($cards as $key=>$value){
+        /*$data =   new \stdClass();
+         foreach($cards as $key=>$value){
             $data->$key = $value;
             $card_number = explode(' ',$value->card_no);
             $data->$key->card_no = $card_number[0].'-xxxx-xxxx-'.$card_number[3];
 
-        }
+        } */
         $aplications =   CardApplications::where('user_id',$user_id)->where('application_type',$user_type)->where('status','!=','reject')->count(); 
         if($cards){
-            return response()->json(['status'=>'success','response' => $cards,'aplication_count'=>$aplications], $this-> successStatus); 
+            return response()->json(['success'=>1,'message'=>"",'response' => $cards,'aplication_count'=>$aplications], $this-> successStatus); 
         }else{
-            return response()->json(['status'=>'error','error'=>'No card assigned.'], 401); 
+            return response()->json(['success'=>0,'message'=>"No card assigned.",'error'=>'No card assigned.'], 401); 
         }
         
     } 

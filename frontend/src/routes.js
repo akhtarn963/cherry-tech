@@ -9,7 +9,7 @@ import reset from '@app/pages/Reset.vue';
 import lock from '@app/pages/Lock.vue';
 import oneTimePassword1 from '@app/pages/OneTimePassword1.vue';
 import oneTimePassword2 from '@app/pages/OneTimePassword2.vue';
-import buySell from '@app/contents/dashboard/BuySell.vue';
+import TopUpDash from '@app/contents/dashboard/TopUp.vue';
 import home from '@app/contents/dashboard/Home.vue';
 import dashboardPageTitle from '@app/components/dashboard/PageTitle.vue';
 import addBankAcc from '@app/contents/dashboard/AddBankAcc.vue';
@@ -61,6 +61,7 @@ import ViewApplication from '@app/contents/admin/ViewApplication.vue';
 import EditApplication from '@app/contents/admin/EditApplication.vue';
 import Adminhome from '@app/contents/admin/Home.vue';
 import TopUp from '@app/contents/admin/TopUp.vue';
+import EditTopUp from '@app/contents/admin/EditTopUp.vue';
 import AdminPageTitle from '@app/components/admin/PageTitle.vue';
 import Adminaccounts from '@app/contents/admin/Accounts.vue';
 import EditAccount from '@app/contents/admin/EditAccount.vue';
@@ -85,6 +86,7 @@ import AddEmailTemplate from '@app/contents/admin/settings/AddEmailTemplate.vue'
 import EditEmailTemplate from '@app/contents/admin/settings/EditEmailTemplate.vue';
 import Rules from '@app/contents/admin/settings/Rules.vue';
 import GetRule from '@app/contents/admin/settings/EditRule.vue';
+
 
 
 export default [
@@ -118,7 +120,8 @@ export default [
     { path: '/dashboard', component: dashboard, children: [
         { path: '', redirect: 'home' },
         { path: 'home', meta: {title: 'Dashboard'}, components: {default: home, dashboardPageTitle} },
-        { path: 'buy-sell', meta: {title: 'Exchange'}, components: {default: buySell, dashboardPageTitle} },
+        { path: 'top-up', meta: {title: 'Top UP'}, components: {default: TopUpDash, dashboardPageTitle} },
+        { path: 'top-up/:tab', meta: {title: 'Top UP'}, components: {default: TopUpDash, dashboardPageTitle} },
         { path: 'accounts', meta: {title: 'Accounts'}, components: {default: accounts, dashboardPageTitle} },
         { path: 'company-staff', meta: {title: 'Company Staff'}, components: {default: CompanyStaff, dashboardPageTitle} },
         { path: 'staff-account/:id', meta: {title: 'Company Staff'}, components: {default: StaffAccount, dashboardPageTitle} },
@@ -156,6 +159,7 @@ export default [
         { path: 'application/view/:id', meta: {title: 'View Application'}, components: {default: ViewApplication, AdminPageTitle} },
         { path: 'application/edit/:id', meta: {title: 'Edit Application'}, components: {default: EditApplication, AdminPageTitle} },
         { path: 'top-up', meta: {title: 'Top Up Management'}, components: {default: TopUp, AdminPageTitle} },
+        { path: 'topup/edit/:id', meta: {title: 'Edit Top Up'}, components: {default: EditTopUp, AdminPageTitle} },
         { path: 'accounts', meta: {title: 'Accounts'}, components: {default: Adminaccounts, AdminPageTitle} },
         { path: 'account/edit/:id', meta: {title: 'Edit Accounts'}, components: {default: EditAccount, AdminPageTitle} },
         { path: 'application-status', meta: {title: 'Application Status'}, component: ApplicationStatusMsg },

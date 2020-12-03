@@ -34,7 +34,7 @@
                                     <span class="text-danger">3 February, 2019, 10:00 PM</span>
                                 </li>
                             </ul>
-                            <div class="social-icons">
+                            <!--<div class="social-icons">
                                 <a class="facebook text-center" href="javascript:void(0)"><span><i
                                         class="fa fa-facebook"></i></span></a>
                                 <a class="twitter text-center" href="javascript:void(0)"><span><i
@@ -43,66 +43,36 @@
                                         class="fa fa-youtube"></i></span></a>
                                 <a class="googlePlus text-center" href="javascript:void(0)"><span><i
                                         class="fa fa-google"></i></span></a>
-                            </div>
+                            </div> -->
                         </div>
                     </div>
                 </div>
-                <div class="col-xl-4 col-lg-4 col-md-6">
+                <div class="col-xl-4 col-lg-4 col-md-6" v-if="cards.length >0" v-for="card in cards">
                     <div class="card acc_balance">
                         <div class="card-header">
-                            <h4 class="card-title">Prepaid Card - XXX-1818</h4>
+                            <h4 class="card-title">Prepaid Card - {{card.card_no}}</h4>
                         </div>
                         <div class="card-body">
                             <span>Available USD</span>
-                            <h3>500 USD</h3>
+                            <h3>{{card.top_up}} USD</h3>
 
                             <div class="d-flex justify-content-between my-4">
                                 <div>
                                     <p class="mb-1">TopUp this month</p>
-                                    <h4>300 USD</h4>
+                                    <h4>{{card.top_up_month}} USD</h4>
                                 </div>
                                 <div>
-                                    <p class="mb-1">Withdraw this month</p>
-                                    <h4>200 USD</h4>
+                                    <p class="mb-1">Transfer this month</p>
+                                    <h4>{{card.transfer_month}} USD</h4>
                                 </div>
                             </div>
 
                             <div class="btn-group mb-3">
-                                <button class="btn btn-primary">Withdraw</button>
-                                <button class="btn btn-success">TopUp</button>
+                            <router-link to="/dashboard/top-up/transfer" class="btn btn-primary">Transfer</router-link>
+                            <router-link to="/dashboard/top-up/topup" class="btn btn-success">TopUp</router-link>
+                                <!--<button class="btn btn-primary">Transfer</button>
+                                <button class="btn btn-success">TopUp</button> -->
                             </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-xl-4 col-lg-4">
-                    <div class="card">
-                        <div class="card-header">
-                            <h4 class="card-title">Withdraw</h4>
-                        </div>
-                        <div class="card-body">
-                            <form action="">
-                                <div class="form-group">
-                                    <div class="input-group mb-3">
-                                        <div class="input-group-prepend">
-                                            <label class="input-group-text"><i class="fa fa-money"></i></label>
-                                        </div>
-                                        <input type="text" class="form-control" placeholder="5000 USD">
-                                    </div>
-                                </div>
-                                <div class="form-group">
-                                    <div class="input-group mb-3">
-                                        <div class="input-group-prepend">
-                                            <label class="input-group-text"><i class="fa fa-bank"></i></label>
-                                        </div>
-                                        <select class="form-control">
-                                            <option>Bank of America ********45845</option>
-                                            <option>Master Card ***********5458</option>
-                                        </select>
-                                    </div>
-                                </div>
-
-                                <button class="btn btn-primary btn-block">Withdraw Now</button>
-                            </form>
                         </div>
                     </div>
                 </div>
@@ -116,69 +86,24 @@
                         <div class="card-body pt-0">
                             <div class="transaction-table">
                             <div class="table-responsive">
-                                <table class="table mb-0 table-responsive-sm">
+                               <table class="table mb-0 table-responsive-sm">
                                     <tbody>
-                                    <tr>
-                                        <td><span class="sold-thumb"><i class="la la-arrow-down"></i></span>
-                                        </td>
-
-                                        <td>
-                                            <span class="badge badge-danger">Paid</span>
-                                        </td>
-                                        <td>
-                                            Payment at McDonalds
-                                        </td>
-                                        <td>
-                                            Using - Bank *******5264
-                                        </td>
-                                        <td class="text-danger">-20.5 USD</td>
-                                        <td>-20.5 USD</td>
-                                    </tr>
-                                    <tr>
+                                    <tr v-if="topups.length > 0" v-for="top in topups">
                                         <td><span class="buy-thumb"><i class="la la-arrow-up"></i></span>
                                         </td>
                                         <td>
-                                            <span class="badge badge-success">TopUp</span>
+                                            Using - {{top.payment_method}}
                                         </td>
                                         <td>
-                                            SG Corporate load
+                                            {{top.card_no}}
                                         </td>
-                                        <td>
-                                            Using - Card *******8475
+                                        <td class="text-success">{{top.amount}} USD</td>
+                                       <td>
+                                            <span v-if="top.status== 'submitted'" class="badge badge-info">Submitted</span>
+                                            <span v-else-if="top.status== 'inprogress'" class="badge badge-warning">In Progress</span>
+                                            <span v-else-if="top.status== 'success'" class="badge badge-success">Success</span>
+                                            <span v-else-if="top.status== 'failed'" class="badge badge-danger">Failed</span>
                                         </td>
-                                        <td class="text-success">50 USD</td>
-                                        <td>-0.125 USD</td>
-                                    </tr>
-                                    <tr>
-                                        <td><span class="sold-thumb"><i class="la la-arrow-down"></i></span>
-                                        </td>
-
-                                        <td>
-                                            <span class="badge badge-danger">Paid</span>
-                                        </td>
-                                        <td>
-                                            Payment at McDonalds
-                                        </td>
-                                        <td>
-                                            Using - Bank *******5264
-                                        </td>
-                                        <td class="text-danger">-20.5 USD</td>
-                                        <td>-20.5 USD</td>
-                                    </tr>
-                                    <tr>
-                                        <td><span class="buy-thumb"><i class="la la-arrow-up"></i></span>
-                                        </td>
-                                        <td>
-                                            <span class="badge badge-success">TopUp</span>
-                                        </td>
-                                        <td>
-                                            SG Corporate load
-                                        </td>
-                                        <td>
-                                            Using - Card *******8475
-                                        </td>
-                                        <td class="text-success">50 USD</td>
-                                        <td>-0.125 USD</td>
                                     </tr>
                                     
                                     </tbody>
@@ -230,7 +155,10 @@
 
         data() {
             return {
-                user_data:{}
+                user_data:{},
+                cards:{},
+                topups:{},
+                topups:{}
             }
         },
 
@@ -238,7 +166,8 @@
             
         },
         mounted() {
-            this.userData()
+            this.userData();
+            this.topUps();
         },
         methods: {
             userData(){
@@ -263,12 +192,27 @@
                     return axios.get(API_URL,{headers})
                         .then((res) => {
                             this.user_data = res.data.response;
+                            this.cards = res.data.cards;
                             console.log(this.form);
                         }).catch((error) => {
                                 //toast.error(error.response.data.error);
                         }).finally((error) => {
                                 loader.hide();
                         }) 
+            },
+            topUps() {
+                let headers = {
+                            Authorization: 'Bearer '+this.$session.get('authtoken'),
+                            Accept: 'application/json',
+                        }
+                //console.log(headers);
+                return axios.get(API_BASE_URL + '/get/top-ups',
+                {headers}).then((res) => {
+                    this.topups = res.data.response;
+                }).catch((error) => {
+
+                }).finally((error) => {
+                    }) 
             }
         }
     }
