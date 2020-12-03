@@ -217,7 +217,7 @@
         }
     },
   mounted() {
-            this.filter.columnFilters.status='submitted';
+            this.filter.columnFilters.status='submitted'; 
             this.getRecords()
         },
   methods:{
