@@ -133,6 +133,16 @@ public function __construct(Service $verify)
             if($user) {
                 $data = array('status'=>'active');
                 $update =  User::where('email',$user_email)->update($data);  
+                $data_2 = array(
+                    'is_verified'=>1,
+                    'verified_date'=>date('Y-m-d')
+                );
+                if($user->user_type=='company'){
+                    CustCompany::where('user_id',$user->id)->update($data_2);  
+                }else{
+                   CustIndividual::where('user_id',$user->id)->update($data_2);   
+                }
+                
                 return response()->json(['status'=>'success','response' => 'Email verification is susscesfull.'], $this-> successStatus);  
             } else{
                 return response()->json(['status'=>'error','error'=>'Verification link is invalid.'], 401); 
@@ -488,9 +498,21 @@ public function __construct(Service $verify)
         if ($validator->fails()) { 
                     return response()->json(['status'=>'error','error'=>$validator->errors()], 401);            
                 }   
+        $phone = str_replace(' ','',$request->phone);
          $data = array(
-            'phone'=>str_replace(' ','',$request->phone),
+            'phone'=>$phone,
+            'country_code'=>$request->country_code,
         );
+       /*  $verification = $this->verify->startVerification($phone, 'sms');
+        if (!$verification->isValid()) {
+
+            $errors = new MessageBag();
+            foreach($verification->getErrors() as $error) {
+                $errors->add('verification', $error);
+            }
+            //return view('auth.register')->withErrors($errors);
+            return response()->json(['status'=>'error','error'=>$error], 401); 
+        } */
         $update =  User::where('id',Auth::user()->id)->update($data);  
         if($update==1){
             return response()->json(['status'=>'success','response' => "Phone updated successfully."], $this-> successStatus); 

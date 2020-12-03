@@ -1,6 +1,6 @@
 <template>
     <form @submit.prevent="submit" name="myform" class="currency_validate">
-        <validate-field title="Currency" field="currency" :validations="$v.currency">
+        <validate-field title="Currency" field="currency" :validations="$v.transfer.currency">
             <div class="input-group mb-3">
                 <div class="input-group-prepend">
                     <label class="input-group-text">
@@ -8,7 +8,7 @@
                     </label>
                 </div>
                 <select
-                    v-model="$v.currency.$model"
+                    v-model="$v.transfer.currency.$model"
                     id="currency"
                     class="form-control"
                     name="currency"
@@ -20,7 +20,7 @@
             </div>
         </validate-field>
 
-        <validate-field title="Payment Method" field="method" :validations="$v.method">
+        <validate-field title="Transfer To" field="transfer_to" :validations="$v.transfer.transfer_to">
             <div class="input-group mb-3">
                 <div class="input-group-prepend">
                     <label class="input-group-text">
@@ -28,23 +28,21 @@
                     </label>
                 </div>
                 <select
-                    v-model="$v.method.$model"
+                    v-model="$v.transfer.transfer_to.$model"
                     id="method"
                     class="form-control"
-                    name="method"
+                    name="transfer_to"
                 >
                     <option value="">Select</option>
-                    <option value="bank">Bank of America ********45845</option>
-                    <option value="master">Master Card ***********5458</option>
+                    <option value="your_other_card">Other Master Card under Your Account</option>
+                    <option value="other_cards">Other Master Card under Other Accounts</option>
+                    <option value="bank">Other Bank Accounts</option>
                 </select>
             </div>
         </validate-field>
-
-        <validate-field title="Enter your amount" field="amount" :validations="$v.amount">
-            <div class="input-group">
-                <input v-model="currencyAmount" type="text" style="display:none" name="currency_amount" class="form-control" placeholder="0.0214 BTC">
-                <input v-model="usdAmount" type="text" name="usd_amount" class="form-control" placeholder="125.00 USD">
-            </div>
+        <validate-field type="text" title="Account No." field="card_number" :validations="$v.transfer.card_number" placeholder="Account Number">
+        </validate-field>
+        <validate-field type="number" title="Enter your amount" field="amount" :validations="$v.transfer.amount" placeholder="125.00 USD">
         </validate-field>
 
         <div class="d-flex justify-content-between mb-3">
@@ -65,26 +63,29 @@
 
         data() {
             return {
+            transfer:{
                 currency: '',
-                method: '',
-                currencyAmount: '',
-                usdAmount: '',
+                transfer_to: '',
+                card_number: '',
+                amount: '',
+                }
             }
         },
 
         computed: {
             amount() {
-                return this.currencyAmount && this.usdAmount
-                    ? `${this.currencyAmount} ${this.usdAmount}` : '';
+                /*return this.currencyAmount && this.usdAmount
+                    ? `${this.currencyAmount} ${this.usdAmount}` : ''; */
             }
         },
 
         validations: {
+        transfer:{
             currency: {required},
-            method: {required},
-            currencyAmount: {required},
-            usdAmount: {required},
+            transfer_to: {required},
+            card_number: {required},
             amount: {required}
+            }
         },
 
         methods: {
@@ -92,7 +93,7 @@
                 this.$v.$touch();
 
                 if (!this.$v.$invalid) {
-                    this.$router.go(0);
+                    //this.$router.go(0);
                 }
             }
         }

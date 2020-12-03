@@ -103,13 +103,13 @@ class AssignedCardsController extends Controller
             ->select('ac.*','c.card_no', 'c.status', 'c.expiry_date')
             ->where('ac.user_id',$user_id)
             ->get();
-        $data =   new \stdClass();
-        foreach($cards as $key=>$value){
+        /*$data =   new \stdClass();
+         foreach($cards as $key=>$value){
             $data->$key = $value;
             $card_number = explode(' ',$value->card_no);
             $data->$key->card_no = $card_number[0].'-xxxx-xxxx-'.$card_number[3];
 
-        }
+        } */
         $aplications =   CardApplications::where('user_id',$user_id)->where('application_type',$user_type)->where('status','!=','reject')->count(); 
         if($cards){
             return response()->json(['status'=>'success','response' => $cards,'aplication_count'=>$aplications], $this-> successStatus); 

@@ -162,4 +162,13 @@
     bottom: 0;
     background: #3e3767;
 }
+.country-selector__input[data-v-46e105de],
+.input-tel__input[data-v-e59be3b4]{
+    background-color: #423a6f;
+    color: #fff !important;
+    border-color: #423a6f !important;
+}
+.input-tel__input[data-v-e59be3b4]{
+border-left-color: #3a3361 !important;
+}
 </style>

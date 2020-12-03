@@ -22,8 +22,18 @@ class CustIndividualController extends Controller
             ->where('u.id',$id)
             ->where('u.user_type','individual')
             ->get()->first();
+        
+        $cards = DB::table('assigned_cards as ac')
+            ->join('cards as c', 'ac.card_id', '=', 'c.id')
+            ->leftJoin('top_ups as t', function($join)
+              {                           
+                  $join->on('t.card_id', '=', 'ac.card_id')->where('t.status', 'success');
+              })
+            ->select('c.card_no',DB::raw("COALESCE(sum(t.amount),0) as top_up"),DB::raw("(select COALESCE(sum(amount),0) from top_ups where card_id=ac.card_id and status='success' and MONTH(updated_at) = MONTH(CURRENT_DATE()) ) as top_up_month"),DB::raw("0 as transfer_month"))
+            ->where('ac.user_id',$id)
+            ->get();
         if($user){
-            return response()->json(['status'=>'success','response' => $user], $this-> successStatus); 
+            return response()->json(['status'=>'success','response' => $user,'cards'=>$cards], $this-> successStatus); 
         }else{
             return response()->json(['status'=>'error','error'=>'User not found.'], 401); 
         }

@@ -121,6 +121,7 @@ export default [
         { path: '', redirect: 'home' },
         { path: 'home', meta: {title: 'Dashboard'}, components: {default: home, dashboardPageTitle} },
         { path: 'top-up', meta: {title: 'Top UP'}, components: {default: TopUpDash, dashboardPageTitle} },
+        { path: 'top-up/:tab', meta: {title: 'Top UP'}, components: {default: TopUpDash, dashboardPageTitle} },
         { path: 'accounts', meta: {title: 'Accounts'}, components: {default: accounts, dashboardPageTitle} },
         { path: 'company-staff', meta: {title: 'Company Staff'}, components: {default: CompanyStaff, dashboardPageTitle} },
         { path: 'staff-account/:id', meta: {title: 'Company Staff'}, components: {default: StaffAccount, dashboardPageTitle} },

@@ -156,7 +156,6 @@
                     axios.post(API_BASE_URL + '/top-up-request', this.topup,{headers})
                     .then((res) => {
                         toast.success(res.data.response);
-                        this.topup = {};
                         location.reload();
                     })
                     .catch((error) => {   

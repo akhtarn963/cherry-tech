@@ -60,7 +60,19 @@
                          <form @submit.prevent="submit1" name="myform1" class="pphone_validate">
                             <div class="form-row align-items-center">
                                 <div class="form-group col-xl-6">
-                                    <input-mask id="phone" type="text" ref="phone" name="phone" v-model="phone" class="form-control" mask="+99 99 999 999"> </input-mask>
+                                    <!--<input-mask id="phone" type="text" ref="phone" name="phone" v-model="phone" class="form-control" mask="+99 99 999 999 99"> </input-mask>-->
+                                    <vue-phone-number-input 
+                                    v-model="phone" 
+                                    name="phone" 
+                                    id="phone" 
+                                    :no-flags="true" 
+                                    :show-code-on-list="true"
+                                    :default-country-code="national_number"
+                                    size="lg"
+                                    :preferred-countries="['SG', 'PK']"
+                                    :border-radius="15"
+                                    @update="results = JSON.stringify($event)"
+                                    />                                    
                                     <button class="btn btn-success mt-4">Reset</button>
                                 </div>
                             </div>
@@ -167,9 +179,11 @@
                 },
                 email: this.$session.get('email'),
                 phone: this.$session.get('phone'),
+                national_number: this.$session.get('country_code'),
                 old_password: '',
                 password: '',
                 c_password: '',
+                results: null
                
             }
         },
@@ -268,13 +282,16 @@
                             Authorization: 'Bearer '+this.$session.get('authtoken'),
                             Accept: 'application/json',
                         }
-                //console.log(headers);
+                let result1 = JSON.parse(this.results);
+                console.log(result1.countryCode);
+                console.log(result1.formatInternational);
                 return axios.post(API_BASE_URL + '/reset/customer/phone',
-                        {phone:this.phone},
+                        {phone:result1.formatInternational,country_code:result1.countryCode},
                         {headers}
                         ).then((res) => {
                             console.log(res.data.response);
-                             this.$session.set('phone', this.phone);
+                            this.$session.set('phone', this.phone);
+                            this.$session.set('country_code', result1.countryCode);
                             toast.success(res.data.response);
                             this.$router.push('/otp-2');
                         }).catch((error) => {
@@ -311,7 +328,9 @@
                         ).then((res) => {
                             console.log(res.data.response);
                             toast.success(res.data.response);
-                            this.$router.push('/dashboard/settings');
+                            //this.$router.push('/dashboard/settings');
+                            this.$session.destroy()
+                            this.$router.push('/')
                         }).catch((error) => {
                             if(error.response.data.error['confirm_password'])
                                toast.error(error.response.data.error['confirm_password']);

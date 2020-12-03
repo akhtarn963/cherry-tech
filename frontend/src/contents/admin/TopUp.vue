@@ -26,8 +26,10 @@
                                     perPage: 5,                                    
                                 }"
                                 :sort-options="{
-                                        enabled: false,
-                                    }"
+                                    enabled: true,
+                                    initialSortBy: {field: 'request_date', type: 'desc'}
+                                }"
+                                @on-sort-change="onSortChange"
                                 >
                                 <template slot="table-row" slot-scope="row">                                
                                     <span v-if="row.column.field == 'status' && row.row.status == 'submitted'" class="badge badge-info">     
@@ -45,6 +47,20 @@
                                     <span v-else-if="row.column.field == 'action'">
                                         <!--<router-link :to="'/admin/application/view/' + row.row.id" class="badge badge-info"><i class="fa fa-eye"></i></router-link>--> 
                                         <router-link :to="'/admin/topup/edit/' + row.row.id" class="badge badge-primary"><i class="fa fa-pencil"></i></router-link>
+                                        <!--<select
+                                        v-model="$v.updateStatus.$model"
+                                        id="status"
+                                        class="form-control"
+                                        name="updateStatus"
+                                        @v-on-change="changeStatus(row.row.id)"
+                                        :key="row.row.id"
+                                    >
+                                        <option value="">Select</option>
+                                        <option value="submitted">Submitted</option>
+                                        <option value="inprogress">In Progress</option>
+                                        <option value="success">Success</option>
+                                        <option value="failed">Failed</option>
+                                    </select>-->
                                     </span>
                                     <span v-else>
                                         {{ row.formattedRow[row.column.field] }}
@@ -98,10 +114,17 @@
 
        data(){
     return {
+        updateStatus:'',
         fullPage: false,
         filter: {
                 columnFilters: {
                 },
+                sort: [
+                        {
+                        field: '', // example: 'name'
+                        type: '' // 'asc' or 'desc'
+                        }
+                    ],
                 page: 1, // what page I want to show
                 perPage: 5 // how many items I'm showing per page
         },
@@ -110,30 +133,36 @@
         columns: [
             {
                 label: 'First Name',
-                field: 'first_name',            
+                field: 'first_name',
+                sortable: false,            
             },
             {
             label: 'Last Name',
             field: 'last_name',
+            sortable: false,
             },
             {
                 label: 'Card No.',
                 field: 'card_no',
+                sortable: false,
             },
             {
                 label: 'Top Up',
                 field: 'amount',
                 type: 'number',
+                sortable: false,
             },
             {
                 label: 'Payment Method',
                 field: 'payment_method',
                 type: 'text',
+                sortable: false,
             },
             {
                 label: 'Currency',
                 field: 'currency',
                 type: 'text',
+                sortable: false,
             },
             {
             label: 'Request Date',
@@ -141,6 +170,8 @@
             type: 'date',
             dateInputFormat: 'yyyy-MM-dd',
             dateOutputFormat: 'MMM do, yy',
+            sortable: true,
+            firstSortType: 'desc',
             },
             {
                 label: 'Status',
@@ -160,18 +191,35 @@
                             { value: 'failed', text: 'Failed' } 
                         ],
                 },
+                sortable: false,
             },
             
             {
                 label: 'Action',
                 field: 'action',
                 html: true,
+                sortable: false,
             }
         ],
       rows: [],      
     };
   },
+  validations: {
+        updateStatus:{}
+        },
+  computed: {
+        axiosParams() {
+            this.filter.columnFilters.status= (this.filter.columnFilters.status) ? this.filter.columnFilters.status : 'submitted';
+            const params = new URLSearchParams();
+            params.append('status', this.filter.columnFilters.status);
+            params.append('sort', JSON.stringify(this.filter.sort));
+            params.append('perPage', this.filter.perPage);
+            params.append('page', this.filter.page);
+            return params;
+        }
+    },
   mounted() {
+            this.filter.columnFilters.status='submitted';
             this.getRecords()
         },
   methods:{
@@ -188,8 +236,9 @@
                             Authorization: 'Bearer '+this.$session.get('authtoken'),
                             Accept: 'application/json',
                         }
-                //console.log(headers);
-                return axios.get(API_BASE_URL + '/get/top-up/list?status='+this.filter.columnFilters.status+'&perPage='+this.filter.perPage+'&page='+this.filter.page,
+                console.log(JSON.stringify(this.filter.sort));
+                let sorting = JSON.stringify(this.filter.sort);
+                return axios.get(API_BASE_URL + '/get/top-up/list?'+this.axiosParams,
                 {headers}).then((res) => {
                     this.rows = res.data.response;
                     this.totalRecords = res.data.countRecords;
@@ -205,12 +254,27 @@
                 this.getRecords();
                 return false;
             },
+            onSortChange(params) {
+                /*this.updateParams({
+                    sort: [{
+                    type: params.sortType,
+                    field: this.columns[params.columnIndex].field,
+                    }],
+                }); */
+                this.updateParams({
+                    sort: [{
+                    type: params[0].type,
+                    field: params[0].field,
+                    }],
+                });
+               this.getRecords();
+            },
             onPageChange(params) {
                 this.updateParams({page: params.currentPage});
                 this.getRecords();
             },
             onPerPageChange(params) {
-                console.log(params);
+                //console.log(params);
                 this.updateParams({perPage: params.currentPerPage});
                 this.getRecords();
             },
@@ -218,6 +282,24 @@
                 this.filter = Object.assign({}, this.filter, newProps);
                 console.log(this.filter);
             },
+            changeStatus(id) {
+                this.$v.$touch();
+                let ID = id;
+                 let headers = {
+                                Authorization: 'Bearer '+this.$session.get('authtoken'),
+                                Accept: 'application/json',
+                            }                                
+                    axios.post(API_BASE_URL + '/top-up-update/'+ID, {status:this.updateStatus},{headers})
+                    .then((res) => {
+                        toast.success(res.data.response);
+                        this.topup = {};
+                        this.$router.push('/admin/top-up');
+                    })
+                    .catch((error) => {   
+                        toast.error(error.response.data.error);                              
+                    }).finally((error) => {
+                    })
+            }
       },
 };
 </script>

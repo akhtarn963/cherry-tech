@@ -622,10 +622,10 @@
                         </div>
                          <!-- for company -->
                         <div class="form-row" v-if="this.$session.get('user_type')=='company'">
-                            <validate-field title="First Name" field="first_name" :validations.sync="$v.form.first_name" class="col-xl-6"/> 
-                             <validate-field title="Last Name" field="last_name" :validations.sync="$v.form.last_name" class="col-xl-6"/>
-                            <validate-field title="Company Name" field="company_name" :validations.sync="$v.form.company_name" class="col-xl-6"/> 
-                            <validate-field title="Registration No." field="reg_no" :validations.sync="$v.form.reg_no" class="col-xl-6"/>                            
+                            <validate-field title="First Name" field="first_name" :validations.sync="$v.form.first_name" class="col-xl-6" disable_validate="1"/> 
+                             <validate-field title="Last Name" field="last_name" :validations.sync="$v.form.last_name" class="col-xl-6" disable_validate="1"/>
+                            <validate-field title="Company Name" field="company_name" :validations.sync="$v.form.company_name" class="col-xl-6" disable_validate="1"/> 
+                            <validate-field title="Registration No." field="reg_no" :validations.sync="$v.form.reg_no" class="col-xl-6" disable_validate="1"/>                            
                             <validate-field title="Company Phone" field="company_phone" :validations.sync="$v.form.company_phone" class="col-xl-6"/>                           
                             <validate-field title="Address" field="address" :validations.sync="$v.form.address" class="col-xl-6"/>
                             <validate-field title="City" field="city" :validations.sync="$v.form.city" class="col-xl-6"/>

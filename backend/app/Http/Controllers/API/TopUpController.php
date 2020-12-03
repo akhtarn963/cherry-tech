@@ -79,6 +79,12 @@ class TopUpController extends Controller
                     if ($request->has('status') && $request->status) {
                         $query->where('tu.status', '=', $request->status);
                     }
+                    if ($request->has('sort') && $request->sort) {
+                        $sorting = json_decode($request->sort);
+                        $query->orderBy('created_at', $sorting[0]->type);
+                    }else{
+                        $query->orderBy('created_at', 'desc');
+                    }
                     
         
         $topups = $query->paginate($request->perPage);       

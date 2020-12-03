@@ -6,8 +6,8 @@
                     <div class="card-body">
                         <div class="buy-sell-widget">
                             <b-tabs>
-                                <b-tab title="TopUp"><currency-form2/></b-tab>
-                                <b-tab title="Transfers"><currency-form/></b-tab>
+                                <b-tab :active="selected_tab_name === 'topup'" title="TopUp" v-on:click="selected_tab_name = 'topup'"><currency-form2/></b-tab>
+                                <b-tab :active="selected_tab_name === 'transfer'" title="Transfers" v-on:click="selected_tab_name = 'transfer'"><currency-form/></b-tab>
                             </b-tabs>
                         </div>
 
@@ -20,7 +20,7 @@
                    <div class="card-body">
                         <div class="transaction-table">
                             <div class="table-responsive">
-                                <table class="table mb-0 table-responsive-sm">
+                                <table class="table mb-0 table-responsive-sm" v-if="selected_tab_name == 'topup'">
                                     <tbody>
                                     <tr v-if="topups.length > 0" v-for="top in topups">
                                         <td><span class="buy-thumb"><i class="la la-arrow-up"></i></span>
@@ -38,6 +38,34 @@
                                             <span v-else-if="top.status== 'success'" class="badge badge-success">Success</span>
                                             <span v-else-if="top.status== 'failed'" class="badge badge-danger">Failed</span>
                                         </td>
+                                    </tr>
+                                    <tr v-if="topups.length == 0">
+                                        <td colspan="5" class="text-center">No Top Up found</td>
+                                    </tr>
+                                    
+                                    </tbody>
+                                </table>
+                                <table class="table mb-0 table-responsive-sm" v-if="selected_tab_name == 'transfer'">
+                                    <tbody>
+                                    <!--<tr v-if="topups.length > 0" v-for="top in topups">
+                                        <td><span class="buy-thumb"><i class="la la-arrow-up"></i></span>
+                                        </td>
+                                        <td>
+                                            Using - {{top.payment_method}}
+                                        </td>
+                                        <td>
+                                            {{top.card_no}}
+                                        </td>
+                                        <td class="text-success">{{top.amount}} USD</td>
+                                       <td>
+                                            <span v-if="top.status== 'submitted'" class="badge badge-info">Submitted</span>
+                                            <span v-else-if="top.status== 'inprogress'" class="badge badge-warning">In Progress</span>
+                                            <span v-else-if="top.status== 'success'" class="badge badge-success">Success</span>
+                                            <span v-else-if="top.status== 'failed'" class="badge badge-danger">Failed</span>
+                                        </td>
+                                    </tr> -->
+                                    <tr>
+                                        <td colspan="5" class="text-center">No Transfer found</td>
                                     </tr>
                                     
                                     </tbody>
@@ -67,11 +95,13 @@
 
     data() {
             return {
-            topups:{}
+            topups:{},
+            selected_tab_name:'topup',
             }
         },
         mounted() {
-            this.topUps()
+             this.selected_tab_name = (this.$route.params.tab) ? this.$route.params.tab : 'topup';
+            this.topUps();
         },
         methods: {
         topUps() {

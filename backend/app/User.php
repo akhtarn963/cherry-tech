@@ -13,7 +13,7 @@ class User extends Authenticatable
 * @var array
 */
 protected $fillable = [
-'first_name','last_name','phone', 'email','user_name', 'password','user_type','ref_model_id','status',
+'first_name','last_name','phone','country_code', 'email','user_name', 'password','user_type','ref_model_id','status',
 ];
 /**
 * The attributes that should be hidden for arrays.

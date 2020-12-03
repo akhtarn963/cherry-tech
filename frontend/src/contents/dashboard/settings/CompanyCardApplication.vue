@@ -1001,7 +1001,18 @@
                                 <!--<validate-field title="Phone" ref="phone" field="phone" :validations.sync="$v.form.phone" class="col-xl-6"/>-->
                                 <div class="form-group col-xl-6">
                                     <label class="mr-sm-2">Phone</label>
-                                    <input-mask id="phone" ref="phone" type="text" name="phone" v-model="form.phone" class="form-control" mask="+99 99 999 999"> </input-mask>
+                                    <!--<input-mask id="phone" ref="phone" type="text" name="phone" v-model="form.phone" class="form-control" mask="+99 99 999 999"> </input-mask>-->
+                                    <vue-phone-number-input 
+                                        v-model="phone" 
+                                        name="phone" 
+                                        id="phone" 
+                                        :no-flags="true" 
+                                        :show-code-on-list="true"
+                                        size="lg"
+                                        :preferred-countries="['SG', 'PK']"
+                                        :border-radius="15"
+                                        @update="results = JSON.stringify($event)"
+                                        />
                                 </div>
                                 <validate-field title="Email" ref="email" field="email" :validations.sync="$v.form.email" class="col-xl-6"/>                        
                             </div>                   
@@ -1175,6 +1186,7 @@ const validateEmail = email => {
 
         data() {
             return {
+                results: null,
                 loadingWizard: false,
                 errorMsg: '',
                 errors: {},
@@ -1361,7 +1373,10 @@ const validateEmail = email => {
                                         Authorization: 'Bearer '+this.$session.get('authtoken'),
                                         Accept: 'application/json',
                                     }
- 
+                                let result1 = JSON.parse(this.results);
+                                this.form.phone= result1.formatInternational;
+                                this.form.country_code=result1.countryCode;
+                                
                                 axios.post(API_BASE_URL + '/card/application/company/customer', this.form,{headers})
                                 .then((res) => {
                                     toast.success(res.data.response);

@@ -92,7 +92,8 @@ class CardApplicationController extends Controller
                     'last_name'=>$request->last_name,
                     'email'=>$request->email,
                     'password'=>Hash::make($password),
-                    'phone'=>$request->phone,
+                    'phone'=>str_replace(' ','',$request->phone),
+                    'country_code'=>$request->country_code,
                     'user_type'=>'staff',
                     'status'=>'inactive',
                 );    
