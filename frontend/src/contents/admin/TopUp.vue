@@ -48,12 +48,12 @@
                                         <!--<router-link :to="'/admin/application/view/' + row.row.id" class="badge badge-info"><i class="fa fa-eye"></i></router-link>--> 
                                         <!--<router-link :to="'/admin/topup/edit/' + row.row.id" class="badge badge-primary"><i class="fa fa-pencil"></i></router-link>-->
                                         <select
+                                        :key="row.index"
                                         id="status"
                                         class="form-control"
                                         name="updateStatus"
-                                       onchange="changeStatus(this.value)"
+                                       @change="changeStatus(row.row.id,$event)"
                                     >
-                                        <option value="">Select</option>
                                         <option value="submitted">Submitted</option>
                                         <option value="inprogress">In Progress</option>
                                         <option value="success">Success</option>
@@ -222,7 +222,7 @@
         },
   methods:{
 
-         getRecords() {
+         getRecords() { 
                     let loader = this.$loading.show({
                         // Optional parameters
                         container: this.fullPage ? null : this.$refs.formContainer,
@@ -280,24 +280,24 @@
                 this.filter = Object.assign({}, this.filter, newProps);
                 console.log(this.filter);
             },
-            changeStatus(event) {
-            console.log(event);
-                /*this.$v.$touch();
+            changeStatus(id,event) {
+             console.log(id+' '+event.target.value)
+              this.$v.$touch();
                 let ID = id;
                  let headers = {
                                 Authorization: 'Bearer '+this.$session.get('authtoken'),
                                 Accept: 'application/json',
                             }                                
-                    axios.post(API_BASE_URL + '/top-up-update/'+ID, {status:this.updateStatus},{headers})
+                    axios.post(API_BASE_URL + '/top-up-update/'+ID, {status:event.target.value},{headers})
                     .then((res) => {
-                        toast.success(res.data.response);
-                        this.topup = {};
-                        this.$router.push('/admin/top-up');
+                        event.target.value = 'submitted';
+                        toast.success(res.data.message);
+                        this.getRecords();
                     })
                     .catch((error) => {   
                         toast.error(error.response.data.error);                              
                     }).finally((error) => {
-                    }) */
+                    })
             }
       },
 };
