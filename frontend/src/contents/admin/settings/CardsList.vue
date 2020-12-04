@@ -35,8 +35,14 @@
                                         enabled: false,
                                     }"
                                 >
-                                <template slot="table-row" slot-scope="row">                                 
-                                   <span v-if="row.column.field == 'status' && row.row.status == 'active'" class="badge badge-success">     
+                                <template slot="table-row" slot-scope="row">   
+                                   <span v-if="row.column.field == 'assigned_to' && row.row.assigned_to == 'Not Assigned'" class="text-success">     
+                                        {{ row.formattedRow[row.column.field] }}
+                                    </span> 
+                                    <span v-else-if="row.column.field == 'assigned_to' && row.row.assigned_to != 'Not Assigned'" class="text-danger">     
+                                        {{ row.formattedRow[row.column.field] }}
+                                    </span>                            
+                                   <span v-else-if="row.column.field == 'status' && row.row.status == 'active'" class="badge badge-success">     
                                         Active
                                     </span> 
                                     <span v-else-if="row.column.field == 'status' && row.row.status == 'inactive'" class="badge badge-danger">     
@@ -115,6 +121,11 @@
         {
             label: 'Card Number',
             field: 'card_no',            
+            thClass: 'col-xl-4',
+        },
+        {
+            label: 'Assigned To',
+            field: 'assigned_to',            
             thClass: 'col-xl-4',
         },
         {

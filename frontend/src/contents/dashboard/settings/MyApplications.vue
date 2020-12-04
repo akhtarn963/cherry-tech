@@ -15,16 +15,16 @@
                                         <h5 class="mt-0 mb-1">{{item.ref_no}}</h5>
                                         <p>{{item.application_date}}</p>
                                     </div>
-                                    <div class="edit-option" v-if="item.is_completed == '0' && item.status =='submitted' && item.application_type =='individual'">
+                                    <div class="edit-option" v-if="item.is_completed == '0' && item.application_type =='individual'">
                                         <router-link :to="'/dashboard/settings/application/' + item.id" class="btn btn-primary px-4 mr-3">Resume</router-link>
                                     </div>
-                                     <div class="edit-option" v-if="item.is_completed == '0' && item.status =='submitted' && item.application_type =='company'">
+                                     <div class="edit-option" v-if="item.is_completed == '0' && item.application_type =='company'">
                                         <router-link :to="'/dashboard/settings/company/application/' + item.id" class="btn btn-primary px-4 mr-3">Resume</router-link>
                                     </div>
                                     
                                 </div>
                             </div>
-                           <!--<div class="col-3">
+                           <div class="col-3">
                                 <div class="verify">
                                     <div class="verified" v-if="item.is_completed == '1' && item.status =='success'">
                                         <span><i class="la la-check"></i></span>
@@ -38,8 +38,12 @@
                                         <span><i class="la la-tasks"></i></span>
                                         <a href="#">In Progress</a>
                                     </div>
+                                    <div v-else-if="item.status =='submitted'" class="submitted">
+                                        <span><i class="la la-bars"></i></span>
+                                        <a href="#">In Progress</a>
+                                    </div>
                                 </div>
-                            </div> -->
+                            </div> 
                         </div>
                     </li>                   
                     <li v-if="user_data.length=='0'">
@@ -148,7 +152,38 @@
     }
 </script>
 <style>
+.linked_account li .verify .submitted, .linked_account li .verify .inprogress {
+    display: flex;
+    align-items: center;
+    font-weight: 500;
+}
+.linked_account li .verify .submitted span {
+    background: #50e3c2;
+    color: #212529;
+    padding: 10px;
+    border-radius: 50px;
+    height: 40px;
+    width: 40px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 5px;
+    margin-right: 15px;
+    font-weight: bold;
+}
 .linked_account li .verify .inprogress span {
     background: #FE9431;
+    color: #fff;
+    padding: 10px;
+    border-radius: 50px;
+    height: 40px;
+    width: 40px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 5px;
+    margin-right: 15px;
+    font-weight: bold;
 }
+
 </style>

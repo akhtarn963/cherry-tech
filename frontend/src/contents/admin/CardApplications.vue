@@ -26,8 +26,10 @@
                                     perPage: 5,                                    
                                 }"
                                 :sort-options="{
-                                        enabled: false,
-                                    }"
+                                    enabled: true,
+                                    initialSortBy: {field: 'application_date', type: 'desc'}
+                                }"
+                                @on-sort-change="onSortChange"
                                 >
                                 <template slot="table-row" slot-scope="row">                                
                                     <span v-if="row.column.field == 'application_type' && row.row.application_type == 'individual'" class="buy-thumb">     
@@ -118,6 +120,12 @@
         filter: {
                 columnFilters: {
                 },
+                sort: [
+                        {
+                        field: '', // example: 'name'
+                        type: '' // 'asc' or 'desc'
+                        }
+                    ],
                 page: 1, // what page I want to show
                 perPage: 5 // how many items I'm showing per page
         },
@@ -126,26 +134,25 @@
         columns: [
             {
                 label: 'First Name',
-                field: 'first_name',            
+                field: 'first_name',    
+                sortable: false,        
             },
             {
             label: 'Last Name',
             field: 'last_name',
+            sortable: false,
             },
             {
                 label: 'Email',
                 field: 'email',
                 type: 'email',
+                sortable: false,
             },
             {
                 label: 'Phone',
                 field: 'phone',
                 type: 'string',
-            },
-            {
-                label: 'Address',
-                field: 'address',
-                type: 'text',
+                sortable: false,
             },
             {
                 label: 'Type',
@@ -163,6 +170,7 @@
                             { value: 'company', text: 'Company' } 
                         ],
                 },
+                sortable: false,
             },
             {
                 label: 'Status',
@@ -182,6 +190,7 @@
                             { value: 'reject', text: 'Rejected' } 
                         ],
                 },
+                sortable: false,
             },
             {
             label: 'Application Date',
@@ -189,6 +198,8 @@
             type: 'date',
             dateInputFormat: 'yyyy-MM-dd',
             dateOutputFormat: 'MMM do, yy',
+            sortable: true,
+            firstSortType: 'desc',
             },
             {
             label: 'Meeting Date',
@@ -196,10 +207,12 @@
             type: 'date',
             dateInputFormat: 'yyyy-MM-dd',
             dateOutputFormat: 'MMM do, yy',
+            sortable: false,
             },
             {
             label: 'Meeting Time',
             field: 'meeting_time',
+            sortable: false,
             },
             {
             label: 'Meeting Status',
@@ -217,17 +230,33 @@
                             { value: 'cancelled', text: 'Cancelled' } 
                         ],
                 },
+                sortable: false,
             },
             {
                 label: 'Action',
                 field: 'action',
                 html: true,
+                sortable: false,
             }
         ],
       rows: [],      
     };
   },
+  computed: {
+        axiosParams() {
+            this.filter.columnFilters.status= (this.filter.columnFilters.status) ? this.filter.columnFilters.status : 'submitted';
+            const params = new URLSearchParams();
+            params.append('status', this.filter.columnFilters.status);
+            params.append('meeting_status', this.filter.columnFilters.meeting_status);
+            params.append('application_type', this.filter.columnFilters.application_type);
+            params.append('sort', JSON.stringify(this.filter.sort));
+            params.append('perPage', this.filter.perPage);
+            params.append('page', this.filter.page);
+            return params;
+        }
+    },
   mounted() {
+            this.filter.columnFilters.status='submitted'; 
             this.getRecords()
         },
   methods:{
@@ -245,7 +274,8 @@
                             Accept: 'application/json',
                         }
                 //console.log(headers);
-                return axios.get(API_BASE_URL + '/get/card/applications/list?status='+this.filter.columnFilters.status+'&meeting_status='+this.filter.columnFilters.meeting_status+'&application_type='+this.filter.columnFilters.application_type+'&perPage='+this.filter.perPage+'&page='+this.filter.page,
+                //return axios.get(API_BASE_URL + '/get/card/applications/list?status='+this.filter.columnFilters.status+'&meeting_status='+this.filter.columnFilters.meeting_status+'&application_type='+this.filter.columnFilters.application_type+'&perPage='+this.filter.perPage+'&page='+this.filter.page,
+                return axios.get(API_BASE_URL + '/get/card/applications/list?'+this.axiosParams,
                 {headers}).then((res) => {
                     this.rows = res.data.response;
                     this.totalRecords = res.data.countRecords;
@@ -260,6 +290,21 @@
                 this.updateParams(params);
                 this.getRecords();
                 return false;
+            },
+            onSortChange(params) {
+                /*this.updateParams({
+                    sort: [{
+                    type: params.sortType,
+                    field: this.columns[params.columnIndex].field,
+                    }],
+                }); */
+                this.updateParams({
+                    sort: [{
+                    type: params[0].type,
+                    field: params[0].field,
+                    }],
+                });
+               this.getRecords();
             },
             onPageChange(params) {
                 this.updateParams({page: params.currentPage});

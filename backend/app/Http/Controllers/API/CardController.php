@@ -10,6 +10,7 @@ use Validator;
 use App\Exports\DataExport;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Imports\DataImport;
+use Illuminate\Support\Facades\DB;
 
 class CardController extends Controller
 {
@@ -36,9 +37,13 @@ class CardController extends Controller
     }
     public function getRecords( Request $request ) {
 
-        $query = Cards::query();
+        //$query = Cards::query();
+        $query = DB::table('cards as c')
+        ->leftjoin('assigned_cards as ac', 'ac.card_id', '=', 'c.id')
+        ->leftjoin('users as u', 'u.id', '=', 'ac.user_id')
+        ->select('c.*',DB::raw("IF(ac.user_id,CONCAT(u.first_name,' ',u.last_name),'Not Assigned') as assigned_to"));
         if ($request->has('status') && $request->status) {
-            $query->where('status', '=', $request->status);
+            $query->where('c.status', '=', $request->status);
         }
         $cards = $query->paginate($request->perPage);       
         // Total Records 
@@ -48,6 +53,7 @@ class CardController extends Controller
 
         foreach($cards as $key=>$value){
             $data->$key = $value;
+            //$data->key->assigned_to = ($value->assigned_to) ? $value->assigned_to: 'Not Assigned';
             $data->$key->action = ''; 
         }
 
