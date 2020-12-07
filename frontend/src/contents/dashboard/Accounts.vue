@@ -27,11 +27,11 @@
                                 </li>
                                 <li class="mb-1">
                                     <h5 class="mr-4">Total Log</h5>
-                                    <span>103 Time (Today 5 Times)</span>
+                                    <span>{{logs.total_log}} Time (Today {{logs.today_logs}} Times)</span>
                                 </li>
                                 <li>
                                     <h5 class="text-danger mr-4">Last Log</h5>
-                                    <span class="text-danger">3 February, 2019, 10:00 PM</span>
+                                    <span class="text-danger">{{logs.last_login}}</span>
                                 </li>
                             </ul>
                             <!--<div class="social-icons">
@@ -158,7 +158,8 @@
                 user_data:{},
                 cards:{},
                 topups:{},
-                topups:{}
+                topups:{},
+                logs:{}
             }
         },
 
@@ -193,6 +194,7 @@
                         .then((res) => {
                             this.user_data = res.data.response;
                             this.cards = res.data.cards;
+                            this.logs = res.data.logs;
                             console.log(this.form);
                         }).catch((error) => {
                                 //toast.error(error.response.data.error);

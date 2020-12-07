@@ -17,7 +17,7 @@
                 :disabled="disable_validate"
             ></textarea>
             <input
-                v-else-if
+                v-else-if = "field === 'username'"
                 <input
                 v-if="field === 'username'"
                 v-model.trim="validations.$model"
@@ -28,9 +28,10 @@
                 :placeholder="placeholder"
                 @keydown.space.prevent
                 :disabled="disable_validate"
+                data="123"
             />
             <input
-                v-else
+                v-else-if="type !== 'textarea'"
                 v-model.trim="validations.$model"
                 :id="field"
                 :type="type || 'text'"
@@ -38,6 +39,7 @@
                 :name="field"
                 :placeholder="placeholder"
                :disabled="disable_validate"
+               data="dsddd"
             />
         </slot>
 

@@ -13,6 +13,7 @@ use Mail;
 use App\Mail\CherryMailer;
 use App\Verify\Service;
 use Illuminate\Support\MessageBag;
+use Spatie\Activitylog\Models\Activity;
 
 class UserController extends Controller 
 {
@@ -92,8 +93,11 @@ public function __construct(Service $verify)
               if($user['is_otp'] == 1){
                 $messages =   $this->sendCode(request(),$user);
               }
+              Activity('Login')->log('User Login');
+            }else{
+                Activity('Login')->log('Company Login');
             }  
-             
+           
             $success['token'] =  $user->createToken('Cherry-Tech')-> accessToken; 
             $success['data'] =  $user; 
             return response()->json(['success'=>1,'message'=>$messages,'response' => $success], $this-> successStatus); 

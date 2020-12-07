@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Spatie\MediaLibrary\Models\Media;
+use Spatie\Activitylog\Models\Activity;
 use Mail;
 use App\Mail\CherryMailer;
 
@@ -61,8 +62,13 @@ class CardApplicationController extends Controller
                 $input['meeting_time_from'] = date("Y-m-d H:i:s",strtotime($request->meeting_time_from));                
                 $input['user_id'] = Auth::User()->id;
                 $input['application_date'] = date("Y-m-d");
-               
-               $application =  CardApplications::create($input); 
+                if ($request->file() && $request->file('address_verification')->isValid() && $request->file('passport_id_img')->isValid() && $request->file('passport_holding_img')->isValid()) 
+                {
+                    $input['is_completed'] = 1;
+                    $input['completion_date'] = date("Y-m-d");
+                }
+                $application =  CardApplications::create($input); 
+               Activity('Card Application')->withProperties($input)->log('Individual Card Application');
                if ($request->file() && $request->file('address_verification') && $request->file('address_verification')->isValid()) {
                 $application->addMediaFromRequest('address_verification')->usingName('address_verification')->toMediaCollection('documents'); 
                 }
@@ -72,7 +78,7 @@ class CardApplicationController extends Controller
                 if ($request->file()  && $request->file('passport_holding_img') && $request->file('passport_holding_img')->isValid()) {
                     $application->addMediaFromRequest('passport_holding_img')->usingName('passport_holding_img')->toMediaCollection('documents'); 
                 }
-        return response()->json(['success'=>1,'message'=>"Your Application is sent successfully!",'response'=>"Your Application is sent successfully!",], $this-> successStatus); 
+        return response()->json(['success'=>1,'message'=>"Your Application is sent successfully!",'response'=>"Your Application is sent successfully!"], $this-> successStatus); 
     }
 
     public function company_card_application(Request $request, User $User) 
@@ -130,8 +136,13 @@ class CardApplicationController extends Controller
                     'meeting_time_from'=>date("Y-m-d H:i:s",strtotime($request->meeting_time_from)),
                     'time_slot_id'=>$request->time_slot_id,
                 );    
-               
+                if ($request->file() && $request->file('company_verification')->isValid() && $request->file('address_verification')->isValid() && $request->file('passport_holding_img')->isValid()) 
+                {
+                    $input['is_completed'] = 1;
+                    $input['completion_date'] = date("Y-m-d");
+                }
                 $application = CardApplications::create($input); 
+                Activity('Card Application')->withProperties($input)->log('Company Card Application');
                 if ($request->file()  &&  $request->file('company_verification') &&  $request->file('company_verification')->isValid()) {
                    $application->addMediaFromRequest('company_verification')->usingName('company_verification')->toMediaCollection('documents'); 
                 }
@@ -156,6 +167,7 @@ class CardApplicationController extends Controller
         );
 
         $application =  CompanyCard::create($data); 
+        Activity('Card Request')->withProperties($data)->log('Number of cards required');
         return response()->json(['success'=>1,'message'=>"Your Card request is sent successfully!",'response'=>"Your Card request is sent successfully!",], $this-> successStatus); 
     }
     public function get_user_applications() 
@@ -210,6 +222,12 @@ class CardApplicationController extends Controller
                     if ($request->has('meeting_status') && $request->meeting_status) {
                         $query->where('ca.meeting_status', '=', $request->meeting_status);
                     }
+                    if ($request->has('sort') && $request->sort) {
+                        $sorting = json_decode($request->sort);
+                        $query->orderBy('application_date', $sorting[0]->type);
+                    }else{
+                        $query->orderBy('application_date', 'desc');
+                    }
         
         $applications = $query->paginate($request->perPage);       
         // Total Records 
@@ -263,7 +281,8 @@ class CardApplicationController extends Controller
                             $name = $value->name;
                             $url = $value->getFullUrl();
                             $filename = $value->file_name;
-                            $media_link[] = ['name'=>$name,'url'=>$url,'filename'=>$filename];
+                            $title = ucfirst(str_replace('_',' ',$value->name));
+                            $media_link[] = ['name'=>$name,'url'=>$url,'filename'=>$filename,'title'=>$title];
                         }
                     }
         return response()->json(
@@ -304,7 +323,8 @@ class CardApplicationController extends Controller
                             $name = $value->name;
                             $url = $value->getFullUrl();
                             $filename = $value->file_name;
-                            $media_link[] = ['name'=>$name,'url'=>$url,'filename'=>$filename];
+                            $title = ucfirst(str_replace('_',' ',$value->name));
+                            $media_link[] = ['name'=>$name,'url'=>$url,'filename'=>$filename,'title'=>$title];
                         }
                     }
         return response()->json(
@@ -324,9 +344,12 @@ class CardApplicationController extends Controller
         $data = array(
             'status'=>$request->status,
             'meeting_status'=>$request->meeting_status,
+            'remarks'=>$request->remarks,
+            'notes'=>$request->notes,
         );
         if($request->status=='success'){
             $data['is_completed'] = 1;
+            $data['completion_date'] = date("Y-m-d");
         }else{
             $data['is_completed'] = 0;
         }
@@ -336,7 +359,7 @@ class CardApplicationController extends Controller
             $user = User::find($user_id);
             // send email
             Mail::to($user->email)
-            ->send(new CherryMailer($user, 3,$request->status)); // second param is the template id, 3rd param is status
+            ->send(new CherryMailer($user, 3,$request->status,$request->remarks)); // second param is the template id, 3rd param is status
 
             return response()->json(['success'=>1,'message'=>"Application status successfully",'response' => "Application status successfully"], $this-> successStatus); 
         }elseif($update==0){

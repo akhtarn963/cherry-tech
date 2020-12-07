@@ -10,6 +10,7 @@ use App\AssignedCards;
 use Validator;
 use Illuminate\Support\Facades\Auth; 
 use Illuminate\Support\Facades\DB;
+use Spatie\Activitylog\Models\Activity;
 
 class TopUpController extends Controller
 {
@@ -42,6 +43,7 @@ class TopUpController extends Controller
         $input = $request->all(); 
         $input['user_id'] = $user_id;
         TopUp::create($input); 
+        Activity('TopUp')->withProperties($input)->log('TopUp request');
         return response()->json(['success'=>1,'message'=>"Top Up request is sent successfully!",'response'=>"Top Up request is sent successfully!",], $this-> successStatus); 
     } 
 

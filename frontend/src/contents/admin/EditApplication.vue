@@ -46,32 +46,26 @@
                                 <li>
                                     <h5 class="mr-4">Video Meeting Status :</h5>
                                     <span class="text-muted">
-                                    <span class="badge badge-warning" v-if="data.meeting_status=='pending'">  Pending </span>
+                                    <span class="badge badge-info" v-if="data.meeting_status=='pending'">  Pending </span>
+                                    <span class="badge badge-warning" v-if="data.meeting_status=='confirm'">  Confirm </span>
                                     <span class="badge badge-success" v-if="data.meeting_status=='done'">  Done </span>
                                     <span class="badge badge-danger" v-if="data.meeting_status=='cancelled'">  Cancelled </span>
-                                    </span>
+                                    </span> 
                                 </li>
                             </ul>
                         </div>
                     </div>
                 </div>
-                <div class="col-xl-4 col-lg-4 col-md-6">
+                <div class="col-xl-2 col-lg-2 col-md-6" v-if="docs.length >0" v-for="doc in docs">
                     <div class="card acc_balance">
                         <div class="card-header">
-                            <h4 class="card-title">Identity Proof</h4>
+                            <h4 class="card-title1">{{doc.title}}</h4>
                         </div>
                         <div class="card-body">
-                                <img class="mr-3 mr-0 mr-sm-3" src="/images/id.png" alt="" style="width:100%;">
-                        </div>
-                    </div>
-                </div>
-                <div class="col-xl-4 col-lg-4">
-                    <div class="card">
-                        <div class="card-header">
-                            <h4 class="card-title">Address Verification</h4>
-                        </div>
-                        <div class="card-body">
-                            <img class="mr-3 mr-0 mr-sm-3" src="/images/routing.png" alt="" style="width:100%;">
+                                <img class="mr-3 mr-0 mr-sm-3" :src="doc.url" alt="" style="width:100%;">
+                                <br>
+                                <a target="_blank" :href="doc.url" class="badge badge-info">Download</a>
+                                 <!--<router-link :to="'/'+doc.url" target="_blank" class="badge badge-info">Download</router-link> -->
                         </div>
                     </div>
                 </div>
@@ -79,6 +73,7 @@
             <div class="row">
                     <div class="col-xl-4 col-lg-4 col-md-6">
                         <form @submit.prevent="submit" name="myform" class="personal_validate"  style="width:100%;">
+                        <div class="form-row">
                                 <validate-field title="Application Status" ref="status" field="status" :validations.sync="$v.data.status" class="col-xl-6">
                                     <select
                                         v-model="$v.data.status.$model"
@@ -100,12 +95,18 @@
                                         name="meeting_status"
                                     >
                                         <option value="pending">Pending</option>
+                                        <option value="confirm">Confirm</option>
                                         <option value="done">Done</option>
                                         <option value="cancelled">Cancelled</option>
                                     </select>
                                 </validate-field>
+                                <validate-field type="textarea" title="Remarks" ref="remarks" field="remarks" :validations.sync="$v.data.remarks" class="col-xl-6">
+                                </validate-field>
+                                <validate-field type="textarea" title="Notes" ref="notes" field="notes" :validations.sync="$v.data.notes" class="col-xl-6">
+                                </validate-field>
                                 <div class="btn-group mb-3">
                                 <button class="btn btn-success btn-block">Update Now</button>
+                                </div>
                                 </div>
                             </form>
                     </div>
@@ -158,6 +159,7 @@
             
             return {
                  data: {},
+                 docs:{},
             }
         },
 
@@ -165,6 +167,8 @@
             data:{
                 status: {required},
                 meeting_status: {required},
+                remarks: {},
+                notes: {},
             }
         },
         mounted() {
@@ -188,7 +192,8 @@
                 return axios.get(API_BASE_URL + '/view/card/application/'+ID,{headers})
                 .then((res) => {
                     this.data = res.data.response;
-                    console.log( this.data);
+                    this.docs = res.data.media;
+                    console.log(this.docs);
                 }).catch((error) => {
 
                 }).finally((error) => {

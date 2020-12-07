@@ -842,8 +842,8 @@ export default {
             selectedDate:'',
             DatePickerFormat: "yyyy-MM-dd",
             disabledDates: {
-                        to: new Date(new Date().setDate(new Date().getDate()-1)),
-                        from: new Date(new Date().setDate(new Date().getDate()+7)),
+                        to: new Date(new Date().setDate(new Date().getDate()+1)),
+                        from: new Date(new Date().setDate(new Date().getDate()+9)),
                         days: [6, 0],
                     },
             disableddatesdob: {

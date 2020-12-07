@@ -55,26 +55,20 @@
                         </div>
                     </div>
                 </div>
-                <div class="col-xl-4 col-lg-4 col-md-6">
+                <div class="col-xl-2 col-lg-2 col-md-6" v-if="docs.length >0" v-for="doc in docs">
                     <div class="card acc_balance">
                         <div class="card-header">
-                            <h4 class="card-title">Identity Proof</h4>
+                            <h4 class="card-title1">{{doc.title}}</h4>
                         </div>
                         <div class="card-body">
-                                <img class="mr-3 mr-0 mr-sm-3" src="/images/id.png" alt="" style="width:100%;">
+                                <img class="mr-3 mr-0 mr-sm-3" :src="doc.url" alt="" style="width:100%;">
+                                <br>
+                                <a target="_blank" :href="doc.url" class="badge badge-info">Download</a>
+                                 <!--<router-link :to="'/'+doc.url" target="_blank" class="badge badge-info">Download</router-link> -->
                         </div>
                     </div>
                 </div>
-                <div class="col-xl-4 col-lg-4">
-                    <div class="card">
-                        <div class="card-header">
-                            <h4 class="card-title">Address Verification</h4>
-                        </div>
-                        <div class="card-body">
-                            <img class="mr-3 mr-0 mr-sm-3" src="/images/routing.png" alt="" style="width:100%;">
-                        </div>
-                    </div>
-                </div>
+
             </div>
             <div class="row">
                     <div class="col-xl-4 col-lg-4 col-md-6">
@@ -131,6 +125,7 @@
        data(){
     return {
          data: {},      
+         docs:{},
     };
   },
   mounted() {
@@ -155,6 +150,7 @@
                 return axios.get(API_BASE_URL + '/view/card/application/'+ID,{headers})
                 .then((res) => {
                     this.data = res.data.response;
+                     this.docs = res.data.media;
                     console.log( this.data);
                 }).catch((error) => {
 

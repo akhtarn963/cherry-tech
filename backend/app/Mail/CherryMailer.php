@@ -21,7 +21,7 @@ class CherryMailer extends Mailable
      *
      * @return void
      */
-    public function __construct(User $user, $id = 1, $status='')
+    public function __construct(User $user, $id = 1, $status='',$remarks='')
     {
         $this->user = $user;
         $email_template = EmailTemplate::findOrFail($id);
@@ -35,6 +35,7 @@ class CherryMailer extends Mailable
         echo $dec_link;exit; */
         $this->template_body = str_replace("[%VERIFY_LINK%]", $verify_link, $this->template_body);
         $this->template_body = str_replace("[%STATUS%]", $status, $this->template_body);
+        $this->template_body = str_replace("[%REMARKS%]", $remarks, $this->template_body);
         //echo $this->template_body;exit;
     }
 
