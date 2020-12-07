@@ -124,6 +124,8 @@ Route::group(['middleware' => 'auth:api'], function(){
     Route::get('get/top-up/list', 'API\TopUpController@top_up_list');
     Route::get('edit/top-up/{id}', 'API\TopUpController@edit_top_up');
     Route::post('top-up-update/{id}', 'API\TopUpController@topup_update');
+
+    Route::post('get-reports', 'API\ReportController@get_reports');
     
 
 });

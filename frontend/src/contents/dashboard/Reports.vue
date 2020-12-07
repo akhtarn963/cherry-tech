@@ -1,0 +1,214 @@
+<template>
+    <div class="content-body">
+        <div class="container-fluid">
+            <div class="row">
+                <div class="col-xl-12 col-lg-12 col-md-6">
+                    <div class="card profile_card">
+                    <div class="card-header"><h4 class="card-title">Reports</h4></div>
+                        <div class="card-body">
+                            <form @submit.prevent="submit" name="myform" class="personal_validate"  style="width:100%;">
+                        <div class="form-row reports">
+                                <validate-field title="Report Type" ref="status" field="report_type" :validations.sync="$v.data.report_type" class="col-xl-4">
+                                    <select
+                                        v-model="$v.data.report_type.$model"
+                                        id="report_type"
+                                        class="form-control"
+                                        name="report_type"
+                                    >
+                                        <option value="topup">Top Up Report</option>
+                                        <option value="transfer">Transfer Report</option>
+                                        <option value="all">All Transaction Report</option>
+                                        <option value="statement">Digital Statement Report</option>
+                                    </select>
+                                </validate-field>
+                                <validate-field title="From Date" ref="from_date" field="from" :validations.sync="$v.data.from_date" class="col-xl-4">
+                                    <datepicker 
+                                         v-model="$v.data.from_date.$model"
+                                        name="from_date"
+                                        input-class="form-control"
+                                        >
+                                    </datepicker>
+                                </validate-field>
+                                <validate-field title="To Date" ref="to_date" field="from" :validations.sync="$v.data.to_date" class="col-xl-4">
+                                    <datepicker 
+                                         v-model="$v.data.to_date.$model"
+                                        name="to_date"
+                                        input-class="form-control"
+                                        >
+                                    </datepicker>
+                                </validate-field>
+                               
+                                <div class="btn-group mb-3">
+                                <button class="btn btn-success btn-block">Submit</button>
+                                </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-xl-12">
+                    <div class="card">
+                        <div class="card-header border-0">
+                            <h4 class="card-title">{{data.report_type.charAt(0).toUpperCase() + data.report_type.slice(1)}} Report Data</h4>
+                        </div>
+                        <div class="card-body pt-0">
+                            <div class="transaction-table">
+                            <div class="table-responsive">
+                               <table class="table mb-0 table-responsive-sm">
+                               <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Currency</th>
+                                        <th>Amount</th>
+                                        <th>Payment Type</th>
+                                        <th>Card Number</th>
+                                    </tr>
+                               </thead>
+                                    <tbody>
+                                    <tr v-if="reports.length > 0" v-for="dt in reports">
+                                        <td>{{dt.date}}</td>
+                                        <td>{{dt.currency.toUpperCase()}}</td>
+                                         <td class="text-success">{{dt.amount}}</td>
+                                        <td>
+                                            Using - {{dt.payment_method}}
+                                        </td>
+                                        <td>
+                                            {{dt.card_no}}
+                                        </td>                                       
+                                    </tr>                                    
+                                    <tr v-if="reports.length == 0">
+                                        <td colspan="5" class="text-center">No Data found!</td>
+                                    </tr>                                    
+                                    </tbody>
+                                    <tfoot>
+                                        <tr v-if="reports.length > 0">
+                                            <td></td>
+                                            <td class="text-success">Total Top Up Amount:</td>
+                                            <td class="text-success">{{ totalTopUp }}</td>
+                                            <td>
+                                                
+                                            </td>
+                                            <td>
+                                                
+                                            </td>                                       
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
+                        </div>
+                        
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</template>
+
+<script>
+    import app from '@app/App.vue';
+    import validateField from '@app/components/ValidateField.vue';
+    import {required, email, minLength} from 'vuelidate/lib/validators';
+    import axios from 'axios';
+    import { API_BASE_URL } from './../../config';
+    import 'izitoast/dist/css/iziToast.min.css'
+    import iZtoast from 'izitoast'
+
+    const toast = {
+        error: (message, title = 'Error') => {
+            return iZtoast.error({
+                title: title,
+                message: message,
+                position: 'topRight',
+                backgroundColor: '#FF788E',
+                messageColor: '#FFF',
+            });
+        },
+        success: (message, title = 'Success') => {
+            return iZtoast.success({
+                title: title,
+                message: message,
+                position: 'topRight',
+                backgroundColor: '#63b43e',
+                messageColor: '#FFF',
+            });
+        }
+    };
+
+    export default {
+        extends: app,
+        components: {validateField},
+
+        data() {
+            return {
+                totalTopUp:0,
+                data:{
+                report_type: '',
+                from_date: '',
+                to_date: '',
+            },
+            reports:{},
+            }
+        },
+
+        validations: {
+            data:{
+                report_type: {required},
+                from_date: {required},
+                to_date: {required},
+            }
+        },
+        mounted() {
+            
+        },
+        methods: {
+            submit(){
+            this.$v.$touch();
+                console.log(this.$v);
+                if (!this.$v.$invalid) {
+                    let userID = this.$session.get('ref_model_id');
+                    let loader = this.$loading.show({
+                            // Optional parameters
+                            container: this.fullPage ? null : this.$refs.formContainer,
+                            canCancel: false,
+                            onCancel: this.onCancel,
+                            color: '#342C58',
+                            });
+                    let headers = {
+                                Authorization: 'Bearer '+this.$session.get('authtoken'),
+                                Accept: 'application/json',
+                            }
+                    let API_URL = '';
+                    return axios.post(API_BASE_URL + '/get-reports',this.data,
+                    {headers}).then((res) => {
+                        this.reports = res.data.response;
+                        this.total_topUp();
+                    }).catch((error) => {
+
+                    }).finally((error) => {
+                        loader.hide();
+                        }) 
+                    }
+            },
+            total_topUp(){
+                this.reports.forEach((value, index) => {
+                if(value.status=='success'){
+                       this.totalTopUp = parseInt(this.totalTopUp) + parseInt(value.amount);
+                    }
+                });
+            }
+        }
+    }
+</script>
+<style>
+.reports .vdp-datepicker__calendar .day__month_btn,.reports .vdp-datepicker__calendar .day-header , .reports .vdp-datepicker__calendar .blank {
+    background: none !important;
+}
+</style>
+<style scoped>
+.table tr th{
+background: #342c58 !important;
+}
+</style>

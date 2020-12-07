@@ -28,6 +28,11 @@
                     </router-link>
                 </li>
                 <li>
+                    <router-link to="/dashboard/reports" v-b-tooltip.hover="{placement: 'right'}" title="Reports">
+                        <span><i class="la la-file"></i></span>
+                    </router-link>
+                </li>
+                <li>
                     <router-link to="/dashboard/user-guide" v-b-tooltip.hover="{placement: 'right'}" title="User Guide">
                         <span><i class="las la-question-circle"></i></span>
                     </router-link>

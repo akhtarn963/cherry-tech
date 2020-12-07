@@ -53,6 +53,7 @@ import ResumeCompanyApplication from '@app/contents/dashboard/settings/ResumeCom
 import CompanyStaff from '@app/contents/dashboard/CompanyStaff.vue';
 import StaffAccount from '@app/contents/dashboard/StaffAccount.vue';
 import UserGuide from '@app/contents/dashboard/UserGuide.vue';
+import Reports from '@app/contents/dashboard/Reports.vue';
 // Admin panel
 import AdminDashboard from '@app/pages/AdminDashboard.vue';
 import AdminsignIn from '@app/contents/admin/SignIn.vue';
@@ -136,6 +137,7 @@ export default [
         { path: 'verify-step-6', meta: {title: 'Success'}, component: verifyStep6 },
         { path: 'card-success', meta: {title: 'Company Card Application'}, component: CardSuccessMsg },
         { path: 'user-guide', meta: {title: 'Company Card Application'}, component: UserGuide },
+        { path: 'reports', meta: {title: 'Reports'}, components: {default: Reports, dashboardPageTitle} },
 
         { path: 'settings', components: {default: settings, dashboardPageTitle}, children: [
             { path: '', meta: {title: 'Edit Profile'}, component: profile },
