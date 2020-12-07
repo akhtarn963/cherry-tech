@@ -17,11 +17,11 @@
                         <span><i class="la la-exchange-alt"></i></span>
                     </router-link>
                 </li>
-                <li>
-                    <router-link to="/admin/accounts" v-b-tooltip.hover="{placement: 'right'}" title="User Account Management">
+                <!--<li>
+                    <router-link to="/admin/accounts" v-b-tooltip.hover="{placement: 'right'}" title="Account Management">
                         <span><i class="la la-user"></i></span>
                     </router-link>
-                </li>
+                </li>-->
                 <li>
                     <router-link to="/admin/settings" v-b-tooltip.hover="{placement: 'right'}" title="Setting">
                         <span><i class="la la-tools"></i></span>

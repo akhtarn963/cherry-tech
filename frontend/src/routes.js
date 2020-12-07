@@ -64,8 +64,8 @@ import Adminhome from '@app/contents/admin/Home.vue';
 import TopUp from '@app/contents/admin/TopUp.vue';
 import EditTopUp from '@app/contents/admin/EditTopUp.vue';
 import AdminPageTitle from '@app/components/admin/PageTitle.vue';
-import Adminaccounts from '@app/contents/admin/Accounts.vue';
-import EditAccount from '@app/contents/admin/EditAccount.vue';
+import Adminaccounts from '@app/contents/admin/settings/Accounts.vue';
+import EditAccount from '@app/contents/admin/settings/EditAccount.vue';
 import ApplicationStatusMsg from '@app/contents/admin/ApplicationStatusMsg.vue';
 //import AccountMsg from '@app/contents/admin/AccountMsg.vue';
 import Adminsettings from '@app/contents/admin/settings/Settings.vue';
@@ -161,7 +161,8 @@ export default [
         { path: 'application/view/:id', meta: {title: 'View Application'}, components: {default: ViewApplication, AdminPageTitle} },
         { path: 'application/edit/:id', meta: {title: 'Edit Application'}, components: {default: EditApplication, AdminPageTitle} },
         { path: 'top-up', meta: {title: 'Top Up Management'}, components: {default: TopUp, AdminPageTitle} },
-        { path: 'topup/edit/:id', meta: {title: 'Edit Top Up'}, components: {default: EditTopUp, AdminPageTitle} },
+        //{ path: 'topup/edit/:id', meta: {title: 'Edit Top Up'}, components: {default: EditTopUp, AdminPageTitle} },
+        { path: 'topup/card/:id', meta: {title: 'Card Top Up'}, components: {default: EditTopUp, AdminPageTitle} },
         { path: 'accounts', meta: {title: 'Accounts'}, components: {default: Adminaccounts, AdminPageTitle} },
         { path: 'account/edit/:id', meta: {title: 'Edit Accounts'}, components: {default: EditAccount, AdminPageTitle} },
         { path: 'application-status', meta: {title: 'Application Status'}, component: ApplicationStatusMsg },
@@ -172,29 +173,20 @@ export default [
             { path: '', meta: {title: 'Sub-admin List'}, component: SubAdminUserList },
             { path: 'add-user', meta: {title: 'Add Sub-admin'}, component: AddAdminUser },
             { path: 'edit-user/:id', meta: {title: 'Edit Sub-admin'}, component: EditAdminUser },
-            /* { path: 'user-added', meta: {title: 'Add Sub-admin'}, component: AddUserMsg },
-            { path: 'user-updated', meta: {title: 'Add Sub-admin'}, component: AddUserMsg },
-            { path: 'user-deleted', meta: {title: 'Add Sub-admin'}, component: AddUserMsg }, */
+            { path: 'accounts', meta: {title: 'Accounts'}, component: Adminaccounts },
+            { path: 'account/edit/:id', meta: {title: 'Edit Accounts'}, component: EditAccount },
             { path: 'cards', meta: {title: 'Cards Management'}, component: CardsList },
             { path: 'add-card', meta: {title: 'Cards Management'}, component: AddAdminCard },
             { path: 'edit-card/:id', meta: {title: 'Cards Management'}, component: EditAdminCard },
             { path: 'assign/cards', meta: {title: 'Assign Cards'}, component: AssignCards },
-            /* { path: 'card-added', meta: {title: 'Cards Management'}, component: CardMsg },
-            { path: 'card-updated', meta: {title: 'Cards Management'}, component: CardMsg },
-            { path: 'card-deleted', meta: {title: 'Cards Management'}, component: CardMsg }, */
             { path: 'time-slot', meta: {title: 'Timeslot Settings'}, component: TimeSlot },
             { path: 'add-time', meta: {title: 'Timeslot Settings'}, component: AddTimeSlot },
             { path: 'edit-time/:id', meta: {title: 'Timeslot Settings'}, component: EditTimeSlot },
-            /* { path: 'time-added', meta: {title: 'Timeslot Settings'}, component: TimeMsg },
-            { path: 'time-updated', meta: {title: 'Timeslot Settings'}, component: TimeMsg },
-            { path: 'time-deleted', meta: {title: 'Timeslot Settings'}, component: TimeMsg }, */
             { path: 'email-templates', meta: {title: 'Email Templates'}, component: EmailTemplates },
             { path: 'add-template', meta: {title: 'Email Templates'}, component: AddEmailTemplate },
             { path: 'edit-template/:id', meta: {title: 'Email Templates'}, component: EditEmailTemplate },
             { path: 'rules', meta: {title: 'Rules'}, component: Rules },
             { path: 'edit-rule/:id', meta: {title: 'Edit Rule'}, component: GetRule },
-            /*{ path: 'template-updated', meta: {title: 'Email Templates'}, component: TemplateMsg },
-            { path: 'template-deleted', meta: {title: 'Email Templates'}, component: TemplateMsg }, */
             
         ]},
         

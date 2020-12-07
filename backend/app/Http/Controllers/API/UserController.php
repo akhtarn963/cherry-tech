@@ -14,6 +14,7 @@ use App\Mail\CherryMailer;
 use App\Verify\Service;
 use Illuminate\Support\MessageBag;
 use Spatie\Activitylog\Models\Activity;
+use Illuminate\Support\Facades\DB;
 
 class UserController extends Controller 
 {
@@ -360,8 +361,14 @@ public function __construct(Service $verify)
      public function getUser($id) 
     { 
         $user = User::find($id); 
+        $cards = DB::table('assigned_cards as ac')
+            ->join('cards as c', 'ac.card_id', '=', 'c.id')
+            ->select('ac.*','c.card_no', 'c.status', 'c.expiry_date')
+            ->where('ac.user_id',$id)
+            ->get();
+
         if($user){
-            return response()->json(['success'=>1,'message'=>'','response' => $user], $this-> successStatus); 
+            return response()->json(['success'=>1,'message'=>'','response' => $user,'cards'=>$cards], $this-> successStatus); 
         }else{
             return response()->json(['success'=>0,'message'=>'User not found','error'=>'User not found.'], 401); 
         }

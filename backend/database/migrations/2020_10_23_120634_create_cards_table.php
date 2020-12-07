@@ -17,7 +17,7 @@ class CreateCardsTable extends Migration
             $table->increments('id');
             $table->string('card_no');
             //$table->integer('cvv_no');
-            $table->enum('status', ['active', 'inactive','blocked']);
+            $table->enum('status', ['active', 'inactive','freezed','blocked']);
             $table->date('expiry_date')->nullable();
             $table->timestamps();
         });

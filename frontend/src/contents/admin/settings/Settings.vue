@@ -11,8 +11,14 @@
                             <ul>
                                 <li class="nav-item">
                                     <router-link to="/admin/settings" class="nav-link">
-                                        <i class="la la-user"></i>
+                                        <i class="la la-users"></i>
                                         <span>Sub-admin Users</span>
+                                    </router-link>
+                                </li>
+                                <li class="nav-item">
+                                    <router-link to="/admin/settings/accounts" class="nav-link">
+                                        <i class="la la-user"></i>
+                                        <span>Account Management</span>
                                     </router-link>
                                 </li>
                                  <li class="nav-item">
