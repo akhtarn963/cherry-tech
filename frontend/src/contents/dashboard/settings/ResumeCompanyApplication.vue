@@ -1070,9 +1070,9 @@
                                             :id="'slot_id_'+slot.id"
                                             v-model="slot_id"
                                             @click="handleChange(slot,slot.id)"
-                                            :disabled="(slot.count == 3  || (slot.org_time_from < currentTime && selectedDate == CurrentDate) )"
+                                            :disabled="(slot.count >= 3  || (slot.org_time_from < currentTime && selectedDate == CurrentDate) )"
                                         />
-                                        <label :class="{'booked': (slot.count == 3 || (slot.org_time_from < currentTime && selectedDate == CurrentDate) )}" :for="'slot_id_'+slot.id">{{slot.time_from}} - {{slot.time_to}}</label>
+                                        <label :class="{'booked': (slot.count >= 3 || (slot.org_time_from < currentTime && selectedDate == CurrentDate) )}" :for="'slot_id_'+slot.id">{{slot.time_from}} - {{slot.time_to}}</label>
                                         </h5>
                                     </div>
                                 </div>    
@@ -1180,8 +1180,8 @@ const validateEmail = email => {
                 selectedDate:'',
                 DatePickerFormat: "yyyy-MM-dd",
                 disabledDates: {
-                    to: new Date(new Date().setDate(new Date().getDate()-1)),
-                    from: new Date(new Date().setDate(new Date().getDate()+7)),
+                    to: new Date(new Date().setDate(new Date().getDate()+1)),
+                    from: new Date(new Date().setDate(new Date().getDate()+9)),
                     days: [6, 0],
                 }
             }
@@ -1218,9 +1218,12 @@ const validateEmail = email => {
         },
         methods: {
             dateSelected(){
-                this.selectedDate = moment(this.form.meeting_time_from).format('YYYY-MM-DD');
-                console.log('dateSelected');
-                console.log(this.selectedDate);
+                this.$nextTick(() => {
+                    this.selectedDate = moment(this.form.meeting_time_from).format('YYYY-MM-DD');
+                    console.log('dateSelected');
+                    console.log(this.selectedDate);
+                    this.getSlots(this.selectedDate);
+                })
             },
             handleChange(e,id){
                 this.slots.filter(o=>o.id===id)
@@ -1255,8 +1258,15 @@ const validateEmail = email => {
                     this.form.fileName3 = '';
                     this.form.no_of_cards = 1;
                      this.slot_id = this.form.time_slot_id;
+
+                    var application_date = moment(res.data.response.application_date).format('YYYY-MM-DD');
+                    this.disabledDates.to = new Date(new Date().setDate(new Date().getDate()-1))
+                    if(application_date == this.CurrentDate){
+                        this.disabledDates.to = new Date(new Date().setDate(new Date().getDate()+1))
+                    }
+
                      console.log(media);
-                     this.getSlots();
+                     this.getSlots(this.selectedDate);
                     if(media){
                         media.forEach((value, index) => {
                             if(value.name=='company_verification'){
@@ -1283,7 +1293,14 @@ const validateEmail = email => {
                         loader.hide();
                     }) 
             },
-            getSlots() {
+            getSlots(dt) {
+                let loader = this.$loading.show({
+                    // Optional parameters
+                    container: this.fullPage ? null : this.$refs.formContainer,
+                    canCancel: false,
+                    onCancel: this.onCancel,
+                    color: '#342C58',
+                });
 
                 let headers = {
                     Authorization: 'Bearer ' + this.$session.get('authtoken'),
@@ -1296,6 +1313,7 @@ const validateEmail = email => {
                     var currentDate = new Date();
                     this.slots = res.data.response;
                     console.log(this.slots);
+                    loader.hide();
                 }).catch((error) => {
                     //toast.error(error.response.data.error);
                 })
