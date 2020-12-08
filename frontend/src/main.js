@@ -23,6 +23,8 @@ import DateTimePicker from 'vue-vanilla-datetime-picker';
 import "vue-vanilla-datetime-picker/dist/DateTimePicker.css";
 import VuePhoneNumberInput from 'vue-phone-number-input';
 import 'vue-phone-number-input/dist/vue-phone-number-input.css';
+import vSelect from 'vue-select';
+import 'vue-select/dist/vue-select.css';
 
 Vue.component('vue-phone-number-input', VuePhoneNumberInput);
 
@@ -46,7 +48,7 @@ Vue.component('input-mask', InputMask)
 Vue.component("datepicker", Datepicker);
 //Vue.component("datetime", datetime);
 Vue.component('date-time-picker', DateTimePicker);
-
+Vue.component('v-select', vSelect);
 
 import routes from './routes';
 import app from './App.vue';

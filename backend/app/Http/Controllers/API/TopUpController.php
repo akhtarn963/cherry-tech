@@ -115,13 +115,26 @@ class TopUpController extends Controller
         ); 
      }
 
-     public function edit_top_up($id) 
+    public function edit_top_up($id) 
     { 
         $cards = DB::table('top_ups as tu')
             ->leftjoin('cards as c', 'tu.card_id', '=', 'c.id')
             ->select('tu.*','c.card_no')
             ->where('tu.id',$id)
             ->get()->first();
+        
+        if($cards){
+            return response()->json(['success'=>1,'message'=>"",'response' => $cards], $this-> successStatus); 
+        }else{
+            return response()->json(['success'=>0,'message'=>"No Top Up found.",'error'=>'No Top Up found.'], 401); 
+        }        
+    }
+
+    public function card_top_up($id) 
+    { 
+        $cards = Cards::where('id',$id)->get()->first();
+        $topUps = TopUp::where('card_id',$id)->get();
+        $cards['top_ups'] = $topUps;
         
         if($cards){
             return response()->json(['success'=>1,'message'=>"",'response' => $cards], $this-> successStatus); 

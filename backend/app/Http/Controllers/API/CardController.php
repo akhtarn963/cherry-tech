@@ -5,12 +5,16 @@ namespace App\Http\Controllers\API;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 use App\Cards; 
+use App\AssignedCards; 
+use App\User; 
 use Illuminate\Support\Facades\Auth; 
 use Validator;
 use App\Exports\DataExport;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Imports\DataImport;
 use Illuminate\Support\Facades\DB;
+use Mail;
+use App\Mail\CherryMailer;
 
 class CardController extends Controller
 {
@@ -90,8 +94,7 @@ class CardController extends Controller
             return response()->json(['success'=>1,'message'=>"Nothing changed.",'response' => "Nothing changed."], $this-> successStatus); 
         }else{
             return response()->json(['success'=>0,'message'=>"Something went wrong.",'error'=>'Something went wrong.'], 401); 
-        }
-        
+        }        
     }
 
     public function deleteCard($id) 
@@ -117,6 +120,24 @@ class CardController extends Controller
         Excel::import(new DataImport, $request->file('cards'));
         
         return response()->json(['success'=>1,'message'=>"Cards imported successfully",'response' => "Cards imported successfully"], $this-> successStatus); 
+    }
+
+    public function updateCardStatus($id, Request $request) 
+    { 
+        $data = $request->all(); 
+        $update =  Cards::where('id',$id)->update($data);  
+        if($update==1){
+            $user_id = AssignedCards::where('card_id',$id)->get()->first()->user_id;  
+            $user = User::find($user_id);
+            // send email
+            Mail::to($user->email)
+            ->send(new CherryMailer($user, 5,$request->status,$request->remarks)); // second param is the template id, 3rd param is status
+            return response()->json(['success'=>1,'message'=>"Card updated successfull",'response' => "Card updated successfully"], $this-> successStatus); 
+        }elseif($update==0){
+            return response()->json(['success'=>1,'message'=>"Nothing changed.",'response' => "Nothing changed."], $this-> successStatus); 
+        }else{
+            return response()->json(['success'=>0,'message'=>"Something went wrong.",'error'=>'Something went wrong.'], 401); 
+        }        
     }
 
 }

@@ -123,7 +123,11 @@ Route::group(['middleware' => 'auth:api'], function(){
     Route::get('get/top-ups', 'API\TopUpController@get_top_ups');
     Route::get('get/top-up/list', 'API\TopUpController@top_up_list');
     Route::get('edit/top-up/{id}', 'API\TopUpController@edit_top_up');
+    Route::get('card/top-up/{id}', 'API\TopUpController@card_top_up');
     Route::post('top-up-update/{id}', 'API\TopUpController@topup_update');
+    Route::post('status/update/card/{id}', 'API\CardController@updateCardStatus');
+    // reports
+    Route::post('get-reports', 'API\ReportController@get_reports');
     
 
 });

@@ -29,6 +29,7 @@
                                     <option value="">Select</option>
                                     <option value="active">Active</option>
                                     <option value="inactive">Inactive</option>
+                                    <option value="freezed">Freezed</option>
                                     <option value="blocked">Blocked</option>
                                 </select>
                             </validate-field>

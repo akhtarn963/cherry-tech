@@ -35,48 +35,64 @@ class AssignedCardsController extends Controller
                     return response()->json(['success'=>0,'message'=>$validator->errors(),'error'=>$validator->errors()], 401);            
                 } 
                 $count = count($request->card_id);
-               $user_type = User::where('id', $request->user_id)->get()->first()->user_type;
-               if($user_type=='individual' && $count >1){
+               //$user_type = User::where('id', $request->user_id)->get()->first()->user_type;
+               //$application_id = $request->user_id['application_id'];
+               /* if($user_type=='individual' && $count >1){
                 return response()->json(['success'=>0,'message'=>"You cannot assign more than 1 card to individual user!",'error'=>'You cannot assign more than 1 card to individual user!'], 401);  
-               }
-                foreach($request->card_id as $card){
+               } */
+               if($request->user_id['user_type']=='individual'){
                     $input = array();
-                    $input['user_id'] = $request->user_id; 
-                    $input['card_id'] = $card['id']; 
+                    $input['user_id'] =$request->user_id['id'];
+                    $input['application_id'] = $request->user_id['application_id'];
+                    $input['card_id'] = $request->card_id['id']; 
                     $input['status'] = 'active';
                     AssignedCards::create($input); 
+               }else{
+                    foreach($request->card_id as $card){
+                        $input = array();
+                        $input['user_id'] =$request->user_id['id'];
+                        $input['application_id'] = $request->user_id['application_id'];
+                        $input['card_id'] = $card['id']; 
+                        $input['status'] = 'active';
+                        AssignedCards::create($input); 
                 }
-                $user = User::find($request->user_id);
+                }
+                $user = User::find($request->user_id['id']);
                 // send email
                 Mail::to($user->email)
                 ->send(new CherryMailer($user, 5)); // second param is the template id
                 
-        return response()->json(['success'=>1,'message'=>"Card Assiged successfully!",'response'=>"Card Assiged successfully!",], $this-> successStatus); 
+        return response()->json(['success'=>1,'message'=>"Card Assiged successfully!",'response'=>''], $this-> successStatus); 
     }
 
-    public function users_cards_list() 
+    public function users_cards_list(Request $request) 
     { 
-        $user = DB::table('card_applications as ca')
+        
+        $query = DB::table('card_applications as ca')
          ->leftJoin('users as u', function($join)
               {                           
                   $join->on('u.id', '=', 'ca.user_id');
               })
             ->leftJoin('assigned_cards as uc', function($join)
             {                            
-                $join->on('uc.user_id', '=', 'u.id');
+                //$join->on('uc.user_id', '=', 'u.id');
+                $join->on('uc.application_id', '=', 'ca.id');
             }) 
-            ->select('u.id','u.first_name', 'u.last_name', 'u.ref_model_id','u.user_type')
-            ->whereNull('uc.user_id')
-            //->whereNull('cc.ref_model_id')
+            ->select('u.id',DB::raw("CONCAT(u.first_name,' ',u.last_name) as user_name"), DB::raw("ca.id as application_id"),'u.user_type','u.email','u.phone')
+            ->whereNull('uc.application_id')
+            ->where('ca.is_completed',1)
             ->where('u.status','active')
             ->where('ca.status','success')
-            ->where('ca.meeting_status','done')
-            ->get();
+            ->where('ca.meeting_status','done');
+            if ($request->has('user_type') && $request->user_type) {
+                $query->where('ca.application_type', '=', $request->user_type);
+            }
+         $user = $query->get();
 
         //$cards  = Cards::where('status','active')->get();  
          $cards  = DB::table('cards as c')
                     ->leftJoin('assigned_cards as ac', 'c.id', '=', 'ac.card_id')
-                    ->select('c.*')
+                    ->select('c.id','c.card_no')
                     ->whereNull('ac.card_id')
                     ->where('c.status','active')
                     ->get();

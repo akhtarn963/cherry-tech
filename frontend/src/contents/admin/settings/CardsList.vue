@@ -47,6 +47,9 @@
                                     </span> 
                                     <span v-else-if="row.column.field == 'status' && row.row.status == 'inactive'" class="badge badge-danger">     
                                         Inactive
+                                    </span>  
+                                    <span v-else-if="row.column.field == 'status' && row.row.status == 'freezed'" class="badge badge-warning">     
+                                        Freezed
                                     </span>   
                                     <span v-else-if="row.column.field == 'status' && row.row.status == 'blocked'" class="badge badge-danger">     
                                         Blocked
@@ -151,6 +154,7 @@
                     filterDropdownItems: [ 
                             { value: 'active', text: 'Active' } ,
                             { value: 'inactive', text: 'InActive' },
+                            { value: 'freezed', text: 'Freezed' },
                             { value: 'blocked', text: 'Blocked' } 
                         ],
                 },
