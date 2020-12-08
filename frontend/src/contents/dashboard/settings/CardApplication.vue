@@ -725,9 +725,9 @@
                                             :id="'slot_id_'+slot.id"
                                             v-model="slot_id"
                                             @click="handleChange(slot,slot.id)"
-                                            :disabled="(slot.count == 3  || (slot.org_time_from < currentTime && selectedDate == CurrentDate) )"
+                                            :disabled="(slot.count >= 3  || (slot.org_time_from < currentTime && selectedDate == CurrentDate) )"
                                         />
-                                        <label :class="{'booked': (slot.count == 3 || (slot.org_time_from < currentTime && selectedDate == CurrentDate) )}" :for="'slot_id_'+slot.id">{{slot.time_from}} - {{slot.time_to}}</label>
+                                        <label :class="{'booked': (slot.count >= 3 || (slot.org_time_from < currentTime && selectedDate == CurrentDate) )}" :for="'slot_id_'+slot.id">{{slot.time_from}} - {{slot.time_to}}</label>
                                         </h5>
                                     </div>
                                 </div>  
@@ -878,10 +878,13 @@ export default {
     },
     methods: {
         dateSelected(){
+            this.$nextTick(() => {
                 this.selectedDate = moment(this.user_data.meeting_time_from).format('YYYY-MM-DD');
                 console.log('dateSelected');
                 console.log(this.selectedDate);
-            },
+                this.getSlots(this.selectedDate);
+            })
+        },
         handleChange(e,id){
             this.slots.filter(o=>o.id===id)
             {
@@ -922,15 +925,16 @@ export default {
             return axios.get(API_BASE_URL + '/get/individual/customer/profile', {
                 headers
             }).then((res) => {
-                var today = new Date();
+                // var today = new Date();
                 this.user_data = res.data.response;
-                this.user_data.meeting_time_from = today;
+                // this.user_data.meeting_time_from = today;
                 this.CurrentDate = moment(new Date()).format('YYYY-MM-DD');
-                this.selectedDate = moment(today).format('YYYY-MM-DD');
+                this.selectedDate = moment().add(2,"days").format('YYYY-MM-DD');
+                this.user_data.meeting_time_from = this.selectedDate;
                 this.user_data.time_slot_id = '';
                 console.log(this.user_data);
                 // get slots
-                this.getSlots();
+                this.getSlots(this.selectedDate);
             }).catch((error) => {
                 //toast.error(error.response.data.error);
             }).finally((error) => {
@@ -938,19 +942,27 @@ export default {
             })
         },
 
-        getSlots() {
+        getSlots(dt) {
+            let loader = this.$loading.show({
+                // Optional parameters
+                container: this.fullPage ? null : this.$refs.formContainer,
+                canCancel: false,
+                onCancel: this.onCancel,
+                color: '#342C58',
+            });
 
             let headers = {
                 Authorization: 'Bearer ' + this.$session.get('authtoken'),
                 Accept: 'application/json',
             }
 
-            return axios.get(API_BASE_URL + '/get/time/slots', {
+            return axios.get(API_BASE_URL + '/get/time/slots/'+dt, {
                 headers
             }).then((res) => {
                 var currentDate = new Date();
                 this.slots = res.data.response;
                 console.log(this.slots);
+                loader.hide();
             }).catch((error) => {
                 //toast.error(error.response.data.error);
             })

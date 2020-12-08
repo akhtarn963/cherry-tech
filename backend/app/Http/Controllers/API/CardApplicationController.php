@@ -436,11 +436,16 @@ class CardApplicationController extends Controller
         }
     }
 
-    public function get_time_slots() 
+    public function get_time_slots($date="") 
     { 
         //$id = Auth::User()->id;
         $slots = DB::table('time_slots as ts')
-            ->leftjoin('card_applications as ca', 'ca.time_slot_id', '=', 'ts.id')
+            ->leftJoin('card_applications as ca', function($join) use ($date){
+                $join->on('ca.time_slot_id', '=', 'ts.id');
+                if(!empty($date)){
+                    $join->on(DB::raw('DATE(meeting_time_from)'), '=', DB::raw("'".$date."'"));
+                }
+            })
             ->select("ts.id",DB::raw("TIME_FORMAT(ts.time_from, '%h:%i %p') as time_from"),DB::raw("TIME_FORMAT(ts.time_to, '%h:%i %p') as time_to"),DB::raw("count(ca.time_slot_id) as count"),DB::raw("ts.time_from as org_time_from"),DB::raw("ts.time_to as org_time_to"))
             ->groupBy('ts.id')
             ->get();
