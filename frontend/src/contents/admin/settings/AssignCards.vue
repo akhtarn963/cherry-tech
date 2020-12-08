@@ -66,6 +66,10 @@
                     slot="selection"
                     slot-scope="{ card_id, search, isOpen }"
                   ></template>
+                  <template slot="option" slot-scope="props">
+                  <span>{{ props.option.card_no }}</span><span v-if="props.option.new=='1'">&nbsp;&nbsp;&nbsp;&nbsp;<i class="las la-trash"></i></span>
+                </template>
+                  
                 </multiselect>
               </div>
               <validate-field
@@ -177,6 +181,7 @@ export default {
           this.users = res.data.users;
           this.cards = res.data.cards;
           this.options = res.data.cards;
+          //(this.options).push({id: 212, card_no: "5432 8765 9876 1232", new: 1});
         })
         .catch((error) => {})
         .finally((error) => {

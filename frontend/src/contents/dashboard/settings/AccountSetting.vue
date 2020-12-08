@@ -283,6 +283,7 @@
                             Accept: 'application/json',
                         }
                 let result1 = JSON.parse(this.results);
+                console.log(result1);
                 console.log(result1.countryCode);
                 console.log(result1.formatInternational);
                 return axios.post(API_BASE_URL + '/reset/customer/phone',
@@ -290,7 +291,7 @@
                         {headers}
                         ).then((res) => {
                             console.log(res.data.response);
-                            this.$session.set('phone', this.phone);
+                            this.$session.set('phone', result1.formattedNumber);
                             this.$session.set('country_code', result1.countryCode);
                             toast.success(res.data.response);
                             this.$router.push('/otp-2');

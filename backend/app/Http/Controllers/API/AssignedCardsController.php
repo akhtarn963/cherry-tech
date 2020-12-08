@@ -92,7 +92,7 @@ class AssignedCardsController extends Controller
         //$cards  = Cards::where('status','active')->get();  
          $cards  = DB::table('cards as c')
                     ->leftJoin('assigned_cards as ac', 'c.id', '=', 'ac.card_id')
-                    ->select('c.id','c.card_no')
+                    ->select('c.id','c.card_no',DB::raw("0 as new"))
                     ->whereNull('ac.card_id')
                     ->where('c.status','active')
                     ->get();

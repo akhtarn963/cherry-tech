@@ -78,7 +78,7 @@
                         .catch((error) => {
                            toast.error(error.response.data.error);
                         }).finally((error) => {
-                           loader.hide();
+                           //loader.hide();
                         })    
                    
                 }
