@@ -1004,7 +1004,7 @@
                                     <label class="mr-sm-2">Phone</label>
                                     <!--<input-mask id="phone" ref="phone" type="text" name="phone" v-model="form.phone" class="form-control" mask="+99 99 999 999"> </input-mask>-->
                                     <vue-phone-number-input 
-                                        v-model="phone" 
+                                        v-model="form.phone" 
                                         name="phone" 
                                         id="phone" 
                                         :no-flags="true" 
@@ -1089,9 +1089,9 @@
                                             :id="'slot_id_'+slot.id"
                                             v-model="slot_id"
                                             @click="handleChange(slot,slot.id)"
-                                            :disabled="(slot.count == 3  || (slot.org_time_from < currentTime && selectedDate == CurrentDate) )"
+                                            :disabled="(slot.count >= 3  || (slot.org_time_from < currentTime && selectedDate == CurrentDate) )"
                                         />
-                                        <label :class="{'booked': (slot.count == 3 || (slot.org_time_from < currentTime && selectedDate == CurrentDate) )}" :for="'slot_id_'+slot.id">{{slot.time_from}} - {{slot.time_to}}</label>
+                                        <label :class="{'booked': (slot.count >= 3 || (slot.org_time_from < currentTime && selectedDate == CurrentDate) )}" :for="'slot_id_'+slot.id">{{slot.time_from}} - {{slot.time_to}}</label>
                                         </h5>
                                     </div>
                                 </div>    
@@ -1248,9 +1248,12 @@ const validateEmail = email => {
         },
         methods: {
             dateSelected(){
-                this.selectedDate = moment(this.form.meeting_time_from).format('YYYY-MM-DD');
-                console.log('dateSelected');
-                console.log(this.selectedDate);
+                this.$nextTick(() => {
+                    this.selectedDate = moment(this.form.meeting_time_from).format('YYYY-MM-DD');
+                    console.log('dateSelected');
+                    console.log(this.selectedDate);
+                    this.getSlots(this.selectedDate);
+                });
             },
             handleChange(e,id){
                 this.slots.filter(o=>o.id===id)
@@ -1316,7 +1319,7 @@ const validateEmail = email => {
 
                 return axios.get(API_BASE_URL + '/get/company/customer/profile',
                 {headers}).then((res) => {
-                     var currentDate = new Date();
+                    //  var currentDate = new Date();
                     this.form = res.data.response;    
                           
                     this.form.first_name = '';
@@ -1331,30 +1334,40 @@ const validateEmail = email => {
                     this.form.phone = '';
                     this.form.email = '';
                      this.form.time_slot_id = '';
-                    this.form.meeting_time_from = moment(currentDate).format('YYYY-MM-DD HH:mm:ss');
+                    // this.form.meeting_time_from = moment(currentDate).format('YYYY-MM-DD HH:mm:ss');
                     this.CurrentDate = moment(new Date()).format('YYYY-MM-DD');
-                    this.selectedDate = moment(res.data.response.meeting_time_to).format('YYYY-MM-DD');
+                    // this.selectedDate = moment(res.data.response.meeting_time_to).format('YYYY-MM-DD');
+                    this.selectedDate = moment().add(2,"days").format('YYYY-MM-DD');
+                    this.form.meeting_time_from = this.selectedDate;
                     console.log(this.form);
-                    this.getSlots();
+                    this.getSlots(this.selectedDate);
                 }).catch((error) => {
                         //toast.error(error.response.data.error);
                 }).finally((error) => {
                         loader.hide();
                     }) 
             },
-            getSlots() {
+            getSlots(dt) {
+            let loader = this.$loading.show({
+                // Optional parameters
+                container: this.fullPage ? null : this.$refs.formContainer,
+                canCancel: false,
+                onCancel: this.onCancel,
+                color: '#342C58',
+            });
 
             let headers = {
                 Authorization: 'Bearer ' + this.$session.get('authtoken'),
                 Accept: 'application/json',
             }
 
-            return axios.get(API_BASE_URL + '/get/time/slots', {
+            return axios.get(API_BASE_URL + '/get/time/slots/'+dt, {
                 headers
             }).then((res) => {
                 var currentDate = new Date();
                 this.slots = res.data.response;
                 console.log(this.slots);
+                loader.hide();
             }).catch((error) => {
                 //toast.error(error.response.data.error);
             })
