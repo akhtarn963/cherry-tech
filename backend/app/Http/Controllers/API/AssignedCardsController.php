@@ -87,8 +87,8 @@ class AssignedCardsController extends Controller
             if ($request->has('user_type') && $request->user_type) {
                 $query->where('ca.application_type', '=', $request->user_type);
             }
-         $user = $query->get();
-
+        $user = $query->get();
+        $last_card_id = Cards::latest()->first()->id;
         //$cards  = Cards::where('status','active')->get();  
          $cards  = DB::table('cards as c')
                     ->leftJoin('assigned_cards as ac', 'c.id', '=', 'ac.card_id')
@@ -100,10 +100,10 @@ class AssignedCardsController extends Controller
         return response()->json(
             [
             'success'=>1,
-            'message'=>"",   
-            
+            'message'=>"",  
             'users' => $user,
             'cards' => $cards,
+            'last_card_id' => $last_card_id,
         ], 
         $this-> successStatus
     ); 
