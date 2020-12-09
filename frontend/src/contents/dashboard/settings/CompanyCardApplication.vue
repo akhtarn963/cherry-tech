@@ -1347,6 +1347,30 @@ const validateEmail = email => {
                         loader.hide();
                     }) 
             },
+            email_already_exists(email){
+                let loader = this.$loading.show({
+                    // Optional parameters
+                    container: this.fullPage ? null : this.$refs.formContainer,
+                    canCancel: false,
+                    onCancel: this.onCancel,
+                    color: '#342C58',
+                });
+                let headers = {
+                    Authorization: 'Bearer '+this.$session.get('authtoken'),
+                    Accept: 'application/json',
+                }
+                axios.post(API_BASE_URL + '/email_already_exists', {email : email},{headers})
+                .then((res) => {
+                    if(res.data.success == 1){
+                        this.errors.email = "Email already exists, Use another!";
+                    }
+                })
+                .catch((error) => {
+                    console.log(error.response.data.error);
+                }).finally((error) => {
+                    loader.hide();
+                }) 
+            },
             getSlots(dt) {
             let loader = this.$loading.show({
                 // Optional parameters
@@ -1532,6 +1556,8 @@ const validateEmail = email => {
                 if (email.error) {
                    this.errors.email = email.error;
                 }
+                
+                this.email_already_exists(this.form.email);
                 
                 console.log(this.errors);
                console.log(Object.keys(this.errors).length);

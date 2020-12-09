@@ -1307,7 +1307,7 @@ const validateEmail = email => {
                     Accept: 'application/json',
                 }
 
-                return axios.get(API_BASE_URL + '/get/time/slots', {
+                return axios.get(API_BASE_URL + '/get/time/slots/'+dt, {
                     headers
                 }).then((res) => {
                     var currentDate = new Date();
