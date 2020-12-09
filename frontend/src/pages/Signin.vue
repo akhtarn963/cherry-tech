@@ -113,17 +113,17 @@
                         }
                         axios.post(API_BASE_URL + '/login', formData)
                         .then((res) => {
-                            this.$session.start();
-                            this.$session.set('authtoken', res.data.response.token);
-                            this.$session.set('name', res.data.response.data.first_name);
-                            this.$session.set('email', res.data.response.data.email);
-                            this.$session.set('phone', res.data.response.data.phone);
-                            this.$session.set('country_code', res.data.response.data.country_code);
-                            this.$session.set('user_type', res.data.response.data.user_type);
-                            this.$session.set('user_id', res.data.response.data.id);
                             if(res.data.response.data.user_type=='individual' && res.data.response.data.is_otp==1){
                                this.$router.push('otp-2'); 
                             }else{
+                                this.$session.start();
+                                this.$session.set('authtoken', res.data.response.token);
+                                this.$session.set('name', res.data.response.data.first_name);
+                                this.$session.set('email', res.data.response.data.email);
+                                this.$session.set('phone', res.data.response.data.phone);
+                                this.$session.set('country_code', res.data.response.data.country_code);
+                                this.$session.set('user_type', res.data.response.data.user_type);
+                                this.$session.set('user_id', res.data.response.data.id);
                                 this.$router.push('/dashboard/settings'); 
                             }
                              
