@@ -46,6 +46,7 @@ Route::group(['middleware' => 'auth:api'], function(){
     // sub-admin user data apis
     Route::post('add/sub-admin/user', 'API\UserController@addSubAdminUser');
     Route::get('get/sub-admin/users/list', 'API\UserController@getSubAdminUsers');
+    Route::post('email_already_exists', 'API\UserController@email_already_exists');
 
     // Cards data apis
     Route::post('add/card', 'API\CardController@addCard');
