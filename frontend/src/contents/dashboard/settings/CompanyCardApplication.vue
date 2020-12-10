@@ -1303,6 +1303,16 @@ const validateEmail = email => {
                         loader.hide();
                     }) 
             },
+            get_selected_date() {
+                var myDate = moment().add(2,"days");
+                if(myDate.day() == 6) { // if saturday
+                    myDate.add(2,"days");
+                }
+                if(myDate.day() == 0) { // if sunday
+                    myDate.add(1,"days");
+                }
+                return moment(myDate).format("YYYY-MM-DD");
+            },
             companyData(){
                 let userID = this.$session.get('ref_model_id');
                 let loader = this.$loading.show({
@@ -1316,7 +1326,6 @@ const validateEmail = email => {
                             Authorization: 'Bearer '+this.$session.get('authtoken'),
                             Accept: 'application/json',
                         }
-
                 return axios.get(API_BASE_URL + '/get/company/customer/profile',
                 {headers}).then((res) => {
                     //  var currentDate = new Date();
@@ -1327,6 +1336,11 @@ const validateEmail = email => {
                     this.form.designation = '';
                     this.form.designation = '';
                     this.form.birth_date = '';
+                    
+                    var default_dob = new Date(new Date().setFullYear(new Date().getFullYear()-19));
+                    this.is_default_birth_date = (this.form.birth_date) ? false : true;
+                    this.form.birth_date = (this.form.birth_date) ? this.form.birth_date : default_dob; 
+
                     this.form.gender = '';
                     this.form.present_address = '';                    
                     this.form.present_country = '';                    
@@ -1337,7 +1351,8 @@ const validateEmail = email => {
                     // this.form.meeting_time_from = moment(currentDate).format('YYYY-MM-DD HH:mm:ss');
                     this.CurrentDate = moment(new Date()).format('YYYY-MM-DD');
                     // this.selectedDate = moment(res.data.response.meeting_time_to).format('YYYY-MM-DD');
-                    this.selectedDate = moment().add(2,"days").format('YYYY-MM-DD');
+                    // this.selectedDate = moment().add(2,"days").format('YYYY-MM-DD');
+                    this.selectedDate = this.get_selected_date();
                     this.form.meeting_time_from = this.selectedDate;
                     console.log(this.form);
                     this.getSlots(this.selectedDate);
@@ -1347,28 +1362,37 @@ const validateEmail = email => {
                         loader.hide();
                     }) 
             },
-            email_already_exists(email){
-                let loader = this.$loading.show({
-                    // Optional parameters
-                    container: this.fullPage ? null : this.$refs.formContainer,
-                    canCancel: false,
-                    onCancel: this.onCancel,
-                    color: '#342C58',
-                });
-                let headers = {
-                    Authorization: 'Bearer '+this.$session.get('authtoken'),
-                    Accept: 'application/json',
-                }
-                axios.post(API_BASE_URL + '/email_already_exists', {email : email},{headers})
-                .then((res) => {
-                    if(res.data.success == 1){
-                        this.errors.email = "Email already exists, Use another!";
+            show_errors(){
+                console.log(this.errors);
+                console.log(Object.keys(this.errors).length);
+
+                // 1. Loop the keys
+                for (let key in Object.keys(this.errors)) {
+                    // 2. Extract the input
+                    const input = Object.keys(this.errors)[key];
+                    // 3. Remove special properties
+                    if (input.includes("$")) return false;
+
+                    // 4. Check for errors
+                    if (this.errors[input]) {
+                        // 5. Focus the input with the error
+                        console.log(this.$refs[input].$el.lastElementChild);
+                        //this.$refs[input].$el.children[1].add('error');
+                        this.$refs[input].$el.children[1].focus();
+                        // 6. Break out of the loop
+                        break;
                     }
-                })
-                .catch((error) => {
-                    console.log(error.response.data.error);
-                }).finally((error) => {
-                    loader.hide();
+                }
+
+                return new Promise((resolve, reject) => {
+                    setTimeout(() => {
+                        if(Object.keys(this.errors).length >0){
+                            reject(this.errors)
+                        }else{
+                            this.errors='';
+                            resolve(true)
+                        }
+                    }, 1000)
                 }) 
             },
             getSlots(dt) {
@@ -1557,40 +1581,24 @@ const validateEmail = email => {
                    this.errors.email = email.error;
                 }
                 
-                this.email_already_exists(this.form.email);
-                
-                console.log(this.errors);
-               console.log(Object.keys(this.errors).length);
-
-               // 1. Loop the keys
-                for (let key in Object.keys(this.errors)) {
-                // 2. Extract the input
-                const input = Object.keys(this.errors)[key];
-                // 3. Remove special properties
-                if (input.includes("$")) return false;
-
-                // 4. Check for errors
-                if (this.errors[input]) {
-                    // 5. Focus the input with the error
-                    console.log(this.$refs[input].$el.lastElementChild);
-                    //this.$refs[input].$el.children[1].add('error');
-                    this.$refs[input].$el.children[1].focus();
-                    // 6. Break out of the loop
-                    break;
-                }
+                let headers = {
+                    Authorization: 'Bearer '+this.$session.get('authtoken'),
+                    Accept: 'application/json',
                 }
 
-               return new Promise((resolve, reject) => {
-                setTimeout(() => {
-                    if(Object.keys(this.errors).length >0){
-                        reject(this.errors)
-                    }else{
-                        this.errors='';
-                        resolve(true)
+                return axios.post(API_BASE_URL + '/email_already_exists', {email : this.form.email},{headers})
+                .then((res) => {
+                    if(res.data.success == 1){
+                        this.errors.email = "Email already exists, Use another!";
                     }
-                }, 1000)
+                    return this.show_errors();
+                })
+                .catch((error) => {
+                    // console.log(error.response.data.error);
+                }).finally((error) => {
+                    return this.show_errors();
                 }) 
-               
+
             },
             handleValidation: function(isValid, tabIndex){                
                 console.log('Tab: '+tabIndex+ ' valid: '+isValid);
