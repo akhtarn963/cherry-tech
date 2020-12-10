@@ -127,6 +127,7 @@
     import { API_BASE_URL } from './../../config';
     import 'izitoast/dist/css/iziToast.min.css'
     import iZtoast from 'izitoast'
+    import moment from 'moment';
 
     const toast = {
         error: (message, title = 'Error') => {
@@ -195,7 +196,9 @@
                             this.user_data = res.data.response;
                             this.cards = res.data.cards;
                             this.logs = res.data.logs;
-                            console.log(this.form);
+                            var theTime  = moment.utc(res.data.logs.last_login).toDate(); // moment date object in local time
+                            this.logs.last_login = moment(theTime).format('DD MMMM, YYYY HH:mm'); //format the moment time object to string
+                            
                         }).catch((error) => {
                                 //toast.error(error.response.data.error);
                         }).finally((error) => {

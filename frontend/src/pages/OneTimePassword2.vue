@@ -63,15 +63,17 @@
         methods: {
             submit() {
                 this.$v.$touch();
-
+                console.log(this.$session.get());
                 if (!this.$v.$invalid) {
                      let formData = {
                             code: this.code,
                             phone: this.$session.get('phone'),
                             user_id: this.$session.get('user_id'),
                         }
+                        console.log(formData);
                         axios.post(API_BASE_URL + '/verify-code', formData)
                         .then((res) => {
+                            this.$session.set('phone_verified', 1);
                             this.$router.push('/dashboard/settings'); 
                              
                         })
