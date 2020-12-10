@@ -1,6 +1,6 @@
 <template>
     <form-page>
-        <router-link to="otp-1" class="page-back text-muted">
+        <router-link to="sign-in" class="page-back text-muted">
             <span><i class="fa fa-angle-left"></i></span> Back
         </router-link>
         <h3 class="text-center">OTP Verification</h3>
@@ -14,8 +14,8 @@
                 <button type="submit" class="btn btn-success btn-block">Verify</button>
             </div>
         </form>
-        <div class="info mt-3">
-            <p class="text-muted">You dont recommended to save password to browsers!</p>
+        <div class="new-account mt-3 d-flex justify-content-between">
+            <p>Don't get code? <a href="#" class="text-primary" @click="$router.go()">Resend</a></p>
         </div>
     </form-page>
 </template>

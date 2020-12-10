@@ -62,17 +62,18 @@ class CustCompanyController extends Controller
     { 
         $id = Auth::User()->id;
         $user_type = Auth::User()->user_type;
-         $user_data = array(
+         /* $user_data = array(
             'first_name'=>$request->first_name,
             'last_name'=>$request->last_name,
             
         );
-        User::where('id',$id)->where('user_type',$user_type)->update($user_data);  
+        User::where('id',$id)->where('user_type',$user_type)->update($user_data);   */
 
         $data = array(
             'company_name'=>$request->company_name,
             'reg_no'=>$request->reg_no, 
-            'company_phone'=>$request->company_phone,           
+            'company_phone'=>$request->company_phone,    
+            'country_code'=>$request->country_code,        
             'address'=>$request->address,
             'city'=>$request->city,
             'post_code'=>$request->post_code,

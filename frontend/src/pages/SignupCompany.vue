@@ -26,12 +26,12 @@
                 placeholder="Company Name"
             />
 
-            <validate-field
+            <!--<validate-field
                 title="Company Registration No."
                 field="company_reg_no"
                 :validations="$v.company_reg_no"
                 placeholder="Company Registration No."
-            />
+            /> -->
 
             <validate-field
                 title="Email"
@@ -102,7 +102,7 @@
                 first_name: '',
                 last_name: '',
                 company_name: '',
-                company_reg_no: '',
+                //company_reg_no: '',
                 email: '',
                 password: '',
                 c_password: '',
@@ -110,7 +110,7 @@
                     first_name: {required: 'Please enter your first name'},
                     last_name: {required: 'Please enter your last name'},
                     company_name: {required: 'Please enter company name'},
-                    company_reg_no: {required: 'Please enter company registration number'},
+                    //company_reg_no: {required: 'Please enter company registration number'},
                     password: {required: 'Please provide a password'}
                 }
             }
@@ -120,7 +120,7 @@
             first_name: {required},
             last_name: {required},
             company_name: {required},
-            company_reg_no: {required},
+           // company_reg_no: {required},
             email: {required, email},
             password: {required, minLength: minLength(5)},
             c_password: {required, minLength: minLength(5)},
@@ -141,7 +141,7 @@
                                     first_name: this.first_name,
                                     last_name: this.last_name,
                                     company_name: this.company_name,
-                                    reg_no: this.company_reg_no,
+                                   // reg_no: this.company_reg_no,
                                     email: this.email,
                                     password: this.password,
                                     confirm_password: this.c_password,

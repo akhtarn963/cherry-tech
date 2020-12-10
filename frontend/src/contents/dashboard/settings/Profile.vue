@@ -622,11 +622,25 @@
                         </div>
                          <!-- for company -->
                         <div class="form-row" v-if="this.$session.get('user_type')=='company'">
-                            <validate-field title="First Name" field="first_name" :validations.sync="$v.form.first_name" class="col-xl-6" disable_validate="1"/> 
-                             <validate-field title="Last Name" field="last_name" :validations.sync="$v.form.last_name" class="col-xl-6" disable_validate="1"/>
+                            <!--<validate-field title="First Name" field="first_name" :validations.sync="$v.form.first_name" class="col-xl-6" disable_validate="1"/> 
+                             <validate-field title="Last Name" field="last_name" :validations.sync="$v.form.last_name" class="col-xl-6" disable_validate="1"/> -->
                             <validate-field title="Company Name" field="company_name" :validations.sync="$v.form.company_name" class="col-xl-6" disable_validate="1"/> 
-                            <validate-field title="Registration No." field="reg_no" :validations.sync="$v.form.reg_no" class="col-xl-6" disable_validate="1"/>                            
-                            <validate-field title="Company Phone" field="company_phone" :validations.sync="$v.form.company_phone" class="col-xl-6"/>                           
+                            <validate-field title="Registration No." field="reg_no" :validations.sync="$v.form.reg_no" class="col-xl-6" :disable_validate="validate_Reg"/>                            
+                            <!--<validate-field title="Company Phone" field="company_phone" :validations.sync="$v.form.company_phone" class="col-xl-6"/>  -->
+                            <validate-field title="Company Phone" field="company_phone" :validations.sync="$v.form.company_phone" class="col-xl-6">
+                               <vue-phone-number-input 
+                                     v-model="$v.form.company_phone.$model"
+                                    name="company_phone" 
+                                    id="company_phone" 
+                                    :no-flags="true" 
+                                    :show-code-on-list="true"
+                                    :default-country-code="national_number"
+                                    size="lg"
+                                    :preferred-countries="['SG', 'PK']"
+                                    :border-radius="15"
+                                    @update="results = JSON.stringify($event)"
+                                    />          
+                            </validate-field>                          
                             <validate-field title="Address" field="address" :validations.sync="$v.form.address" class="col-xl-6"/>
                             <validate-field title="City" field="city" :validations.sync="$v.form.city" class="col-xl-6"/>
                             <validate-field title="Post Code" field="post_code" :validations.sync="$v.form.post_code" class="col-xl-6"/>
@@ -966,6 +980,8 @@
 
         data() {
             return {
+            national_number:'',
+            validate_Reg:0,
                 form:{},
                 is_default_birth_date:true,
                 disabledDates: {
@@ -975,7 +991,7 @@
             }
         },
 
-        validations: {
+        validations: {        
             form:{
                 first_name: {required},
                 last_name: {required},
@@ -1026,6 +1042,9 @@
                 //console.log(headers);
                 let API_URL = '';
                 if(this.$session.get('user_type')=='company'){
+                let result1 = JSON.parse(this.results);
+                this.form.company_phone = result1.formattedNumber;
+                this.form.country_code = result1.countryCode;
                     API_URL = API_BASE_URL + '/update/company/customer/profile';
                 }else{
                     API_URL = API_BASE_URL + '/update/individual/customer/profile';
@@ -1066,7 +1085,11 @@
                     this.form = res.data.response;
                     var default_dob = new Date(new Date().setFullYear(new Date().getFullYear()-18));
                     this.is_default_birth_date = (this.form.birth_date) ? false : true;
-                    this.form.birth_date = (this.form.birth_date) ? this.form.birth_date : default_dob;                    
+                    this.form.birth_date = (this.form.birth_date) ? this.form.birth_date : default_dob;    
+                    if(this.$session.get('user_type')=='company'){
+                        this.national_number =   this.form.country_code;  
+                        this.validate_Reg =   (this.form.reg_no) ? 1 : 0;  
+                    }        
                     console.log(this.form);
                 }).catch((error) => {
                         //toast.error(error.response.data.error);

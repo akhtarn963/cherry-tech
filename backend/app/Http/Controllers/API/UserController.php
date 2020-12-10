@@ -89,13 +89,25 @@ public function __construct(Service $verify)
             $user = Auth::user();  
             $messages='';
             if($user->user_type=='individual') {
-              $user['is_phone_verified'] = CustIndividual::where('user_id',$user->id)->first()->is_phone_verified;    
-              $user['is_otp'] = CustIndividual::where('user_id',$user->id)->first()->is_otp;  
+              //$user['is_phone_verified'] = CustIndividual::where('user_id',$user->id)->first()->is_phone_verified;    
+              //$user['is_otp'] = CustIndividual::where('user_id',$user->id)->first()->is_otp;  
+              $CustIndividual = CustIndividual::select('is_phone_verified','is_otp','company_phone')->where('user_id',$user->id)->first();
+              $user['is_phone_verified'] = $CustIndividual->is_phone_verified;
+            $user['is_otp'] = $CustIndividual->is_otp;    
               if($user['is_otp'] == 1){
                 $messages =   $this->sendCode(request(),$user);
               }
               Activity('Login')->log('User Login');
             }else{
+                $CustCompany = CustCompany::select('is_phone_verified','is_otp','company_phone','country_code')->where('user_id',$user->id)->first();    
+                $user['is_phone_verified'] = $CustCompany->is_phone_verified;
+                $user['is_otp'] = $CustCompany->is_otp;
+                $user['company_phone'] = $CustCompany->company_phone;
+                $user['country_code'] = $CustCompany->country_code;
+                //$user['is_otp'] = CustCompany::where('user_id',$user->id)->first()->is_otp;  
+                if($user['is_otp'] == 1){
+                    $messages =   $this->sendCode(request(),$user);
+                }
                 Activity('Login')->log('Company Login');
             }  
            
@@ -262,7 +274,7 @@ public function __construct(Service $verify)
         $validator = Validator::make($request->all(), [  
             'first_name' => 'required', 
             'last_name' => 'required', 
-            'company_name' => 'required', 
+            //'company_name' => 'required', 
             'reg_no' => 'required', 
             'email' => 'required|email', 
             'password' => 'required', 
@@ -541,6 +553,13 @@ public function __construct(Service $verify)
             return response()->json(['success'=>0,'message'=>$error,'error'=>$error], 401); 
         }
         $update =  User::where('id',Auth::user()->id)->update($data);  
+        if(Auth::user()->user_type="company"){
+            $cdata = array(
+                'company_phone'=>$phone,
+                'country_code'=>$request->country_code,
+            );
+            $update =  CustCompany::where('user_id',Auth::user()->id)->update($cdata);  
+        }
         if($update==1){
             return response()->json(['success'=>1,'message'=>"Phone updated successfully!",'response' => "Phone updated successfully."], $this-> successStatus); 
         }elseif($update==0){

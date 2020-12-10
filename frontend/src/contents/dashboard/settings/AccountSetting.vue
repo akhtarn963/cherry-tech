@@ -4,7 +4,7 @@
             <h4 class="card-title">Account Settings</h4>
         </div>
         <div class="card-body">
-        <div class="row" v-if="this.$session.get('user_type')=='individual'">
+        <div class="row">
                 <div class="col-xl-12">
                     <div class="phone_verify1">
                         <h4 class="card-title mb-3">OTP</h4>
@@ -172,7 +172,7 @@
 
         data() {
             return {
-                is_otp:'1',
+                is_otp:true,
                 emailData:{
                 },
                 phoneData:{
@@ -222,12 +222,11 @@
                             is_email_verified: res.data.response.is_verified
                         };
                             this.phoneData = {
-                            phone: res.data.response.phone,
+                            phone: (this.$session.get('user_type')=='company') ? res.data.response.company_phone : res.data.response.phone,
                             is_phone_verified: res.data.response.is_phone_verified
                         };      
-                        if(res.data.response.user_type=='individual'){
-                            this.is_otp = res.data.response.is_otp;
-                        }                  
+                        this.is_otp = (res.data.response.is_otp == 1) ? true : false;   
+                        console.log(this.is_otp);              
                         }).catch((error) => {
 
                         }).finally((error) => {
