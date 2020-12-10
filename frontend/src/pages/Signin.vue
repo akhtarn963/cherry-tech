@@ -90,8 +90,8 @@
             password: {required, minLength: minLength(5)},
         },
         beforeCreate: function () {
-            console.log(process.env.NODE_ENV);
-           if (this.$session.exists() && (this.$session.get('user_type')== 'individual' || this.$session.get('user_type')== 'company')) {
+            console.log(this.$session.get('phone_verified'));
+           if (this.$session.exists() && ((this.$session.get('user_type')== 'individual' && this.$session.get('phone_verified')==1) || this.$session.get('user_type')== 'company')) {
                 this.$router.push('/dashboard/settings');
             }           
         },
@@ -113,17 +113,24 @@
                         }
                         axios.post(API_BASE_URL + '/login', formData)
                         .then((res) => {
+                            this.$session.start();
+                            this.$session.set('user_type', res.data.response.data.user_type);
+                            this.$session.set('authtoken', res.data.response.token);
+                            this.$session.set('phone', res.data.response.data.phone);
+                            this.$session.set('user_id', res.data.response.data.id);
+                            this.$session.set('country_code', res.data.response.data.country_code);
+                            if(res.data.response.data.user_type=='individual'){
+                            this.$session.set('phone_verified', res.data.response.data.is_phone_verified); 
+                            }
+                              
                             if(res.data.response.data.user_type=='individual' && res.data.response.data.is_otp==1){
                                this.$router.push('otp-2'); 
                             }else{
-                                this.$session.start();
-                                this.$session.set('authtoken', res.data.response.token);
+                                                                
                                 this.$session.set('name', res.data.response.data.first_name);
-                                this.$session.set('email', res.data.response.data.email);
-                                this.$session.set('phone', res.data.response.data.phone);
-                                this.$session.set('country_code', res.data.response.data.country_code);
-                                this.$session.set('user_type', res.data.response.data.user_type);
-                                this.$session.set('user_id', res.data.response.data.id);
+                                this.$session.set('email', res.data.response.data.email);                               
+                                  
+                                                           
                                 this.$router.push('/dashboard/settings'); 
                             }
                              

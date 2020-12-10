@@ -3,7 +3,7 @@
     <div class="col-xl-12">
       <div class="card">
         <div class="card-header">
-          <h4 class="card-title">Assign Cards 123</h4>
+          <h4 class="card-title">Assign Cards</h4>
         </div>
 
         <div class="card-body">
@@ -61,14 +61,22 @@
                   label="card_no"
                   track-by="id"
                   :preselect-first="false"
+                  :taggable="true"
+                  @tag="addTag"
                 >
                   <template
                     slot="selection"
                     slot-scope="{ card_id, search, isOpen }"
                   ></template>
                   <template slot="option" slot-scope="props">
-                  <span>{{ props.option.card_no }}</span><span v-if="props.option.new=='1'">&nbsp;&nbsp;&nbsp;&nbsp;<i class="las la-trash"></i></span>
-                </template>
+                    <span class="multiselect__tag" v-if="props.length <= 2" v-for="(item, index) in props">
+                    {{ item.card_no }}
+                   <i aria-hidden="true" tabindex="1" class="multiselect__tag-icon"></i>
+                  </span>
+                  </template>
+                  <template slot="option" slot-scope="props">
+                    <span>{{ props.option.card_no }}</span><span v-if="props.option.new=='1'" @click="deleteOption(props)">&nbsp;&nbsp;&nbsp;&nbsp;<i class="las la-trash"></i></span>
+                  </template>
                   
                 </multiselect>
               </div>
@@ -143,6 +151,7 @@ export default {
         card_id: "",
       },
       options: [],
+      last_card_id:'',
     };
   },
 
@@ -157,6 +166,38 @@ export default {
     this.getusersAndCards();
   },
   methods: {
+      addTag(newTag) {
+          const tag = {
+            title: newTag,
+            // you'll need to add other items specific to your objects        
+          };
+          this.last_card_id = parseInt(this.last_card_id) + 1;
+          console.log(this.last_card_id);
+         //(this.options).push({id: this.last_card_id, card_no: newTag, new: 1});          
+        },
+    deleteOption(data){    
+        /*for(var i = 0; i < this.options.length; i++) {
+          if(this.options[i].id == data.option.id) {
+              this.options.splice(i, 1);             
+              break;
+          }          
+        } */      
+        console.log(this.form.card_id); return false;
+        //this.updateData(data.option.id)
+        
+    },
+    updateData(id){
+    console.log(this.form.card_id);
+      //setTimeout(function(){ 
+      let app = this.form.card_id;
+      console.log(this.form.card_id);
+        // var removeIndex = app.map(function(item) { return item.id; }).indexOf(id);
+             // console.log(removeIndex);
+             console.log(app);
+              //this.form.card_id.splice(removeIndex,1);
+        //}, 1000);
+       
+    },
     getusersAndCards() {
       let loader = this.$loading.show({
         // Optional parameters
@@ -181,6 +222,7 @@ export default {
           this.users = res.data.users;
           this.cards = res.data.cards;
           this.options = res.data.cards;
+          this.last_card_id = res.data.last_card_id;
           //(this.options).push({id: 212, card_no: "5432 8765 9876 1232", new: 1});
         })
         .catch((error) => {})
@@ -189,8 +231,7 @@ export default {
         });
     },
     submit() {
-      this.$v.$touch();
-      console.log(this.form);
+      this.$v.$touch();     
       if (!this.$v.$invalid) {
         let loader = this.$loading.show({
           // Optional parameters
@@ -244,9 +285,47 @@ export default {
   transition: all 0.3s ease-in-out;
   background: #423a6f;
 }
-.multiselect__tag span {
+/*.multiselect__tag span {
   display: block;
+}*/
+.multiselect__tag {
+    position: relative;
+    display: inline-block;
+    padding: 4px 26px 4px 10px;
+    border-radius: 5px;
+    margin-right: 10px;
+    color: #fff;
+    line-height: 1;
+    background: #342c58;
+    margin-bottom: 5px;
+    white-space: nowrap;
+    overflow: hidden;
+    max-width: 100%;
+    text-overflow: ellipsis;
 }
+
+.multiselect__tag-icon {
+    cursor: pointer;
+    margin-left: 7px;
+    position: absolute;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    font-weight: 700;
+    font-style: normal;
+    width: 22px;
+    text-align: center;
+    line-height: 22px;
+    transition: all .2s ease;
+    border-radius: 5px;
+}
+
+.multiselect__tag-icon:after {
+    content: "\D7";
+    color: #7b6fff;
+    font-size: 22px;
+}
+
 .multiselect__content-wrapper {
   font-size: 16px;
   font-weight: 500;
