@@ -523,7 +523,7 @@ public function __construct(Service $verify)
         if($user) {
             return response()->json(['success'=>1,'message'=>'Email is already exists, use another!','response'=>'Email verification is susscesfull'], $this->successStatus); 
         } else{
-            return response()->json(['success'=>0,'message'=>'Email does no exist','error' => 'Email does no exist.'], 401);  
+            return response()->json(['success'=>0,'message'=>'Email does no exist','error' => 'Email does no exist.'], $this->successStatus);  
         }  
     }
 

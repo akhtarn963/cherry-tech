@@ -907,7 +907,16 @@ export default {
             const file = $e.target.files[0];
             this.url_3 = URL.createObjectURL(file);
         },
-
+        get_selected_date() {
+            var myDate = moment().add(2,"days");
+            if(myDate.day() == 6) { // if saturday
+                myDate.add(2,"days");
+            }
+            if(myDate.day() == 0) { // if sunday
+                myDate.add(1,"days");
+            }
+            return moment(myDate).format("YYYY-MM-DD");
+        },
         userData() {
             let userID = this.$session.get('ref_model_id');
             let loader = this.$loading.show({
@@ -929,7 +938,7 @@ export default {
                 this.user_data = res.data.response;
                 // this.user_data.meeting_time_from = today;
                 this.CurrentDate = moment(new Date()).format('YYYY-MM-DD');
-                this.selectedDate = moment().add(2,"days").format('YYYY-MM-DD');
+                this.selectedDate = this.get_selected_date();
                 this.user_data.meeting_time_from = this.selectedDate;
                 this.user_data.time_slot_id = '';
                 console.log(this.user_data);
