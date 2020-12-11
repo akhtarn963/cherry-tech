@@ -269,8 +269,9 @@ class CardApplicationController extends Controller
                      
                     $application->time_from = Date("H:i",strtotime($application->time_from));
                     $application->time_to = Date("H:i",strtotime($application->time_to));
-                    $application->application_date = Date("M d,Y",strtotime($application->application_date));
-                    $application->meeting_date = Date("M d,Y",strtotime($application->meeting_time_from));
+                    $application->birth_date = Date("d M, Y",strtotime($application->birth_date));
+                    $application->application_date = Date("d M, Y",strtotime($application->application_date));
+                    $application->meeting_date = Date("d M, Y",strtotime($application->meeting_time_from));
                     $application->meeting_time = $application->time_from.' - '.$application->time_to;
 
                     $CardApplications = CardApplications::find($id);
@@ -311,8 +312,9 @@ class CardApplicationController extends Controller
                      
                     $application->time_from = Date("H:i",strtotime($application->time_from));
                     $application->time_to = Date("H:i",strtotime($application->time_to));
-                    $application->application_date = Date("M d,Y",strtotime($application->application_date));
-                    $application->meeting_date = Date("M d,Y",strtotime($application->meeting_time_from));
+                    $application->birth_date = Date("d M, Y",strtotime($application->birth_date));
+                    $application->application_date = Date("d M, Y",strtotime($application->application_date));
+                    $application->meeting_date = Date("d M, Y",strtotime($application->meeting_time_from));
                     $application->meeting_time = $application->time_from.' - '.$application->time_to;
 
                     $CardApplications = CardApplications::find($id);

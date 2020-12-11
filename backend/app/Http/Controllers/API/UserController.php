@@ -91,7 +91,7 @@ public function __construct(Service $verify)
             if($user->user_type=='individual') {
               //$user['is_phone_verified'] = CustIndividual::where('user_id',$user->id)->first()->is_phone_verified;    
               //$user['is_otp'] = CustIndividual::where('user_id',$user->id)->first()->is_otp;  
-              $CustIndividual = CustIndividual::select('is_phone_verified','is_otp','company_phone')->where('user_id',$user->id)->first();
+              $CustIndividual = CustIndividual::select('is_phone_verified','is_otp')->where('user_id',$user->id)->first();
               $user['is_phone_verified'] = $CustIndividual->is_phone_verified;
             $user['is_otp'] = $CustIndividual->is_otp;    
               if($user['is_otp'] == 1){

@@ -62,7 +62,7 @@
                                                        
                                     <span v-else-if="row.column.field == 'action'">
                                         <router-link :to="'/admin/application/view/' + row.row.id" class="badge badge-info"><i class="fa fa-eye"></i></router-link> 
-                                        <router-link :to="'/admin/application/edit/' + row.row.id" class="badge badge-primary"><i class="fa fa-pencil"></i></router-link>
+                                        <router-link v-if="row.row.status != 'success' && row.row.status != 'reject'" :to="'/admin/application/edit/' + row.row.id" class="badge badge-primary"><i class="fa fa-pencil"></i></router-link>
                                     </span>
                                     <span v-else>
                                         {{ row.formattedRow[row.column.field] }}
@@ -158,7 +158,7 @@
                 label: 'Type',
                 field: 'application_type',
                 html: true,
-                filterOptions: {
+                /*filterOptions: {
                     enabled: true, // enable filter for this column
                     placeholder: 'Filter by Type', // placeholder for filter input
                     filterValue: '', // initial populated value for this filter
@@ -169,7 +169,7 @@
                             { value: 'individual', text: 'Individual' },  
                             { value: 'company', text: 'Company' } 
                         ],
-                },
+                },*/
                 sortable: false,
             },
             {
@@ -248,7 +248,7 @@
             const params = new URLSearchParams();
             params.append('status', this.filter.columnFilters.status);
             params.append('meeting_status', this.filter.columnFilters.meeting_status);
-            params.append('application_type', this.filter.columnFilters.application_type);
+            params.append('application_type', 'individual'); //this.filter.columnFilters.application_type
             params.append('sort', JSON.stringify(this.filter.sort));
             params.append('perPage', this.filter.perPage);
             params.append('page', this.filter.page);

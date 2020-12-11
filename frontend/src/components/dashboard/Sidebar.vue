@@ -12,8 +12,13 @@
                         <span><i class="la la-exchange-alt"></i></span>
                     </router-link>
                 </li>
-                <li>
+                <li v-if="this.$session.get('user_type') == 'individual'">
                     <router-link to="/dashboard/accounts" v-b-tooltip.hover="{placement: 'right'}" title="Account">
+                        <span><i class="la la-user"></i></span>
+                    </router-link>
+                </li>
+                <li v-if="this.$session.get('user_type') == 'company'">
+                    <router-link to="/dashboard/company-account" v-b-tooltip.hover="{placement: 'right'}" title="Account">
                         <span><i class="la la-user"></i></span>
                     </router-link>
                 </li>

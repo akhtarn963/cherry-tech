@@ -46,6 +46,7 @@ import SignUpMsg from '@app/pages/SignUpMsg.vue';
 import Cards from '@app/contents/dashboard/settings/Cards.vue';
 import CardApplication from '@app/contents/dashboard/settings/CardApplication.vue';
 import CompanyCardApplication from '@app/contents/dashboard/settings/CompanyCardApplication.vue';
+import CompanyVerfication from '@app/contents/dashboard/settings/CompanyVerfication.vue';
 import CardSuccessMsg from '@app/contents/dashboard/settings/CardSuccessMsg.vue';
 import MyApplications from '@app/contents/dashboard/settings/MyApplications.vue';
 import ResumeApplication from '@app/contents/dashboard/settings/ResumeApplication.vue';
@@ -54,6 +55,7 @@ import CompanyStaff from '@app/contents/dashboard/CompanyStaff.vue';
 import StaffAccount from '@app/contents/dashboard/StaffAccount.vue';
 import UserGuide from '@app/contents/dashboard/UserGuide.vue';
 import Reports from '@app/contents/dashboard/Reports.vue';
+import CompanyAccount from '@app/contents/dashboard/CompanyAccount.vue';
 // Admin panel
 import AdminDashboard from '@app/pages/AdminDashboard.vue';
 import AdminsignIn from '@app/contents/admin/SignIn.vue';
@@ -87,6 +89,9 @@ import AddEmailTemplate from '@app/contents/admin/settings/AddEmailTemplate.vue'
 import EditEmailTemplate from '@app/contents/admin/settings/EditEmailTemplate.vue';
 import Rules from '@app/contents/admin/settings/Rules.vue';
 import GetRule from '@app/contents/admin/settings/EditRule.vue';
+import Company_verification from '@app/contents/admin/Company_verification.vue';
+import ViewVerification from '@app/contents/admin/ViewVerification.vue';
+import EditVerification from '@app/contents/admin/EditVerification.vue';
 
 
 
@@ -124,6 +129,7 @@ export default [
         { path: 'top-up', meta: {title: 'Top UP'}, components: {default: TopUpDash, dashboardPageTitle} },
         { path: 'top-up/:tab', meta: {title: 'Top UP'}, components: {default: TopUpDash, dashboardPageTitle} },
         { path: 'accounts', meta: {title: 'Accounts'}, components: {default: accounts, dashboardPageTitle} },
+        { path: 'company-account', meta: {title: 'Company Account'}, components: {default: CompanyAccount, dashboardPageTitle} },
         { path: 'company-staff', meta: {title: 'Company Staff'}, components: {default: CompanyStaff, dashboardPageTitle} },
         { path: 'staff-account/:id', meta: {title: 'Company Staff'}, components: {default: StaffAccount, dashboardPageTitle} },
         { path: 'history', meta: {title: 'History'}, components: {default: history, dashboardPageTitle} },
@@ -147,6 +153,7 @@ export default [
             { path: 'cards', meta: {title: 'My Cards'}, component: Cards },
             { path: 'apply-card', meta: {title: 'Card Application'}, component: CardApplication },
             { path: 'apply-company-card', meta: {title: 'Company Card Application'}, component: CompanyCardApplication },
+            { path: 'company-verification', meta: {title: 'Company Card Application'}, component: CompanyVerfication },
             { path: 'applications', meta: {title: 'My Applications'}, component: MyApplications },
             { path: 'application/:id', meta: {title: 'Resume Applications'}, component: ResumeApplication },
             { path: 'company/application/:id', meta: {title: 'Resume Applications'}, component: ResumeCompanyApplication },
@@ -157,9 +164,12 @@ export default [
     { path: '/admin', component: AdminDashboard, children: [
         { path: '', redirect: 'home' },        
         { path: 'home', meta: {title: 'Dashboard'}, components: {default: Adminhome, AdminPageTitle} },
-        { path: 'card-applications', meta: {title: 'Card Applications List'}, components: {default: AdminCardApplications, AdminPageTitle} },
+        { path: 'card-applications', meta: {title: 'Card Applications List'}, components: {default: AdminCardApplications, AdminPageTitle} },        
         { path: 'application/view/:id', meta: {title: 'View Application'}, components: {default: ViewApplication, AdminPageTitle} },
         { path: 'application/edit/:id', meta: {title: 'Edit Application'}, components: {default: EditApplication, AdminPageTitle} },
+        { path: 'company-verification', meta: {title: 'Company Verification List'}, components: {default: Company_verification, AdminPageTitle} },
+        { path: 'verification/view/:id', meta: {title: 'View Verfication'}, components: {default: ViewVerification, AdminPageTitle} },
+        { path: 'verification/edit/:id', meta: {title: 'Edit Verfication'}, components: {default: EditVerification, AdminPageTitle} },
         { path: 'top-up', meta: {title: 'Top Up Management'}, components: {default: TopUp, AdminPageTitle} },
         //{ path: 'topup/edit/:id', meta: {title: 'Edit Top Up'}, components: {default: EditTopUp, AdminPageTitle} },
         { path: 'topup/card/:id', meta: {title: 'Card Top Up'}, components: {default: EditTopUp, AdminPageTitle} },

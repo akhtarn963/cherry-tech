@@ -33,6 +33,12 @@
                                         <span>My Applications</span>
                                     </router-link>
                                 </li>
+                                <li class="nav-item" v-if="this.$session.get('user_type')=='company'">
+                                    <router-link to="/dashboard/settings/company-verification" class="nav-link">
+                                        <i class="la la-file"></i>
+                                        <span>Company Verification</span>
+                                    </router-link>
+                                </li>
                                 <li class="nav-item">
                                     <router-link to="/dashboard/settings/preferences" class="nav-link">
                                         <i class="la la-cog"></i>

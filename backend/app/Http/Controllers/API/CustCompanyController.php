@@ -22,11 +22,11 @@ class CustCompanyController extends Controller
         if($user_type=='company'){
             $verified_application = DB::table('card_applications as ca')
             ->leftjoin('company_staffs as cs', 'cs.user_id', '=', 'ca.user_id')
-            ->select(DB::raw("count(ca.id) as verified_application"))
+            ->select('ca.meeting_status','ca.status','ca.is_completed','ca.completion_date','ca.ref_no','ca.id')
             ->where('cs.company_id',$id)
-            ->where('ca.status','success')
-            ->where('ca.meeting_status','done')
-            ->get()->first()->verified_application;
+            //->where('ca.status','success')
+            //->where('ca.meeting_status','done')
+            ->get()->first();
         }
         return response()->json(['success'=>1,'message'=>"",'response' => $verified_application], $this-> successStatus); 
         

@@ -137,4 +137,23 @@ class AssignedCardsController extends Controller
         }
         
     } 
+
+    public function get_company_cards() {
+
+        //$query = Cards::query();
+        $company_cards = DB::table('cards as c')
+        ->leftjoin('assigned_cards as ac', 'ac.card_id', '=', 'c.id')
+        ->leftjoin('users as u', 'u.id', '=', 'ac.user_id')
+        ->select('c.*',DB::raw("IF(ac.user_id,CONCAT(u.first_name,' ',u.last_name),'Not Assigned') as assigned_to"))
+        ->get();
+        
+        return response()->json(
+            [
+                'success'=>1,
+                'message'=>"",                
+                'response' => $company_cards,
+            ],             
+            $this-> successStatus
+        ); 
+     }
 }

@@ -21,16 +21,16 @@
 
                             <ul class="card-profile__info">
                                 <li>
-                                    <h5 class="mr-4">Address</h5>
+                                    <h5 class="mr-4">Address :</h5>
                                     <span class="text-muted" v-if="this.$session.get('user_type')=='individual'">{{user_data.present_address}},{{user_data.present_city}}, {{user_data.present_country}}</span>
                                     <span class="text-muted" v-if="this.$session.get('user_type')=='company'">{{user_data.address}},{{user_data.city}}, {{user_data.country}}</span>
                                 </li>
                                 <li class="mb-1">
-                                    <h5 class="mr-4">Total Log</h5>
-                                    <span>{{logs.total_log}} Time (Today {{logs.today_logs}} Times)</span>
+                                    <h5 class="mr-4">Total Log :</h5>
+                                    <span v-if="logs.total_log">{{logs.total_log}} Time (Today {{logs.today_logs}} Times)</span>
                                 </li>
                                 <li>
-                                    <h5 class="text-danger mr-4">Last Log</h5>
+                                    <h5 class="text-danger mr-4">Last Log :</h5>
                                     <span class="text-danger">{{logs.last_login}}</span>
                                 </li>
                             </ul>
@@ -87,12 +87,21 @@
                             <div class="transaction-table">
                             <div class="table-responsive">
                                <table class="table mb-0 table-responsive-sm">
+                               <thead>
+                                    <tr>
+                                        <th>Type</th>
+                                        <th>Payment Type</th>
+                                        <th>Card Number</th>
+                                        <th>Amount</th>
+                                        <th>Status</th>
+                                    </tr>
+                               </thead>
                                     <tbody>
                                     <tr v-if="topups.length > 0" v-for="top in topups">
                                         <td><span class="buy-thumb"><i class="la la-arrow-up"></i></span>
                                         </td>
                                         <td>
-                                            Using - {{top.payment_method}}
+                                            {{top.payment_method.charAt(0).toUpperCase() + top.payment_method.slice(1)}}
                                         </td>
                                         <td>
                                             {{top.card_no}}
