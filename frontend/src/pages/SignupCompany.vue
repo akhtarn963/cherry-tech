@@ -152,8 +152,17 @@
                                     this.$router.push('sign-up-msg');
                                 })
                                 .catch((error) => {
-                                    console.log(error.response.data.error['confirm_password']);
-                                toast.error(error.response.data.error['confirm_password']);
+                                    if(error.response.data.error['confirm_password']){
+                                        console.log(error.response.data.error['confirm_password']);
+                                        toast.error(error.response.data.error['confirm_password']);
+                                    }
+                                    else if(error.response.data.error['email']){
+                                        console.log(error.response.data.error['email']);
+                                        toast.error(error.response.data.error['email']);
+                                    }
+                                    else{
+                                        toast.error(error.response.data.error);
+                                    }
                                 }).finally((error) => {
                                 loader.hide();
                                 })               
