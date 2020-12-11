@@ -243,13 +243,16 @@ public function __construct(Service $verify)
             'first_name' => 'required', 
             'last_name' => 'required', 
             'phone' => 'required', 
-            'email' => 'required|email', 
+            'email' => 'required|email|unique:users|email', 
             'password' => 'required', 
             'c_password' => 'required|same:password', 
         ]);
         if ($validator->fails()) { 
-                    return response()->json(['success'=>0,'message'=>'','error'=>$validator->errors()], 401);            
-                }
+            return response()->json(['success'=>0,'message'=>'','error'=>$validator->errors()], 401);            
+        }
+
+        try {
+                // Transaction
                 $input = $request->all();                
                 
                 $input['password'] = bcrypt($input['password']);
@@ -265,7 +268,10 @@ public function __construct(Service $verify)
                 // send email
                 Mail::to($user->email)
                 ->send(new CherryMailer($user, 1)); // second param is the template id
-        
+        }
+        catch(\Illuminate\Database\QueryException $e){
+            return response()->json(['success'=>0,'message'=> $e->getMessage(),'error'=> $e->getMessage()], 401); 
+        }
         return response()->json(['success'=>1,'message'=>'User added','response'=>$success], $this-> successStatus); 
     }
 
@@ -276,13 +282,15 @@ public function __construct(Service $verify)
             'last_name' => 'required', 
             //'company_name' => 'required', 
             'reg_no' => 'required', 
-            'email' => 'required|email', 
+            'email' => 'required|email|unique:users|email', 
             'password' => 'required', 
             'confirm_password' => 'required|same:password', 
         ]);
         if ($validator->fails()) { 
-                    return response()->json(['success'=>0,'message'=>'','error'=>$validator->errors()], 401);            
-                }                
+            return response()->json(['success'=>0,'message'=>'','error'=>$validator->errors()], 401);            
+        }
+        
+        try {
                 $input = $request->all();                
                 $input['password'] = bcrypt($input['password']); 
                 $input['user_type'] = 'company';
@@ -297,7 +305,10 @@ public function __construct(Service $verify)
                 // send email
                 Mail::to($user->email)
                 ->send(new CherryMailer($user, 6)); // second param is the template id
-
+        }
+        catch(\Illuminate\Database\QueryException $e){
+            return response()->json(['success'=>0,'message'=> $e->getMessage(),'error'=> $e->getMessage()], 401); 
+        }
         return response()->json(['success'=>1,'message'=>'Company added.','response'=>$success], $this-> successStatus); 
     }
 
@@ -311,8 +322,10 @@ public function __construct(Service $verify)
             'c_password' => 'required|same:password', 
         ]);
         if ($validator->fails()) { 
-                    return response()->json(['error'=>$validator->errors()], 401);            
-                }                
+            return response()->json(['error'=>$validator->errors()], 401);            
+        }
+
+        try{      
                 $input = $request->all(); 
                 $input['ref_model_id'] = 0;
                 $input['password'] = bcrypt($input['password']); 
@@ -322,6 +335,11 @@ public function __construct(Service $verify)
                 $user = User::create($input); 
                 $success['token'] =  $user->createToken('Cherry-Tech')-> accessToken; 
                 $success['name'] =  $user->user_name;
+        }
+        catch(\Illuminate\Database\QueryException $e){
+            return response()->json(['success'=>0,'message'=> $e->getMessage(),'error'=> $e->getMessage()], 401); 
+        }
+        
         return response()->json(['success'=>1,'message'=>'','response'=>$success,], $this-> successStatus); 
     }
 /** 
@@ -445,8 +463,9 @@ public function __construct(Service $verify)
             'c_password' => 'required|same:password', 
         ]);
         if ($validator->fails()) { 
-                    return response()->json(['error'=>$validator->errors()], 401);            
-                }                
+            return response()->json(['error'=>$validator->errors()], 401);            
+        }   
+        try {             
                 $input = $request->all(); 
                 $input['ref_model_id'] = 0;
                 $input['password'] = bcrypt($input['password']); 
@@ -456,6 +475,10 @@ public function __construct(Service $verify)
 
                 //print_r($input);exit;
                 User::create($input); 
+        }
+        catch(\Illuminate\Database\QueryException $e){
+            return response()->json(['success'=>0,'message'=> $e->getMessage(),'error'=> $e->getMessage()], 401); 
+        }
         return response()->json(['success'=>1,'message'=>"User created successfully!",'response'=>"User created successfully!",], $this-> successStatus); 
     }
     public function getSubAdminUsers( Request $request ) {
