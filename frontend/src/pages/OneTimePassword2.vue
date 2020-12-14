@@ -15,7 +15,7 @@
             </div>
         </form>
         <div class="new-account mt-3 d-flex justify-content-between">
-            <p>Don't get code? <a href="#" class="text-primary" @click="$router.go()">Resend</a></p>
+            <p>Don't get code? <a href="#" class="text-primary" @click="resendCode()">Resend</a></p>
         </div>
     </form-page>
 </template>
@@ -84,6 +84,22 @@
                         })    
                    
                 }
+            },
+            resendCode(){
+                this.code='';
+                let formData = {
+                            phone: this.$session.get('phone'),
+                            user_id: this.$session.get('user_id'),
+                        }
+                axios.post(API_BASE_URL + '/resend-code',formData)
+                        .then((res) => {
+                           toast.success(res.message);
+                        })
+                        .catch((error) => {
+                           toast.error(error.response.data.error);
+                        }).finally((error) => {
+                           //loader.hide();
+                        })    
             }
         }
     }

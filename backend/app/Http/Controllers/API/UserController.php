@@ -120,6 +120,12 @@ public function __construct(Service $verify)
         } 
     }
 
+    public function resend_code(Request $request){
+        $user = User::where('id',$request->user_id)->get()->first(); 
+        $messages =   $this->sendCode($request,$user);
+        return response()->json(['success'=>1,'message'=>$messages,'response' => $user], $this-> successStatus); 
+    }
+
     public function code_verification(Request $request){ 
         
         $code = $request->code; 
@@ -139,7 +145,8 @@ public function __construct(Service $verify)
             $data  =  array('is_phone_verified'=>1);
             CustIndividual::where('user_id',$request->user_id)->update($data);    
         }
-        return response()->json(['success'=>1,'message'=>'Code verified','response' => 'Code verified'], $this-> successStatus); 
+        $user = User::where('id',$request->user_id)->first();
+        return response()->json(['success'=>1,'message'=>'Code verified','response' =>$user], $this-> successStatus); 
     }
 
     public function verify_user(){ 

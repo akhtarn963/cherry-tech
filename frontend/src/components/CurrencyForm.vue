@@ -34,9 +34,8 @@
                     name="transfer_to"
                 >
                     <option value="">Select</option>
-                    <option value="your_other_card">Other Master Card under Your Account</option>
-                    <option value="other_cards">Other Master Card under Other Accounts</option>
-                    <option value="bank">Other Bank Accounts</option>
+                    <option value="your_other_card">Other Master card under your account</option>
+                    <option value="other_cards">Other Master card under same company</option>
                 </select>
             </div>
         </validate-field>

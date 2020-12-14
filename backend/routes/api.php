@@ -19,6 +19,7 @@ use Illuminate\Http\Request;
 }); */
 Route::post('admin/login', 'API\UserController@admin_login');
 Route::post('login', 'API\UserController@login');
+Route::post('resend-code', 'API\UserController@resend_code');
 Route::post('verify-code', 'API\UserController@code_verification');
 //Route::post('register/super-admin', 'API\UserController@super_admin');
 Route::post('register', 'API\UserController@register');

@@ -125,12 +125,12 @@
                             this.$session.set('user_id', res.data.response.data.id);
                             this.$session.set('country_code', res.data.response.data.country_code);
                             this.$session.set('phone_verified', res.data.response.data.is_phone_verified); 
+                            this.$session.set('name', res.data.response.data.first_name);
+                            this.$session.set('email', res.data.response.data.email);
                               
                             if(res.data.response.data.is_otp==1){
                                this.$router.push('otp-2'); 
-                            }else{                                                                
-                                this.$session.set('name', res.data.response.data.first_name);
-                                this.$session.set('email', res.data.response.data.email);                                    
+                            }else{                                                                                                
                                 this.$router.push('/dashboard/settings'); 
                             }
                              
