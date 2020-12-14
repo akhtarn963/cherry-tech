@@ -8,7 +8,12 @@
                     </router-link>
                 </li>
                 <li>
-                    <router-link to="/admin/card-applications" v-b-tooltip.hover="{placement: 'right'}" title="Application Management">
+                    <router-link to="/admin/card-applications" v-b-tooltip.hover="{placement: 'right'}" title="Card Application Management">
+                        <span><i class="la la-file"></i></span>
+                    </router-link>
+                </li>
+                <li>
+                    <router-link to="/admin/company-verification" v-b-tooltip.hover="{placement: 'right'}" title="Company Verification Management">
                         <span><i class="la la-file"></i></span>
                     </router-link>
                 </li>

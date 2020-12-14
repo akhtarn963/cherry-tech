@@ -1,8 +1,11 @@
 <template>
-    <div class="content-body">
-        <div class="container-fluid">
+    <div class="card">
+        <div class="card-header">
+            <h4 class="card-title">Company Staff</h4>
+        </div>
+        <div class="card-body">
             <div class="row">
-                <div class="col-xl-3 col-lg-3 col-md-6" v-if=" company_staff.length > 0" v-for="(staff, index) in company_staff" :key="index">
+                <div class="col-xl-4 col-lg-4 col-md-6" v-if=" company_staff.length > 0" v-for="(staff, index) in company_staff" :key="index">
                     <div class="card profile_card box-arround-staff">
                         <div class="card-body">
                             <div class="media">
@@ -29,17 +32,17 @@
                                     <h5 class="mr-4">Address</h5>
                                     <span class="text-muted">{{staff.present_address}},{{staff.present_city}}, {{staff.present_country}}</span>
                                 </li>
-                                <li class="mb-1">
+                                <!--<li class="mb-1">
                                     <h5 class="mr-4">Total Log</h5>
                                     <span>103 Time (Today 5 Times)</span>
                                 </li>
                                 <li>
                                     <h5 class="text-danger mr-4">Last Log</h5>
                                     <span class="text-danger">3 February, 2019, 10:00 PM</span>
-                                </li>
+                                </li> -->
                             </ul>
                             <div class="social-icons">
-                            <router-link :to="'/dashboard/staff-account/' + staff.user_id" v-b-tooltip.hover="{placement: 'right'}" class="facebook text-center" title="View">
+                            <router-link :to="'/dashboard/settings/staff/' + staff.user_id" v-b-tooltip.hover="{placement: 'right'}" class="facebook text-center" title="View">
                                <span><i class="fa fa-eye"></i></span>
                             </router-link>                            
                             <router-link to="#" v-b-tooltip.hover="{placement: 'right'}" class="twitter text-center" title="Block" v-if="staff.status !='blocked'">
@@ -50,17 +53,15 @@
                     </div>
                 </div>     
             </div>
-            
         </div>
     </div>
 </template>
-
 <script>
     import app from '@app/App.vue';
     import validateField from '@app/components/ValidateField.vue';
     import {required, email, minLength} from 'vuelidate/lib/validators';
     import axios from 'axios';
-    import { API_BASE_URL } from './../../config';
+    import { API_BASE_URL } from './../../../config';
     import 'izitoast/dist/css/iziToast.min.css'
     import iZtoast from 'izitoast'
 
@@ -147,3 +148,8 @@
         }
     }
 </script>
+<style>
+.linked_account li .verify .inprogress span {
+    background: #FE9431;
+}
+</style>

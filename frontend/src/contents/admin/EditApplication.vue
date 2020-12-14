@@ -56,24 +56,67 @@
                         </div>
                     </div>
                 </div>
-                <div class="col-xl-2 col-lg-2 col-md-6" v-if="docs.length >0" v-for="doc in docs">
-                    <div class="card acc_balance">
-                        <div class="card-header">
-                            <h4 class="card-title1">{{doc.title}}</h4>
+                <div class="col-xl-4 col-lg-4 col-md-6">
+                   <div class="card profile_card">
+                   <div class="card-header" style=" border: none;">
+                            <h4 class="card-title1">Other Informations</h4>
                         </div>
                         <div class="card-body">
-                                <img class="mr-3 mr-0 mr-sm-3" :src="doc.url" alt="" style="width:100%;">
-                                <br>
-                                <a target="_blank" :href="doc.url" class="badge badge-info">Download</a>
-                                 <!--<router-link :to="'/'+doc.url" target="_blank" class="badge badge-info">Download</router-link> -->
+                            <div class="media">                                
+                                <div class="media-body">
+                                </div>
+                            </div>
+                            <ul class="card-profile__info"> 
+                                <li>
+                                    <h5 class="mr-4">Dob :</h5>
+                                    <span class="text-muted">{{data.birth_date}}</span>
+                                </li>  
+                                <li>
+                                    <h5 class="mr-4">Gender :</h5>
+                                    <span class="text-muted">{{data.gender.charAt(0).toUpperCase() + data.gender.slice(1)}}</span>
+                                </li>                              
+                                <li>
+                                    <h5 class="mr-4">Permanent Country :</h5>
+                                    <span class="text-muted">{{data.perm_country}}</span>
+                                </li>
+                                <li>
+                                    <h5 class="mr-4">Resident Country :</h5>
+                                    <span class="text-muted">{{data.present_country}}</span>
+                                </li>
+                                <li>
+                                    <h5 class="mr-4">Present Address :</h5>
+                                    <span class="text-muted">{{data.present_address}}</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+               <div class="col-xl-4 col-lg-4 col-md-6">
+                   <div class="card profile_card">
+                   <div class="card-header" style=" border: none;">
+                            <h4 class="card-title1">Attachments</h4>
+                        </div>
+                        <div class="card-body">
+                            <div class="media">                                
+                                <div class="media-body">
+                                </div>
+                            </div>
+                        <ul class="card-profile__info" v-if="docs.length >0"> 
+                            <li v-for="doc in docs">
+                                <h5 class="mr-4">{{doc.title}} :</h5>
+                                <span class="text-muted"><a target="_blank" :href="doc.url" class="badge badge-info">Download</a></span>
+                            </li> 
+                        </ul>
+                               
                         </div>
                     </div>
                 </div>
             </div>
+            </div>
             <div class="row">
                     <div class="col-xl-4 col-lg-4 col-md-6">
                         <form @submit.prevent="submit" name="myform" class="personal_validate"  style="width:100%;">
-                        <div class="form-row">
+                        <div class="form-row card-body">
                                 <validate-field title="Application Status" ref="status" field="status" :validations.sync="$v.data.status" class="col-xl-6">
                                     <select
                                         v-model="$v.data.status.$model"

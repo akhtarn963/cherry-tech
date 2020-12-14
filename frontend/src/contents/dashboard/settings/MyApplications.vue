@@ -40,7 +40,7 @@
                                     </div>
                                     <div v-else-if="item.status =='submitted'" class="submitted">
                                         <span><i class="la la-bars"></i></span>
-                                        <a href="#">In Progress</a>
+                                        <a href="#">Submitted</a>
                                     </div>
                                 </div>
                             </div> 

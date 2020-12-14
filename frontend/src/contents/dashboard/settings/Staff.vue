@@ -1,7 +1,10 @@
 <template>
-    <div class="content-body">
-        <div class="container-fluid">
-            <div class="row">
+    <div class="card">
+        <div class="card-header">
+            <h4 class="card-title">Company Staff</h4>
+        </div>
+        <div class="card-body">
+           <div class="row">
                 <div class="col-xl-4 col-lg-4 col-md-6">
                     <div class="card profile_card">
                         <div class="card-body">
@@ -30,73 +33,43 @@
                                     <span class="text-muted">{{staff.present_address}},{{staff.present_city}}, {{staff.present_country}}</span>
                                 </li>
                                 <li class="mb-1">
-                                    <h5 class="mr-4">Total Log</h5>
-                                    <span>103 Time (Today 5 Times)</span>
+                                    <h5 class="mr-4">Total Log :</h5>
+                                    <span v-if="logs.total_log">{{logs.total_log}} Time (Today {{logs.today_logs}} Times)</span>
                                 </li>
                                 <li>
-                                    <h5 class="text-danger mr-4">Last Log</h5>
-                                    <span class="text-danger">3 February, 2019, 10:00 PM</span>
+                                    <h5 class="text-danger mr-4">Last Log :</h5>
+                                    <span class="text-danger">{{logs.last_login}}</span>
                                 </li>
                             </ul>
                         </div>
                     </div>
                 </div>
-                <div class="col-xl-4 col-lg-4 col-md-6">
-                    <div class="card acc_balance">
+                <div class="col-xl-4 col-lg-4 col-md-6" v-if="cards.length >0" v-for="card in cards">
+                    <div class="card acc_balance" v-if="card.card_no">
                         <div class="card-header">
-                            <h4 class="card-title">Prepaid Card - XXX-1818</h4>
+                            <h4 class="card-title">Prepaid Card - {{card.card_no}}</h4>
                         </div>
                         <div class="card-body">
                             <span>Available USD</span>
-                            <h3>500 USD</h3>
+                            <h3>{{card.top_up}} USD</h3>
 
                             <div class="d-flex justify-content-between my-4">
                                 <div>
                                     <p class="mb-1">TopUp this month</p>
-                                    <h4>300 USD</h4>
+                                    <h4>{{card.top_up_month}} USD</h4>
                                 </div>
                                 <div>
-                                    <p class="mb-1">Withdraw this month</p>
-                                    <h4>200 USD</h4>
+                                    <p class="mb-1">Transfer this month</p>
+                                    <h4>{{card.transfer_month}} USD</h4>
                                 </div>
                             </div>
 
                             <div class="btn-group mb-3">
-                                <button class="btn btn-primary">Withdraw</button>
-                                <button class="btn btn-success">TopUp</button>
+                            <router-link to="/dashboard/top-up/transfer" class="btn btn-primary">Transfer</router-link>
+                            <router-link to="/dashboard/top-up/topup" class="btn btn-success">TopUp</router-link>
+                                <!--<button class="btn btn-primary">Transfer</button>
+                                <button class="btn btn-success">TopUp</button> -->
                             </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-xl-4 col-lg-4">
-                    <div class="card">
-                        <div class="card-header">
-                            <h4 class="card-title">Withdraw</h4>
-                        </div>
-                        <div class="card-body">
-                            <form action="">
-                                <div class="form-group">
-                                    <div class="input-group mb-3">
-                                        <div class="input-group-prepend">
-                                            <label class="input-group-text"><i class="fa fa-money"></i></label>
-                                        </div>
-                                        <input type="text" class="form-control" placeholder="5000 USD">
-                                    </div>
-                                </div>
-                                <div class="form-group">
-                                    <div class="input-group mb-3">
-                                        <div class="input-group-prepend">
-                                            <label class="input-group-text"><i class="fa fa-bank"></i></label>
-                                        </div>
-                                        <select class="form-control">
-                                            <option>Bank of America ********45845</option>
-                                            <option>Master Card ***********5458</option>
-                                        </select>
-                                    </div>
-                                </div>
-
-                                <button class="btn btn-primary btn-block">Withdraw Now</button>
-                            </form>
                         </div>
                     </div>
                 </div>
@@ -105,35 +78,38 @@
                 <div class="col-xl-12">
                     <div class="card">
                         <div class="card-header border-0">
-                            <h4 class="card-title">Applications</h4>
+                            <h4 class="card-title">All Activities</h4>
                         </div>
                         <div class="card-body pt-0">
                             <div class="transaction-table">
                             <div class="table-responsive">
-                                <table class="table mb-0 table-responsive-sm">
-                                <thead>
+                               <table class="table mb-0 table-responsive-sm">
+                               <thead>
                                     <tr>
-                                    <th>Reference No.</th>
-                                     <th>Application Date</th>
-                                      <th>No. of Cards Requested</th>
+                                        <th>Type</th>
+                                        <th>Payment Type</th>
+                                        <th>Card Number</th>
+                                        <th>Amount</th>
+                                        <th>Status</th>
                                     </tr>
-                                </thead>
+                               </thead>
                                     <tbody>
-                                    <tr v-if=" applications.length >0" v-for="app in applications">
-                                        <td>
-                                            {{app.ref_no}}
+                                    <tr v-if="topups.length > 0" v-for="top in topups">
+                                        <td><span class="buy-thumb"><i class="la la-arrow-up"></i></span>
                                         </td>
                                         <td>
-                                            {{app.application_date}}
+                                            {{top.payment_method.charAt(0).toUpperCase() + top.payment_method.slice(1)}}
                                         </td>
-                                        <td class="text-success">
-                                            {{app.no_of_cards}}
+                                        <td>
+                                            {{top.card_no}}
                                         </td>
-                                    </tr>
-                                    <tr v-if=" applications.length ==0" >
-                                        <td colspan="3">
-                                            No Application found.
-                                        </td>                                        
+                                        <td class="text-success">{{top.amount}} USD</td>
+                                       <td>
+                                            <span v-if="top.status== 'submitted'" class="badge badge-info">Submitted</span>
+                                            <span v-else-if="top.status== 'inprogress'" class="badge badge-warning">In Progress</span>
+                                            <span v-else-if="top.status== 'success'" class="badge badge-success">Success</span>
+                                            <span v-else-if="top.status== 'failed'" class="badge badge-danger">Failed</span>
+                                        </td>
                                     </tr>
                                     
                                     </tbody>
@@ -148,13 +124,12 @@
         </div>
     </div>
 </template>
-
 <script>
     import app from '@app/App.vue';
     import validateField from '@app/components/ValidateField.vue';
     import {required, email, minLength} from 'vuelidate/lib/validators';
     import axios from 'axios';
-    import { API_BASE_URL } from './../../config';
+    import { API_BASE_URL } from './../../../config';
     import 'izitoast/dist/css/iziToast.min.css'
     import iZtoast from 'izitoast'
 
@@ -186,7 +161,9 @@
         data() {
             return {
                 staff:{},
-                applications:{},
+                cards:{},
+                topups:{},
+                logs:{}
             }
         },
 
@@ -215,7 +192,8 @@
                     return axios.get(API_URL,{headers})
                         .then((res) => {
                             this.staff = res.data.response;
-                            this.applications = res.data.applications;
+                            this.cards = res.data.cards;
+                            this.logs = res.data.logs;
                             console.log(this.form);
                         }).catch((error) => {
                                 //toast.error(error.response.data.error);
@@ -226,3 +204,8 @@
         }
     }
 </script>
+<style>
+.linked_account li .verify .inprogress span {
+    background: #FE9431;
+}
+</style>
