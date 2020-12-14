@@ -39,6 +39,12 @@
                                         <span>Company Verification</span>
                                     </router-link>
                                 </li>
+                                <li class="nav-item" v-if="this.$session.get('user_type')=='company'">
+                                    <router-link to="/dashboard/settings/company-staff" class="nav-link">
+                                        <i class="la la-users"></i>
+                                        <span>Company Staff</span>
+                                    </router-link>
+                                </li>
                                 <li class="nav-item">
                                     <router-link to="/dashboard/settings/preferences" class="nav-link">
                                         <i class="la la-cog"></i>

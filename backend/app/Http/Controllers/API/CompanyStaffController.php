@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use App\User; 
 use App\CompanyStaff; 
+use Spatie\Activitylog\Models\Activity;
 
 class CompanyStaffController extends Controller
 {
@@ -35,14 +36,25 @@ class CompanyStaffController extends Controller
             ->where('u.id',$id)
             ->get()->first();
 
-        $applications = DB::table('card_applications as ca')
-            ->leftjoin('company_cards as cc', 'cc.user_id', '=', 'ca.user_id')
-            ->where('ca.user_id',$id)
-            ->where('ca.application_type','company')
-            ->where('ca.status','!=','reject')
-            ->select('ca.*','cc.no_of_cards',DB::raw('DATE_FORMAT(ca.application_date, "%d %b,%Y") as application_date'))->get(); 
-
-            return response()->json(['success'=>1,'message'=>"",'response' => $staff,'applications'=>$applications], $this-> successStatus); 
+        $cards = DB::table('company_assigned_cards as ac')
+        ->leftjoin('cards as c', 'ac.card_id', '=', 'c.id')
+        ->leftJoin('top_ups as t', function($join)
+            {                           
+                $join->on('t.card_id', '=', 'ac.card_id')->where('t.status', 'success');
+            })
+        ->select('c.card_no',DB::raw("COALESCE(sum(t.amount),0) as top_up"),DB::raw("(select COALESCE(sum(amount),0) from top_ups where card_id=ac.card_id and status='success' and MONTH(updated_at) = MONTH(CURRENT_DATE()) ) as top_up_month"),DB::raw("0 as transfer_month"))
+        ->where('ac.user_id',$id)
+        ->where('ac.company_id',$company_id)
+        ->get();
+        
+        $logs = Activity::select(DB::raw("COUNT(*) as total_log"),DB::raw("(select COUNT(*) from activity_log where log_name='Login' and DATE(created_at) = CURRENT_DATE() AND causer_id='$id') as today_logs"))->where('log_name' , 'Login')->where('causer_id',$id)->get()->first(); 
+        $last_log =  Activity::select('created_at')->where('log_name' , 'Login')->where('causer_id',$id)->get()->last(); //returns 'other-log';
+        if($last_log){
+            $logs['last_login'] =  Date("d F,Y h:i A",strtotime($last_log->created_at));; 
+        }else{
+            $logs['last_login'] =  ''; 
+        }
+            return response()->json(['success'=>1,'message'=>"",'response' => $staff,'cards'=>$cards,'logs'=>$logs], $this-> successStatus); 
      }
 
      public function block_staff( $id ) {

@@ -51,8 +51,8 @@ import CardSuccessMsg from '@app/contents/dashboard/settings/CardSuccessMsg.vue'
 import MyApplications from '@app/contents/dashboard/settings/MyApplications.vue';
 import ResumeApplication from '@app/contents/dashboard/settings/ResumeApplication.vue';
 import ResumeCompanyApplication from '@app/contents/dashboard/settings/ResumeCompanyApplication.vue';
-import CompanyStaff from '@app/contents/dashboard/CompanyStaff.vue';
-import StaffAccount from '@app/contents/dashboard/StaffAccount.vue';
+import CompanyStaff from '@app/contents/dashboard/settings/CompanyStaff.vue';
+import Staff from '@app/contents/dashboard/settings/Staff.vue';
 import UserGuide from '@app/contents/dashboard/UserGuide.vue';
 import Reports from '@app/contents/dashboard/Reports.vue';
 import CompanyAccount from '@app/contents/dashboard/CompanyAccount.vue';
@@ -129,9 +129,6 @@ export default [
         { path: 'top-up', meta: {title: 'Top UP'}, components: {default: TopUpDash, dashboardPageTitle} },
         { path: 'top-up/:tab', meta: {title: 'Top UP'}, components: {default: TopUpDash, dashboardPageTitle} },
         { path: 'accounts', meta: {title: 'Accounts'}, components: {default: accounts, dashboardPageTitle} },
-        { path: 'company-account', meta: {title: 'Company Account'}, components: {default: CompanyAccount, dashboardPageTitle} },
-        { path: 'company-staff', meta: {title: 'Company Staff'}, components: {default: CompanyStaff, dashboardPageTitle} },
-        { path: 'staff-account/:id', meta: {title: 'Company Staff'}, components: {default: StaffAccount, dashboardPageTitle} },
         { path: 'history', meta: {title: 'History'}, components: {default: history, dashboardPageTitle} },
         { path: 'add-bank-acc', meta: {title: 'Add Bank Account'}, component: addBankAcc },
         { path: 'add-debit-card', meta: {title: 'Add Debit Card'}, component: addDebitCard },
@@ -144,6 +141,7 @@ export default [
         { path: 'card-success', meta: {title: 'Company Card Application'}, component: CardSuccessMsg },
         { path: 'user-guide', meta: {title: 'Company Card Application'}, component: UserGuide },
         { path: 'reports', meta: {title: 'Reports'}, components: {default: Reports, dashboardPageTitle} },
+        { path: 'company-account', meta: {title: 'Company Account'}, components: {default: CompanyAccount, dashboardPageTitle} },
 
         { path: 'settings', components: {default: settings, dashboardPageTitle}, children: [
             { path: '', meta: {title: 'Edit Profile'}, component: profile },
@@ -157,6 +155,8 @@ export default [
             { path: 'applications', meta: {title: 'My Applications'}, component: MyApplications },
             { path: 'application/:id', meta: {title: 'Resume Applications'}, component: ResumeApplication },
             { path: 'company/application/:id', meta: {title: 'Resume Applications'}, component: ResumeCompanyApplication },
+            { path: 'company-staff', meta: {title: 'Company Staff'}, component: CompanyStaff },
+            { path: 'staff/:id', meta: {title: 'Staff Account'}, component: Staff },
             
         ]},
     ]},

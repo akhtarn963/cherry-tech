@@ -117,18 +117,21 @@ class AssignedCardsController extends Controller
         $user_id = Auth::User()->id;
         $user_type = Auth::User()->user_type;
 
+        if($user_type=='company'){
+            $cards = DB::table('assigned_cards as ac')
+            ->join('cards as c', 'ac.card_id', '=', 'c.id')
+            ->join('company_staffs as cs', 'ac.user_id', '=', 'cs.user_id')
+            ->select('ac.*','c.card_no', 'c.status', 'c.expiry_date')
+            ->where('cs.company_id',$user_id)
+            ->get();
+        }else{
         $cards = DB::table('assigned_cards as ac')
             ->join('cards as c', 'ac.card_id', '=', 'c.id')
             ->select('ac.*','c.card_no', 'c.status', 'c.expiry_date')
             ->where('ac.user_id',$user_id)
             ->get();
-        /*$data =   new \stdClass();
-         foreach($cards as $key=>$value){
-            $data->$key = $value;
-            $card_number = explode(' ',$value->card_no);
-            $data->$key->card_no = $card_number[0].'-xxxx-xxxx-'.$card_number[3];
+        }
 
-        } */
         $aplications =   CardApplications::where('user_id',$user_id)->where('application_type',$user_type)->where('status','!=','reject')->count(); 
         if($cards){
             return response()->json(['success'=>1,'message'=>"",'response' => $cards,'aplication_count'=>$aplications], $this-> successStatus); 
