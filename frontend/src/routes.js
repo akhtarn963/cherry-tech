@@ -46,13 +46,10 @@ import SignUpMsg from '@app/pages/SignUpMsg.vue';
 import Cards from '@app/contents/dashboard/settings/Cards.vue';
 import CardApplication from '@app/contents/dashboard/settings/CardApplication.vue';
 import CompanyCardApplication from '@app/contents/dashboard/settings/CompanyCardApplication.vue';
-<<<<<<< HEAD
 import CompanyCardUser from '@app/contents/dashboard/settings/CompanyCardUser.vue';
 import AddCompanyCardUser from '@app/contents/dashboard/settings/AddCompanyCardUser.vue';
 import EditCompanyCardUser from '@app/contents/dashboard/settings/EditCompanyCardUser.vue';
-=======
 import CompanyVerfication from '@app/contents/dashboard/settings/CompanyVerfication.vue';
->>>>>>> a4a8cf201c3aeab21a9c06a60e909f40c9e3379d
 import CardSuccessMsg from '@app/contents/dashboard/settings/CardSuccessMsg.vue';
 import MyApplications from '@app/contents/dashboard/settings/MyApplications.vue';
 import ResumeApplication from '@app/contents/dashboard/settings/ResumeApplication.vue';
