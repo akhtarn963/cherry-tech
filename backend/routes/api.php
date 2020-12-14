@@ -81,7 +81,7 @@ Route::group(['middleware' => 'auth:api'], function(){
     Route::get('get/card/application/customer', 'API\CardApplicationController@get_user_applications');
     //Assigned cards
     Route::get('get/card/assigned/customer', 'API\AssignedCardsController@get_assigned_cards');
-    Route::get('get/company/cards', 'API\AssignedCardsController@get_company_cards');
+    Route::get('get/company/cards', 'API\CompanyAssignedCardsController@get_company_cards');
     /* 
     * company customer data apis
     */

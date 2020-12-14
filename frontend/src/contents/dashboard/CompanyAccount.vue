@@ -23,7 +23,7 @@
                                         <td>{{card.card_no}}</td>
                                         <td> Not Assigned</td>
                                        <td>
-                                            <!--<router-link :to="'/dashboard/view/account/' + card.user_id" class="badge badge-primary"><i class="fa fa-eye"></i></router-link>-->
+                                            <router-link v-if="card.user_id" :to="'/dashboard/settings/staff/' + card.user_id" class="badge badge-primary"><i class="fa fa-eye"></i></router-link>
                                         </td>
                                     </tr>
                                     
@@ -102,7 +102,7 @@
                             Accept: 'application/json',
                         }
                 let API_URL = '';
-                    API_URL = API_BASE_URL + '/get/card/assigned/customer';
+                    API_URL = API_BASE_URL + '/get/company/cards';
                     return axios.get(API_URL,{headers})
                         .then((res) => {
                             this.company_cards = res.data.response;
