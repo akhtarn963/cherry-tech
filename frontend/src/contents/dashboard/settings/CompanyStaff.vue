@@ -1,65 +1,60 @@
 <template>
-    <div class="card">
-        <div class="card-header">
-            <h4 class="card-title">Company Staff</h4>
-        </div>
-        <div class="card-body">
-            <div class="row">
-                <div class="col-xl-4 col-lg-4 col-md-6" v-if=" company_staff.length > 0" v-for="(staff, index) in company_staff" :key="index">
-                    <div class="card profile_card box-arround-staff">
-                        <div class="card-body">
-                            <div class="media">
-                                <img class="mr-3 rounded-circle mr-0 mr-sm-3" src="/images/profile/3.png" width="60"
-                                     height="60" alt="">
-                                <div class="media-body">
-                                    <h4 class="mb-2">{{staff.first_name}} {{staff.last_name}}</h4>
-                                    <p class="mb-1"> <span><i class="fa fa-briefcase mr-2 text-primary"></i></span> {{staff.designation}}</p>
-                                    <p class="mb-1"> <span><i class="fa fa-phone mr-2 text-primary"></i></span> {{staff.phone}}</p>
-                                    <p class="mb-1"> <span><i class="fa fa-envelope mr-2 text-primary"></i></span>{{staff.email}}</p>
-                                </div>
-                            </div>
-
-                            <ul class="card-profile__info">
-                            <li>
-                                    <h5 class="mr-4">Status :</h5>
-                                    <span class="text-muted">
-                                    <span class="badge badge-warning" v-if="staff.status=='inactive'">  InActive </span>
-                                    <span class="badge badge-success" v-if="staff.status=='active'">  Active </span>
-                                    <span class="badge badge-danger" v-if="staff.status=='blocked'">  Blocked </span>
+        <div class="row">
+            <div class="col-xl-12 col-lg-12 col-xxl-12">
+                <div class="card">
+                    <div class="card-header border-0 py-0">
+                        <h4 class="card-title">Company Staff</h4>
+                    </div>
+                    <div class="mt-2 mr-5 text-right">
+                        <router-link v-if="this.$session.get('user_type') == 'company'" to="/dashboard/settings/add-company-staff" class="btn btn-success px-4">Add Staff</router-link>  
+                    </div>
+                    <div class="card-body">
+                        <div class="transaction-table">
+                            <div class="table-responsive">
+                                <vue-good-table
+                                mode="remote"
+                                :columns="columns"
+                                :rows="rows"
+                                :totalRows="totalRecords"
+                                :total="totalRecords"
+                                @on-column-filter="onColumnFilter"
+                                @on-per-page-change="onPerPageChange"
+                                @on-page-change="onPageChange"
+                                theme="black-rhino"
+                                styleClass="vgt-table striped"
+                                :pagination-options="{
+                                    enabled: true,
+                                    mode: 'records',
+                                    perPage: 5,                                    
+                                }"
+                                :sort-options="{
+                                        enabled: false,
+                                    }"
+                                >
+                                <template slot="table-row" slot-scope="row">                                
+                                    <span v-if="row.column.field == 'action'"> 
+                                        <router-link :to="'/dashboard/settings/staff/' + row.row.id" class="badge badge-info"><i class="fa fa-eye"></i></router-link> 
+                                        <router-link :to="'/dashboard/settings/edit-company-staff/' + row.row.id" class="badge badge-primary"><i class="fa fa-pencil"></i></router-link> 
+                                        <a href="javascript:;" v-on:click="deleteAccount(row.row.id)" class="badge badge-danger"><i class="fa fa-trash"></i></a>
                                     </span>
-                                </li> 
-                                <li>
-                                    <h5 class="mr-4">Address</h5>
-                                    <span class="text-muted">{{staff.present_address}},{{staff.present_city}}, {{staff.present_country}}</span>
-                                </li>
-                                <!--<li class="mb-1">
-                                    <h5 class="mr-4">Total Log</h5>
-                                    <span>103 Time (Today 5 Times)</span>
-                                </li>
-                                <li>
-                                    <h5 class="text-danger mr-4">Last Log</h5>
-                                    <span class="text-danger">3 February, 2019, 10:00 PM</span>
-                                </li> -->
-                            </ul>
-                            <div class="social-icons">
-                            <router-link :to="'/dashboard/settings/staff/' + staff.user_id" v-b-tooltip.hover="{placement: 'right'}" class="facebook text-center" title="View">
-                               <span><i class="fa fa-eye"></i></span>
-                            </router-link>                            
-                            <router-link to="#" v-b-tooltip.hover="{placement: 'right'}" class="twitter text-center" title="Block" v-if="staff.status !='blocked'">
-                                <span @click="blockStaff(staff.user_id)"><i class="fa fa-ban"></i></span>
-                            </router-link>                                                             
+                                    <span v-else>
+                                        {{ row.formattedRow[row.column.field] }}
+                                    </span>
+                                </template>
+                                </vue-good-table>
                             </div>
                         </div>
+                        
                     </div>
-                </div>     
+                </div>
             </div>
         </div>
-    </div>
 </template>
+
 <script>
+    import 'vue-good-table/dist/vue-good-table.css'
+    import { VueGoodTable } from 'vue-good-table';
     import app from '@app/App.vue';
-    import validateField from '@app/components/ValidateField.vue';
-    import {required, email, minLength} from 'vuelidate/lib/validators';
     import axios from 'axios';
     import { API_BASE_URL } from './../../../config';
     import 'izitoast/dist/css/iziToast.min.css'
@@ -88,68 +83,130 @@
 
     export default {
         extends: app,
-        components: {validateField},
+        components: {VueGoodTable},
 
-        data() {
+        data(){
             return {
-                company_staff:{}
-            }
-        },
-
-        validations: {
-            
+                fullPage: false,
+                users: {
+                        columnFilters: {
+                        },
+                        page: 1, // what page I want to show
+                        perPage: 5 // how many items I'm showing per page
+                },
+                offset: 4,
+                totalRecords: 0,
+                columns: [ 
+                    {
+                        label: 'First Name',
+                        field: 'first_name',            
+                        thClass: 'tdwidth',
+                    },
+                    {
+                    label: 'Last Name',
+                    field: 'last_name',
+                        thClass: 'tdwidth',
+                    },
+                    {
+                        label: 'Email',
+                        field: 'email',
+                        type: 'email',
+                        thClass: 'tdwidth',
+                    },
+                    {
+                        label: 'Phone',
+                        field: 'phone',
+                        thClass: 'tdwidth',
+                    },
+                    {
+                        label: 'Action',
+                        field: 'action',
+                        html: true,
+                        thClass: 'tdwidth',
+                    },
+                ],
+                rows: [],      
+            };
         },
         mounted() {
-            this.getStaff()
+            this.getRecords()
         },
-        methods: {
-            blockStaff:function(id){
-             if(confirm("Do you really want to block this user?")){
-                let headers = {
-                            Authorization: 'Bearer '+this.$session.get('authtoken'),
-                            Accept: 'application/json',
-                        }
-                //console.log(headers);
-                return axios.get(API_BASE_URL + '/block/company-staff/'+id,
-                {headers}).then((res) => {
-                    toast.success(res.data.response);
-                }).catch((error) => {
-                        //console.log(error.response.data.error['confirm_password']);
-                        //toast.error(error.response.data.error['confirm_password']);
-                }).finally((error) => {
-                        getStaff();
-                    }) 
-             }
-          },
-            getStaff(){
-                let loader = this.$loading.show({
+        methods:{
+            deleteAccount:function(id){
+                if(confirm("Do you really want to delete?")){
+                    let loader = this.$loading.show({
                         // Optional parameters
                         container: this.fullPage ? null : this.$refs.formContainer,
                         canCancel: false,
                         onCancel: this.onCancel,
-                         color: '#342C58',
-                        });
+                        color: '#342C58',
+                    });
+                    let headers = {
+                        Authorization: 'Bearer '+this.$session.get('authtoken'),
+                        Accept: 'application/json',
+                    }
+                    //console.log(headers);
+                    return axios.get(API_BASE_URL + '/block/company-staff/'+id,
+                    {headers}).then((res) => {
+                        toast.success(res.data.response);
+                    }).catch((error) => {
+                        //console.log(error.response.data.error['confirm_password']);
+                        //toast.error(error.response.data.error['confirm_password']);
+                    }).finally((error) => {
+                        this.getRecords();
+                        loader.hide()
+                    }) 
+                }
+            },
+            getRecords() {
+                let loader = this.$loading.show({
+                    // Optional parameters
+                    container: this.fullPage ? null : this.$refs.formContainer,
+                    canCancel: false,
+                    onCancel: this.onCancel,
+                    color: '#342C58',
+                });
                 let headers = {
-                            Authorization: 'Bearer '+this.$session.get('authtoken'),
-                            Accept: 'application/json',
-                        }
-                let API_URL = '';
-                 API_URL = API_BASE_URL + '/get/company/staff';
-                    return axios.get(API_URL,{headers})
-                        .then((res) => {
-                            this.company_staff = res.data.response;
-                            console.log(this.form);
-                        }).catch((error) => {
-                                //toast.error(error.response.data.error);
-                        }).finally((error) => {
-                                loader.hide();
-                        }) 
-            }
-        }
-    }
+                    Authorization: 'Bearer '+this.$session.get('authtoken'),
+                    Accept: 'application/json',
+                }
+                //console.log(headers);
+                return axios.get(API_BASE_URL + '/get/users/list?status=&user_type=staff&perPage='+this.users.perPage+'&page='+this.users.page,
+                {headers}).then((res) => {
+                    this.rows = res.data.response;
+                    this.totalRecords = res.data.countRecords;
+                    this.total = res.data.countRecords;
+                }).catch((error) => {
+
+                }).finally((error) => {
+                    loader.hide();
+                }) 
+            },
+            onColumnFilter: function (params) {
+                this.updateParams(params);
+                this.getRecords();
+                return false;
+            },
+            onPageChange(params) {
+                this.updateParams({page: params.currentPage});
+                this.getRecords();
+            },
+            onPerPageChange(params) {
+                console.log(params);
+                this.updateParams({perPage: params.currentPerPage});
+                this.getRecords();
+            },
+            updateParams(newProps) {
+                this.users = Object.assign({}, this.users, newProps);
+                console.log(this.users);
+            },
+        },
+    };
 </script>
+
 <style>
-.linked_account li .verify .inprogress span {
-    background: #FE9431;
+th.tdwidth{
+    width: 15% !important;
+    min-width: 15% !important;
 }
 </style>

@@ -3,7 +3,7 @@
         <div class="col-xl-12">
             <div class="card">
                 <div class="card-header">
-                    <h4 class="card-title">Edit Company Card User</h4>
+                    <h4 class="card-title">Edit Company Staff</h4>
                 </div>
                 <div class="card-body">
                     <form @submit.prevent="submit" name="myform" class="personal_validate">
@@ -125,6 +125,7 @@
                     return axios.post(API_URL, this.form,{headers})
                     .then((res) => {
                         toast.success(res.data.response);
+                        this.$router.push('/dashboard/settings/company-staff');
                     }).catch((error) => {
                         toast.error(error.response.data.error);
                     }).finally((error) => {

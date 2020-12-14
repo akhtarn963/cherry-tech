@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use App\User; 
 use App\CompanyStaff; 
+use Validator;
 use Spatie\Activitylog\Models\Activity;
 
 class CompanyStaffController extends Controller
@@ -89,6 +90,16 @@ class CompanyStaffController extends Controller
 
     public function createStaff(Request $request) 
     {
+        $validator = Validator::make($request->all(), [  
+            'first_name' => 'required', 
+            'last_name' => 'required', 
+            'phone' => 'required', 
+            'email' => 'required|email|unique:users|email', 
+        ]);
+        if ($validator->fails()) { 
+            return response()->json(['success'=>0,'message'=>'','error'=>$validator->errors()], 401);            
+        }
+
         try{
 
             $user_data = array(
@@ -108,7 +119,7 @@ class CompanyStaffController extends Controller
             );
 
             $create =  CompanyStaff::create($data);
-            if($create==1){
+            if($create){
                 // Activity('Profile')->withProperties($data)->log('Updated');
                 return response()->json(['success'=>1,'message'=>"Staff created successfully",'response' => "Staff created successfully"], $this-> successStatus); 
             }elseif($update==0){
