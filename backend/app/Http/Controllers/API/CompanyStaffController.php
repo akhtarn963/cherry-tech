@@ -62,8 +62,67 @@ class CompanyStaffController extends Controller
        $data = array('status'=>'blocked');
        User::where('id',$id)->update($data);
 
-        return response()->json(['success'=>1,'message'=>"Company staff member is blocked.",'response' => 'Company staff member is blocked.'], $this-> successStatus); 
+        return response()->json(['success'=>1,'message'=>"Company Staff deleted successfully.",'response' => 'Company Staff deleted successfully.'], $this-> successStatus); 
      }
+
+    public function updateStaff($id, Request $request) 
+    { 
+        $user_data = array(
+            'first_name'=>$request->first_name,
+            'last_name'=>$request->last_name,
+            'email'=>$request->email,
+            'phone'=>$request->phone,
+            'country_code'=>$request->country_code,
+        );
+
+        $update = User::where('id', $id)->update($user_data);
+
+        if($update==1){
+            return response()->json(['success'=>1,'message'=>"Staff updated successfully",'response' => "Staff updated successfully"], $this-> successStatus); 
+        }elseif($update==0){
+            return response()->json(['success'=>1,'message'=>"Nothing changed.",'response' => "Nothing changed."], $this-> successStatus); 
+        }else{
+            return response()->json(['success'=>0,'message'=>"Something went wrong.",'error'=>'Something went wrong.'], 401); 
+        }
+        
+    }
+
+    public function createStaff(Request $request) 
+    {
+        try{
+
+            $user_data = array(
+                'first_name'=>$request->first_name,
+                'last_name'=>$request->last_name,
+                'email'=>$request->email,
+                'phone'=>$request->phone,
+                'user_type'=> 'staff',
+            );
+
+            $user = User::create($user_data);
+            
+            $company_id = Auth::User()->id;
+            $data = array(
+                'company_id'=>$company_id,
+                'user_id'=>$user->id,
+            );
+
+            $create =  CompanyStaff::create($data);
+            if($create==1){
+                // Activity('Profile')->withProperties($data)->log('Updated');
+                return response()->json(['success'=>1,'message'=>"Staff created successfully",'response' => "Staff created successfully"], $this-> successStatus); 
+            }elseif($update==0){
+                return response()->json(['success'=>1,'message'=>"Nothing changed.",'response' => "Nothing changed."], $this-> successStatus); 
+            }else{
+                return response()->json(['success'=>0,'message'=>"Something went wrong.",'error'=>'Something went wrong.'], 401); 
+            }
+        }
+        catch(\Illuminate\Database\QueryException $e){
+            return response()->json(['success'=>0,'message'=> $e->getMessage(),'error'=> $e->getMessage()], 401); 
+        }
+        
+    }
+    
 }
 
 

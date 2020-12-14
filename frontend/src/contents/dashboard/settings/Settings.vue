@@ -57,6 +57,12 @@
                                         <span>Linked Account</span>
                                     </router-link>
                                 </li>
+                                <li class="nav-item">
+                                    <router-link to="/dashboard/settings/company-card-users" class="nav-link">
+                                        <i class="la la-university"></i>
+                                        <span>Company Card User</span>
+                                    </router-link>
+                                </li>
                                 
                             </ul>
                         </div>

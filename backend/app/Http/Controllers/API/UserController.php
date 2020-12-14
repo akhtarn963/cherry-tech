@@ -362,13 +362,14 @@ public function __construct(Service $verify)
 
     public function getRecords( Request $request ) {
 
-        $query = User::whereIn('user_type', ['individual','company']);
+        $query = User::whereIn('user_type', ['individual','company','staff']);
         if ($request->has('status') && $request->status) {
             $query->where('status', '=', $request->status);
         }
         if ($request->has('user_type') && $request->user_type) {
             $query->where('user_type', '=', $request->user_type);
         }
+        $query->where('status', '!=', 'blocked');
         if ($request->has('perPage') && $request->perPage) {
             $users = $query->orderBy('id', 'ASC')->paginate($request->perPage);
         }else{
