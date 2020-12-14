@@ -184,4 +184,8 @@
 .input-tel__input[data-v-e59be3b4]{
 border-left-color: #3a3361 !important;
 }
+:disabled {
+    background:#a09c9c !important;
+    cursor: pointer;
+}
 </style>

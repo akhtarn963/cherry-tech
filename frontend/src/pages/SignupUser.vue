@@ -144,6 +144,11 @@
                          color: '#342C58',
                         });
                     let result1 = JSON.parse(this.results);
+                    if(!result1.isValid){
+                        toast.error("Invalid phone number");
+                        loader.hide();
+                        return false;
+                    } 
                     let formData = {
                             first_name: this.first_name,
                             last_name: this.last_name,

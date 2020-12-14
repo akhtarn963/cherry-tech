@@ -282,6 +282,11 @@
                             Accept: 'application/json',
                         }
                 let result1 = JSON.parse(this.results);
+                if(!result1.isValid){
+                    toast.error("Invalid phone number");
+                    loader.hide();
+                    return false;
+                } 
                 console.log(result1);
                 console.log(result1.countryCode);
                 console.log(result1.formatInternational);
