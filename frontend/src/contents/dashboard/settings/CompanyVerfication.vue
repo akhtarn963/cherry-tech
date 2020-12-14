@@ -1483,6 +1483,11 @@ const validateEmail = email => {
                                         Accept: 'application/json',
                                     }
                                 let result1 = JSON.parse(this.results);
+                                if(!result1.isValid){
+                                    toast.error("Invalid phone number");
+                                    loader.hide();
+                                    return false;
+                                } 
                                 this.form.phone= result1.formatInternational;
                                 this.form.country_code=result1.countryCode;
                                 

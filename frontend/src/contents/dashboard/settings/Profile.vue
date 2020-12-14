@@ -1043,6 +1043,11 @@
                 let API_URL = '';
                 if(this.$session.get('user_type')=='company'){
                 let result1 = JSON.parse(this.results);
+                if(!result1.isValid){
+                    toast.error("Invalid phone number");
+                    loader.hide();
+                    return false;
+                } 
                 this.form.company_phone = result1.formattedNumber;
                 this.form.country_code = result1.countryCode;
                     API_URL = API_BASE_URL + '/update/company/customer/profile';
