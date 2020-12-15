@@ -8,7 +8,7 @@
                         <div class="card-body">
                             <form @submit.prevent="submit" name="myform" class="personal_validate"  style="width:100%;">
                         <div class="form-row reports">
-                                <validate-field title="Report Type" ref="status" field="report_type" :validations.sync="$v.data.report_type" class="col-xl-4">
+                                <validate-field title="Report Type" ref="status" field="report_type" :validations.sync="$v.data.report_type" class="col-xl-3">
                                     <select
                                         v-model="$v.data.report_type.$model"
                                         id="report_type"
@@ -18,10 +18,21 @@
                                         <option value="topup">Top Up Report</option>
                                         <option value="transfer">Transfer Report</option>
                                         <option value="all">All Transaction Report</option>
-                                        <option value="statement">Digital Statement Report</option>
+                                        <option value="crypto">Crypto TopUp Reports</option>
                                     </select>
                                 </validate-field>
-                                <validate-field title="From Date" ref="from_date" field="from" :validations.sync="$v.data.from_date" class="col-xl-4">
+                                <validate-field title="Cards" ref="card_id" field="card_id" :validations.sync="$v.data.card_id" class="col-xl-3">
+                                    <select
+                                        v-model="$v.data.card_id.$model"
+                                        id="card_id"
+                                        class="form-control"
+                                        name="card_id"
+                                    >
+                                        <option value="all">All</option>
+                                        <option v-for="card in cards" :value="card.card_id">{{card.card_no}}</option>
+                                    </select>
+                                </validate-field>
+                                <validate-field title="From Date" ref="from_date" field="from" :validations.sync="$v.data.from_date" class="col-xl-3">
                                     <datepicker 
                                          v-model="$v.data.from_date.$model"
                                         name="from_date"
@@ -29,7 +40,7 @@
                                         >
                                     </datepicker>
                                 </validate-field>
-                                <validate-field title="To Date" ref="to_date" field="from" :validations.sync="$v.data.to_date" class="col-xl-4">
+                                <validate-field title="To Date" ref="to_date" field="from" :validations.sync="$v.data.to_date" class="col-xl-3">
                                     <datepicker 
                                          v-model="$v.data.to_date.$model"
                                         name="to_date"
@@ -146,26 +157,44 @@
                 totalTopUp:0,
                 data:{
                 report_type: '',
+                card_id: 'all',
                 from_date: '',
                 to_date: '',
             },
             reports:{},
+            cards:{}
             }
         },
 
         validations: {
             data:{
                 report_type: {required},
+                card_id: {required},
                 from_date: {required},
                 to_date: {required},
             }
         },
         mounted() {
-            
+            this.getCards();
         },
         methods: {
+            getCards(){
+                    let headers = {
+                                Authorization: 'Bearer '+this.$session.get('authtoken'),
+                                Accept: 'application/json',
+                            }
+                    let API_URL = '';
+                    return axios.get(API_BASE_URL + '/get/card/assigned/customer',
+                    {headers}).then((res) => {
+                        this.cards = res.data.response;
+                        this.total_topUp();
+                    }).catch((error) => {
+
+                    }).finally((error) => {
+                        }) 
+            },
             submit(){
-            this.$v.$touch();
+                this.$v.$touch();
                 console.log(this.$v);
                 if (!this.$v.$invalid) {
                     let userID = this.$session.get('ref_model_id');

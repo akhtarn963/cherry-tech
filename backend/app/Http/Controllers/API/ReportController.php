@@ -50,13 +50,17 @@ class ReportController extends Controller
         $user_type = Auth::User()->user_type;
         $from_date = date("Y-m-d",strtotime($request->from_date));
         $to_date = date("Y-m-d",strtotime($request->to_date));
+        $card_id = $request->card_id;
 
-        $data = DB::table('top_ups as tu') 
+        $query = DB::table('top_ups as tu') 
                     ->leftJoin('cards as c', 'c.id', '=', 'tu.card_id')                     
                     ->select('tu.*','c.card_no',DB::raw("Date(tu.updated_at) as date"))
                     ->where('tu.user_id',$user_id)
-                    ->whereBetween('tu.updated_at', [$from_date, $to_date])
-                    ->get();
+                    ->whereBetween('tu.updated_at', [$from_date, $to_date]);
+                    if($card_id!='all'){
+                        $query->where('tu.card_id',$card_id);
+                    }
+            $data = $query->get();
 
         return $data;
      }
@@ -64,19 +68,28 @@ class ReportController extends Controller
      public function get_transfer_report( Request $request ) {
         $user_id = Auth::User()->id;
         $user_type = Auth::User()->user_type;
+        $from_date = date("Y-m-d",strtotime($request->from_date));
+        $to_date = date("Y-m-d",strtotime($request->to_date));
+        $card_id = $request->card_id;
         return '';  
      }
 
      public function get_all_transaction_report( Request $request ) {
         $user_id = Auth::User()->id;
         $user_type = Auth::User()->user_type;
+        $from_date = date("Y-m-d",strtotime($request->from_date));
+        $to_date = date("Y-m-d",strtotime($request->to_date));
+        $card_id = $request->card_id;
 
-        $data = DB::table('top_ups as tu')
-                    ->Join('users as u', 'u.id', '=', 'tu.user_id')   
+        $query = DB::table('top_ups as tu') 
                     ->leftJoin('cards as c', 'c.id', '=', 'tu.card_id')                     
-                    ->select('tu.*','u.first_name', 'u.last_name', 'c.card_no')
+                    ->select('tu.*','c.card_no',DB::raw("Date(tu.updated_at) as date"))
                     ->where('tu.user_id',$user_id)
-                    ->get();
+                    ->whereBetween('tu.updated_at', [$from_date, $to_date]);
+                    if($card_id!='all'){
+                        $query->where('tu.card_id',$card_id);
+                    }
+            $data = $query->get();
 
         return $data;
      }
@@ -84,6 +97,9 @@ class ReportController extends Controller
      public function get_statement_report( Request $request ) {
         $user_id = Auth::User()->id;
         $user_type = Auth::User()->user_type;
+        $from_date = date("Y-m-d",strtotime($request->from_date));
+        $to_date = date("Y-m-d",strtotime($request->to_date));
+        $card_id = $request->card_id;
         return '';  
      }
 

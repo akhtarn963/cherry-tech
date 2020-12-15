@@ -229,7 +229,7 @@ h5, .h5 {
     color: #AEAED5 !important;
     font-size: 14px;
 }
-.mr-4{
-    width:30%;
+.card-profile__info h5 {
+    width: 30%;
 }
 </style>
