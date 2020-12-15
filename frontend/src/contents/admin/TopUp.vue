@@ -44,9 +44,7 @@
                                     <span v-else-if="row.column.field == 'status' && row.row.status == 'failed'" class="badge badge-danger">     
                                         Failed
                                     </span>             
-                                    <span v-else-if="row.column.field == 'action'">
-                                        <!--<router-link :to="'/admin/application/view/' + row.row.id" class="badge badge-info"><i class="fa fa-eye"></i></router-link>--> 
-                                        <!--<router-link :to="'/admin/topup/edit/' + row.row.id" class="badge badge-primary"><i class="fa fa-pencil"></i></router-link>-->
+                                    <span v-else-if="row.column.field == 'action' && row.row.status != 'success'">
                                         <select
                                         :key="row.index"
                                         id="status"

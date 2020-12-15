@@ -208,11 +208,19 @@ class CardApplicationController extends Controller
     } 
 
     public function card_applications_list( Request $request ) {
-
+        if($request->application_type=='company'){
+            $query = DB::table('card_applications as ca')                    
+                    ->leftJoin('company_staffs as cs', 'cs.user_id', '=', 'ca.user_id')
+                    ->leftJoin('cust_companies as cc', 'cc.user_id', '=', 'cs.company_id')
+                    ->Join('users as u', 'u.id', '=', 'cs.company_id')   
+                    ->leftJoin('time_slots as ts', 'ca.time_slot_id', '=', 'ts.id')                     
+                    ->select('ca.*','cc.company_name', 'u.email','u.phone','ts.time_from','ts.time_to');
+        }else{
         $query = DB::table('card_applications as ca')
                     ->Join('users as u', 'u.id', '=', 'ca.user_id')   
                     ->leftJoin('time_slots as ts', 'ca.time_slot_id', '=', 'ts.id')                     
                     ->select('ca.*','u.first_name', 'u.last_name', 'u.email','u.phone','ts.time_from','ts.time_to');
+        }
                     if ($request->has('application_type') && $request->application_type) {
                         $query->where('ca.application_type', '=', $request->application_type);
                     }
@@ -305,7 +313,8 @@ class CardApplicationController extends Controller
                         ->leftJoin('users as u', 'u.id', '=', 'ca.user_id')                        
                         ->leftJoin('company_staffs as staff', 'staff.user_id', '=', 'u.id') 
                         ->leftJoin('cust_companies as com', 'com.user_id', '=', 'staff.company_id') 
-                        ->select('ca.*','u.first_name', 'u.last_name', 'u.email','u.phone','staff.designation','staff.birth_date','staff.gender','staff.present_address','staff.present_city','staff.present_post_code','staff.present_country','staff.perm_address','staff.perm_city','staff.perm_post_code','staff.perm_country','com.company_name','com.reg_no','com.company_phone','com.address','com.country','ts.time_from','ts.time_to')
+                        ->leftJoin('users as comu', 'comu.id', '=', 'staff.company_id')
+                        ->select('ca.*','u.first_name', 'u.last_name', 'u.email','u.phone','staff.designation','staff.birth_date','staff.gender','staff.present_address','staff.present_city','staff.present_post_code','staff.present_country','staff.perm_address','staff.perm_city','staff.perm_post_code','staff.perm_country','com.company_name','com.reg_no','com.company_phone','com.address','com.country','ts.time_from','ts.time_to',DB::raw("comu.email as company_email"))
                         ->where('ca.id',$id)
                         ->groupBy('ca.id')
                         ->get()->first();

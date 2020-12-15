@@ -19,9 +19,22 @@
                                         <h5 class="mt-0 mb-1">Master Card</h5>
                                         <p>Prepaid Card {{item.card_no}}</p>
                                     </div>
+                                    <div class="mr-3"><select
+                                        :key="item.id"
+                                        id="user_id"
+                                        class="form-control"
+                                        name="user_id"
+                                       @change="assignCard(item.id,$event)"
+                                       v-if="staff.length >0 && !item.user_id"
+                                    >
+                                        <option value="">Not Assigned</option>
+                                        <option v-for="st in staff" v-if="st.count < '2'"  :value="st.user_id" :selected="item.user_id==st.user_id">{{st.first_name}} {{st.last_name}}</option>
+                                    </select>
+                                    <span v-if="staff.length >0 && item.user_id">Assigned To: <span class="text-success">{{item.assigned_to}}</span></span>
+                                    </div>
                                 </div>
                             </div>
-                           <!-- <div class="col-3">
+                           <div class="col-3">
                                 <div class="verify">
                                     <div class="verified" v-if="item.status =='active'">
                                         <span><i class="la la-check"></i></span>
@@ -36,7 +49,7 @@
                                         <a href="#">Blocked</a>
                                     </div>
                                 </div>
-                            </div> -->
+                            </div>
                         </div>
                     </li>    
                     <li v-if="user_data.length=='0'">
@@ -100,7 +113,8 @@
         data() {
             return {
                 aplication_count:0,
-                user_data:{}
+                user_data:{},
+                staff:{}
             }
         },
 
@@ -108,7 +122,10 @@
             
         },
         mounted() {
-            this.getpApplications()
+            this.getpApplications();
+            if(this.$session.get('user_type')=='company'){
+                this.getCompanyUser();
+            }
         },
         methods: {
             getpApplications(){
@@ -135,6 +152,40 @@
                 }).finally((error) => {
                         loader.hide();
                     }) 
+            },
+            getCompanyUser(){                
+                let headers = {
+                            Authorization: 'Bearer '+this.$session.get('authtoken'),
+                            Accept: 'application/json',
+                        }
+
+                return axios.get(API_BASE_URL + '/get/company/staff',
+                {headers}).then((res) => {
+                    this.staff = res.data.response;
+                    console.log(this.staff);
+                }).catch((error) => {
+                        //toast.error(error.response.data.error);
+                }).finally((error) => {
+                        //loader.hide();
+                    }) 
+            },
+            assignCard(card_id,event) {
+             console.log(card_id+' '+event.target.value)
+              this.$v.$touch();
+                 let headers = {
+                                Authorization: 'Bearer '+this.$session.get('authtoken'),
+                                Accept: 'application/json',
+                            }                                
+                    axios.post(API_BASE_URL + '/assign/company/card', {user_id:event.target.value,card_id:card_id},{headers})
+                    .then((res) => {
+                        toast.success(res.data.message);
+                        this.getpApplications();
+                        this.getCompanyUser();
+                    })
+                    .catch((error) => {   
+                        toast.error(error.response.data.error);                              
+                    }).finally((error) => {
+                    })
             }
         }
     }

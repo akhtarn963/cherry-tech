@@ -133,14 +133,9 @@
         totalRecords: 0,
         columns: [
             {
-                label: 'First Name',
-                field: 'first_name',    
+                label: 'Company Name',
+                field: 'company_name',    
                 sortable: false,        
-            },
-            {
-            label: 'Last Name',
-            field: 'last_name',
-            sortable: false,
             },
             {
                 label: 'Email',

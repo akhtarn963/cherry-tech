@@ -67,8 +67,30 @@ class AssignedCardsController extends Controller
 
     public function users_cards_list(Request $request) 
     { 
-        
+        if($request->user_type=='company'){
         $query = DB::table('card_applications as ca')
+         ->leftJoin('users as u', function($join)
+              {                           
+                  $join->on('u.id', '=', 'ca.user_id');
+              })
+            ->leftJoin('assigned_cards as uc', function($join)
+            {                            
+                //$join->on('uc.user_id', '=', 'u.id');
+                $join->on('uc.application_id', '=', 'ca.id');
+            }) 
+            ->leftJoin('company_staffs as cs', 'cs.user_id', '=', 'ca.user_id')
+            ->leftJoin('cust_companies as cc', 'cc.user_id', '=', 'cs.company_id')
+            ->select(DB::raw('cs.company_id as id'),DB::raw("cc.company_name as user_name"), DB::raw("ca.id as application_id"),'u.user_type','u.email','u.phone')
+           // ->whereNull('uc.application_id')
+            ->where('ca.is_completed',1)
+            ->where('u.status','active')
+            ->where('ca.status','success')
+            ->where('ca.meeting_status','done')
+            ->where('ca.application_type','company')
+            ->groupby('uc.application_id');
+            
+        }else{
+            $query = DB::table('card_applications as ca')
          ->leftJoin('users as u', function($join)
               {                           
                   $join->on('u.id', '=', 'ca.user_id');
@@ -84,9 +106,10 @@ class AssignedCardsController extends Controller
             ->where('u.status','active')
             ->where('ca.status','success')
             ->where('ca.meeting_status','done');
-            if ($request->has('user_type') && $request->user_type) {
-                $query->where('ca.application_type', '=', $request->user_type);
-            }
+            //if ($request->has('user_type') && $request->user_type) {
+                $query->where('ca.application_type', '=', 'individual');
+            //}
+        }
         $user = $query->get();
         $last_card_id = Cards::latest()->first()->id;
         //$cards  = Cards::where('status','active')->get();  
@@ -116,21 +139,23 @@ class AssignedCardsController extends Controller
         $ref_model_id = Auth::User()->ref_model_id;
         $user_id = Auth::User()->id;
         $user_type = Auth::User()->user_type;
-
         if($user_type=='company'){
             $cards = DB::table('assigned_cards as ac')
-            ->join('cards as c', 'ac.card_id', '=', 'c.id')
-            ->join('company_staffs as cs', 'ac.user_id', '=', 'cs.user_id')
-            ->select('ac.*','c.card_no', 'c.status', 'c.expiry_date')
-            ->where('cs.company_id',$user_id)
+            ->leftjoin('cards as c', 'ac.card_id', '=', 'c.id')        
+            //->leftjoin('company_staffs as cs', 'ac.user_id', '=', 'cs.user_id')
+            ->leftjoin('company_assigned_cards as cac', 'cac.card_id', '=', 'ac.card_id')
+            ->leftjoin('users as u', 'u.id', '=', 'cac.user_id')
+            ->select('c.id','c.card_no', 'c.status', 'c.expiry_date',DB::raw("IF(cac.user_id,CONCAT(u.first_name,' ',u.last_name),'Not Assigned') as assigned_to"),'cac.user_id')
+            ->where('ac.user_id',$user_id)
             ->get();
         }else{
-        $cards = DB::table('assigned_cards as ac')
+            $cards = DB::table('assigned_cards as ac')
             ->join('cards as c', 'ac.card_id', '=', 'c.id')
             ->select('ac.*','c.card_no', 'c.status', 'c.expiry_date')
             ->where('ac.user_id',$user_id)
             ->get();
         }
+        
 
         $aplications =   CardApplications::where('user_id',$user_id)->where('application_type',$user_type)->where('status','!=','reject')->count(); 
         if($cards){
