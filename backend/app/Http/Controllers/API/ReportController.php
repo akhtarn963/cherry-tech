@@ -46,7 +46,7 @@ class ReportController extends Controller
     } 
 
     public function get_top_up_report( Request $request ) {
-        $user_id = Auth::User()->id;
+        $user_id = (Auth::User()->user_type!='super-admin') ? Auth::User()->id : $request->user_id;
         $user_type = Auth::User()->user_type;
         $from_date = date("Y-m-d",strtotime($request->from_date));
         $to_date = date("Y-m-d",strtotime($request->to_date));
@@ -66,7 +66,7 @@ class ReportController extends Controller
      }
 
      public function get_transfer_report( Request $request ) {
-        $user_id = Auth::User()->id;
+        $user_id = (Auth::User()->user_type!='super-admin') ? Auth::User()->id : $request->user_id;
         $user_type = Auth::User()->user_type;
         $from_date = date("Y-m-d",strtotime($request->from_date));
         $to_date = date("Y-m-d",strtotime($request->to_date));
@@ -75,7 +75,7 @@ class ReportController extends Controller
      }
 
      public function get_all_transaction_report( Request $request ) {
-        $user_id = Auth::User()->id;
+        $user_id = (Auth::User()->user_type!='super-admin') ? Auth::User()->id : $request->user_id;
         $user_type = Auth::User()->user_type;
         $from_date = date("Y-m-d",strtotime($request->from_date));
         $to_date = date("Y-m-d",strtotime($request->to_date));
@@ -95,7 +95,7 @@ class ReportController extends Controller
      }
 
      public function get_statement_report( Request $request ) {
-        $user_id = Auth::User()->id;
+        $user_id = (Auth::User()->user_type!='super-admin') ? Auth::User()->id : $request->user_id;
         $user_type = Auth::User()->user_type;
         $from_date = date("Y-m-d",strtotime($request->from_date));
         $to_date = date("Y-m-d",strtotime($request->to_date));

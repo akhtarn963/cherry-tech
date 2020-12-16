@@ -1,45 +1,140 @@
 <template>
-    <content-body>
-        <div class="row">
-            <div class="col-xl-12 col-lg-12 col-xxl-12">
-                <div class="card">
-                    <div class="card-header border-0 py-0">
-                        <h4 class="card-title">Edit User</h4>
-                    </div>
-                   <div class="card-body">
-                    <form @submit.prevent="submit" name="myform" class="personal_validate">
-                        <div class="form-row">
-                            <validate-field title="First Name" field="first_name" :validations.sync="$v.user.first_name" class="col-xl-6"/> 
-                             <validate-field title="Last Name" field="last_name" :validations.sync="$v.user.last_name" class="col-xl-6"/>
-                            <validate-field title="Email" field="email" :validations.sync="$v.user.email" type="email" class="col-xl-6"/>
-                            <!-- <validate-field title="Phone" field="phone" :validations.sync="$v.user.phone" class="col-xl-6"/> -->
-                            <div class="form-group col-xl-6">
-                                <label class="mr-sm-2">Phone</label>
-                                <input-mask id="phone" type="text" name="phone" v-model="user.phone" class="form-control" mask="+99 99 999 999"> </input-mask>
+    <div class="content-body">
+        <div class="container-fluid">
+            <div class="row">
+                <div class="col-xl-4 col-lg-4 col-md-6">
+                    <div class="card profile_card">
+                        <div class="card-body">
+                            <div class="media">
+                                <img class="mr-3 rounded-circle mr-0 mr-sm-3" src="/images/profile/3.png" width="60"
+                                     height="60" alt="">
+                                <div class="media-body" v-if="user.user_type=='individual'">
+                                    <h4 class="mb-2">{{user.first_name}} {{user.last_name}}</h4>
+                                    <p class="mb-1"> <span><i class="fa fa-phone mr-2 text-primary"></i></span> {{user.phone}}</p>
+                                    <p class="mb-1"> <span><i class="fa fa-envelope mr-2 text-primary"></i></span> {{user.email}}</p>
+                                </div>
+                                <div class="media-body" v-if="user.user_type=='company'">
+                                    <h4 class="mb-2">{{other_info.company_name}}</h4>
+                                    <p class="mb-1"> <span><i class="fa fa-phone mr-2 text-primary"></i></span> {{other_info.company_phone}}</p>
+                                    <p class="mb-1"> <span><i class="fa fa-envelope mr-2 text-primary"></i></span> {{user.email}}</p>
+                                </div>
                             </div>
-                            <validate-field title="Status" field="status" :validations.sync="$v.user.status" class="col-xl-6">
-                                <select
-                                    v-model="$v.user.status.$model"
-                                    id="status"
-                                    class="form-control"
-                                    name="status"
-                                >
-                                    <option value="">Select</option>
-                                    <option value="active">Active</option>
-                                    <option value="inactive">Inactive</option>                                    
-                                </select>
-                            </validate-field>
 
-                            <div class="form-group col-12">
-                                <button class="btn btn-success pl-5 pr-5">Update</button>
-                            </div>
+                            <ul class="card-profile__info" v-if="user.user_type=='individual'">
+                                <li>
+                                    <h5 class="mr-4">Dob :</h5>
+                                    <span class="text-muted">{{other_info.birth_date}}</span>
+                                </li>  
+                                <li>
+                                    <h5 class="mr-4">Gender :</h5>
+                                    <span class="text-muted">{{other_info.gender.charAt(0).toUpperCase() + other_info.gender.slice(1)}}</span>
+                                </li>                              
+                                <li>
+                                    <h5 class="mr-4">Permanent Country :</h5>
+                                    <span class="text-muted">{{other_info.perm_country}}</span>
+                                </li>
+                                <li>
+                                    <h5 class="mr-4">Resident Country :</h5>
+                                    <span class="text-muted">{{other_info.present_country}}</span>
+                                </li>
+                                <li>
+                                    <h5 class="mr-4">Present Address :</h5>
+                                    <span class="text-muted">{{other_info.present_address}}</span>
+                                </li>                                                              
+                            </ul>
+
+                            <ul class="card-profile__info" v-if="user.user_type=='company'">
+                                <li>
+                                    <h5 class="mr-4">Registration No. :</h5>
+                                    <span class="text-muted">{{other_info.reg_no}}</span>
+                                </li> 
+                                <li>
+                                    <h5 class="mr-4">Address :</h5>
+                                    <span class="text-muted">{{other_info.address}}</span>
+                                </li>   
+                                <li>
+                                    <h5 class="mr-4">City :</h5>
+                                    <span class="text-muted">{{other_info.city}}</span>
+                                </li>  
+                                <li>
+                                    <h5 class="mr-4">Post Code :</h5>
+                                    <span class="text-muted">{{other_info.post_code}}</span>
+                                </li>  
+                                <li>
+                                    <h5 class="mr-4">Country :</h5>
+                                    <span class="text-muted">{{other_info.country}}</span>
+                                </li>                               
+                            </ul>
+                            
                         </div>
-                    </form>
+                    </div>
                 </div>
+                <div class="col-xl-6 col-lg-6 col-md-6">
+                   <div class="card">
+                        <div class="card-header border-0">
+                            <h4 class="card-title">Assigned Cards</h4>
+                        </div>
+                        <div class="card-body pt-0">
+                            <div class="form">
+                            <ul class="linked_account">
+                                <li v-if="cards.length > '0'" v-for="item in cards">                                
+                                    <div class="row">                                    
+                                        <div class="col-9">
+                                                <div class="media">
+                                                    <span class="mr-3"><i class="fa fa-credit-card"></i></span>
+                                                    <div class="media-body">
+                                                        <h5 class="mt-0 mb-1">Master Card</h5>
+                                                        <p>Prepaid Card {{item.card_no}}</p>                                                           
+                                                    </div>
+                                                    <div class="mr-3">
+                                                        <router-link :to="'/admin/topup/card/' + item.card_id"><i class="fa fa-pencil"></i></router-link>
+                                                    </div>
+                                                </div>
+                                        </div>
+                                    <div class="col-3">
+                                            <div class="verify">
+                                                <div class="verified" v-if="item.status =='active'">
+                                                    <span><i class="la la-check"></i></span>
+                                                    <a href="#">Active</a>
+                                                </div>
+                                                <div v-else-if="item.status =='inactive'" class="not-verify">
+                                                    <span><i class="la la-times"></i></span>
+                                                    <a href="#">Inactive</a>
+                                                </div>
+                                                <div v-else-if="item.status =='blocked'" class="not-verify">
+                                                    <span><i class="la la-tasks"></i></span>
+                                                    <a href="#">Blocked</a>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>                                    
+                                </li>    
+                                <li v-if="cards.length=='0'">
+                                    <div class="row">
+                                        <div class="col-9">
+                                            <div class="media">
+                                                <span class="mr-3"><i class="fa fa-credit-card"></i></span>
+                                                <div class="media-body">
+                                                    <h5 class="mt-0 mb-1">No Card Assigned!</h5>
+                                                    
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-3">
+                                            <div class="verify">
+                                            
+                                            </div>
+                                        </div>
+                                    </div>
+                                </li>          
+                            </ul>
+                        </div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
-    </content-body>
+    </div>
 </template>
 
 <script>
@@ -79,17 +174,19 @@
 
         data() {
             return {
-                user:{}
+                user:{},
+                cards:{},
+                other_info:{}
             }
         },
 
         validations: {
             user:{
-                first_name: {required},
-                last_name: {required},
-                email: {required, email},
-                phone: {required},
-                status: {required},
+                first_name: {},
+                last_name: {},
+                email: {},
+                phone: {},
+                status: {},
             }
         },
         mounted() {
@@ -101,37 +198,6 @@
             }
         },
         methods: {
-            submit() {
-                this.$v.$touch();
-
-                if (!this.$v.$invalid) {
-                    /*let loader = this.$loading.show({
-                        // Optional parameters
-                        container: this.fullPage ? null : this.$refs.formContainer,
-                        canCancel: false,
-                        onCancel: this.onCancel,
-                         color: '#342C58',
-                        }); */
-                let headers = {
-                            Authorization: 'Bearer '+this.$session.get('authtoken'),
-                            Accept: 'application/json',
-                        }
-                //console.log(headers);
-                return axios.post(API_BASE_URL + '/update/user/'+this.user.id,
-                        this.user,
-                        {headers}
-                        ).then((res) => {
-                            console.log(res.data.response);
-                            toast.success(res.data.response);
-                            this.$router.push('/admin/accounts');
-                        }).catch((error) => {
-                               // toast.error(error.response.data.error);
-                        }).finally((error) => {
-                                loader.hide();
-                            }) 
-                    //this.$router.push('/admin/account-updated');
-                }
-            },
             EditRecord(){
                 let userID = this.$route.params.id;
                 
@@ -143,6 +209,8 @@
                 return axios.get(API_BASE_URL + '/get/user/'+userID,
                 {headers}).then((res) => {
                     this.user = res.data.response;
+                    this.cards = res.data.cards;
+                    this.other_info = res.data.other_info;
                 }).catch((error) => {
                         //toast.error(error.response.data.error);
                 }).finally((error) => {

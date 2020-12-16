@@ -38,7 +38,7 @@
                 </div>
             </div>
             <!-- assigned cards -->
-            <div>
+            <!--<div>
                 <div class="card-header border-0 py-0">
                         <h4 class="card-title">Assigned Cards</h4>
                     </div>
@@ -49,7 +49,7 @@
                         </li>
                    </ul>
                    </div>
-            </div>
+            </div> -->
         </div>      
 
 </template>

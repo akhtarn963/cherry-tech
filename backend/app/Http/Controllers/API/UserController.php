@@ -84,7 +84,6 @@ public function __construct(Service $verify)
             //they sent their username instead 
             Auth::attempt(['phone' => $email, 'password' => $password,'status' => 'active']);
         }
-
         if(Auth::check()){                 
             $user = Auth::user();  
             $messages='';
@@ -116,7 +115,7 @@ public function __construct(Service $verify)
             return response()->json(['success'=>1,'message'=>$messages,'response' => $success], $this-> successStatus); 
         } 
         else{ 
-            return response()->json(['success'=>0,'message'=>'Email or password is invalid or you have no permission to login','error'=>'Email or password is invalid or you have no permission to login'], 401); 
+            return response()->json(['success'=>0,'message'=>'Email or password is invalid or account is not verified','error'=>'Email or password is invalid or account is not verified'], 401); 
         } 
     }
 
@@ -279,7 +278,7 @@ public function __construct(Service $verify)
         catch(\Illuminate\Database\QueryException $e){
             return response()->json(['success'=>0,'message'=> $e->getMessage(),'error'=> $e->getMessage()], 401); 
         }
-        return response()->json(['success'=>1,'message'=>'User added','response'=>$success], $this-> successStatus); 
+        return response()->json(['success'=>1,'message'=>'Confirmation mail is sent to your email, Please check your email.','response'=>$success], $this-> successStatus); 
     }
 
     public function register_company(Request $request) 
@@ -316,7 +315,7 @@ public function __construct(Service $verify)
         catch(\Illuminate\Database\QueryException $e){
             return response()->json(['success'=>0,'message'=> $e->getMessage(),'error'=> $e->getMessage()], 401); 
         }
-        return response()->json(['success'=>1,'message'=>'Company added.','response'=>$success], $this-> successStatus); 
+        return response()->json(['success'=>1,'message'=>'Confirmation mail is sent to your email, Please check your email.','response'=>$success], $this-> successStatus); 
     }
 
     public function super_admin(Request $request) 
@@ -362,7 +361,15 @@ public function __construct(Service $verify)
 
     public function getRecords( Request $request ) {
 
-        $query = User::whereIn('user_type', ['individual','company','staff']);
+        if($request->user_type!='staff'){
+            //$query = User::whereIn('user_type', ['individual','company']);
+            $query = DB::table('users as u')
+            ->select('u.*', DB::raw("(select count(*) from assigned_cards where user_id=u.id) as card_count"))
+            ->whereIn('u.user_type', ['individual','company']);
+        }else{
+            $query = User::whereIn('user_type', ['staff']);
+        }
+        
         if ($request->has('status') && $request->status) {
             $query->where('status', '=', $request->status);
         }
@@ -404,9 +411,16 @@ public function __construct(Service $verify)
             ->select('ac.*','c.card_no', 'c.status', 'c.expiry_date')
             ->where('ac.user_id',$id)
             ->get();
+            $other_info='';
+        if($user->user_type=='individual'){
+            $other_info = CustIndividual::where('user_id',$id)->get()->first();
+            $other_info->birth_date = Date("d M, Y",strtotime($other_info->birth_date));
+        }else{
+            $other_info = CustCompany::where('user_id',$id)->get()->first();
+        }
 
         if($user){
-            return response()->json(['success'=>1,'message'=>'','response' => $user,'cards'=>$cards], $this-> successStatus); 
+            return response()->json(['success'=>1,'message'=>'','response' => $user,'cards'=>$cards,'other_info'=>$other_info], $this-> successStatus); 
         }else{
             return response()->json(['success'=>0,'message'=>'User not found','error'=>'User not found.'], 401); 
         }

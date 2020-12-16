@@ -143,7 +143,7 @@
                     axios.post(API_BASE_URL + '/status/update/card/'+ID, this.form,{headers})
                     .then((res) => {
                         toast.success(res.data.response);
-                        this.$router.push('/admin/settings/accounts');
+                        this.$router.push('/admin/accounts');
                     })
                     .catch((error) => {   
                         toast.error(error.response.data.error);                              
