@@ -8,14 +8,14 @@
                    <div class="card-body">
                     <form @submit.prevent="submit" name="myform" class="personal_validate">
                         <div class="form-row">
-                            <validate-field title="First Name" field="first_name" :validations.sync="$v.user.first_name" class="col-xl-6"/> 
-                             <validate-field title="Last Name" field="last_name" :validations.sync="$v.user.last_name" class="col-xl-6"/>
-                            <validate-field title="Email" field="email" :validations.sync="$v.user.email" type="email" class="col-xl-6"/>
-                            <!-- <validate-field title="Phone" field="phone" :validations.sync="$v.user.phone" class="col-xl-6"/> -->
-                            <div class="form-group col-xl-6">
+                            <validate-field title="First Name" field="first_name" :validations.sync="$v.user.first_name" class="col-xl-6" disable_validate="1"/> 
+                             <validate-field title="Last Name" field="last_name" :validations.sync="$v.user.last_name" class="col-xl-6" disable_validate="1"/>
+                            <validate-field title="Email" field="email" :validations.sync="$v.user.email" type="email" class="col-xl-6" disable_validate="1"/>
+                             <validate-field title="Phone" field="phone" :validations.sync="$v.user.phone" class="col-xl-6" disable_validate="1"/> 
+                            <!--<div class="form-group col-xl-6">
                                 <label class="mr-sm-2">Phone</label>
                                 <input-mask id="phone" type="text" name="phone" v-model="user.phone" class="form-control" mask="+99 99 999 999"> </input-mask>
-                            </div>
+                            </div>-->
                             <validate-field title="Status" field="status" :validations.sync="$v.user.status" class="col-xl-6">
                                 <select
                                     v-model="$v.user.status.$model"
@@ -25,7 +25,8 @@
                                 >
                                     <option value="">Select</option>
                                     <option value="active">Active</option>
-                                    <option value="inactive">Inactive</option>                                    
+                                    <option value="inactive">Inactive</option>
+                                    <option value="blocked">Block</option>                                    
                                 </select>
                             </validate-field>
 

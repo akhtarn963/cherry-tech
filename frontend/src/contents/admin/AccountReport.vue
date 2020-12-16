@@ -152,7 +152,7 @@
                                         <td>{{dt.currency.toUpperCase()}}</td>
                                          <td class="text-success">{{dt.amount}}</td>
                                         <td>
-                                            Using - {{dt.payment_method}}
+                                            {{dt.payment_method}}
                                         </td>
                                         <td>
                                             {{dt.card_no}}

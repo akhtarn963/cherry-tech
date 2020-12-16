@@ -113,27 +113,29 @@
                         }
                         axios.post(API_BASE_URL + '/login', formData)
                         .then((res) => {
-                            this.$session.start();
-                            this.$session.set('user_type', res.data.response.data.user_type);
-                            this.$session.set('authtoken', res.data.response.token);
-                            if(res.data.response.data.user_type=='individual'){
-                                this.$session.set('phone', res.data.response.data.phone);
+                            if(res.data.status==1){
+                                this.$session.start();
+                                this.$session.set('user_type', res.data.response.data.user_type);
+                                this.$session.set('authtoken', res.data.response.token);
+                                if(res.data.response.data.user_type=='individual'){
+                                    this.$session.set('phone', res.data.response.data.phone);
+                                }else{
+                                    this.$session.set('phone', res.data.response.data.company_phone);
+                                }                                
+                                this.$session.set('user_id', res.data.response.data.id);
+                                this.$session.set('country_code', res.data.response.data.country_code);
+                                this.$session.set('phone_verified', res.data.response.data.is_phone_verified); 
+                                this.$session.set('name', res.data.response.data.first_name);
+                                this.$session.set('email', res.data.response.data.email);
+                                
+                                if(res.data.response.data.is_otp==1){
+                                    this.$router.push('otp-2'); 
+                                }else{                                                                                                
+                                    this.$router.push('/dashboard/settings'); 
+                                }
                             }else{
-                                this.$session.set('phone', res.data.response.data.company_phone);
-                            }
-                            
-                            this.$session.set('user_id', res.data.response.data.id);
-                            this.$session.set('country_code', res.data.response.data.country_code);
-                            this.$session.set('phone_verified', res.data.response.data.is_phone_verified); 
-                            this.$session.set('name', res.data.response.data.first_name);
-                            this.$session.set('email', res.data.response.data.email);
-                              
-                            if(res.data.response.data.is_otp==1){
-                               this.$router.push('otp-2'); 
-                            }else{                                                                                                
-                                this.$router.push('/dashboard/settings'); 
-                            }
-                             
+                                toast.error(res.data.message);
+                            }                             
                         })
                         .catch((error) => {
                            toast.error(error.response.data.message);

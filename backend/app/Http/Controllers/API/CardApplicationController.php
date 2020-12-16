@@ -386,29 +386,34 @@ class CardApplicationController extends Controller
         $CardApplications = CardApplications::find($id);
         $CardApplications->meeting_time_from = date("Y-m-d H:i:s",strtotime($request->meeting_time_from));
         $CardApplications->time_slot_id = $request->time_slot_id;
-
+        $input = $request->all();
+//print_r($request->file());exit;
         $check_schedule = $this->check_schedule($id,$request->meeting_time_from,$request->time_slot_id);
+       // echo $request->file('passport_id_img')->getClientOriginalName();;exit;
         if($check_schedule <3){
             if ($request->file()  &&  $request->file('passport_id_img') &&  $request->file('passport_id_img')->isValid()) {
                 $media = Media::whereName('passport_id_img')->where('model_id',$id)->first();
                 if($media)
                 $media->delete();
                 $CardApplications->addMediaFromRequest('passport_id_img')->usingName('passport_id_img')->toMediaCollection('documents'); 
+                $input['passport_id_img'] = $request->file('passport_id_img')->getClientOriginalName();
             }
             if ($request->file()  && $request->file('passport_holding_img') && $request->file('passport_holding_img')->isValid()) {
                 $media = Media::whereName('passport_holding_img')->where('model_id',$id)->first();
                 if($media)
                 $media->delete();
                 $CardApplications->addMediaFromRequest('passport_holding_img')->usingName('passport_holding_img')->toMediaCollection('documents'); 
+                $input['passport_holding_img'] = $request->file('passport_holding_img')->getClientOriginalName();
             }
             if ($request->file() && $request->file('address_verification') && $request->file('address_verification')->isValid()) {
                 $media = Media::whereName('address_verification')->where('model_id',$id)->first();
                 if($media)
                 $media->delete();
                 $CardApplications->addMediaFromRequest('address_verification')->usingName('address_verification')->toMediaCollection('documents'); 
+                $input['address_verification'] = $request->file('address_verification')->getClientOriginalName();
             }
             $CardApplications->save();
-            return response()->json(['success'=>1,'message'=>"Application updated successfull",'response' => "Application updated successfully"], $this-> successStatus); 
+            return response()->json(['success'=>1,'message'=>"Application updated successfull",'response' => $input], $this-> successStatus); 
         }else{
             return response()->json(['success'=>0,'message'=>"This meeting slot is full. Please choose another.",'error'=>'This meeting slot is full. Please choose another.'], 401); 
         }
@@ -419,7 +424,7 @@ class CardApplicationController extends Controller
         $CardApplications = CardApplications::find($id);
         $CardApplications->meeting_time_from = date("Y-m-d H:i:s",strtotime($request->meeting_time_from));
         $CardApplications->time_slot_id = $request->time_slot_id;
-
+        $input = $request->all();
         $check_schedule = $this->check_schedule($id,$request->meeting_time_from,$request->time_slot_id);
         if($check_schedule <3){
             if ($request->file()  &&  $request->file('company_verification') && $request->file('company_verification')->isValid()) {
@@ -427,21 +432,24 @@ class CardApplicationController extends Controller
                 if($media)
                 $media->delete();
                 $CardApplications->addMediaFromRequest('company_verification')->usingName('company_verification')->toMediaCollection('documents'); 
+                $input['company_verification'] = $request->file('company_verification')->getClientOriginalName();
             }
             if ($request->file()  &&  $request->file('address_verification') && $request->file('address_verification')->isValid()) {
                 $media = Media::whereName('address_verification')->where('model_id',$id)->first();
                 if($media)
                 $media->delete();
                 $CardApplications->addMediaFromRequest('address_verification')->usingName('address_verification')->toMediaCollection('documents'); 
+                $input['address_verification'] = $request->file('address_verification')->getClientOriginalName();
             }        
             if ($request->file()  &&  $request->file('employment_letter')  && $request->file('employment_letter')->isValid()) {
                 $media = Media::whereName('employment_letter')->where('model_id',$id)->first();
                 if($media)
                 $media->delete();
                 $CardApplications->addMediaFromRequest('employment_letter')->usingName('employment_letter')->toMediaCollection('documents'); 
+                $input['employment_letter'] = $request->file('employment_letter')->getClientOriginalName();
             }
             $CardApplications->save();
-            return response()->json(['success'=>1,'message'=>"Application updated successfull",'response' => "Application updated successfully"], $this-> successStatus); 
+            return response()->json(['success'=>1,'message'=>"Application updated successfull",'response' => $input], $this-> successStatus); 
         }else{
             return response()->json(['success'=>0,'message'=>"This meeting slot is full. Please choose another.",'error'=>'This meeting slot is full. Please choose another.'], 401); 
         }
