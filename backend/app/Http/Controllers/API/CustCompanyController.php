@@ -18,7 +18,8 @@ class CustCompanyController extends Controller
     public function checkVerifiedCompanyDocs(){
         $id = Auth::User()->id;
         $user_type = Auth::User()->user_type;
-        $verified_application = 0;
+        $verified_application = '';
+        $message = '';
         if($user_type=='company'){
             $verified_application = DB::table('card_applications as ca')
             ->leftjoin('company_staffs as cs', 'cs.user_id', '=', 'ca.user_id')
@@ -29,7 +30,17 @@ class CustCompanyController extends Controller
             ->get()->first();
         }
         $data = ($verified_application) ? $verified_application : 0;
-        return response()->json(['success'=>1,'message'=>"This is not verified company. Please fill the verification form.",'response' => $data], $this-> successStatus); 
+        if($verified_application && $verified_application->is_completed ==1 && $verified_application->status=='success'){
+            $message = "The company verfication process is completed. You can apply for cards."; 
+        }elseif($verified_application && $verified_application->is_completed ==1 && $verified_application->status!='success'){
+            $message = "The company verfication process is completed. Waiting for approval."; 
+        }elseif($verified_application && $verified_application->is_completed ==0){
+            $message = "The company verfication process is not completed. Please complete the process."; 
+        }else{
+            $message = "This is not verified company. Please fill the verification form.";
+        }
+        
+        return response()->json(['success'=>1,'message'=>$message,'response' => $data], $this-> successStatus); 
         
     }
     public function editProfile() 

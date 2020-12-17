@@ -16,20 +16,14 @@
       </div>
     </form>
   </div>
-  <div class="row" v-else-if="verification.is_completed == '0'">
+  <div class="row" v-else>
     <div class="identity-content" style="width: 50%;">
       <h4>Note</h4>
       <p>
-        The company verification is under process. Please wait untill process is
-        completed. You will be informed about the completion of process via
-        email.
+        {{verification.message}}
       </p>
-      <p>Thanks</p>
     </div>
-  </div>
-  <div class="row" v-else>
-  {{message}}
-  </div>
+  </div>  
 </template>
 
 <script>
@@ -68,9 +62,8 @@ export default {
 
   data() {
     return {
-      message:'',
       no_of_cards: "",
-      verification: {},
+      verification: {message:''},
     };
   },
 
@@ -97,12 +90,13 @@ export default {
       return axios
         .get(API_BASE_URL + "/check/company/docs", { headers })
         .then((res) => {
-        if(res.data.response==0){
-          this.message = 'Note: '+res.data.message+' Redirecting to the verification form......';
-          toast.error(res.data.message);
+        if(res.data.response==0){ 
+        this.verification.message = res.data.message;         
+          //toast.error(res.data.message);
           this.$router.push("/dashboard/settings/company-verification");
         }else{
           this.verification = res.data.response;
+          this.verification.message = res.data.message;
           }
         })
         .catch((error) => {

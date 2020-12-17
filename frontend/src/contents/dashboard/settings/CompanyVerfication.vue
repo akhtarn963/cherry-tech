@@ -1,6 +1,5 @@
 <template>
-{{verification}}
-    <div class="row" v-if="verification.is_completed == '0'">   
+    <div class="row" v-if="verification.length > 0 && verification.is_completed == '0'">   
         <form @submit.prevent="submit" name="myform" class="personal_validate" enctype="multipart/form-data" style="width:100%;"> 
             <form-wizard @on-complete="onComplete"
                         @on-loading="setLoading"
@@ -18,11 +17,11 @@
                                     <validate-field title="Company Name" field="company_name" ref="company_name" :validations.sync="$v.form.company_name" class="col-xl-6" placeholder="Company Name" disable_validate="1"/>
                                     <validate-field title="Company Address" field="address" ref="address" :validations.sync="$v.form.address" class="col-xl-6" placeholder="Company Address" />
                                     <validate-field title="Company Registration No." field="reg_no" ref="reg_no" :validations.sync="$v.form.reg_no" class="col-xl-6" placeholder="Company Registration No." disable_validate="1"/>
-                                    <!--<validate-field title="Company Phone" field="company_phone" ref="company_phone" :validations.sync="$v.form.company_phone" class="col-xl-6" placeholder="Company Phone"/>-->
-                                    <div class="form-group col-xl-6">
+                                    <validate-field title="Company Phone" field="company_phone" ref="company_phone" :validations.sync="$v.form.company_phone" class="col-xl-6" placeholder="Company Phone" disable_validate="1"/>
+                                    <!--<div class="form-group col-xl-6">
                                         <label class="mr-sm-2">Company Phone</label>
                                         <input-mask id="company_phone" type="text" name="company_phone" ref="company_phone" v-model="form.company_phone" class="form-control" mask="+99 99 999 999"> </input-mask>
-                                    </div>
+                                    </div>-->
                                     <validate-field title="Country" field="country" ref="country" :validations.sync="$v.form.country" class="col-xl-6">
                                     <select
                                         v-model="$v.form.country.$model"
@@ -1115,7 +1114,6 @@
      </form>
     </div>
         <div class="card" v-else>
-        {{verification}}
         <div class="card-header">
             <h4 class="card-title">Company Verification</h4>
         </div>
@@ -1124,8 +1122,7 @@
                 <ul class="linked_account">
                     <li>
                     <div class="row">
-                    <h4 class="col-9" v-if="verification.is_completed == '1'">The company verfication process is completed. You can apply for cards.</h4>
-                    <h4 class="col-9" v-else>The company verfication is in process.</h4>
+                    <h4 class="col-9">{{verification.message}}</h4>
                     </div>
                         <div class="row"> 
                             <div class="col-9">
@@ -1339,6 +1336,7 @@ const validateEmail = email => {
                 {headers}).then((res) => { 
                 if(res.data.response!=0){   
                     this.verification =   res.data.response;  
+                     this.verification.message =   res.data.message;  
                     if(this.verification.is_completed==0){  
                     console.log(this.verification.id); 
                          if(this.verification.id){
@@ -1349,7 +1347,7 @@ const validateEmail = email => {
                     }
                 }else{
                     this.verification.is_completed=0;
-                    console.log(this.verification.is_completed);
+                    this.companyData();
                 }
                 }).catch((error) => {
                         //toast.error(error.response.data.error);

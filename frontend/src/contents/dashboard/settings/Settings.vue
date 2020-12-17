@@ -21,6 +21,12 @@
                                         <span>Account Settings</span>
                                     </router-link>
                                 </li>
+                                <li class="nav-item" v-if="this.$session.get('user_type')=='company'">
+                                    <router-link to="/dashboard/settings/company-verification" class="nav-link">
+                                        <i class="la la-file"></i>
+                                        <span>Company Verification</span>
+                                    </router-link>
+                                </li>
                                  <li class="nav-item">
                                     <router-link to="/dashboard/settings/cards" class="nav-link">
                                         <i class="las la-credit-card"></i>
@@ -32,13 +38,7 @@
                                         <i class="la la-file"></i>
                                         <span>My Applications</span>
                                     </router-link>
-                                </li>
-                                <li class="nav-item" v-if="this.$session.get('user_type')=='company'">
-                                    <router-link to="/dashboard/settings/company-verification" class="nav-link">
-                                        <i class="la la-file"></i>
-                                        <span>Company Verification</span>
-                                    </router-link>
-                                </li>
+                                </li>                                
                                 <li class="nav-item" v-if="this.$session.get('user_type')=='company'">
                                     <router-link to="/dashboard/settings/company-staff" class="nav-link">
                                         <i class="la la-users"></i>
