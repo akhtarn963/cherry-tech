@@ -8,6 +8,8 @@ use App\CardApplications;
 use App\User; 
 use App\CompanyStaff; 
 use App\CompanyCard; 
+use App\CustCompany; 
+use App\CustIndividual; 
 use Illuminate\Support\Facades\Auth; 
 use Validator;
 use Illuminate\Support\Facades\DB;
@@ -17,6 +19,9 @@ use Spatie\MediaLibrary\Models\Media;
 use Spatie\Activitylog\Models\Activity;
 use Mail;
 use App\Mail\CherryMailer;
+use PDF;
+use File;
+use Chumper\Zipper\Zipper;
 
 class CardApplicationController extends Controller
 {
@@ -45,39 +50,48 @@ class CardApplicationController extends Controller
             'time_slot_id' =>'required' 
         ]);
         if ($validator->fails()) { 
-                    return response()->json(['success'=>0,'message'=>$validator->errors(),'error'=>$validator->errors()], 401);            
-                }                 
-                $input = $request->all(); 
+            return response()->json(['success'=>0,'message'=>$validator->errors(),'error'=>$validator->errors()], 401);            
+        }                 
+        $input = $request->all(); 
 
-                $ref_no_q =   CardApplications::latest()->take(1)->first();   
-                if($ref_no_q){
-                    $ref_no = $ref_no_q->ref_no;
-                    $ref_no_str = explode('-',$ref_no);
-                    ++$ref_no_str[1] ;
-                    $new_ref_no = $ref_no_str[0].'-'.str_pad($ref_no_str[1],7,"0",STR_PAD_LEFT);
-                  $input['ref_no'] = $new_ref_no;  
-                }else{
-                    $input['ref_no'] = 'APL-0000001';
-                }
-                $input['meeting_time_from'] = date("Y-m-d H:i:s",strtotime($request->meeting_time_from));                
-                $input['user_id'] = Auth::User()->id;
-                $input['application_date'] = date("Y-m-d");
-                if ($request->file() && $request->file('address_verification')->isValid() && $request->file('passport_id_img')->isValid() && $request->file('passport_holding_img')->isValid()) 
-                {
-                    $input['is_completed'] = 1;
-                    $input['completion_date'] = date("Y-m-d");
-                }
-                $application =  CardApplications::create($input); 
-               Activity('Card Application')->withProperties($input)->log('Individual Card Application');
-               if ($request->file() && $request->file('address_verification') && $request->file('address_verification')->isValid()) {
-                $application->addMediaFromRequest('address_verification')->usingName('address_verification')->toMediaCollection('documents'); 
-                }
-                if ($request->file()  &&  $request->file('passport_id_img') &&  $request->file('passport_id_img')->isValid()) {
-                    $application->addMediaFromRequest('passport_id_img')->usingName('passport_id_img')->toMediaCollection('documents'); 
-                }
-                if ($request->file()  && $request->file('passport_holding_img') && $request->file('passport_holding_img')->isValid()) {
-                    $application->addMediaFromRequest('passport_holding_img')->usingName('passport_holding_img')->toMediaCollection('documents'); 
-                }
+        $ref_no_q =   CardApplications::latest()->take(1)->first();   
+        if($ref_no_q){
+            $ref_no = $ref_no_q->ref_no;
+            $ref_no_str = explode('-',$ref_no);
+            ++$ref_no_str[1] ;
+            $new_ref_no = $ref_no_str[0].'-'.str_pad($ref_no_str[1],7,"0",STR_PAD_LEFT);
+            $input['ref_no'] = $new_ref_no;  
+        }else{
+            $input['ref_no'] = 'APL-0000001';
+        }
+        $input['meeting_time_from'] = date("Y-m-d H:i:s",strtotime($request->meeting_time_from));                
+        $input['user_id'] = Auth::User()->id;
+        $input['application_date'] = date("Y-m-d");
+        if (
+            $request->file() && 
+            $request->file('address_verification') && $request->file('address_verification')->isValid() && 
+            $request->file('passport_id_img') && $request->file('passport_id_img')->isValid() && 
+            $request->file('passport_holding_img') && $request->file('passport_holding_img')->isValid() && 
+            $request->file('selfie_video') && $request->file('selfie_video')->isValid()
+        ) 
+        {
+            $input['is_completed'] = 1;
+            $input['completion_date'] = date("Y-m-d");
+        }
+        $application =  CardApplications::create($input); 
+        Activity('Card Application')->withProperties($input)->log('Individual Card Application');
+        if ($request->file() && $request->file('address_verification') && $request->file('address_verification')->isValid()) {
+            $application->addMediaFromRequest('address_verification')->usingName('address_verification')->toMediaCollection('documents'); 
+        }
+        if ($request->file()  &&  $request->file('passport_id_img') &&  $request->file('passport_id_img')->isValid()) {
+            $application->addMediaFromRequest('passport_id_img')->usingName('passport_id_img')->toMediaCollection('documents'); 
+        }
+        if ($request->file()  && $request->file('passport_holding_img') && $request->file('passport_holding_img')->isValid()) {
+            $application->addMediaFromRequest('passport_holding_img')->usingName('passport_holding_img')->toMediaCollection('documents'); 
+        }
+        if ($request->file()  && $request->file('selfie_video') && $request->file('selfie_video')->isValid()) {
+            $application->addMediaFromRequest('selfie_video')->usingName('selfie_video')->toMediaCollection('documents'); 
+        }
         return response()->json(['success'=>1,'message'=>"Your Application is sent successfully!",'response'=>"Your Application is sent successfully!"], $this-> successStatus); 
     }
 
@@ -89,69 +103,69 @@ class CardApplicationController extends Controller
             'time_slot_id' =>'required' ,
         ]);
         if ($validator->fails()) { 
-                    return response()->json(['success'=>0,'message'=>$validator->errors(),'error'=>$validator->errors()], 401);            
-                }  
-                // create user
-                $password = Str::lower($request->first_name).'_123';
-                $userdata = array(
-                    'first_name'=>$request->first_name,
-                    'last_name'=>$request->last_name,
-                    'email'=>$request->email,
-                    'password'=>Hash::make($password),
-                    'phone'=>str_replace(' ','',$request->phone),
-                    'country_code'=>$request->country_code,
-                    'user_type'=>'staff',
-                    'status'=>'inactive',
-                );    
-                $user = User::create($userdata);
-                $lastInsertedId = $user->id;   
-                // create staff
-                $data = array(
-                    'company_id'=>Auth::User()->id,
-                    'user_id'=>$lastInsertedId,
-                    'designation'=>$request->designation,
-                    'birth_date'=>$request->birth_date,
-                    'gender'=>$request->gender,
-                    'present_address'=>$request->present_address,
-                    'present_country'=>$request->present_country,
-                    'perm_country'=>$request->perm_country,
-                );    
-                $staff = CompanyStaff::create($data);   
-                            
-                                
-                $ref_no_q =   CardApplications::latest()->take(1)->first();   
-                if($ref_no_q){
-                    $ref_no = $ref_no_q->ref_no;
-                    $ref_no_str = explode('-',$ref_no);
-                    ++$ref_no_str[1] ;
-                    $new_ref_no = $ref_no_str[0].'-'.str_pad($ref_no_str[1],7,"0",STR_PAD_LEFT); 
-                }else{
-                    $new_ref_no = 'APL-0000001';
-                }
-                $input = array(
-                    'application_type'=>'company',
-                    'user_id'=>$lastInsertedId,
-                    'ref_no'=>$new_ref_no,
-                    'application_date'=>date("Y-m-d"),
-                    'meeting_time_from'=>date("Y-m-d H:i:s",strtotime($request->meeting_time_from)),
-                    'time_slot_id'=>$request->time_slot_id,
-                );    
-                if ($request->file() && $request->file('company_verification')->isValid() && $request->file('address_verification')->isValid() && $request->file('passport_holding_img')->isValid()) 
-                {
-                    $input['is_completed'] = 1;
-                    $input['completion_date'] = date("Y-m-d");
-                }
-                $application = CardApplications::create($input); 
-                Activity('Card Application')->withProperties($input)->log('Company Card Application');
-                if ($request->file()  &&  $request->file('company_verification') &&  $request->file('company_verification')->isValid()) {
-                   $application->addMediaFromRequest('company_verification')->usingName('company_verification')->toMediaCollection('documents'); 
-                }
-                if ($request->file() && $request->file('address_verification') && $request->file('address_verification')->isValid()) {
-                   $application->addMediaFromRequest('address_verification')->usingName('address_verification')->toMediaCollection('documents'); 
-                }        
-                if ($request->file()  && $request->file('employment_letter') && $request->file('employment_letter')->isValid()) {
-                   $application->addMediaFromRequest('employment_letter')->usingName('employment_letter')->toMediaCollection('documents'); 
-                }
+            return response()->json(['success'=>0,'message'=>$validator->errors(),'error'=>$validator->errors()], 401);            
+        }  
+        // create user
+        $password = Str::lower($request->first_name).'_123';
+        $userdata = array(
+            'first_name'=>$request->first_name,
+            'last_name'=>$request->last_name,
+            'email'=>$request->email,
+            'password'=>Hash::make($password),
+            'phone'=>str_replace(' ','',$request->phone),
+            'country_code'=>$request->country_code,
+            'user_type'=>'staff',
+            'status'=>'inactive',
+        );    
+        $user = User::create($userdata);
+        $lastInsertedId = $user->id;   
+        // create staff
+        $data = array(
+            'company_id'=>Auth::User()->id,
+            'user_id'=>$lastInsertedId,
+            'designation'=>$request->designation,
+            'birth_date'=>$request->birth_date,
+            'gender'=>$request->gender,
+            'present_address'=>$request->present_address,
+            'present_country'=>$request->present_country,
+            'perm_country'=>$request->perm_country,
+        );    
+        $staff = CompanyStaff::create($data);   
+                    
+                        
+        $ref_no_q =   CardApplications::latest()->take(1)->first();   
+        if($ref_no_q){
+            $ref_no = $ref_no_q->ref_no;
+            $ref_no_str = explode('-',$ref_no);
+            ++$ref_no_str[1] ;
+            $new_ref_no = $ref_no_str[0].'-'.str_pad($ref_no_str[1],7,"0",STR_PAD_LEFT); 
+        }else{
+            $new_ref_no = 'APL-0000001';
+        }
+        $input = array(
+            'application_type'=>'company',
+            'user_id'=>$lastInsertedId,
+            'ref_no'=>$new_ref_no,
+            'application_date'=>date("Y-m-d"),
+            'meeting_time_from'=>date("Y-m-d H:i:s",strtotime($request->meeting_time_from)),
+            'time_slot_id'=>$request->time_slot_id,
+        );    
+        if ($request->file() && $request->file('company_verification')->isValid() && $request->file('address_verification')->isValid() && $request->file('passport_holding_img')->isValid()) 
+        {
+            $input['is_completed'] = 1;
+            $input['completion_date'] = date("Y-m-d");
+        }
+        $application = CardApplications::create($input); 
+        Activity('Card Application')->withProperties($input)->log('Company Card Application');
+        if ($request->file()  &&  $request->file('company_verification') &&  $request->file('company_verification')->isValid()) {
+            $application->addMediaFromRequest('company_verification')->usingName('company_verification')->toMediaCollection('documents'); 
+        }
+        if ($request->file() && $request->file('address_verification') && $request->file('address_verification')->isValid()) {
+            $application->addMediaFromRequest('address_verification')->usingName('address_verification')->toMediaCollection('documents'); 
+        }        
+        if ($request->file()  && $request->file('employment_letter') && $request->file('employment_letter')->isValid()) {
+            $application->addMediaFromRequest('employment_letter')->usingName('employment_letter')->toMediaCollection('documents'); 
+        }
         return response()->json(['success'=>1,'message'=>"Your Application sent successfully!",'response'=>"Your Application sent successfully!",], $this-> successStatus); 
     }
     public function company_card_request(Request $request){
@@ -398,6 +412,12 @@ class CardApplicationController extends Controller
                 $media->delete();
                 $CardApplications->addMediaFromRequest('address_verification')->usingName('address_verification')->toMediaCollection('documents'); 
             }
+            if ($request->file()  && $request->file('selfie_video') && $request->file('selfie_video')->isValid()) {
+                $media = Media::whereName('selfie_video')->where('model_id',$id)->first();
+                if($media)
+                    $media->delete();
+                $CardApplications->addMediaFromRequest('selfie_video')->usingName('selfie_video')->toMediaCollection('documents'); 
+            }
             $CardApplications->save();
             return response()->json(['success'=>1,'message'=>"Application updated successfull",'response' => "Application updated successfully"], $this-> successStatus); 
         }else{
@@ -454,4 +474,69 @@ class CardApplicationController extends Controller
             return response()->json(['success'=>1,'message'=>"",'response' => $slots], $this-> successStatus); 
         
     }
+
+    public function generatefiles($id){ 
+        try{
+            $application = CardApplications::find($id); 
+            $media = $application->getMedia("documents");
+            if($media){
+                $self_video = "";
+                $media_link = [];
+                foreach($media as $key=>$value){
+                    // print_r($value);
+                    // exit;
+                    $name = $value->name;
+                    $url = $value->getFullUrl();
+                    $filename = $value->file_name;
+                    $title = ucfirst(str_replace('_',' ',$value->name));
+                    if(strstr($value->mime_type, "video")){
+                        $video_path = storage_path('app/public/').$value->id."/".$filename;
+                    }
+                    else{
+                        $media_link[] = ['name'=>$name,'url'=>$url,'filename'=>$filename,'title'=>$title];
+                    }
+                }
+            }
+            
+            $user = User::find($application->user_id);
+            
+            if($user->user_type == "Company"){
+                $user_details = CustCompany::where('user_id', '=', $id)->first();
+            }
+            if($user->user_type == "individual"){
+                $user_details = CustIndividual::where('user_id', '=', $application->user_id)->first();
+            }
+
+            // return view('pdf', compact('application','user','media_link'));
+            $pdf = PDF::loadView('pdf', compact('application','user','media_link'));
+            
+            $path = storage_path('app/public/applications/');
+            if(!File::exists($path)) {
+                File::makeDirectory($path, 0777, true, true);
+            }
+            $pdf_file_path = $path."/".$id.'-application.pdf';        
+            $pdf->save($pdf_file_path);
+            $files = [
+                $pdf_file_path,
+                $video_path
+            ];
+            $this->zipping($files, $id);
+        }
+        catch(Exception $e) {
+            echo 'Message: ' .$e->getMessage();
+            return response()->json(['success'=>0,'message'=>$e->getMessage(),'error'=>$e->getMessage()], 401);            
+        }
+        return response()->json(['success'=>1,'message'=>"Application zip is generated successfully!",'response'=>"Application zip is generated successfully!", "zip_url" => url('/storage/zips/application-'.$id.'.zip')], $this->successStatus); 
+    }
+
+    public function zipping($files, $app_id){
+        $zipper = new Zipper;
+        
+        if(!file_exists(storage_path('app/public/zips'))){
+            File::makeDirectory(storage_path('app/public/zips'), 0777, true, true);
+        }
+        $zipper->make(storage_path('app/public/zips/application-'.$app_id.'.zip'))->add($files);
+        $zipper->close();
+    }
+
 }
