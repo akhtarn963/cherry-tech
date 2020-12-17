@@ -498,6 +498,7 @@ class CardApplicationController extends Controller
             $media = $application->getMedia("documents");
             if($media){
                 $self_video = "";
+                $video_path="";
                 $media_link = [];
                 foreach($media as $key=>$value){
                     // print_r($value);
