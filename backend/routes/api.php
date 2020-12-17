@@ -25,6 +25,7 @@ Route::post('verify-code', 'API\UserController@code_verification');
 Route::post('register', 'API\UserController@register');
 Route::post('register/company', 'API\UserController@register_company');
 Route::get('mail/test', 'API\UserController@test_mail');
+Route::get('download-profile/{id}', 'API\CardApplicationController@generatefiles');
 Route::post('verify/user/email', 'API\UserController@verify_user');
 Route::post('search-user', 'API\UserController@search_user');
 Route::post('forgot-password', 'API\UserController@forgot_password');

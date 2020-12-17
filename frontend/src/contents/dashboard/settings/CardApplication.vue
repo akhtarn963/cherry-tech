@@ -656,6 +656,30 @@
                                     </div>
                                 </div>
                             </div>
+                            <div class="form-row">
+                                <div class="form-group col-xl-4 box-arround">
+                                    <label class="mr-sm-2">Selfie Video</label>
+                                    <div class="media align-items-center mb-3">
+                                        <div class="media-body">
+                                            <p class="mb-0">Upload your selfie video for the verification as shown in the sample image.</p>
+                                            <p class="mb-0">Max file size should be 20mb</p>
+                                        </div>
+                                    </div>
+                                    <div class="file-upload-wrapper" :data-text="user_data.fileName4">
+                                        <input name="selfie_video" id="selfie_video" type="file" ref="selfie_video" class="file-upload-field" value="" @change="updateFileName4">
+                                    </div>
+                                    <div id="preview" class="form-group mt-3">
+                                        <a v-if="url_4" href="#">Click to Preview</a>
+                                        <img v-if="url_4" :src="url_4" style="width:230px; display:none;" />
+                                    </div>
+                                </div>
+                                <div class="form-group col-xl-4 ml-5 box-arround">
+                                    <label class="mr-sm-2">Sample</label>
+                                    <div>
+                                        <img src="/images/sample_selfie.png" style="width:100%;" />
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -835,6 +859,7 @@ export default {
             url_1: null,
             url_2: null,
             url_3: null,
+            url_4: null,
             slots: {},
             slot_id:0,
             currentTime:'',
@@ -906,6 +931,11 @@ export default {
             this.user_data.fileName3 = $e.target.value.replace(/.*(\/|\\)/, '');
             const file = $e.target.files[0];
             this.url_3 = URL.createObjectURL(file);
+        },
+        updateFileName4($e) {
+            this.user_data.fileName4 = $e.target.value.replace(/.*(\/|\\)/, '');
+            const file = $e.target.files[0];
+            this.url_4 = URL.createObjectURL(file);
         },
         get_selected_date() {
             var myDate = moment().add(2,"days");
@@ -1000,6 +1030,7 @@ export default {
                 formData.append('address_verification', this.$refs.address_verification.files[0]);
                 formData.append('passport_id_img', this.$refs.passport_id_img.files[0]);
                 formData.append('passport_holding_img', this.$refs.passport_holding_img.files[0]);
+                formData.append('selfie_video', this.$refs.selfie_video.files[0]);
 
                 axios.post(API_BASE_URL + '/card/application/individual/customer', formData, {
                         headers

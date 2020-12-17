@@ -3,6 +3,12 @@
         <div class="container-fluid">
             <div class="row">
                 <div class="col-xl-4 col-lg-4 col-md-6">
+                    <a class="text-center" target="_blank" @click="download()"><span><i class="fa fa-download"></i>Download Details</span></a>
+                </div>
+            </div>
+            <div class="row">
+                
+                <div class="col-xl-4 col-lg-4 col-md-6">
                     <div class="card profile_card">
                         <div class="card-body">
                             <div class="media">
@@ -165,24 +171,24 @@
         components: {contentBody,VueGoodTable},
 
        data(){
-    return {
-         data: {},      
-         docs:{},
-    };
-  },
-  mounted() {
+            return {
+                data: {},      
+                docs:{},
+            };
+        },
+        mounted() {
             this.getRecords()
         },
-    methods:{
+        methods:{
 
-         getRecords() {
-                    let loader = this.$loading.show({
-                        // Optional parameters
-                        container: this.fullPage ? null : this.$refs.formContainer,
-                        canCancel: false,
-                        onCancel: this.onCancel,
-                         color: '#342C58',
-                        });
+            getRecords() {
+                let loader = this.$loading.show({
+                    // Optional parameters
+                    container: this.fullPage ? null : this.$refs.formContainer,
+                    canCancel: false,
+                    onCancel: this.onCancel,
+                    color: '#342C58',
+                });
                 let headers = {
                             Authorization: 'Bearer '+this.$session.get('authtoken'),
                             Accept: 'application/json',
@@ -199,9 +205,42 @@
                 }).finally((error) => {
                         loader.hide();
                     }) 
-            },            
-      },
-};
+            },
+            download () {
+                let loader = this.$loading.show({
+                    // Optional parameters
+                    container: this.fullPage ? null : this.$refs.formContainer,
+                    canCancel: false,
+                    onCancel: this.onCancel,
+                    color: '#342C58',
+                });
+                let headers = {
+                    Authorization: 'Bearer '+this.$session.get('authtoken'),
+                    Accept: 'application/json',
+                }
+                let ID = this.$route.params.id;
+                
+                return axios.get(API_BASE_URL + '/download-profile/' + ID, {headers})
+                .then((res) => {
+                    console.log(res.data.response);
+                    // toast.success(res.data.response);
+                    if(res.data.success == 1){
+                        toast.success(res.data.response);
+                        window.open(res.data.zip_url, "_blank");
+                    }
+                    else{
+                        toast.error("Error while generating zip!");
+                    }
+                    // console.log("downloaded")
+                }).catch((error) => {
+                    // toast.error(error.response.data.error);
+                }).finally((error) => {
+                    // toast.error(error.response.data.error);
+                    loader.hide();
+                }) 
+            }
+        },
+    };
 </script>
 
 <style>
