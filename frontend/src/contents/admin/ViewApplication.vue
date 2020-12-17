@@ -1,13 +1,7 @@
 <template>
     <div class="content-body">
         <div class="container-fluid">
-            <div class="row">
-                <div class="col-xl-4 col-lg-4 col-md-6">
-                    <a class="text-center" target="_blank" @click="download()"><span><i class="fa fa-download"></i>Download Details</span></a>
-                </div>
-            </div>
-            <div class="row">
-                
+            <div class="row">                
                 <div class="col-xl-4 col-lg-4 col-md-6">
                     <div class="card profile_card">
                         <div class="card-body">
@@ -98,19 +92,20 @@
                 </div>
                <div class="col-xl-4 col-lg-4 col-md-6">
                    <div class="card profile_card">
-                   <div class="card-header" style=" border: none;">
+                   <div class="card-header" style=" border: none;padding-bottom: 9px;">
                             <h4 class="card-title1">Attachments</h4>
                         </div>
-                        <div class="card-body">
+                        <div class="card-body" style="padding-top: 0px;">
                             <div class="media">                                
-                                <div class="media-body">
+                                <div class="media-body text-right">
+                                    <a target="_blank" @click="download()" class="btn btn-success px-4 waves-effect" style="color:#FFF;"><i class="fa fa-download"></i> Download Details</a>
                                 </div>
                             </div>
                         <ul class="card-profile__info" v-if="docs.length >0"> 
                             <li v-for="doc in docs">
                                 <h5 class="mr-4">{{doc.title}} :</h5>
                                 <span class="text-muted"><a target="_blank" :href="doc.url" class="badge badge-info">Download</a></span>
-                            </li> 
+                            </li>
                         </ul>
                                
                         </div>
