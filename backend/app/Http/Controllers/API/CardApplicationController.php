@@ -497,7 +497,7 @@ class CardApplicationController extends Controller
             $application = CardApplications::find($id); 
             $media = $application->getMedia("documents");
             if($media){
-                $self_video = "";
+                $video_path = "";
                 $media_link = [];
                 foreach($media as $key=>$value){
                     // print_r($value);
@@ -517,7 +517,7 @@ class CardApplicationController extends Controller
             
             $user = User::find($application->user_id);
             
-            if($user->user_type == "Company"){
+            if($user->user_type == "company"){
                 $user_details = CustCompany::where('user_id', '=', $id)->first();
             }
             if($user->user_type == "individual"){
@@ -525,7 +525,7 @@ class CardApplicationController extends Controller
             }
 
             // return view('pdf', compact('application','user','media_link'));
-            $pdf = PDF::loadView('pdf', compact('application','user','media_link'));
+            $pdf = PDF::loadView('pdf', compact('application','user','media_link', 'user_details'));
             
             $path = storage_path('app/public/applications/');
             if(!File::exists($path)) {
@@ -533,10 +533,12 @@ class CardApplicationController extends Controller
             }
             $pdf_file_path = $path."/".$id.'-application.pdf';        
             $pdf->save($pdf_file_path);
-            $files = [
-                $pdf_file_path,
-                $video_path
-            ];
+
+            $files = [];
+            array_push($files, $pdf_file_path);
+            if(!empty($video_path)){
+                array_push($files, $video_path);
+            }
             $this->zipping($files, $id);
         }
         catch(Exception $e) {

@@ -695,8 +695,12 @@
                                                 class="file-upload-field" value="" @change="updateFileName4">
                                     </div> 
                                     <div id="preview" class="form-group mt-3">
-                                       <a v-if="url_4" href="#">Click to Preview</a>
-                                        <img v-if="url_4" :src="url_4" style="width:230px; display:none;" />
+                                        <a v-if="url_4" href="javascript:void(0);" v-on:click="isHidden = !isHidden">Click to Preview</a>
+
+                                        <video width="320" height="240" controls v-if="!isHidden">
+                                            <source v-if="url_4" :src="url_4" type="video/mp4">
+                                            Your browser does not support the video tag.
+                                        </video>
                                     </div>
                                 </div>
                                 <div class="form-group col-xl-4 ml-5 box-arround">
