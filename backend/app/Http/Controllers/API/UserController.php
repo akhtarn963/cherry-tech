@@ -152,11 +152,16 @@ public function __construct(Service $verify)
             //return view('auth.register')->withErrors($errors);
             return response()->json(['success'=>0,'message'=>'','error'=>$error], 401); 
         }
-        if(CustIndividual::where('user_id',$request->user_id)->first()->is_phone_verified==0){
+        $user = User::where('id',$request->user_id)->first();
+
+        if($user->user_type=='individual'){
             $data  =  array('is_phone_verified'=>1);
             CustIndividual::where('user_id',$request->user_id)->update($data);    
+        }else{
+            $data  =  array('is_phone_verified'=>1);
+            CustCompany::where('user_id',$request->user_id)->update($data);    
         }
-        $user = User::where('id',$request->user_id)->first();
+        
         return response()->json(['success'=>1,'message'=>'Code verified','response' =>$user], $this-> successStatus); 
     }
 
@@ -664,7 +669,11 @@ public function __construct(Service $verify)
             'is_otp'=>$request->is_otp,
         );
         $user_id = Auth::user()->id;
-        $update =  CustIndividual::where('user_id',$user_id)->update($data);  
+        $user_type = Auth::user()->user_type;
+        if($user_type =='individual')
+            $update =  CustIndividual::where('user_id',$user_id)->update($data);  
+        else
+            $update =  CustCompany::where('user_id',$user_id)->update($data);  
         if($update==1){
             return response()->json(['success'=>1,'message'=>"OTP updated successfully!",'response' => "Otp updated successfully"], $this-> successStatus); 
         }elseif($update==0){

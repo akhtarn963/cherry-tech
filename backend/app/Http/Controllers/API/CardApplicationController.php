@@ -181,7 +181,7 @@ class CardApplicationController extends Controller
                         ->where('ca.user_id',$user_id)
                         ->where('ca.application_type',$user_type)
                         ->where('ca.status','!=','reject')
-                        ->select('ca.*',DB::raw('DATE_FORMAT(ca.application_date, "%d %b,%Y") as application_date'))->get(); 
+                        ->select('ca.*',DB::raw('DATE_FORMAT(ca.application_date, "%d %b,%Y") as application_date'),DB::raw('DATE_FORMAT(ca.completion_date, "%d %b,%Y") as completion_date'))->get(); 
         }elseif($user_type=='company'){
             $applications = DB::table('card_applications as ca')
                             ->leftJoin('company_staffs as cs', function($join)
@@ -191,13 +191,13 @@ class CardApplicationController extends Controller
                             ->where('cs.company_id',$user_id)
                             ->where('ca.application_type','company')
                             ->where('ca.status','!=','reject')
-                            ->select('ca.*',DB::raw('DATE_FORMAT(ca.application_date, "%d %b,%Y") as application_date'))->get(); 
+                            ->select('ca.*',DB::raw('DATE_FORMAT(ca.application_date, "%d %b,%Y") as application_date'),DB::raw('DATE_FORMAT(ca.completion_date, "%d %b,%Y") as completion_date'))->get(); 
         }else{
             $applications = DB::table('card_applications as ca')
                             ->where('ca.user_id',$user_id)
                             ->where('ca.application_type','company')
                             ->where('ca.status','!=','reject')
-                            ->select('ca.*',DB::raw('DATE_FORMAT(ca.application_date, "%d %b,%Y") as application_date'))->get(); 
+                            ->select('ca.*',DB::raw('DATE_FORMAT(ca.application_date, "%d %b,%Y") as application_date'),DB::raw('DATE_FORMAT(ca.completion_date, "%d %b,%Y") as completion_date'))->get(); 
             }
         if($applications){
             return response()->json(['success'=>1,'message'=>"",'response' => $applications], $this-> successStatus); 
