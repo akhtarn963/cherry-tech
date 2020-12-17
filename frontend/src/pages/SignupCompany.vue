@@ -32,6 +32,20 @@
                 :validations="$v.company_reg_no"
                 placeholder="Company Registration No."
             /> -->
+            <div class="form-group">
+            <label class="mr-sm-2">Phone</label>
+             <vue-phone-number-input 
+                v-model="phone" 
+                name="phone" 
+                id="phone" 
+                :no-flags="true" 
+                :show-code-on-list="true"
+                size="lg"
+                :preferred-countries="['SG', 'PK']"
+                :border-radius="15"
+                @update="results = JSON.stringify($event)"
+                />    
+        </div>
 
             <validate-field
                 title="Email"
@@ -98,11 +112,13 @@
 
         data() {
             return {
+             results: null,
                 fullPage: false,
                 first_name: '',
                 last_name: '',
                 company_name: '',
                 //company_reg_no: '',
+                phone: '',
                 email: '',
                 password: '',
                 c_password: '',
@@ -121,6 +137,7 @@
             last_name: {required},
             company_name: {required},
            // company_reg_no: {required},
+           phone: {required},
             email: {required, email},
             password: {required, minLength: minLength(5)},
             c_password: {required, minLength: minLength(5)},
@@ -137,11 +154,19 @@
                                 onCancel: this.onCancel,
                                 color: '#342C58',
                                 });
+                            let result1 = JSON.parse(this.results);
+                            if(!result1.isValid){
+                                toast.error("Invalid phone number");
+                                loader.hide();
+                                return false;
+                            }
                             let formData = {
                                     first_name: this.first_name,
                                     last_name: this.last_name,
                                     company_name: this.company_name,
                                    // reg_no: this.company_reg_no,
+                                   phone: result1.formatInternational,
+                                    country_code:result1.countryCode,
                                     email: this.email,
                                     password: this.password,
                                     confirm_password: this.c_password,

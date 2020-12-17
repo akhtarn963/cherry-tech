@@ -20,7 +20,7 @@ class CompanyStaffController extends Controller
         $company_id = Auth::User()->id;
         $staff = DB::table('company_staffs as s')
             ->join('users as u', 'u.id', '=', 's.user_id')
-            ->select('s.*','u.first_name', 'u.last_name', 'u.email','u.phone','u.status','u.user_type')
+            ->select('s.*','u.first_name', 'u.last_name', 'u.email','u.phone','u.status','u.user_type',DB::raw("(select count(id) from company_assigned_cards where user_id=u.id) as count"))
             ->where('s.company_id',$company_id)
            // ->where('u.user_type','individual')
             ->get();

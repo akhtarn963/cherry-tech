@@ -68,8 +68,11 @@ import Adminhome from '@app/contents/admin/Home.vue';
 import TopUp from '@app/contents/admin/TopUp.vue';
 import EditTopUp from '@app/contents/admin/EditTopUp.vue';
 import AdminPageTitle from '@app/components/admin/PageTitle.vue';
-import Adminaccounts from '@app/contents/admin/settings/Accounts.vue';
-import EditAccount from '@app/contents/admin/settings/EditAccount.vue';
+import Adminaccounts from '@app/contents/admin/Accounts.vue';
+import EditAccount from '@app/contents/admin/EditAccount.vue';
+import AccountReport from '@app/contents/admin/AccountReport.vue';
+import AdminSettingsAccounts from '@app/contents/admin/settings/Accounts.vue';
+import SettingEditAccount from '@app/contents/admin/settings/EditAccount.vue';
 import ApplicationStatusMsg from '@app/contents/admin/ApplicationStatusMsg.vue';
 //import AccountMsg from '@app/contents/admin/AccountMsg.vue';
 import Adminsettings from '@app/contents/admin/settings/Settings.vue';
@@ -179,6 +182,7 @@ export default [
         { path: 'topup/card/:id', meta: {title: 'Card Top Up'}, components: {default: EditTopUp, AdminPageTitle} },
         { path: 'accounts', meta: {title: 'Accounts'}, components: {default: Adminaccounts, AdminPageTitle} },
         { path: 'account/edit/:id', meta: {title: 'Edit Accounts'}, components: {default: EditAccount, AdminPageTitle} },
+        { path: 'account/report/:id', meta: {title: 'Report Accounts'}, components: {default: AccountReport, AdminPageTitle} },
         { path: 'application-status', meta: {title: 'Application Status'}, component: ApplicationStatusMsg },
         //{ path: 'account-updated', meta: {title: 'Account Updated'}, component: AccountMsg },
         //{ path: 'account-deleted', meta: {title: 'Account Updated'}, component: AccountMsg },
@@ -187,8 +191,8 @@ export default [
             { path: '', meta: {title: 'Sub-admin List'}, component: SubAdminUserList },
             { path: 'add-user', meta: {title: 'Add Sub-admin'}, component: AddAdminUser },
             { path: 'edit-user/:id', meta: {title: 'Edit Sub-admin'}, component: EditAdminUser },
-            { path: 'accounts', meta: {title: 'Accounts'}, component: Adminaccounts },
-            { path: 'account/edit/:id', meta: {title: 'Edit Accounts'}, component: EditAccount },
+            { path: 'accounts', meta: {title: 'Accounts'}, component: AdminSettingsAccounts },
+            { path: 'account/edit/:id', meta: {title: 'Edit Accounts'}, component: SettingEditAccount },
             { path: 'cards', meta: {title: 'Cards Management'}, component: CardsList },
             { path: 'add-card', meta: {title: 'Cards Management'}, component: AddAdminCard },
             { path: 'edit-card/:id', meta: {title: 'Cards Management'}, component: EditAdminCard },

@@ -248,7 +248,7 @@ export default {
         axios
           .post(API_BASE_URL + "/assign/card", this.form, { headers })
           .then((res) => {
-            toast.success(res.data.response);
+            toast.success(res.data.message);
             this.form = {
               user_type: "individual",
               user_id: "",

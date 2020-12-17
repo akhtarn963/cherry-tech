@@ -9,10 +9,10 @@
                                 <img class="mr-3 rounded-circle mr-0 mr-sm-3" src="/images/profile/2.png" width="60"
                                      height="60" alt="">
                                 <div class="media-body">
-                                    <h4 class="mb-2">{{data.first_name}} {{data.last_name}}</h4>
-                                    <p class="mb-1"> <span><i class="fa fa-phone mr-2 text-primary"></i></span> {{data.phone}}</p>
+                                    <h4 class="mb-2">{{data.company_name}}</h4>
+                                    <p class="mb-1"> <span><i class="fa fa-phone mr-2 text-primary"></i></span> {{data.company_phone}}</p>
                                     <p class="mb-1"> <span><i class="fa fa-envelope mr-2 text-primary"></i></span>
-                                       {{data.email}}
+                                       {{data.company_email}}
                                     </p>
                                 </div>
                             </div>
@@ -58,7 +58,7 @@
                 <div class="col-xl-4 col-lg-4 col-md-6">
                    <div class="card profile_card">
                    <div class="card-header" style=" border: none;">
-                            <h4 class="card-title1">Other Informations</h4>
+                            <h4 class="card-title1">Person In Charge</h4>
                         </div>
                         <div class="card-body">
                             <div class="media">                                
@@ -66,6 +66,18 @@
                                 </div>
                             </div>
                             <ul class="card-profile__info"> 
+                                <li>
+                                    <h5 class="mr-4">Name :</h5>
+                                    <span class="text-muted">{{data.first_name}} {{data.last_name}}</span>
+                                </li>
+                                <li>
+                                    <h5 class="mr-4">Email :</h5>
+                                    <span class="text-muted">{{data.email}}</span>
+                                </li> 
+                                <li>
+                                    <h5 class="mr-4">Phone :</h5>
+                                    <span class="text-muted">{{data.phone}}</span>
+                                </li> 
                                 <li>
                                     <h5 class="mr-4">Dob :</h5>
                                     <span class="text-muted">{{data.birth_date}}</span>
@@ -217,7 +229,7 @@ h5, .h5 {
     color: #AEAED5 !important;
     font-size: 14px;
 }
-.mr-4{
-    width:30%;
+.card-profile__info h5 {
+    width: 30%;
 }
 </style>

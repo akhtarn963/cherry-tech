@@ -21,7 +21,7 @@
                                     <tbody>
                                     <tr v-if="company_cards.length > 0" v-for="card in company_cards">
                                         <td>{{card.card_no}}</td>
-                                        <td> Not Assigned</td>
+                                        <td> {{card.assigned_to}}</td>
                                        <td>
                                             <router-link v-if="card.user_id" :to="'/dashboard/settings/staff/' + card.user_id" class="badge badge-primary"><i class="fa fa-eye"></i></router-link>
                                         </td>

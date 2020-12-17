@@ -27,7 +27,9 @@
       <p>Thanks</p>
     </div>
   </div>
-  <div class="row" v-else></div>
+  <div class="row" v-else>
+  {{message}}
+  </div>
 </template>
 
 <script>
@@ -66,6 +68,7 @@ export default {
 
   data() {
     return {
+      message:'',
       no_of_cards: "",
       verification: {},
     };
@@ -94,7 +97,13 @@ export default {
       return axios
         .get(API_BASE_URL + "/check/company/docs", { headers })
         .then((res) => {
+        if(res.data.response==0){
+          this.message = 'Note: '+res.data.message+' Redirecting to the verification form......';
+          toast.error(res.data.message);
+          this.$router.push("/dashboard/settings/company-verification");
+        }else{
           this.verification = res.data.response;
+          }
         })
         .catch((error) => {
           //toast.error(error.response.data.error);

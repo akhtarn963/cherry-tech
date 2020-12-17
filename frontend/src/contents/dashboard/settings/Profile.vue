@@ -981,7 +981,7 @@
         data() {
             return {
             national_number:'',
-            validate_Reg:0,
+            validate_Reg:false,
                 form:{},
                 is_default_birth_date:true,
                 disabledDates: {
@@ -1026,7 +1026,6 @@
         methods: {
             submit() {
                 this.$v.$touch();
-                console.log(this.$v);
                 if (!this.$v.$invalid) {
                     let loader = this.$loading.show({
                         // Optional parameters
@@ -1050,6 +1049,7 @@
                 } 
                 this.form.company_phone = result1.formattedNumber;
                 this.form.country_code = result1.countryCode;
+                this.validate_Reg =   (this.form.reg_no !='' && this.form.reg_no !=null) ? true : false; 
                     API_URL = API_BASE_URL + '/update/company/customer/profile';
                 }else{
                     API_URL = API_BASE_URL + '/update/individual/customer/profile';
@@ -1093,9 +1093,8 @@
                     this.form.birth_date = (this.form.birth_date) ? this.form.birth_date : default_dob;    
                     if(this.$session.get('user_type')=='company'){
                         this.national_number =   this.form.country_code;  
-                        this.validate_Reg =   (this.form.reg_no) ? 1 : 0;  
+                        this.validate_Reg =   (this.form.reg_no !='' && this.form.reg_no !=null) ? true : false;  
                     }        
-                    console.log(this.form);
                 }).catch((error) => {
                         //toast.error(error.response.data.error);
                 }).finally((error) => {

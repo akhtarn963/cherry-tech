@@ -47,7 +47,7 @@
                 <div class="col-xl-4 col-lg-4 col-md-6" v-if="cards.length >0" v-for="card in cards">
                     <div class="card acc_balance" v-if="card.card_no">
                         <div class="card-header">
-                            <h4 class="card-title">Prepaid Card - {{card.card_no}}</h4>
+                            <h4 class="card-title">Card No. - {{card.card_no}}</h4>
                         </div>
                         <div class="card-body">
                             <span>Available USD</span>

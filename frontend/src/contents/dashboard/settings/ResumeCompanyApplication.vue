@@ -1076,7 +1076,7 @@
                                         </h5>
                                     </div>
                                 </div>    
-                                 <validate-field title="Number of Cards" type="number" ref="no_of_cards" field="no_of_cards" :validations.sync="$v.form.no_of_cards" class="col-xl-5"/>                  
+                                 <!--<validate-field title="Number of Cards" type="number" ref="no_of_cards" field="no_of_cards" :validations.sync="$v.form.no_of_cards" class="col-xl-5"/>    -->              
                                 <div class="form-group col-12" style="display:none;">
                                     <button ref="submit" class="btn btn-success pl-5 pr-5">Save</button>
                                 </div>

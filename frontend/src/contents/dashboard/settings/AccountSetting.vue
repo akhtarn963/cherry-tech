@@ -257,7 +257,7 @@
                         ).then((res) => {
                             console.log(res.data.response);
                             this.$session.set('email', this.email);
-                            toast.success(res.data.response);
+                            toast.success(res.data.message);
                         }).catch((error) => {
                                toast.error(error.response.data.error['email']);
                         }).finally((error) => {
@@ -297,7 +297,7 @@
                             console.log(res.data.response);
                             this.$session.set('phone', result1.formattedNumber);
                             this.$session.set('country_code', result1.countryCode);
-                            toast.success(res.data.response);
+                            toast.success(res.data.message);
                             this.$router.push('/otp-2');
                         }).catch((error) => {
                                toast.error(error.response.data.error['phone']);
@@ -332,7 +332,7 @@
                         {headers}
                         ).then((res) => {
                             console.log(res.data.response);
-                            toast.success(res.data.response);
+                            toast.success(res.data.message);
                             this.$session.destroy();
                             this.$router.push('/');
                         }).catch((error) => {

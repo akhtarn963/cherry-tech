@@ -1,4 +1,5 @@
 <template>
+{{verification}}
     <div class="row" v-if="verification.is_completed == '0'">   
         <form @submit.prevent="submit" name="myform" class="personal_validate" enctype="multipart/form-data" style="width:100%;"> 
             <form-wizard @on-complete="onComplete"
@@ -1114,6 +1115,7 @@
      </form>
     </div>
         <div class="card" v-else>
+        {{verification}}
         <div class="card-header">
             <h4 class="card-title">Company Verification</h4>
         </div>
@@ -1125,13 +1127,14 @@
                     <h4 class="col-9" v-if="verification.is_completed == '1'">The company verfication process is completed. You can apply for cards.</h4>
                     <h4 class="col-9" v-else>The company verfication is in process.</h4>
                     </div>
-                        <div class="row">
+                        <div class="row"> 
                             <div class="col-9">
                                 <div class="media">
                                     <span class="mr-3"><i class="fa fa-file"></i></span>
                                     <div class="media-body">
                                         <h5 class="mt-0 mb-1">{{verification.ref_no}}</h5>
-                                        <p>{{verification.completion_date}}</p>
+                                        <p v-if="verification.status =='success'">{{verification.completion_date}}</p>
+                                        <p v-else>{{verification.application_date}}</p>
                                     </div>                                    
                                 </div>
                             </div>
@@ -1250,7 +1253,7 @@ const validateEmail = email => {
             disableddatesdob: {
                        from: new Date(new Date().setFullYear(new Date().getFullYear()-18)),
                     },
-            verification:{},
+            verification:{is_completed:0},
             no_of_cards:'',
             }
         },
@@ -1333,7 +1336,8 @@ const validateEmail = email => {
                         }
 
                 return axios.get(API_BASE_URL + '/check/company/docs',
-                {headers}).then((res) => {    
+                {headers}).then((res) => { 
+                if(res.data.response!=0){   
                     this.verification =   res.data.response;  
                     if(this.verification.is_completed==0){  
                     console.log(this.verification.id); 
@@ -1341,9 +1345,12 @@ const validateEmail = email => {
                             this.$router.push('/dashboard/settings/company/application/'+this.verification.id); 
                          }else{
                             this.companyData();
-                         }   
-                        
+                         }  
                     }
+                }else{
+                    this.verification.is_completed=0;
+                    console.log(this.verification.is_completed);
+                }
                 }).catch((error) => {
                         //toast.error(error.response.data.error);
                 }).finally((error) => {

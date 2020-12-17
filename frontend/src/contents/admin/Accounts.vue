@@ -47,8 +47,8 @@
                                     </span> 
                                                             
                                     <span v-else-if="row.column.field == 'action'">
-                                        <router-link :to="'/admin/account/edit/' + row.row.id" class="badge badge-primary"><i class="fa fa-pencil"></i></router-link> 
-                                        <a href="javascript:;" v-on:click="deleteAccount(row.row.id)" class="badge badge-danger"><i class="fa fa-trash"></i></a>
+                                        <router-link :to="'/admin/account/report/' + row.row.id" class="badge badge-primary" v-b-tooltip.hover="{placement: 'top'}" title="View Report"><i class="fa fa-eye"></i></router-link> 
+                                        <router-link :to="'/admin/account/edit/' + row.row.id" class="badge badge-primary" v-b-tooltip.hover="{placement: 'top'}" title="Card Management"><i class="fa fa-pencil"></i></router-link> 
                                     </span>
                                     <span v-else>
                                         {{ row.formattedRow[row.column.field] }}
@@ -123,67 +123,16 @@
                 thClass: 'tdwidth',
             },
             {
-                label: 'Email',
-                field: 'email',
-                type: 'email',
+                label: 'Number of Cards',
+                field: 'card_count',
                 thClass: 'tdwidth',
-            },
-            {
-                label: 'Phone',
-                field: 'phone',
-                thClass: 'tdwidth',
-            },
-            {
-                label: 'User Type',
-                field: 'user_type',
-                html: true,
-                thClass: 'tdwidth',
-                filterOptions: {
-                    enabled: true, // enable filter for this column
-                    placeholder: 'Filter by Type', // placeholder for filter input
-                    filterValue: '', // initial populated value for this filter
-                    filterDropdownItems: [], // dropdown (with selected values) instead of text input
-                    filterFn: this.columnFilterFn, //custom filter function that
-                    trigger: '', //only trigger on enter not on keyup ,
-                    filterDropdownItems: [  
-                            { value: 'individual', text: 'Individual User' },  
-                            { value: 'company', text: 'Company' } 
-                        ],
-                },
-            },
-            {
-                label: 'Status',
-                field: 'status',
-                html: true,
-                thClass: 'tdwidth',
-                filterOptions: {
-                    enabled: true, // enable filter for this column
-                    placeholder: 'Filter by Status', // placeholder for filter input
-                    filterValue: '', // initial populated value for this filter
-                    filterDropdownItems: [], // dropdown (with selected values) instead of text input
-                    filterFn: this.columnFilterFn, //custom filter function that
-                    trigger: '', //only trigger on enter not on keyup ,
-                    filterDropdownItems: [                              
-                            { value: 'active', text: 'Active' },
-                            { value: 'inactive', text: 'InActive' },  
-                            { value: 'blocked', text: 'Blocked' }
-                        ],
-                },
             },
             {
                 label: 'Action',
                 field: 'action',
                 html: true,
                 thClass: 'tdwidth',
-            },
-            /*{
-            label: 'Created On',
-            field: 'createdAt',
-            type: 'date',
-            dateInputFormat: 'yyyy-MM-dd',
-            dateOutputFormat: 'MMM do yy',
-            thClass: 'tdwidth',
-            } */
+            }
         ],
         rows: [],      
     };
@@ -231,7 +180,7 @@
                             Accept: 'application/json',
                         }
                 //console.log(headers);
-                return axios.get(API_BASE_URL + '/get/users/list?status='+this.users.columnFilters.status+'&user_type='+this.users.columnFilters.user_type+'&perPage='+this.users.perPage+'&page='+this.users.page,
+                return axios.get(API_BASE_URL + '/get/users/list?perPage='+this.users.perPage+'&page='+this.users.page,
                 {headers}).then((res) => {
                     this.rows = res.data.response;
                     this.totalRecords = res.data.countRecords;

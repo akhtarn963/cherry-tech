@@ -18,13 +18,13 @@
                                 <li class="nav-item">
                                     <router-link to="/admin/settings/accounts" class="nav-link">
                                         <i class="la la-user"></i>
-                                        <span>Account Management</span>
+                                        <span>User Management</span> 
                                     </router-link>
                                 </li>
                                  <li class="nav-item">
                                     <router-link to="/admin/settings/cards" class="nav-link">
                                         <i class="las la-credit-card"></i>
-                                        <span>Cards List</span>
+                                        <span>Cards List</span>                                        
                                     </router-link>
                                 </li>
                                 <li class="nav-item">

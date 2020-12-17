@@ -195,7 +195,7 @@ class CardApplicationController extends Controller
                         ->where('ca.user_id',$user_id)
                         ->where('ca.application_type',$user_type)
                         ->where('ca.status','!=','reject')
-                        ->select('ca.*',DB::raw('DATE_FORMAT(ca.application_date, "%d %b,%Y") as application_date'))->get(); 
+                        ->select('ca.*',DB::raw('DATE_FORMAT(ca.application_date, "%d %b,%Y") as application_date'),DB::raw('DATE_FORMAT(ca.completion_date, "%d %b,%Y") as completion_date'))->get(); 
         }elseif($user_type=='company'){
             $applications = DB::table('card_applications as ca')
                             ->leftJoin('company_staffs as cs', function($join)
@@ -205,13 +205,13 @@ class CardApplicationController extends Controller
                             ->where('cs.company_id',$user_id)
                             ->where('ca.application_type','company')
                             ->where('ca.status','!=','reject')
-                            ->select('ca.*',DB::raw('DATE_FORMAT(ca.application_date, "%d %b,%Y") as application_date'))->get(); 
+                            ->select('ca.*',DB::raw('DATE_FORMAT(ca.application_date, "%d %b,%Y") as application_date'),DB::raw('DATE_FORMAT(ca.completion_date, "%d %b,%Y") as completion_date'))->get(); 
         }else{
             $applications = DB::table('card_applications as ca')
                             ->where('ca.user_id',$user_id)
                             ->where('ca.application_type','company')
                             ->where('ca.status','!=','reject')
-                            ->select('ca.*',DB::raw('DATE_FORMAT(ca.application_date, "%d %b,%Y") as application_date'))->get(); 
+                            ->select('ca.*',DB::raw('DATE_FORMAT(ca.application_date, "%d %b,%Y") as application_date'),DB::raw('DATE_FORMAT(ca.completion_date, "%d %b,%Y") as completion_date'))->get(); 
             }
         if($applications){
             return response()->json(['success'=>1,'message'=>"",'response' => $applications], $this-> successStatus); 
@@ -222,11 +222,19 @@ class CardApplicationController extends Controller
     } 
 
     public function card_applications_list( Request $request ) {
-
+        if($request->application_type=='company'){
+            $query = DB::table('card_applications as ca')                    
+                    ->leftJoin('company_staffs as cs', 'cs.user_id', '=', 'ca.user_id')
+                    ->leftJoin('cust_companies as cc', 'cc.user_id', '=', 'cs.company_id')
+                    ->Join('users as u', 'u.id', '=', 'cs.company_id')   
+                    ->leftJoin('time_slots as ts', 'ca.time_slot_id', '=', 'ts.id')                     
+                    ->select('ca.*','cc.company_name', 'u.email','u.phone','ts.time_from','ts.time_to');
+        }else{
         $query = DB::table('card_applications as ca')
                     ->Join('users as u', 'u.id', '=', 'ca.user_id')   
                     ->leftJoin('time_slots as ts', 'ca.time_slot_id', '=', 'ts.id')                     
                     ->select('ca.*','u.first_name', 'u.last_name', 'u.email','u.phone','ts.time_from','ts.time_to');
+        }
                     if ($request->has('application_type') && $request->application_type) {
                         $query->where('ca.application_type', '=', $request->application_type);
                     }
@@ -319,7 +327,8 @@ class CardApplicationController extends Controller
                         ->leftJoin('users as u', 'u.id', '=', 'ca.user_id')                        
                         ->leftJoin('company_staffs as staff', 'staff.user_id', '=', 'u.id') 
                         ->leftJoin('cust_companies as com', 'com.user_id', '=', 'staff.company_id') 
-                        ->select('ca.*','u.first_name', 'u.last_name', 'u.email','u.phone','staff.designation','staff.birth_date','staff.gender','staff.present_address','staff.present_city','staff.present_post_code','staff.present_country','staff.perm_address','staff.perm_city','staff.perm_post_code','staff.perm_country','com.company_name','com.reg_no','com.company_phone','com.address','com.country','ts.time_from','ts.time_to')
+                        ->leftJoin('users as comu', 'comu.id', '=', 'staff.company_id')
+                        ->select('ca.*','u.first_name', 'u.last_name', 'u.email','u.phone','staff.designation','staff.birth_date','staff.gender','staff.present_address','staff.present_city','staff.present_post_code','staff.present_country','staff.perm_address','staff.perm_city','staff.perm_post_code','staff.perm_country','com.company_name','com.reg_no','com.company_phone','com.address','com.country','ts.time_from','ts.time_to',DB::raw("comu.email as company_email"))
                         ->where('ca.id',$id)
                         ->groupBy('ca.id')
                         ->get()->first();
@@ -391,26 +400,31 @@ class CardApplicationController extends Controller
         $CardApplications = CardApplications::find($id);
         $CardApplications->meeting_time_from = date("Y-m-d H:i:s",strtotime($request->meeting_time_from));
         $CardApplications->time_slot_id = $request->time_slot_id;
-
+        $input = $request->all();
+//print_r($request->file());exit;
         $check_schedule = $this->check_schedule($id,$request->meeting_time_from,$request->time_slot_id);
+       // echo $request->file('passport_id_img')->getClientOriginalName();;exit;
         if($check_schedule <3){
             if ($request->file()  &&  $request->file('passport_id_img') &&  $request->file('passport_id_img')->isValid()) {
                 $media = Media::whereName('passport_id_img')->where('model_id',$id)->first();
                 if($media)
                 $media->delete();
                 $CardApplications->addMediaFromRequest('passport_id_img')->usingName('passport_id_img')->toMediaCollection('documents'); 
+                $input['passport_id_img'] = $request->file('passport_id_img')->getClientOriginalName();
             }
             if ($request->file()  && $request->file('passport_holding_img') && $request->file('passport_holding_img')->isValid()) {
                 $media = Media::whereName('passport_holding_img')->where('model_id',$id)->first();
                 if($media)
                 $media->delete();
                 $CardApplications->addMediaFromRequest('passport_holding_img')->usingName('passport_holding_img')->toMediaCollection('documents'); 
+                $input['passport_holding_img'] = $request->file('passport_holding_img')->getClientOriginalName();
             }
             if ($request->file() && $request->file('address_verification') && $request->file('address_verification')->isValid()) {
                 $media = Media::whereName('address_verification')->where('model_id',$id)->first();
                 if($media)
                 $media->delete();
                 $CardApplications->addMediaFromRequest('address_verification')->usingName('address_verification')->toMediaCollection('documents'); 
+                $input['address_verification'] = $request->file('address_verification')->getClientOriginalName();
             }
             if ($request->file()  && $request->file('selfie_video') && $request->file('selfie_video')->isValid()) {
                 $media = Media::whereName('selfie_video')->where('model_id',$id)->first();
@@ -419,7 +433,7 @@ class CardApplicationController extends Controller
                 $CardApplications->addMediaFromRequest('selfie_video')->usingName('selfie_video')->toMediaCollection('documents'); 
             }
             $CardApplications->save();
-            return response()->json(['success'=>1,'message'=>"Application updated successfull",'response' => "Application updated successfully"], $this-> successStatus); 
+            return response()->json(['success'=>1,'message'=>"Application updated successfull",'response' => $input], $this-> successStatus); 
         }else{
             return response()->json(['success'=>0,'message'=>"This meeting slot is full. Please choose another.",'error'=>'This meeting slot is full. Please choose another.'], 401); 
         }
@@ -430,7 +444,7 @@ class CardApplicationController extends Controller
         $CardApplications = CardApplications::find($id);
         $CardApplications->meeting_time_from = date("Y-m-d H:i:s",strtotime($request->meeting_time_from));
         $CardApplications->time_slot_id = $request->time_slot_id;
-
+        $input = $request->all();
         $check_schedule = $this->check_schedule($id,$request->meeting_time_from,$request->time_slot_id);
         if($check_schedule <3){
             if ($request->file()  &&  $request->file('company_verification') && $request->file('company_verification')->isValid()) {
@@ -438,21 +452,24 @@ class CardApplicationController extends Controller
                 if($media)
                 $media->delete();
                 $CardApplications->addMediaFromRequest('company_verification')->usingName('company_verification')->toMediaCollection('documents'); 
+                $input['company_verification'] = $request->file('company_verification')->getClientOriginalName();
             }
             if ($request->file()  &&  $request->file('address_verification') && $request->file('address_verification')->isValid()) {
                 $media = Media::whereName('address_verification')->where('model_id',$id)->first();
                 if($media)
                 $media->delete();
                 $CardApplications->addMediaFromRequest('address_verification')->usingName('address_verification')->toMediaCollection('documents'); 
+                $input['address_verification'] = $request->file('address_verification')->getClientOriginalName();
             }        
             if ($request->file()  &&  $request->file('employment_letter')  && $request->file('employment_letter')->isValid()) {
                 $media = Media::whereName('employment_letter')->where('model_id',$id)->first();
                 if($media)
                 $media->delete();
                 $CardApplications->addMediaFromRequest('employment_letter')->usingName('employment_letter')->toMediaCollection('documents'); 
+                $input['employment_letter'] = $request->file('employment_letter')->getClientOriginalName();
             }
             $CardApplications->save();
-            return response()->json(['success'=>1,'message'=>"Application updated successfull",'response' => "Application updated successfully"], $this-> successStatus); 
+            return response()->json(['success'=>1,'message'=>"Application updated successfull",'response' => $input], $this-> successStatus); 
         }else{
             return response()->json(['success'=>0,'message'=>"This meeting slot is full. Please choose another.",'error'=>'This meeting slot is full. Please choose another.'], 401); 
         }
