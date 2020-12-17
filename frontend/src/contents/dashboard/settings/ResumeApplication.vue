@@ -642,8 +642,8 @@
                                                 class="file-upload-field" value="" @change="updateFileName1">
                                     </div> 
                                     <div id="preview" class="form-group mt-3">
-                                        <a v-if="url_1" href="#">Click to Preview</a>
-                                        <img v-if="url_1" :src="url_1" style="width:230px; display:none;" />
+                                        <a v-if="url_1" href="javascript:void(0);" v-on:click="isPassport = !isPassport">Click to Preview</a>
+                                        <img v-if="url_1 && isPassport" :src="url_1" style="width:230px;" />
                                     </div>
                                 </div>
                                 <div class="form-group col-xl-4 ml-5 box-arround">
@@ -670,8 +670,8 @@
                                                 <!-- <label v-if="$v.passport_holding_img" class="error" for="passport_holding_img">{{ firstError }}</label> -->
                                     </div> 
                                     <div id="preview" class="form-group mt-3">
-                                       <a v-if="url_2" href="#">Click to Preview</a>
-                                        <img v-if="url_2" :src="url_2" style="width:230px; display:none;" />
+                                       <a v-if="url_2" href="javascript:void(0);" v-on:click="isHoldingSelfie = !isHoldingSelfie">Click to Preview</a>
+                                        <img v-if="url_2 && isHoldingSelfie" :src="url_2" style="width:230px;"  />
                                     </div>
                                 </div>
                                 <div class="form-group col-xl-4 ml-5 box-arround">
@@ -695,9 +695,9 @@
                                                 class="file-upload-field" value="" @change="updateFileName4">
                                     </div> 
                                     <div id="preview" class="form-group mt-3">
-                                        <a v-if="url_4" href="javascript:void(0);" v-on:click="isHidden = !isHidden">Click to Preview</a>
+                                        <a v-if="url_4" href="javascript:void(0);" v-on:click="isSelfieVideo = !isSelfieVideo">Click to Preview</a>
 
-                                        <video width="320" height="240" controls v-if="!isHidden">
+                                        <video width="320" height="240" controls v-if="url_4 && isSelfieVideo">
                                             <source v-if="url_4" :src="url_4" type="video/mp4">
                                             Your browser does not support the video tag.
                                         </video>
@@ -735,8 +735,8 @@
                                                 class="file-upload-field" value="" @change="updateFileName3">
                                     </div> 
                                     <div id="preview" class="form-group mt-3">
-                                       <a v-if="url_3" href="#">Click to Preview</a>
-                                        <img v-if="url_3" :src="url_3" style="width:230px; display:none;" />
+                                       <a v-if="url_3" href="javascript:void(0);" v-on:click="isBills = !isBills">Click to Preview</a>
+                                        <img v-if="url_3 && isBills" :src="url_3" style="width:230px;" />
                                     </div>
                                 </div>                               
                                 <div class="form-group col-xl-6 ml-5 box-arround">
@@ -902,7 +902,11 @@ const validateEmail = email => {
                     to: new Date(new Date().setDate(new Date().getDate()+1)),
                     from: new Date(new Date().setDate(new Date().getDate()+9)),
                     days: [6, 0],
-                }
+                },
+                isPassport:false,
+                isHoldingSelfie:false,
+                isSelfieVideo:false,
+                isBills:false
             }
         },
 

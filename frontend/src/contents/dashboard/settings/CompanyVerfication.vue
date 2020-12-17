@@ -337,8 +337,8 @@
                                                 class="file-upload-field" value="" @change="updateFileName1">
                                     </div> 
                                     <div id="preview" class="form-group mt-3">
-                                        <a v-if="url_1" href="#">Click to Preview</a>
-                                        <img v-if="url_1" :src="url_1" style="width:230px; display:none;" />
+                                        <a v-if="url_1" href="javascript:void(0);" v-on:click="isCompanyReg = !isCompanyReg">Click to Preview</a>
+                                        <img v-if="url_1 && isCompanyReg" :src="url_1" style="width:230px;" />
                                     </div>
                                 </div>
                                 <div class="form-group col-xl-6 ml-5 box-arround">
@@ -373,8 +373,8 @@
                                                 class="file-upload-field" value="" @change="updateFileName2">
                                     </div>
                                     <div id="preview" class="form-group mt-3">
-                                       <a v-if="url_2" href="#">Click to Preview</a>
-                                        <img v-if="url_2" :src="url_2" style="width:230px; display:none;" />
+                                       <a v-if="url_2" href="javascript:void(0);" v-on:click="isBills = !isBills">Click to Preview</a>
+                                        <img v-if="url_2 && isBills" :src="url_2" style="width:230px;"  />
                                     </div> 
                                 </div>                                
                                 <div class="form-group col-xl-6 ml-5 box-arround ">
@@ -1042,8 +1042,8 @@
                                                 class="file-upload-field" value="" @change="updateFileName3">
                                     </div> 
                                      <div id="preview" class="form-group mt-3">
-                                       <a v-if="url_3" href="#">Click to Preview</a>
-                                        <img v-if="url_3" :src="url_3" style="width:230px; display:none;" />
+                                      <a v-if="url_3" href="javascript:void(0);" v-on:click="isEmployee = !isEmployee">Click to Preview</a>
+                                        <img v-if="url_3 && isEmployee" :src="url_3" style="width:230px;"  />
                                     </div>
                                 </div>
                                 <div class="form-group col-xl-6 ml-5 box-arround">
@@ -1252,6 +1252,9 @@ const validateEmail = email => {
                     },
             verification:{is_completed:0},
             no_of_cards:'',
+            isCompanyReg:false,
+            isBills:false,
+            isEmployee:false
             }
         },
 
