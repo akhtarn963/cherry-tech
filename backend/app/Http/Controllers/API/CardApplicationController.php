@@ -103,71 +103,6 @@ class CardApplicationController extends Controller
             'time_slot_id' =>'required' ,
         ]);
         if ($validator->fails()) { 
-<<<<<<< HEAD
-                    return response()->json(['success'=>0,'message'=>$validator->errors(),'error'=>$validator->errors()], 401);            
-                }  
-                // create user
-                $password = Str::lower($request->first_name).'_123';
-                $userdata = array(
-                    'first_name'=>$request->first_name,
-                    'last_name'=>$request->last_name,
-                    'email'=>$request->email,
-                    'password'=>Hash::make($password),
-                    'phone'=>str_replace(' ','',$request->phone),
-                    'country_code'=>$request->country_code,
-                    'user_type'=>'staff',
-                    'status'=>'inactive',
-                );    
-                $user = User::create($userdata);
-                $lastInsertedId = $user->id;   
-                // create staff
-                $data = array(
-                    'company_id'=>Auth::User()->id,
-                    'user_id'=>$lastInsertedId,
-                    'designation'=>$request->designation,
-                    'birth_date'=>$request->birth_date,
-                    'gender'=>$request->gender,
-                    'present_address'=>$request->present_address,
-                    'present_country'=>$request->present_country,
-                    'perm_country'=>$request->perm_country,
-                );    
-                $staff = CompanyStaff::create($data);   
-                            
-                                
-                $ref_no_q =   CardApplications::latest()->take(1)->first();   
-                if($ref_no_q){
-                    $ref_no = $ref_no_q->ref_no;
-                    $ref_no_str = explode('-',$ref_no);
-                    ++$ref_no_str[1] ;
-                    $new_ref_no = $ref_no_str[0].'-'.str_pad($ref_no_str[1],7,"0",STR_PAD_LEFT); 
-                }else{
-                    $new_ref_no = 'APL-0000001';
-                }
-                $input = array(
-                    'application_type'=>'company',
-                    'user_id'=>$lastInsertedId,
-                    'ref_no'=>$new_ref_no,
-                    'application_date'=>date("Y-m-d"),
-                    'meeting_time_from'=>date("Y-m-d H:i:s",strtotime($request->meeting_time_from)),
-                    'time_slot_id'=>$request->time_slot_id,
-                );    
-                if ($request->file() && $request->file('company_verification')->isValid() && $request->file('address_verification')->isValid() && $request->file('employment_letter')->isValid()) 
-                {
-                    $input['is_completed'] = 1;
-                    $input['completion_date'] = date("Y-m-d");
-                }
-                $application = CardApplications::create($input); 
-                Activity('Card Application')->withProperties($input)->log('Company Card Application');
-                if ($request->file()  &&  $request->file('company_verification') &&  $request->file('company_verification')->isValid()) {
-                   $application->addMediaFromRequest('company_verification')->usingName('company_verification')->toMediaCollection('documents'); 
-                }
-                if ($request->file() && $request->file('address_verification') && $request->file('address_verification')->isValid()) {
-                   $application->addMediaFromRequest('address_verification')->usingName('address_verification')->toMediaCollection('documents'); 
-                }        
-                if ($request->file()  && $request->file('employment_letter') && $request->file('employment_letter')->isValid()) {
-                   $application->addMediaFromRequest('employment_letter')->usingName('employment_letter')->toMediaCollection('documents'); 
-                }
-=======
             return response()->json(['success'=>0,'message'=>$validator->errors(),'error'=>$validator->errors()], 401);            
         }  
         // create user
@@ -231,7 +166,6 @@ class CardApplicationController extends Controller
         if ($request->file()  && $request->file('employment_letter') && $request->file('employment_letter')->isValid()) {
             $application->addMediaFromRequest('employment_letter')->usingName('employment_letter')->toMediaCollection('documents'); 
         }
->>>>>>> 2184383c4abc030e829dc578ab5545428d1555bc
         return response()->json(['success'=>1,'message'=>"Your Application sent successfully!",'response'=>"Your Application sent successfully!",], $this-> successStatus); 
     }
     public function company_card_request(Request $request){
