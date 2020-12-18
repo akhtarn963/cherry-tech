@@ -515,17 +515,34 @@ class CardApplicationController extends Controller
                 }
             }
             
-            $user = User::find($application->user_id);
-            
-            if($user->user_type == "company"){
-                $user_details = CustCompany::where('user_id', '=', $id)->first();
-            }
-            if($user->user_type == "individual"){
-                $user_details = CustIndividual::where('user_id', '=', $application->user_id)->first();
+            $view_file = "pdf_individual";
+            if($application->application_type == "company"){
+                $application = DB::table('card_applications as ca')
+                    ->leftJoin('time_slots as ts', 'ca.time_slot_id', '=', 'ts.id')
+                    ->leftJoin('users as u', 'u.id', '=', 'ca.user_id')                        
+                    ->leftJoin('company_staffs as staff', 'staff.user_id', '=', 'u.id') 
+                    ->leftJoin('cust_companies as com', 'com.user_id', '=', 'staff.company_id') 
+                    ->leftJoin('users as comu', 'comu.id', '=', 'staff.company_id')
+                    ->select('ca.*','u.first_name', 'u.last_name', 'u.email','u.phone','staff.designation','staff.birth_date','staff.gender','staff.present_address','staff.present_city','staff.present_post_code','staff.present_country','staff.perm_address','staff.perm_city','staff.perm_post_code','staff.perm_country','com.company_name','com.reg_no','com.company_phone','com.address','com.country','ts.time_from','ts.time_to',DB::raw("comu.email as company_email"))
+                    ->where('ca.id',$id)
+                    ->groupBy('ca.id')
+                    ->get()->first();
+                $view_file = "pdf_company";
             }
 
-            // return view('pdf', compact('application','user','media_link'));
-            $pdf = PDF::loadView('pdf', compact('application','user','media_link', 'user_details'));
+            else if($application->application_type == "individual"){
+                $application = DB::table('card_applications as ca')
+                    ->leftJoin('time_slots as ts', 'ca.time_slot_id', '=', 'ts.id')
+                    ->leftJoin('users as u', 'u.id', '=', 'ca.user_id') 
+                    ->leftJoin('cust_individuals as cust', 'cust.user_id', '=', 'ca.user_id') 
+                    ->select('ca.*','u.first_name', 'u.last_name', 'u.email','u.phone','cust.birth_date','cust.gender','cust.present_address','cust.present_country','cust.perm_country','ts.time_from','ts.time_to')
+                    ->where('ca.id',$id)
+                    ->groupBy('ca.id')
+                    ->get()->first();
+            }
+            // return view($view_file, compact('application','media_link'));
+
+            $pdf = PDF::loadView($view_file, compact('application','media_link'));
             
             $path = storage_path('app/public/applications/');
             if(!File::exists($path)) {

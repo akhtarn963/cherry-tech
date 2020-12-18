@@ -107,17 +107,18 @@
                    <div class="card-header" style=" border: none;">
                             <h4 class="card-title1">Attachments</h4>
                         </div>
-                        <div class="card-body">
+                        <div class="card-body" style="padding-top: 0px;">
                             <div class="media">                                
-                                <div class="media-body">
+                                <div class="media-body text-right">
+                                    <a target="_blank" @click="download()" class="btn btn-success px-4 waves-effect" style="color:#FFF;"><i class="fa fa-download"></i> Download Details</a>
                                 </div>
                             </div>
-                        <ul class="card-profile__info" v-if="docs.length >0"> 
-                            <li v-for="doc in docs">
-                                <h5 class="mr-4">{{doc.title}} :</h5>
-                                <span class="text-muted"><a target="_blank" :href="doc.url" class="badge badge-info">Download</a></span>
-                            </li> 
-                        </ul>
+                            <ul class="card-profile__info" v-if="docs.length >0"> 
+                                <li v-for="doc in docs" v-bind:key="doc">
+                                    <h5 class="mr-4">{{doc.title}} :</h5>
+                                    <span class="text-muted"><a target="_blank" :href="doc.url" class="badge badge-info">Download</a></span>
+                                </li> 
+                            </ul>
                                
                         </div>
                     </div>
@@ -177,43 +178,76 @@
         components: {contentBody,VueGoodTable},
 
        data(){
-    return {
-         data: {},      
-         docs:{},
-    };
-  },
-  mounted() {
+            return {
+                data: {},
+                docs:{},
+            };
+        },
+        mounted() {
             this.getRecords()
         },
-    methods:{
+        methods:{
 
-         getRecords() {
-                    let loader = this.$loading.show({
-                        // Optional parameters
-                        container: this.fullPage ? null : this.$refs.formContainer,
-                        canCancel: false,
-                        onCancel: this.onCancel,
-                         color: '#342C58',
-                        });
+            getRecords() {
+                let loader = this.$loading.show({
+                    // Optional parameters
+                    container: this.fullPage ? null : this.$refs.formContainer,
+                    canCancel: false,
+                    onCancel: this.onCancel,
+                    color: '#342C58',
+                });
                 let headers = {
-                            Authorization: 'Bearer '+this.$session.get('authtoken'),
-                            Accept: 'application/json',
-                        }
+                    Authorization: 'Bearer '+this.$session.get('authtoken'),
+                    Accept: 'application/json',
+                }
                 //console.log(headers);
-                    let ID = this.$route.params.id;
+                let ID = this.$route.params.id;
                 return axios.get(API_BASE_URL + '/view/company/card/application/'+ID,{headers})
                 .then((res) => {
                     this.data = res.data.response;
-                     this.docs = res.data.media;
+                    this.docs = res.data.media;
                     console.log( this.data);
                 }).catch((error) => {
 
                 }).finally((error) => {
-                        loader.hide();
-                    }) 
-            },            
-      },
-};
+                    loader.hide();
+                }) 
+            },
+            download () {
+                let loader = this.$loading.show({
+                    // Optional parameters
+                    container: this.fullPage ? null : this.$refs.formContainer,
+                    canCancel: false,
+                    onCancel: this.onCancel,
+                    color: '#342C58',
+                });
+                let headers = {
+                    Authorization: 'Bearer '+this.$session.get('authtoken'),
+                    Accept: 'application/json',
+                }
+                let ID = this.$route.params.id;
+                
+                return axios.get(API_BASE_URL + '/download-profile/' + ID, {headers})
+                .then((res) => {
+                    console.log(res.data.response);
+                    // toast.success(res.data.response);
+                    if(res.data.success == 1){
+                        toast.success(res.data.response);
+                        window.open(res.data.zip_url, "_blank");
+                    }
+                    else{
+                        toast.error("Error while generating zip!");
+                    }
+                    // console.log("downloaded")
+                }).catch((error) => {
+                    // toast.error(error.response.data.error);
+                }).finally((error) => {
+                    // toast.error(error.response.data.error);
+                    loader.hide();
+                }) 
+            }
+        },
+    };
 </script>
 
 <style>

@@ -101,12 +101,12 @@
                                     <a target="_blank" @click="download()" class="btn btn-success px-4 waves-effect" style="color:#FFF;"><i class="fa fa-download"></i> Download Details</a>
                                 </div>
                             </div>
-                        <ul class="card-profile__info" v-if="docs.length >0"> 
-                            <li v-for="doc in docs">
-                                <h5 class="mr-4">{{doc.title}} :</h5>
-                                <span class="text-muted"><a target="_blank" :href="doc.url" class="badge badge-info">Download</a></span>
-                            </li>
-                        </ul>
+                            <ul class="card-profile__info" v-if="docs.length >0"> 
+                                <li v-for="doc in docs" v-bind:key="doc">
+                                    <h5 class="mr-4">{{doc.title}} :</h5>
+                                    <span class="text-muted"><a target="_blank" :href="doc.url" class="badge badge-info">Download</a></span>
+                                </li>
+                            </ul>
                                
                         </div>
                     </div>
