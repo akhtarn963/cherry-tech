@@ -12,4 +12,5 @@ yarn-error.log*
 .vscode
 frontend/src/config.js
 backend/composer.lock
+frontend/public/js/app.js
 
