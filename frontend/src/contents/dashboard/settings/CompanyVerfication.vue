@@ -316,8 +316,7 @@
                     </div>
                 </div>
             </tab-content>
-            <tab-content title="Company Verification"
-                        icon="ti-settings">
+            <tab-content title="Company Verification" :before-change="companyVerificationTab" icon="ti-settings">
                  <div class="col-xl-12">
                     <div class="card">
                         <div class="card-body">                   
@@ -326,19 +325,19 @@
                                     <label class="mr-sm-2">Company Registration / Official Statment</label>
                                     <div class="media align-items-center mb-3">
                                         <div class="media-body">                                            
-                                           <p class="mb-0">Upload company registration document or official statement for company verification process..
+                                           <p class="mb-0">Upload company registration document or official statement (Image type jpg, png) for company verification process..
                                             </p>
                                             <p class="mb-0">Max file size should be 20mb
                                             </p>
                                         </div>
                                     </div>
                                     <div class="file-upload-wrapper" :data-text="form.fileName1">
-                                        <input name="company_verification" id="company_verification" type="file" ref="company_verification"
+                                        <input name="company_verification" id="company_verification" type="file" ref="company_verification" accept='image/*'
                                                 class="file-upload-field" value="" @change="updateFileName1">
                                     </div> 
                                     <div id="preview" class="form-group mt-3">
-                                        <a v-if="url_1" href="javascript:void(0);" v-on:click="isCompanyReg = !isCompanyReg">Click to Preview</a>
-                                        <img v-if="url_1 && isCompanyReg" :src="url_1" style="width:230px;" />
+                                        <!-- <a v-if="url_1" href="javascript:void(0);" v-on:click="isCompanyReg = !isCompanyReg">Click to Preview</a> -->
+                                        <img v-if="url_1" :src="url_1" style="width:230px;" />
                                     </div>
                                 </div>
                                 <div class="form-group col-xl-6 ml-5 box-arround">
@@ -352,8 +351,7 @@
                     </div>
                 </div>
             </tab-content>
-            <tab-content title="Address Verification"
-                        icon="ti-settings">
+            <tab-content title="Address Verification" :before-change="addressVerificationTab" icon="ti-settings">
                  <div class="col-xl-12">
                     <div class="card">
                         <div class="card-body">                   
@@ -362,25 +360,25 @@
                                     <label class="mr-sm-2">Utility bills/Bank Statement/Phone bills</label>
                                     <div class="media align-items-center mb-3">
                                         <div class="media-body">                                            
-                                            <p class="mb-0">Upload your utility bill or bank statment or phone bills so that we can verify your address.
+                                            <p class="mb-0">Upload your utility bill or bank statment or phone bills (Image type jpg, png) so that we can verify your address.
                                                 </p>
                                                 <p class="mb-0">Max file size should be 20mb
                                                 </p>
                                         </div>
                                     </div>
                                     <div class="file-upload-wrapper" :data-text="form.fileName2">
-                                        <input name="address_verification" id="address_verification" type="file" ref="address_verification"
+                                        <input name="address_verification" id="address_verification" type="file" ref="address_verification" accept='image/*'
                                                 class="file-upload-field" value="" @change="updateFileName2">
                                     </div>
                                     <div id="preview" class="form-group mt-3">
-                                       <a v-if="url_2" href="javascript:void(0);" v-on:click="isBills = !isBills">Click to Preview</a>
-                                        <img v-if="url_2 && isBills" :src="url_2" style="width:230px;"  />
+                                       <!-- <a v-if="url_2" href="javascript:void(0);" v-on:click="isBills = !isBills">Click to Preview</a> -->
+                                        <img v-if="url_2" :src="url_2" style="width:230px;"  />
                                     </div> 
                                 </div>                                
                                 <div class="form-group col-xl-6 ml-5 box-arround ">
-                                    <label class="mr-sm-2">Sample</label>
+                                    <!-- <label class="mr-sm-2">Sample</label> -->
                                    <div>
-                                        <img src="/images/id.png" style="width:80%;" />
+                                        <!-- <img src="/images/id.png" style="width:80%;" /> -->
                                     </div>
                                 </div>
                             </div>                   
@@ -1021,8 +1019,7 @@
                     </div>
                 </div>
             </tab-content>
-            <tab-content title="Employment Proof"
-                        icon="ti-settings">
+            <tab-content title="Employment Proof" :before-change="employmentTab" icon="ti-settings">
                  <div class="col-xl-12">
                     <div class="card">
                         <div class="card-body">                   
@@ -1031,19 +1028,19 @@
                                     <label class="mr-sm-2">Employment Letter</label>
                                     <div class="media align-items-center mb-3">
                                         <div class="media-body">                                            
-                                             <p class="mb-0">Upload your employment letter as a proof that you are a employee of this company.
+                                             <p class="mb-0">Upload your employment letter as a proof (Image type jpg, png) that you are a employee of this company.
                                                 </p>
                                                 <p class="mb-0">Max file size should be 20mb
                                                 </p>
                                         </div>
                                     </div>
                                     <div class="file-upload-wrapper" :data-text="form.fileName3">
-                                        <input name="employment_letter" id="employment_letter" type="file" ref="employment_letter"
+                                        <input name="employment_letter" id="employment_letter" type="file" ref="employment_letter" accept='image/*'
                                                 class="file-upload-field" value="" @change="updateFileName3">
                                     </div> 
                                      <div id="preview" class="form-group mt-3">
-                                      <a v-if="url_3" href="javascript:void(0);" v-on:click="isEmployee = !isEmployee">Click to Preview</a>
-                                        <img v-if="url_3 && isEmployee" :src="url_3" style="width:230px;"  />
+                                      <!-- <a v-if="url_3" href="javascript:void(0);" v-on:click="isEmployee = !isEmployee">Click to Preview</a> -->
+                                        <img v-if="url_3" :src="url_3" style="width:230px;"  />
                                     </div>
                                 </div>
                                 <div class="form-group col-xl-6 ml-5 box-arround">
@@ -1321,6 +1318,90 @@ const validateEmail = email => {
                 this.form.fileName3 = $e.target.value.replace(/.*(\/|\\)/, '');
                 const file = $e.target.files[0];
                 this.url_3 = URL.createObjectURL(file);
+            },
+            companyVerificationTab: function(){
+                this.errors = {};
+                const company_verification = this.$refs.company_verification.files[0];
+
+                if (!company_verification) {
+                    this.errors.company_verification = "Please upload Company Registration / Official Statment";
+                    toast.error('Please upload Company Registration / Official Statment');
+                }
+                if(company_verification && company_verification.type !== 'image/jpeg'){
+                    this.errors.company_verification = "Please upload file type 'image/jpeg' for Company Registration / Official Statment";
+                    toast.error('Please upload Company Registration / Official Statment');
+                }
+
+                console.log(this.errors);
+                console.log(Object.keys(this.errors).length);
+
+                return new Promise((resolve, reject) => {
+                    setTimeout(() => {
+                        if(Object.keys(this.errors).length >0){
+                            reject(this.errors)
+                        }else{
+                            this.errors='';
+                            resolve(true)
+                        }
+                    }, 1000)
+                })
+
+            },
+            addressVerificationTab: function(){
+                this.errors = {};
+                const address_verification = this.$refs.address_verification.files[0];
+
+                if (!address_verification) {
+                    this.errors.address_verification = "Please upload Utility bills for address verification";
+                    toast.error('Please upload Utility bills for address verification');
+                }
+                if(address_verification && address_verification.type !== 'image/jpeg'){
+                    this.errors.address_verification = "Please upload file type 'image/jpeg' for Utility bills";
+                    toast.error("Please upload file type 'image/jpeg' for Utility bills");
+                }
+
+                console.log(this.errors);
+                console.log(Object.keys(this.errors).length);
+
+                return new Promise((resolve, reject) => {
+                    setTimeout(() => {
+                        if(Object.keys(this.errors).length >0){
+                            reject(this.errors)
+                        }else{
+                            this.errors='';
+                            resolve(true)
+                        }
+                    }, 1000)
+                })
+
+            },
+            employmentTab: function(){
+                this.errors = {};
+                const employment_letter = this.$refs.employment_letter.files[0];
+
+                if (!employment_letter) {
+                    this.errors.employment_letter = "Please upload Employment proof";
+                    toast.error('Please upload Employment proof');
+                }
+                if(employment_letter && employment_letter.type !== 'image/jpeg'){
+                    this.errors.employment_letter = "Please upload file type 'image/jpeg' for Employment proof";
+                    toast.error("Please upload file type 'image/jpeg' for Employment proof");
+                }
+
+                console.log(this.errors);
+                console.log(Object.keys(this.errors).length);
+
+                return new Promise((resolve, reject) => {
+                    setTimeout(() => {
+                        if(Object.keys(this.errors).length >0){
+                            reject(this.errors)
+                        }else{
+                            this.errors='';
+                            resolve(true)
+                        }
+                    }, 1000)
+                })
+
             },
             checkCompanyDocs(){
                 let userID = this.$session.get('ref_model_id');
