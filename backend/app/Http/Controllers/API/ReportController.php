@@ -104,4 +104,33 @@ class ReportController extends Controller
      }
 
 
+     public function get_graphs_data(){
+        $user_id = Auth::User()->id;
+        $user_type = Auth::User()->id;
+
+        $topUp = DB::table('top_ups as tu')                    
+                    ->select('tu.*')
+                    ->where('tu.user_id',$user_id)
+                   // ->whereBetween('tu.updated_at', [$from_date, $to_date])
+                   ->get();
+        $top_up = [];
+        foreach($topUp as $key=>$val){
+            $top_up[] = (float)$val->amount;
+        }
+        //print_r($top_up);exit;
+        $data =   (object) array();        
+        $data->top_up = 0;
+        $data->spending = 0;
+        $data->transfer = 0;
+            return response()->json(
+                [
+                    'success'=>1,
+                    'message'=>"",                
+                    'response' => $data
+                ],             
+                $this-> successStatus
+            ); 
+     }
+
+
 }

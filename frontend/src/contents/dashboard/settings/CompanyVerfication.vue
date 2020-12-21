@@ -1,5 +1,5 @@
 <template>
-    <div class="row" v-if="verification.length > 0 && verification.is_completed == '0'">  
+    <div class="row" v-if="verification.is_completed == '0'">  
         <form @submit.prevent="submit" name="myform" class="personal_validate" enctype="multipart/form-data" style="width:100%;"> 
             <form-wizard @on-complete="onComplete"
                         @on-loading="setLoading"
@@ -1115,9 +1115,9 @@
     </div>
         <div class="card" v-else>
         <div class="card-header">
-            <h4 class="card-title">Company Verification 123</h4>
+            <h4 class="card-title">Company Verification</h4>
         </div>
-        {{verification.length}}-{{verification.is_completed}}
+        {{verification}}
         <div class="card-body">
             <div class="form">
                 <ul class="linked_account">
@@ -1352,8 +1352,8 @@ const validateEmail = email => {
                 }else{                    
                     this.verification.is_completed=0;
                     this.verification.message =   res.data.message;  
-                    console.log(this.verification);
-                    //this.companyData();
+                    //console.log(this.verification);
+                    this.companyData();
                 }
                 }).catch((error) => {
                         //toast.error(error.response.data.error);
