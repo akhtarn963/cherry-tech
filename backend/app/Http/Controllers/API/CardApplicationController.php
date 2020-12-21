@@ -194,7 +194,7 @@ class CardApplicationController extends Controller
         $applications = DB::table('card_applications as ca')
                         ->where('ca.user_id',$user_id)
                         ->where('ca.application_type',$user_type)
-                        ->where('ca.status','!=','reject')
+                        // ->where('ca.status','!=','reject')
                         ->select('ca.*',DB::raw('DATE_FORMAT(ca.application_date, "%d %b,%Y") as application_date'),DB::raw('DATE_FORMAT(ca.completion_date, "%d %b,%Y") as completion_date'))->get(); 
         }elseif($user_type=='company'){
             $applications = DB::table('card_applications as ca')
@@ -204,13 +204,13 @@ class CardApplicationController extends Controller
                                         })
                             ->where('cs.company_id',$user_id)
                             ->where('ca.application_type','company')
-                            ->where('ca.status','!=','reject')
+                            // ->where('ca.status','!=','reject')
                             ->select('ca.*',DB::raw('DATE_FORMAT(ca.application_date, "%d %b,%Y") as application_date'),DB::raw('DATE_FORMAT(ca.completion_date, "%d %b,%Y") as completion_date'))->get(); 
         }else{
             $applications = DB::table('card_applications as ca')
                             ->where('ca.user_id',$user_id)
                             ->where('ca.application_type','company')
-                            ->where('ca.status','!=','reject')
+                            // ->where('ca.status','!=','reject')
                             ->select('ca.*',DB::raw('DATE_FORMAT(ca.application_date, "%d %b,%Y") as application_date'),DB::raw('DATE_FORMAT(ca.completion_date, "%d %b,%Y") as completion_date'))->get(); 
             }
         if($applications){

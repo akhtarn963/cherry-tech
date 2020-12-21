@@ -15,10 +15,10 @@
                                         <h5 class="mt-0 mb-1">{{item.ref_no}}</h5>
                                         <p>{{item.application_date}}</p>
                                     </div>
-                                    <div class="edit-option" v-if="item.is_completed == '0' && item.application_type =='individual'">
+                                    <div class="edit-option" v-if="item.is_completed == '0' && item.status != 'reject' && item.application_type =='individual'">
                                         <router-link :to="'/dashboard/settings/application/' + item.id" class="btn btn-primary px-4 mr-3">Resume</router-link>
                                     </div>
-                                     <div class="edit-option" v-if="item.is_completed == '0' && item.application_type =='company'">
+                                     <div class="edit-option" v-if="item.is_completed == '0' && item.status != 'reject' && item.application_type =='company'">
                                         <router-link :to="'/dashboard/settings/company/application/' + item.id" class="btn btn-primary px-4 mr-3">Resume</router-link>
                                     </div>
                                     
@@ -30,7 +30,7 @@
                                         <span><i class="la la-check"></i></span>
                                         <a href="#">Success</a>
                                     </div>
-                                    <div v-else-if="item.status =='rejected'" class="not-verify">
+                                    <div v-else-if="item.status =='reject'" class="not-verify">
                                         <span><i class="la la-times"></i></span>
                                         <a href="#">Rejected</a>
                                     </div>

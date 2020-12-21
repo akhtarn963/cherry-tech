@@ -599,7 +599,7 @@
                     </div>
                 </div>
             </tab-content>
-            <tab-content title="Identity Proof" icon="ti-settings">
+            <tab-content title="Identity Proof" :before-change="validateSecondTab" icon="ti-settings">
                 <div class="col-xl-12">
                     <div class="card">
                         <div class="card-body">
@@ -608,18 +608,18 @@
                                     <label class="mr-sm-2">Passport / Personal ID</label>
                                     <div class="media align-items-center mb-3">
                                         <div class="media-body">
-                                            <p class="mb-0">Upload your passport image or your personal ID image for the verification as shown in the sample image.
+                                            <p class="mb-0">Upload your passport image <b>(jpg, png)</b> or your personal ID image for the verification as shown in the sample image.
                                             </p>
                                             <p class="mb-0">Max file size should be 20mb
                                             </p>
                                         </div>
                                     </div>
                                     <div class="file-upload-wrapper" :data-text="user_data.fileName1">
-                                        <input name="passport_id_img" id="passport_id_img" type="file" ref="passport_id_img" class="file-upload-field" value="" @change="updateFileName1">
+                                        <input name="passport_id_img" id="passport_id_img" type="file" ref="passport_id_img" accept='image/*' class="file-upload-field" value="" @change="updateFileName1">
                                     </div>
                                     <div id="preview" class="form-group mt-3">
-                                        <a v-if="url_1" href="javascript:void(0);" v-on:click="isPassport = !isPassport">Click to Preview</a>
-                                        <img v-if="url_1 && isPassport" :src="url_1" style="width:230px;" />
+                                        <!-- <a v-if="url_1" href="javascript:void(0);" v-on:click="isPassport = !isPassport">Click to Preview</a> -->
+                                        <img v-if="url_1" :src="url_1" style="width:230px;" />
                                     </div>
                                 </div>
                                 <div class="form-group col-xl-4 ml-5 box-arround">
@@ -634,19 +634,19 @@
                                     <label class="mr-sm-2">Passport Holding Selfie</label>
                                     <div class="media align-items-center mb-3">
                                         <div class="media-body">
-                                            <p class="mb-0">Upload your selfie holding your passport for the verification as shown in the sample image.
+                                            <p class="mb-0">Upload your selfie holding your passport <b>(jpg, png)</b> for the verification as shown in the sample image.
                                             </p>
                                             <p class="mb-0">Max file size should be 20mb
                                             </p>
                                         </div>
                                     </div>
                                     <div class="file-upload-wrapper" :data-text="user_data.fileName2">
-                                        <input name="passport_holding_img" id="passport_holding_img" type="file" ref="passport_holding_img" class="file-upload-field" value="" @change="updateFileName2">
+                                        <input name="passport_holding_img" id="passport_holding_img" type="file" ref="passport_holding_img" accept='image/*' class="file-upload-field" value="" @change="updateFileName2">
                                         <!-- <label v-if="$v.passport_holding_img" class="error" for="passport_holding_img">{{ firstError }}</label> -->
                                     </div>
                                     <div id="preview" class="form-group mt-3">
-                                       <a v-if="url_2" href="javascript:void(0);" v-on:click="isHoldingSelfie = !isHoldingSelfie">Click to Preview</a>
-                                        <img v-if="url_2 && isHoldingSelfie" :src="url_2" style="width:230px;"  />
+                                       <!-- <a v-if="url_2" href="javascript:void(0);" v-on:click="isHoldingSelfie = !isHoldingSelfie">Click to Preview</a> -->
+                                        <img v-if="url_2" :src="url_2" style="width:230px;"  />
                                     </div>
                                 </div>
                                 <div class="form-group col-xl-4 ml-5 box-arround">
@@ -661,17 +661,17 @@
                                     <label class="mr-sm-2">Selfie Video</label>
                                     <div class="media align-items-center mb-3">
                                         <div class="media-body">
-                                            <p class="mb-0">Upload your selfie video for the verification as shown in the sample image.</p>
+                                            <p class="mb-0">Upload your selfie video <b>(mp4)</b> for the verification as shown in the sample image.</p>
                                             <p class="mb-0">Max file size should be 20mb</p>
                                         </div>
                                     </div>
                                     <div class="file-upload-wrapper" :data-text="user_data.fileName4">
-                                        <input name="selfie_video" id="selfie_video" type="file" ref="selfie_video" class="file-upload-field" value="" @change="updateFileName4">
+                                        <input name="selfie_video" id="selfie_video" type="file" accept='video/mp4' ref="selfie_video" class="file-upload-field" value="" @change="updateFileName4">
                                     </div>
                                     <div id="preview" class="form-group mt-3">
-                                        <a v-if="url_4" href="javascript:void(0);" v-on:click="isSelfieVideo = !isSelfieVideo">Click to Preview</a>
+                                        <!-- <a v-if="url_4" href="javascript:void(0);" v-on:click="isSelfieVideo = !isSelfieVideo">Click to Preview</a> -->
 
-                                        <video width="320" height="240" controls v-if="url_4 && isSelfieVideo">
+                                        <video width="320" height="240" controls v-if="url_4">
                                             <source v-if="url_4" :src="url_4" type="video/mp4">
                                             Your browser does not support the video tag.
                                         </video>
@@ -688,7 +688,7 @@
                     </div>
                 </div>
             </tab-content>
-            <tab-content title="Address Verification" icon="ti-check">
+            <tab-content title="Address Verification" :before-change="validateThirdTab" icon="ti-check">
                 <div class="col-xl-12">
                     <div class="card">
                         <div class="card-body">
@@ -697,24 +697,24 @@
                                     <label class="mr-sm-2">Utility bills/Bank Statement/Phone bills</label>
                                     <div class="media align-items-center mb-3">
                                         <div class="media-body">
-                                            <p class="mb-0">Upload your utility bill or bank statment or phone bills so that we can verify your address.
+                                            <p class="mb-0">Upload your utility bill or bank statment or phone bills <b>(jpg, png)</b> so that we can verify your address.
                                             </p>
                                             <p class="mb-0">Max file size should be 20mb
                                             </p>
                                         </div>
                                     </div>
                                     <div class="file-upload-wrapper" :data-text="user_data.fileName3">
-                                        <input name="address_verification" id="address_verification" type="file" ref="address_verification" class="file-upload-field" value="" @change="updateFileName3">
+                                        <input name="address_verification" id="address_verification" type="file" ref="address_verification" accept='image/*' class="file-upload-field" value="" @change="updateFileName3">
                                     </div>
                                     <div id="preview" class="form-group mt-3">
-                                        <a v-if="url_3" href="#">Click to Preview</a>
-                                        <img v-if="url_3" :src="url_3" style="width:230px; display:none;" />
+                                        <!-- <a v-if="url_3" href="#">Click to Preview</a> -->
+                                        <img v-if="url_3" :src="url_3" style="width:230px;" />
                                     </div>
                                 </div>
                                 <div class="form-group col-xl-6 ml-5 box-arround">
-                                    <label class="mr-sm-2">Sample</label>
+                                    <!-- <label class="mr-sm-2">Sample</label> -->
                                     <div>
-                                        <img src="/images/id.png" style="width:80%" />
+                                        <!-- <img src="/images/id.png" style="width:80%" /> -->
                                     </div>
                                 </div>
 
@@ -761,7 +761,7 @@
                                 </div>  
                                 
                                 <div class="form-group col-12" style="display:none;">
-                                    <button ref="submit" class="btn btn-success pl-5 pr-5">Save</button>
+                                    <button ref="submit" class="btn btn-success pl-5 pr-5">Submit</button>
                                 </div>
                                 <!-- <label v-if="$v.$invalid" class="error" for="address_verification">All fields are required</label> -->
                             </div>
@@ -1147,44 +1147,43 @@ export default {
             })
 
         },
-        /*
+        
         validateSecondTab: function(){
             this.errors = {};
             const passport_id_img = this.$refs.passport_id_img.files[0];
 
             if (!passport_id_img) {
-                 this.errors.passport_id_img = "Please upload passport / personal ID";
+                this.errors.passport_id_img = "Please upload passport / personal ID";
+                toast.error('Please upload passport / personal ID');
+            }
+            if(passport_id_img && passport_id_img.type !== 'image/jpeg'){
+                this.errors.passport_id_img = "Please upload file type 'image/jpeg' for passport / personal ID";
+                toast.error('Please upload passport / personal ID');
             }
 
             const passport_holding_img = this.$refs.passport_holding_img.files[0];
 
             if (!passport_holding_img) {
-                 this.errors.passport_holding_img = "Please upload passport holding selfie";
+                this.errors.passport_holding_img = "Please upload passport holding selfie";
+                toast.error('Please upload passport holding selfie');
+            }
+            if(passport_holding_img && passport_holding_img.type !== 'image/jpeg'){
+                this.errors.passport_holding_img = "Please upload file type 'image/jpeg' for passport / personal ID";
+                toast.error("Please upload file type 'image/jpeg' for passport / personal ID");
+            }
+
+            const selfie_video = this.$refs.selfie_video.files[0];
+
+            if (!selfie_video) {
+                this.errors.selfie_video = "Please upload a selfie video ('type .mp4')";
+                toast.error("Please upload a selfie video ('type .mp4')");
+            }
+            if(selfie_video && selfie_video.type !== 'video/mp4'){
+                this.errors.selfie_video = "Please upload video type 'video/mp4' for selfie video";
+                toast.error("Please upload video type 'video/mp4' for selfie video");
             }
 
             console.log(this.errors);
-           console.log(Object.keys(this.errors).length);
-
-           return new Promise((resolve, reject) => {
-            setTimeout(() => {
-                if(Object.keys(this.errors).length >0){
-                    reject(this.errors)
-                }else{
-                    this.errors='';
-                    resolve(true)
-                }
-            }, 1000)
-            })
-
-        },
-        validateThirdTab: function(){
-            this.errors = {};
-            const address_verification = this.$refs.address_verification.files[0];
-
-            if (!address_verification) {
-                 this.errors.address_verification = "Please upload utility /phone bill";
-            }
-             console.log(this.errors);
             console.log(Object.keys(this.errors).length);
 
             return new Promise((resolve, reject) => {
@@ -1196,10 +1195,36 @@ export default {
                         resolve(true)
                     }
                 }, 1000)
-                })
+            })
 
         },
-        */
+        validateThirdTab: function(){
+            this.errors = {};
+            const address_verification = this.$refs.address_verification.files[0];
+
+            if (!address_verification) {
+                this.errors.address_verification = "Please upload utility /phone bill";
+                toast.error("Please upload utility /phone bill");
+            }
+            if(address_verification && address_verification.type !== 'image/jpeg'){
+                this.errors.address_verification = "Please upload file type image for utility /phone bill";
+                toast.error("Please upload file type image for utility /phone bill");
+            }
+            console.log(this.errors);
+            console.log(Object.keys(this.errors).length);
+
+            return new Promise((resolve, reject) => {
+                setTimeout(() => {
+                    if(Object.keys(this.errors).length >0){
+                        reject(this.errors)
+                    }else{
+                        this.errors='';
+                        resolve(true)
+                    }
+                }, 1000)
+            })
+        },
+        
         setLoading: function (value) {
             this.loadingWizard = value
         },
