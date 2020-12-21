@@ -5,6 +5,7 @@ use App\Http\Controllers\Controller;
 use App\User; 
 use App\CustIndividual; 
 use App\CustCompany; 
+use App\CompanyStaff; 
 use Illuminate\Support\Facades\Auth; 
 use Validator;
 use Illuminate\Support\Facades\Hash;
@@ -429,17 +430,73 @@ public function __construct(Service $verify)
         ); 
      }
 
+     public function getAccountRecords( Request $request ) {
+
+            $query = DB::table('users as u')
+            ->leftJoin('assigned_cards as ac', 'ac.user_id', '=', 'u.id')
+            ->leftJoin('company_assigned_cards as cac', 'cac.user_id', '=', 'u.id')
+            ->select('u.id','u.first_name','u.last_name','u.email','u.phone','u.user_type', DB::raw("IF(u.user_type='individual',(select count(*) from assigned_cards where user_id=u.id),(select count(*) from company_assigned_cards where user_id=u.id)) card_count"),DB::raw("IF(u.user_type='staff',(select company_name from cust_companies where user_id=cac.company_id),'NA') as company_name"))
+            ->whereIn('u.user_type', ['individual','staff'])
+            ->whereNotNull('ac.user_id')
+            ->orwhereNotNull('cac.user_id')
+            ->groupby('u.id')
+            ;
+        
+        /* if ($request->has('status') && $request->status) {
+            $query->where('status', '=', $request->status);
+        }
+        if ($request->has('user_type') && $request->user_type) {
+            $query->where('user_type', '=', $request->user_type);
+        }
+        $query->where('status', '!=', 'blocked'); */
+        if ($request->has('perPage') && $request->perPage) {
+            $users = $query->orderBy('id', 'ASC')->paginate($request->perPage);
+        }else{
+            $users = $query->orderBy('id', 'ASC')->get();
+           
+        }
+        $countRecords = $users->total();
+        $data =   (object) array();        
+
+        foreach($users as $key=>$value){
+            $data->$key = $value;
+            $data->$key->action = ''; 
+        }
+
+        return response()->json(
+            [
+                'success'=>1,
+                'message'=>'',
+                
+                'response' => $data,
+                'countRecords'=>$countRecords,
+            ],             
+            $this-> successStatus
+        ); 
+     }
+
      public function getUser($id) 
     { 
         $user = User::find($id); 
-        $cards = DB::table('assigned_cards as ac')
+        if($user->user_type=='staff'){
+        $cards = DB::table('company_assigned_cards as ac')
             ->join('cards as c', 'ac.card_id', '=', 'c.id')
             ->select('ac.*','c.card_no', 'c.status', 'c.expiry_date')
             ->where('ac.user_id',$id)
             ->get();
+        }else{
+            $cards = DB::table('assigned_cards as ac')
+            ->join('cards as c', 'ac.card_id', '=', 'c.id')
+            ->select('ac.*','c.card_no', 'c.status', 'c.expiry_date')
+            ->where('ac.user_id',$id)
+            ->get();
+        }
             $other_info='';
         if($user->user_type=='individual'){
             $other_info = CustIndividual::where('user_id',$id)->get()->first();
+            $other_info->birth_date = Date("d M, Y",strtotime($other_info->birth_date));
+        }elseif($user->user_type=='staff'){
+            $other_info = CompanyStaff::where('user_id',$id)->get()->first();
             $other_info->birth_date = Date("d M, Y",strtotime($other_info->birth_date));
         }else{
             $other_info = CustCompany::where('user_id',$id)->get()->first();
