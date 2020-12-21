@@ -6,7 +6,7 @@
         <div class="card-body">
             <div class="form">
                 <ul class="linked_account">
-                    <li v-if="user_data.length > '0'" v-for="item in user_data">
+                    <li v-if="user_data.length > '0'" v-for="item in user_data" v-bind:key="item">
                         <div class="row">
                             <div class="col-9">
                                 <div class="media">
