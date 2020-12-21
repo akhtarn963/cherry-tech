@@ -107,21 +107,23 @@ class ReportController extends Controller
      public function get_graphs_data(){
         $user_id = Auth::User()->id;
         $user_type = Auth::User()->id;
-
+        $from_date = date("Y-m-d",strtotime("-1 month"));
+        $to_date = date("Y-m-d");
         $topUp = DB::table('top_ups as tu')                    
-                    ->select('tu.*')
+                    ->select('tu.*',DB::raw("date(tu.updated_at) as updated_at"))
                     ->where('tu.user_id',$user_id)
-                   // ->whereBetween('tu.updated_at', [$from_date, $to_date])
+                    ->where('tu.status','success')
+                    ->whereBetween('tu.updated_at', [$from_date, $to_date])
                    ->get();
         $top_up = [];
         foreach($topUp as $key=>$val){
-            $top_up[] = (float)$val->amount;
+            $top_up[] = array('date'=>$val->updated_at,'amount'=>$val->amount);
         }
-        //print_r($top_up);exit;
         $data =   (object) array();        
-        $data->top_up = 0;
-        $data->spending = 0;
-        $data->transfer = 0;
+        $data->top_up = $top_up;
+        $data->spending = array('date'=>$from_date,'amount'=>0);
+        $data->transfer = array('date'=>$from_date,'amount'=>0);
+        $data->start_date = date("d M Y",strtotime($from_date));
             return response()->json(
                 [
                     'success'=>1,
