@@ -1115,7 +1115,6 @@
         <div class="card-header">
             <h4 class="card-title">Company Verification</h4>
         </div>
-        {{verification}}
         <div class="card-body">
             <div class="form">
                 <ul class="linked_account">
