@@ -6,6 +6,7 @@
                         @on-validate="handleValidation"
                         @on-error="handleErrorMessage"
                         shape="circle"
+                        finish-button-text="Submit"
                         color="#77C454">
             <tab-content title="Basic Information" 
                         :before-change="validateFirstTab"                       

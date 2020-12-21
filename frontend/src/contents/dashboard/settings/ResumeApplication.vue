@@ -5,6 +5,7 @@
                         @on-loading="setLoading"
                         @on-validate="handleValidation"
                         @on-error="handleErrorMessage"
+                        finish-button-text="Submit"
                         shape="circle"
                         color="#77C454">
             <tab-content title="Personal Information"                        

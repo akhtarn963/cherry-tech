@@ -1,7 +1,7 @@
 <template>
 <div class="row">
     <form @submit.prevent="submit" name="myform" class="personal_validate" enctype="multipart/form-data" style="width:100%;">
-        <form-wizard @on-complete="onComplete" @on-loading="setLoading" @on-validate="handleValidation" @on-error="handleErrorMessage" shape="circle" color="#77C454">
+        <form-wizard @on-complete="onComplete" finish-button-text="Submit" @on-loading="setLoading" @on-validate="handleValidation" @on-error="handleErrorMessage" shape="circle" color="#77C454">
             <tab-content title="Personal Information" :before-change="validateFirstTab" icon="ti-user">
                 <div class="col-xl-12">
                     <div class="card">
@@ -761,7 +761,7 @@
                                 </div>  
                                 
                                 <div class="form-group col-12" style="display:none;">
-                                    <button ref="submit" class="btn btn-success pl-5 pr-5">Submit</button>
+                                    <button ref="submit" class="btn btn-success pl-5 pr-5">Save</button>
                                 </div>
                                 <!-- <label v-if="$v.$invalid" class="error" for="address_verification">All fields are required</label> -->
                             </div>
