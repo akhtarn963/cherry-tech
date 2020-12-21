@@ -1,6 +1,7 @@
 <template>
 {{verification.length}}-{{verification.is_completed}}
-    <div class="row" v-if="verification.length > 0 && verification.is_completed == '0'">   
+    <div class="row" v-if="verification.length > 0 && verification.is_completed == '0'">  
+    sdfsdf 
         <form @submit.prevent="submit" name="myform" class="personal_validate" enctype="multipart/form-data" style="width:100%;"> 
             <form-wizard @on-complete="onComplete"
                         @on-loading="setLoading"
