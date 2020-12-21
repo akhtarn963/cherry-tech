@@ -1,8 +1,8 @@
 <template>
     <form-page>
-        <router-link to="sign-in" class="page-back text-muted">
+       <!-- <router-link to="sign-in" class="page-back text-muted">
             <span><i class="fa fa-angle-left"></i></span> Back
-        </router-link>
+        </router-link> -->
         <h3 class="text-center">OTP Verification</h3>
         <p class="text-center mb-5">We will send one time code on this number</p>
         <form @submit.prevent="submit" class="signin_validate">

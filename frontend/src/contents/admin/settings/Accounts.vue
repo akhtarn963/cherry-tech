@@ -3,7 +3,7 @@
             <div class="col-xl-12 col-lg-12 col-xxl-12">
                 <div class="card">
                     <div class="card-header border-0 py-0">
-                        <h4 class="card-title">Account Management</h4>
+                        <h4 class="card-title">User Management</h4>
                     </div>
                     <div class="card-body">
                         <div class="transaction-table">

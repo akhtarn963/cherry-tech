@@ -123,6 +123,21 @@
                 thClass: 'tdwidth',
             },
             {
+            label: 'Email',
+            field: 'email',
+                thClass: 'tdwidth',
+            },
+            {
+            label: 'Mobile',
+            field: 'phone',
+                thClass: 'tdwidth',
+            },
+            {
+            label: 'Company',
+            field: 'company_name',
+                thClass: 'tdwidth',
+            },
+            {
                 label: 'Number of Cards',
                 field: 'card_count',
                 thClass: 'tdwidth',
@@ -180,7 +195,7 @@
                             Accept: 'application/json',
                         }
                 //console.log(headers);
-                return axios.get(API_BASE_URL + '/get/users/list?perPage='+this.users.perPage+'&page='+this.users.page,
+                return axios.get(API_BASE_URL + '/get/account/list?perPage='+this.users.perPage+'&page='+this.users.page,
                 {headers}).then((res) => {
                     this.rows = res.data.response;
                     this.totalRecords = res.data.countRecords;

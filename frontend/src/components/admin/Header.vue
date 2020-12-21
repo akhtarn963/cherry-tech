@@ -15,7 +15,7 @@
                                             <i class="cc BTC-alt"></i>
                                         </li> -->
                                         <li class="usd">
-                                            <span>19.93 USD</span>
+                                            <!--<span>19.93 USD</span>-->
                                         </li>
                                     </ul>
                                 </div>
