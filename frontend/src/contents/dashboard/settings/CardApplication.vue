@@ -1168,8 +1168,8 @@ export default {
                 toast.error('Please upload passport holding selfie');
             }
             if(passport_holding_img && passport_holding_img.type !== 'image/jpeg'){
-                this.errors.passport_holding_img = "Please upload file type 'image/jpeg' for passport / personal ID";
-                toast.error("Please upload file type 'image/jpeg' for passport / personal ID");
+                this.errors.passport_holding_img = "Please upload file type 'image/jpeg' for passport holding selfie";
+                toast.error("Please upload file type 'image/jpeg' for passport holding selfie");
             }
 
             const selfie_video = this.$refs.selfie_video.files[0];
