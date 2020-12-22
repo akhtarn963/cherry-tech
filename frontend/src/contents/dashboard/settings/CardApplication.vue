@@ -711,12 +711,6 @@
                                         <img v-if="url_3" :src="url_3" style="width:230px;" />
                                     </div>
                                 </div>
-                                <div class="form-group col-xl-6 ml-5 box-arround">
-                                    <!-- <label class="mr-sm-2">Sample</label> -->
-                                    <div>
-                                        <!-- <img src="/images/id.png" style="width:80%" /> -->
-                                    </div>
-                                </div>
 
                             </div>
                         </div>
@@ -844,6 +838,8 @@ const validateEmail = email => {
     };
 };
 
+const validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
+
 export default {
     extends: app,
     components: {
@@ -871,17 +867,17 @@ export default {
             selectedDate:'',
             DatePickerFormat: "yyyy-MM-dd",
             disabledDates: {
-                        to: new Date(new Date().setDate(new Date().getDate()+1)),
-                        from: new Date(new Date().setDate(new Date().getDate()+9)),
-                        days: [6, 0],
-                    },
+                to: new Date(new Date().setDate(new Date().getDate()+1)),
+                from: new Date(new Date().setDate(new Date().getDate()+9)),
+                days: [6, 0],
+            },
             disableddatesdob: {
-                       from: new Date(new Date().setFullYear(new Date().getFullYear()-18)),
-                    },
-                isPassport:false,
-                isHoldingSelfie:false,
-                isSelfieVideo:false,
-                isBills:false
+                from: new Date(new Date().setFullYear(new Date().getFullYear()-18)),
+            },
+            isPassport:false,
+            isHoldingSelfie:false,
+            isSelfieVideo:false,
+            isBills:false
         }
     },
 
@@ -928,22 +924,34 @@ export default {
         updateFileName1($e) {
             this.user_data.fileName1 = $e.target.value.replace(/.*(\/|\\)/, '');
             const file = $e.target.files[0];
-            this.url_1 = URL.createObjectURL(file);
+            this.url_1 = "";
+            if (file && validImageTypes.includes(file.type)) {
+                this.url_1 = URL.createObjectURL(file);
+            }
         },
         updateFileName2($e) {
             this.user_data.fileName2 = $e.target.value.replace(/.*(\/|\\)/, '');
             const file = $e.target.files[0];
-            this.url_2 = URL.createObjectURL(file);
+            this.url_2 = "";
+            if (file && validImageTypes.includes(file.type)) {
+                this.url_2 = URL.createObjectURL(file);
+            }
         },
         updateFileName3($e) {
             this.user_data.fileName3 = $e.target.value.replace(/.*(\/|\\)/, '');
             const file = $e.target.files[0];
-            this.url_3 = URL.createObjectURL(file);
+            this.url_3 = "";
+            if (file && validImageTypes.includes(file.type)) {
+                this.url_3 = URL.createObjectURL(file);
+            }
         },
         updateFileName4($e) {
             this.user_data.fileName4 = $e.target.value.replace(/.*(\/|\\)/, '');
             const file = $e.target.files[0];
-            this.url_4 = URL.createObjectURL(file);
+            this.url_4 = "";
+            if(file && file.type == 'video/mp4'){
+                this.url_4 = URL.createObjectURL(file);
+            }
         },
         get_selected_date() {
             var myDate = moment().add(2,"days");
@@ -1138,7 +1146,7 @@ export default {
             return new Promise((resolve, reject) => {
                 setTimeout(() => {
                     if (Object.keys(this.errors).length > 0) {
-                        reject(this.errors)
+                        reject();
                     } else {
                         this.errors = '';
                         resolve(true)
@@ -1156,9 +1164,9 @@ export default {
                 this.errors.passport_id_img = "Please upload passport / personal ID";
                 toast.error('Please upload passport / personal ID');
             }
-            if(passport_id_img && passport_id_img.type !== 'image/jpeg'){
-                this.errors.passport_id_img = "Please upload file type 'image/jpeg' for passport / personal ID";
-                toast.error('Please upload passport / personal ID');
+            if(passport_id_img && !validImageTypes.includes(passport_id_img.type)){
+                this.errors.passport_id_img = "Please upload file type 'image/jpeg', 'image/png' for passport / personal ID";
+                toast.error( "Please upload file type 'image/jpeg', 'image/png' for passport / personal ID");
             }
 
             const passport_holding_img = this.$refs.passport_holding_img.files[0];
@@ -1167,9 +1175,9 @@ export default {
                 this.errors.passport_holding_img = "Please upload passport holding selfie";
                 toast.error('Please upload passport holding selfie');
             }
-            if(passport_holding_img && passport_holding_img.type !== 'image/jpeg'){
-                this.errors.passport_holding_img = "Please upload file type 'image/jpeg' for passport holding selfie";
-                toast.error("Please upload file type 'image/jpeg' for passport holding selfie");
+            if(passport_holding_img && !validImageTypes.includes(passport_holding_img.type)){
+                this.errors.passport_holding_img = "Please upload file type 'image/jpeg', 'image/png' for passport holding selfie";
+                toast.error("Please upload file type 'image/jpeg', 'image/png' for passport holding selfie");
             }
 
             const selfie_video = this.$refs.selfie_video.files[0];
@@ -1189,7 +1197,7 @@ export default {
             return new Promise((resolve, reject) => {
                 setTimeout(() => {
                     if(Object.keys(this.errors).length >0){
-                        reject(this.errors)
+                        reject()
                     }else{
                         this.errors='';
                         resolve(true)
@@ -1206,7 +1214,7 @@ export default {
                 this.errors.address_verification = "Please upload utility /phone bill";
                 toast.error("Please upload utility /phone bill");
             }
-            if(address_verification && address_verification.type !== 'image/jpeg'){
+            if(address_verification && !validImageTypes.includes(address_verification.type)){
                 this.errors.address_verification = "Please upload file type image for utility /phone bill";
                 toast.error("Please upload file type image for utility /phone bill");
             }
@@ -1216,7 +1224,7 @@ export default {
             return new Promise((resolve, reject) => {
                 setTimeout(() => {
                     if(Object.keys(this.errors).length >0){
-                        reject(this.errors)
+                        reject()
                     }else{
                         this.errors='';
                         resolve(true)

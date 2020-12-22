@@ -663,10 +663,10 @@ public function __construct(Service $verify)
             'phone' => 'required' 
         ]);
         if ($validator->fails()) { 
-                    return response()->json(['error'=>$validator->errors()], 401);            
-                }   
+            return response()->json(['error'=>$validator->errors()], 401);            
+        }   
         $phone = str_replace(' ','',$request->phone);
-         $data = array(
+        $data = array(
             'phone'=>$phone,
             'country_code'=>$request->country_code,
         );
@@ -680,22 +680,29 @@ public function __construct(Service $verify)
             //return view('auth.register')->withErrors($errors);
             return response()->json(['success'=>0,'message'=>$error,'error'=>$error], 401); 
         }
-        $update =  User::where('id',Auth::user()->id)->update($data);  
-        if(Auth::user()->user_type="company"){
-            $cdata = array(
-                'company_phone'=>$phone,
-                'country_code'=>$request->country_code,
-            );
-            $update =  CustCompany::where('user_id',Auth::user()->id)->update($cdata);  
+        
+        try{
+            $update =  User::where('id',Auth::user()->id)->update($data);  
+            if(Auth::user()->user_type="company"){
+                $cdata = array(
+                    'company_phone'=>$phone,
+                    'country_code'=>$request->country_code,
+                );
+                $update =  CustCompany::where('user_id',Auth::user()->id)->update($cdata);  
+            }
+            if($update==1){
+                return response()->json(['success'=>1,'message'=>"Phone updated successfully!",'response' => $request->all()], $this-> successStatus); 
+            }elseif($update==0){
+                return response()->json(['success'=>1,'message'=>"Nothing Changed",'response' => "Nothing changed."], $this-> successStatus); 
+            }else{
+                return response()->json(['success'=>0,'message'=>"Something went wrong",'error'=>'Something went wrong.'], 401); 
+            }
         }
-        if($update==1){
-            return response()->json(['success'=>1,'message'=>"Phone updated successfully!",'response' => $request->all()], $this-> successStatus); 
-        }elseif($update==0){
-            return response()->json(['success'=>1,'message'=>"Nothing Changed",'response' => "Nothing changed."], $this-> successStatus); 
-        }else{
-            return response()->json(['success'=>0,'message'=>"Something went wrong",'error'=>'Something went wrong.'], 401); 
-        }        
+        catch(\Illuminate\Database\QueryException $e){
+            return response()->json(['success'=>0,'message'=> $e->getMessage(),'error'=> $e->getMessage()], 401); 
+        }
     }
+
     public function resetPassword(Request $request, User $user) 
     { 
         $validator = Validator::make($request->all(), [  

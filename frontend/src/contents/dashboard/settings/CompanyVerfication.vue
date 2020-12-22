@@ -1219,6 +1219,8 @@ const validateEmail = email => {
   return { valid: true, error: null };
 };
 
+const validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
+
     export default {
         extends: app,
         components: {validateField,FormWizard, TabContent},
@@ -1303,21 +1305,30 @@ const validateEmail = email => {
                     this.slot_id=id;
                     this.form.time_slot_id=id;
                 }
-                },
+            },
             updateFileName1($e) {              
                 this.form.fileName1 = $e.target.value.replace(/.*(\/|\\)/, '');
                 const file = $e.target.files[0];
-                this.url_1 = URL.createObjectURL(file);
+                this.url_1 = "";
+                if (file && validImageTypes.includes(file.type)) {
+                    this.url_1 = URL.createObjectURL(file);
+                }
             },
             updateFileName2($e) {
                 this.form.fileName2 = $e.target.value.replace(/.*(\/|\\)/, '');
                 const file = $e.target.files[0];
-                this.url_2 = URL.createObjectURL(file);
+                this.url_2 = "";
+                if (file && validImageTypes.includes(file.type)) {
+                    this.url_2 = URL.createObjectURL(file);
+                }
             },
             updateFileName3($e) {
                 this.form.fileName3 = $e.target.value.replace(/.*(\/|\\)/, '');
                 const file = $e.target.files[0];
-                this.url_3 = URL.createObjectURL(file);
+                this.url_3 = "";
+                if (file && validImageTypes.includes(file.type)) {
+                    this.url_3 = URL.createObjectURL(file);
+                }
             },
             companyVerificationTab: function(){
                 this.errors = {};
@@ -1327,7 +1338,7 @@ const validateEmail = email => {
                     this.errors.company_verification = "Please upload Company Registration / Official Statment";
                     toast.error('Please upload Company Registration / Official Statment');
                 }
-                if(company_verification && company_verification.type !== 'image/jpeg'){
+                if(company_verification && !validImageTypes.includes(company_verification.type)){
                     this.errors.company_verification = "Please upload file type 'image/jpeg' for Company Registration / Official Statment";
                     toast.error('Please upload Company Registration / Official Statment');
                 }
@@ -1355,7 +1366,7 @@ const validateEmail = email => {
                     this.errors.address_verification = "Please upload Utility bills for address verification";
                     toast.error('Please upload Utility bills for address verification');
                 }
-                if(address_verification && address_verification.type !== 'image/jpeg'){
+                if(address_verification && !validImageTypes.includes(address_verification.type)){
                     this.errors.address_verification = "Please upload file type 'image/jpeg' for Utility bills";
                     toast.error("Please upload file type 'image/jpeg' for Utility bills");
                 }
@@ -1366,7 +1377,7 @@ const validateEmail = email => {
                 return new Promise((resolve, reject) => {
                     setTimeout(() => {
                         if(Object.keys(this.errors).length >0){
-                            reject(this.errors)
+                            reject()
                         }else{
                             this.errors='';
                             resolve(true)
@@ -1394,7 +1405,7 @@ const validateEmail = email => {
                 return new Promise((resolve, reject) => {
                     setTimeout(() => {
                         if(Object.keys(this.errors).length >0){
-                            reject(this.errors)
+                            reject()
                         }else{
                             this.errors='';
                             resolve(true)
@@ -1526,7 +1537,7 @@ const validateEmail = email => {
                 return new Promise((resolve, reject) => {
                     setTimeout(() => {
                         if(Object.keys(this.errors).length >0){
-                            reject(this.errors)
+                            reject();
                         }else{
                             this.errors='';
                             resolve(true)
@@ -1535,30 +1546,30 @@ const validateEmail = email => {
                 }) 
             },
             getSlots(dt) {
-            let loader = this.$loading.show({
-                // Optional parameters
-                container: this.fullPage ? null : this.$refs.formContainer,
-                canCancel: false,
-                onCancel: this.onCancel,
-                color: '#342C58',
-            });
+                let loader = this.$loading.show({
+                    // Optional parameters
+                    container: this.fullPage ? null : this.$refs.formContainer,
+                    canCancel: false,
+                    onCancel: this.onCancel,
+                    color: '#342C58',
+                });
 
-            let headers = {
-                Authorization: 'Bearer ' + this.$session.get('authtoken'),
-                Accept: 'application/json',
-            }
+                let headers = {
+                    Authorization: 'Bearer ' + this.$session.get('authtoken'),
+                    Accept: 'application/json',
+                }
 
-            return axios.get(API_BASE_URL + '/get/time/slots/'+dt, {
-                headers
-            }).then((res) => {
-                var currentDate = new Date();
-                this.slots = res.data.response;
-                console.log(this.slots);
-                loader.hide();
-            }).catch((error) => {
-                //toast.error(error.response.data.error);
-            })
-        },
+                return axios.get(API_BASE_URL + '/get/time/slots/'+dt, {
+                    headers
+                }).then((res) => {
+                    var currentDate = new Date();
+                    this.slots = res.data.response;
+                    console.log(this.slots);
+                    loader.hide();
+                }).catch((error) => {
+                    //toast.error(error.response.data.error);
+                })
+            },
             submit() {
                 this.$v.$touch();
                 console.log(this.form);
