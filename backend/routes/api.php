@@ -138,7 +138,7 @@ Route::group(['middleware' => 'auth:api'], function(){
     Route::post('get-reports', 'API\ReportController@get_reports');
 
     //graphs data
-    Route::get('get/graph/data', 'API\ReportController@get_graphs_data');
+    Route::get('get/graph/data/{filter}', 'API\ReportController@get_graphs_data');
     
 
 });

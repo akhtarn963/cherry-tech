@@ -104,25 +104,58 @@ class ReportController extends Controller
      }
 
 
-     public function get_graphs_data(){
+     public function get_graphs_data($filter){
         $user_id = Auth::User()->id;
         $user_type = Auth::User()->id;
-        $from_date = date("Y-m-d",strtotime("-1 month"));
-        $to_date = date("Y-m-d");
-        $topUp = DB::table('top_ups as tu')                    
-                    ->select('tu.*',DB::raw("date(tu.updated_at) as updated_at"))
-                    ->where('tu.user_id',$user_id)
-                    ->where('tu.status','success')
-                    ->whereBetween('tu.updated_at', [$from_date, $to_date])
-                   ->get();
-        $top_up = [];
-        foreach($topUp as $key=>$val){
-            $top_up[] = array('date'=>$val->updated_at,'amount'=>$val->amount);
+        if($filter=='one_month'){
+            $from_date = date("Y-m-01");
+            $to_date = date("Y-m-t");
+        }elseif($filter=='six_months'){
+            $from_date = date("Y-m-01",strtotime("-6 month"));
+            $to_date = date("Y-m-t");
+        }elseif($filter=='one_year'){
+            $from_date = date("Y-m-01",strtotime("-1 year"));
+            $to_date = date("Y-m-t");
         }
+        
+        $query = DB::table('top_ups as tu')                    
+                    ->select('tu.id',DB::raw("date(tu.updated_at) as updated_at"),DB::raw("SUM(tu.amount) as amount"),DB::raw("date(tu.updated_at) as day"))
+                    ->where('tu.user_id',$user_id)
+                    ->where('tu.status','success');
+                    if($filter!='all'){
+                        $query->whereBetween('tu.updated_at', [$from_date, $to_date]);
+                    }                    
+        $topUp = $query->groupby('day')
+                   ->get();
+        $dates = TopUp::select(DB::raw('MAX(date(updated_at)) as max_date'),  DB::raw('MIN(date(updated_at)) as min_date')) ->where('user_id',$user_id)->where('status','success')->get()->first();
+        $top_up = [];
+        $spending=[];
+        $transfer=[];
+        if($filter=='all'){
+            $from_date = $dates['min_date'];
+            $to_date = $dates['max_date'];
+        }
+        $min_date = $from_date;
+        while ($min_date <= $to_date) {          
+            $amount=0;
+            foreach($topUp as $key=>$val){
+                if($min_date==$val->updated_at){
+                    $amount = $val->amount;
+                };
+            }
+            $top_up[] = array('date'=>($min_date),'amount'=>$amount);
+            $spending[] = array('date'=>($min_date),'amount'=>0);
+            $transfer[] = array('date'=>($min_date),'amount'=>0);
+            $min_date = date("Y-m-d",strtotime("+1 day ".$min_date));
+        }
+        //print_r($month);
+        /* foreach($topUp as $key=>$val){
+            $top_up[] = array('date'=>($val->updated_at),'amount'=>$val->amount);
+        } */
         $data =   (object) array();        
         $data->top_up = $top_up;
-        $data->spending = array('date'=>$from_date,'amount'=>0);
-        $data->transfer = array('date'=>$from_date,'amount'=>0);
+        $data->spending = $spending;
+        $data->transfer = $transfer;
         $data->start_date = date("d M Y",strtotime($from_date));
             return response()->json(
                 [

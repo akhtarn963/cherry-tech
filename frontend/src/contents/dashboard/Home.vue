@@ -57,8 +57,8 @@
                             <a v-for="(value, name, index) in durationOptions"
                                href="#"
                                :id="name"
-                               :class="{ active: activeDurationOption === index }"
-                               @click="selectDurationOption(index)"
+                               :class="{ active: activeDurationOption === name }"
+                               @click="selectDurationOption(name)"
                             >{{ value }}</a>
                         </div>
                     </div>
@@ -309,14 +309,13 @@
 
         data() {
             return {
-                activeDurationOption: 0,
+                activeDurationOption: 'one_month',
 
                 durationOptions: {
                     'all': 'ALL',
                     'one_month': '1M',
                     'six_months': '6M',
-                    'one_year': '1Y',
-                    'ytd': 'YTD'
+                    'one_year': '1Y'
                 },
                 user_data:{},
                 cards:{},
@@ -332,10 +331,6 @@
 
         mounted() {
             this.getSeriesData();            
-            //this.initCurrencyChart('#btcChart');
-            //this.initCurrencyChart('#ltcChart');
-            //this.initCurrencyChart('#xrpChart');
-            //this.initCurrencyChart('#dashChart');
             this.userData();
         },
 
@@ -381,45 +376,11 @@
             },
             selectDurationOption(index) {
                 this.activeDurationOption = index;
+                console.log(this.activeDurationOption);
+                this.values=[];
+                this.getSeriesData(); 
+                //this.updateChart();
             },
-
-            initCurrencyChart(id) {
-                let chart = new ApexCharts(
-                    document.querySelector(id),
-                    {
-                        chart: {
-                            height: 100,
-                            type: 'line',
-                            zoom: {enabled: false},
-                            toolbar: {show: false}
-                        },
-                        series: [{
-                            name: "Desktops",
-                            data: [10, 41, 35, 51, 49, 62, 69, 91, 80, 10, 41, 35, 51, 49, 62, 69, 91, 80]
-                        }],
-                        dataLabels: {enabled: false},
-                        stroke: {
-                            curve: 'smooth',
-                            width: 2,
-                            colors: ["#7391FF"],
-                        },
-                        grid: {show: false},
-                        tooltip: {
-                            enabled: false,
-                            x: {format: "dd MMM yyyy"},
-                        },
-                        xaxis: {
-                            categories: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep'],
-                            axisBorder: {show: false},
-                            labels: {show: false}
-                        },
-                        yaxis: {show: false}
-                    }
-                );
-
-                chart.render();
-            },
-
             initTimelineChart() {
                 let options = {
                     chart: {
@@ -506,6 +467,7 @@
                 );
 
                 chart.render();
+                //console.log(options);
             },
 
             generateDayWiseTimeSeries(s, count) {
@@ -516,15 +478,18 @@
                 ], [
                     111, 227, 50, 84, 62, 378, 129, 88, 53, 156, 157, 215, 60, 55, 195, 50, 142, 201, 156, 50, 77, 189, 33, 187, 75, 150, 154, 100, 124, 44, 155, 111, 97, 344, 334, 5, 96, 306, 60, 62, 39, 373, 27, 196, 316, 362, 31, 339, 180, 97, 71, 235, 45, 93, 76, 261, 170, 151, 140, 198, 197, 69, 2, 291, 272, 42, 229, 140, 279, 350, 329, 254, 315, 315, 6, 341, 6, 344, 231, 13, 65, 300, 24, 331, 311, 110, 85, 5, 191, 273, 146, 200, 171, 190, 225, 387, 4, 104, 167, 366, 4, 325, 168, 118, 396, 24, 161, 385, 167, 345, 41, 2, 86, 82, 258, 397, 317, 58, 159, 252, 254, 200, 214, 64, 376, 37, 90, 87, 98, 35, 304, 118, 194, 199, 146, 100, 171, 302, 159, 361, 158, 331, 374, 268, 155, 310, 72, 74, 28, 18, 120, 254, 93, 77, 362, 121, 241, 297, 267, 24, 92, 61, 21, 123, 275, 79, 261, 201, 100, 346, 177, 50, 105, 80, 15, 333, 234, 47, 306, 75, 95, 243, 283, 150, 23, 237, 82, 46, 69, 182, 87, 109, 203, 264, 349, 323, 5, 350, 222, 75, 259, 355, 351, 175, 44, 265, 27, 231, 272, 102, 111, 178, 318, 360, 190, 132, 51, 347, 14, 130, 47, 41, 67, 308, 205, 366, 217, 94, 157, 218, 86, 358, 391, 300, 184, 306, 222, 54, 361, 18, 236, 310, 267, 27, 150, 292, 386, 298, 388, 282, 59, 220, 44, 276, 87, 160, 279, 85, 223, 260, 306, 125, 326, 332, 149, 274, 73, 138, 85, 144, 205, 281, 253, 282, 6, 47, 37, 244, 254, 59, 277, 257, 302, 236, 398, 72, 358, 224, 395, 310, 43, 398, 201, 275, 284, 240, 217, 335, 340, 130, 61, 185, 43, 101, 34, 351, 363, 85, 185, 256, 31, 369, 372, 328, 48, 121, 201, 20, 273, 232, 218, 387, 86, 231, 35, 323, 283, 391, 331, 99, 203, 204, 275, 397, 72, 151, 52, 385, 398, 256, 94, 92, 75, 75, 247, 56, 340, 103, 379, 327, 297, 287, 103, 337, 181, 90, 260, 57, 70, 370, 46, 175, 35, 301, 196, 340, 330, 272, 289, 221
                 ]];*/
-                //let values = [[0], [0], [0]];
+                
                 let i = 0;
                 let series = [];
                 let x = new Date(this.start_date).getTime();
-                while (i < count) {
-                    series.push([x, this.values[s][i]]);
+                let counter = this.values[s].length;
+                //console.log(counter);
+               while (i < counter) {
+                  series.push([this.values[s][i][0], this.values[s][i][1]]);
                     x += 86400000;
                     i++;
-                }
+                }     
+                //console.log(series);            
                 return series;
             },
             getSeriesData() {                
@@ -532,25 +497,30 @@
                             Authorization: 'Bearer '+this.$session.get('authtoken'),
                             Accept: 'application/json',
                         }
-                let API_URL = '';
-                API_URL = API_BASE_URL + '/get/graph/data';
+                let API_URL = '';               
+                API_URL = API_BASE_URL + '/get/graph/data/'+this.activeDurationOption;
                     return axios.get(API_URL,{headers})
                         .then((res) => {
                             let response = res.data.response;  
                             this.start_date = response.start_date;                         
-                            let topUps = [];
+                            let topUps = [];                            
                             for (var i = 0; i < response.top_up.length; i++) {
-                                    topUps[i] = parseInt(response.top_up[i].amount);
+                                    let dt = new Date(response.top_up[i].date).getTime();
+                                    topUps.push([dt, parseInt(response.top_up[i].amount)]);
                                 }
+                                this.values.push(topUps);
                             let Spendings = [];
                             for (var i = 0; i < response.spending.length; i++) {
-                                    Spendings[i] = parseInt(response.spending[i].amount);
+                                    let dt = new Date(response.spending[i].date).getTime();
+                                     Spendings.push([dt, parseInt(response.spending[i].amount)]);
                                 }
+                                this.values.push(Spendings);
                             let Transfers = [];
                             for (var i = 0; i < response.transfer.length; i++) {
-                                    Transfers[i] = parseInt(response.transfer[i].amount);
+                                let dt = new Date(response.transfer[i].date).getTime();
+                                    Transfers.push([dt, parseInt(response.transfer[i].amount)]);
                                 }
-                            this.values = [topUps,Spendings,Transfers];
+                                this.values.push(Transfers);
                             this.$bvToast.show('my-toast');
                             this.initTimelineChart();
                         }).catch((error) => {
@@ -559,6 +529,9 @@
                                // loader.hide();
                         })
                 
+            },
+            updateChart() {
+                console.log(this.values.length);
             },
         }
     }
