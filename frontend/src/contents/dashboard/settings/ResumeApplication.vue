@@ -1009,28 +1009,28 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
             },
             getSlots(dt) {
                 
-            let loader = this.$loading.show({
-                // Optional parameters
-                container: this.fullPage ? null : this.$refs.formContainer,
-                canCancel: false,
-                onCancel: this.onCancel,
-                color: '#342C58',
-            });
-            let headers = {
-                Authorization: 'Bearer ' + this.$session.get('authtoken'),
-                Accept: 'application/json',
-            }
+                let loader = this.$loading.show({
+                    // Optional parameters
+                    container: this.fullPage ? null : this.$refs.formContainer,
+                    canCancel: false,
+                    onCancel: this.onCancel,
+                    color: '#342C58',
+                });
+                let headers = {
+                    Authorization: 'Bearer ' + this.$session.get('authtoken'),
+                    Accept: 'application/json',
+                }
 
-            return axios.get(API_BASE_URL + '/get/time/slots/'+dt, {
-                headers
-            }).then((res) => {
-                this.slots = res.data.response;
-                console.log(this.slots);
-                loader.hide();
-            }).catch((error) => {
-                //toast.error(error.response.data.error);
-            })
-        },
+                return axios.get(API_BASE_URL + '/get/time/slots/'+dt, {
+                    headers
+                }).then((res) => {
+                    this.slots = res.data.response;
+                    console.log(this.slots);
+                    loader.hide();
+                }).catch((error) => {
+                    //toast.error(error.response.data.error);
+                })
+            },
 
             submit() {
                 this.$v.$touch();
@@ -1113,35 +1113,36 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
             },
             validateSecondTab: function(){
                 this.errors = {};
+                console.log(this.user_data);
                 const passport_id_img = this.$refs.passport_id_img.files[0];
 
-                if (!passport_id_img) {
+                if (!passport_id_img && this.user_data.fileName1 == "") {
                     this.errors.passport_id_img = "Please upload passport / personal ID";
                     toast.error('Please upload passport / personal ID');
                 }
-                if(passport_id_img && !validImageTypes.includes(passport_id_img.type)){
+                else if((passport_id_img && !validImageTypes.includes(passport_id_img.type))){
                     this.errors.passport_id_img = "Please upload file type 'image/jpeg' for passport / personal ID";
-                    toast.error('Please upload passport / personal ID');
+                    toast.error("Please upload file type 'image/jpeg' for passport / personal ID");
                 }
 
                 const passport_holding_img = this.$refs.passport_holding_img.files[0];
 
-                if (!passport_holding_img) {
+                if (!passport_holding_img && this.user_data.fileName2 == "") {
                     this.errors.passport_holding_img = "Please upload passport holding selfie";
                     toast.error('Please upload passport holding selfie');
                 }
-                if(passport_holding_img && !validImageTypes.includes(passport_holding_img.type)){
+                else if(passport_holding_img && !validImageTypes.includes(passport_holding_img.type)){
                     this.errors.passport_holding_img = "Please upload file type 'image/jpeg' for passport holding selfie";
                     toast.error("Please upload file type 'image/jpeg' for passport holding selfie");
                 }
 
                 const selfie_video = this.$refs.selfie_video.files[0];
 
-                if (!selfie_video) {
+                if (!selfie_video && this.user_data.fileName4 == "") {
                     this.errors.selfie_video = "Please upload a selfie video ('type .mp4')";
                     toast.error("Please upload a selfie video ('type .mp4')");
                 }
-                if(selfie_video && selfie_video.type !== 'video/mp4'){
+                else if(selfie_video && selfie_video.type !== 'video/mp4'){
                     this.errors.selfie_video = "Please upload video type 'video/mp4' for selfie video";
                     toast.error("Please upload video type 'video/mp4' for selfie video");
                 }
@@ -1165,11 +1166,11 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
                 this.errors = {};
                 const address_verification = this.$refs.address_verification.files[0];
 
-                if (!address_verification) {
+                if (!address_verification && this.user_data.fileName3 == "") {
                     this.errors.address_verification = "Please upload utility /phone bill";
                     toast.error("Please upload utility /phone bill");
                 }
-                if(address_verification && !validImageTypes.includes(address_verification.type)){
+                else if(address_verification && !validImageTypes.includes(address_verification.type)){
                     this.errors.address_verification = "Please upload file type image for utility /phone bill";
                     toast.error("Please upload file type image for utility /phone bill");
                 }
