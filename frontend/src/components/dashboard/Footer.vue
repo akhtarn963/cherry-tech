@@ -174,6 +174,7 @@
     text-align: center;
     bottom: 0;
     background: #3e3767;
+    z-index:999;
 }
 .country-selector__input[data-v-46e105de],
 .input-tel__input[data-v-e59be3b4]{

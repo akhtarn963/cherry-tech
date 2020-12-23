@@ -721,6 +721,7 @@
                 <div class="col-xl-12">
                     <div class="card">
                         <div class="card-body">
+                        <p>This Video Meeting is to allow the Admin to confirm your identity based on the comparison of yourself and the passport.</p>
                             <div class="form-row">
                                 <div class="form-group col-xl-4">
                                     <label class="mr-sm-2">Meeting Time From</label>
@@ -735,6 +736,7 @@
                                         >
                                     </datepicker>
                                 </div>   
+                                <div class="form-group col-xl-1"></div>
                                 <div class="form-group col-xl-3 col-sm-6 col-6">
                                  <label class="mr-sm-2">Available slots</label>
                                     <div class="chart-stat-app">

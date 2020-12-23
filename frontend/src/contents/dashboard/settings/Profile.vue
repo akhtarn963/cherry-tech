@@ -27,8 +27,7 @@
                                         v-model="$v.form.gender.$model"
                                         id="gender"
                                         class="form-control"
-                                        name="gender"
-                                       :disabled="form.gender" 
+                                        name="gender"                                        
                                     >
                                         <option value="">Select</option>
                                         <option value="male">Male</option>

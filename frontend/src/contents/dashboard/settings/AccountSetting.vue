@@ -9,19 +9,15 @@
                     <div class="phone_verify1">
                         <h4 class="card-title mb-3">OTP</h4>
                             <div class="form-row align-items-center">
-                                <div class="form-group col-xl-6">
+                                <div class="form-group col-xl-8">
                                    <input v-on:change="otp_code()" type="checkbox" name="is_otp" id="is_otp" v-model="is_otp" value="1"> <label class="otp_label" for="is_otp"> 2 Factor authentication for login</label>     
+                                    <p style="font-size:14px;">This auto save.</p>
+                                     <p style="font-size:14px;">By Checking the above you will get a code on mobile and email to verify on every login.</p>
                                 </div>
                             </div>
                     </div>
                 </div>
-                <div class="col-xl-12">
-                    <div class="phone_verified">
-                        <div class="verify">
-                            <p style="font-size:14px;">By Checking the above you will get a code on mobile and email to verify on every login.</p>
-                        </div>
-                    </div>
-                </div>
+               
             </div>
             <div class="row">
                 <div class="col-xl-12">

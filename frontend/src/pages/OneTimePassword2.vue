@@ -4,7 +4,7 @@
             <span><i class="fa fa-angle-left"></i></span> Back
         </router-link> -->
         <h3 class="text-center">OTP Verification</h3>
-        <p class="text-center mb-5">We will send one time code on this number</p>
+        <p class="text-center mb-5">We had sent one-time code to your phone number.</p>
         <form @submit.prevent="submit" class="signin_validate">
             <div class="form-group">
                 <label>Your OTP Code</label>
@@ -15,7 +15,7 @@
             </div>
         </form>
         <div class="new-account mt-3 d-flex justify-content-between">
-            <p>Don't get code? <a href="#" class="text-primary" @click="resendCode()">Resend</a></p>
+            <p>Didn't get a code? click <a href="#" class="text-primary" @click="resendCode()">Resend</a></p>
         </div>
     </form-page>
 </template>
