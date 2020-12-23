@@ -35,10 +35,12 @@
                 :no-flags="true" 
                 :show-code-on-list="true"
                 size="lg"
-                :preferred-countries="['SG', 'PK']"
+                :default-country-code="SG"
                 :border-radius="15"
+                :validations="$v.phone"
                 @update="results = JSON.stringify($event)"
-                />    
+                />
+                <label for="phone" class="error" v-if="show_phone_error" >This field is required </label>    
         </div>
 
             <validate-field
@@ -114,6 +116,7 @@
                 email: '',
                 password: '',
                 c_password: '',
+                show_phone_error : false,
                 customErrors: {
                     first_name: {required: 'Please enter your first name'},
                     last_name: {required: 'Please enter your last name'},
@@ -135,15 +138,23 @@
         methods: {
             submit() {
                 this.$v.$touch();
-                 if (!this.$v.$invalid) {
+                let result1 = JSON.parse(this.results);
+                
+                if(result1.formatInternational){
+                    this.show_phone_error = false;
+                }
+                else{
+                    this.show_phone_error = true;
+                }
+                if (!this.$v.$invalid) {
                     let loader = this.$loading.show({
                         // Optional parameters
                         container: this.fullPage ? null : this.$refs.formContainer,
                         canCancel: false,
                         onCancel: this.onCancel,
-                         color: '#342C58',
-                        });
-                    let result1 = JSON.parse(this.results);
+                        color: '#342C58',
+                    });
+                    
                     if(!result1.isValid){
                         toast.error("Invalid phone number");
                         loader.hide();

@@ -41,10 +41,11 @@
                 :no-flags="true" 
                 :show-code-on-list="true"
                 size="lg"
-                :preferred-countries="['SG', 'PK']"
+                :default-country-code="SG"
                 :border-radius="15"
                 @update="results = JSON.stringify($event)"
-                />    
+                />   
+                <label for="phone" class="error" v-if="show_phone_error" >This field is required </label>    
         </div>
 
             <validate-field
@@ -112,7 +113,7 @@
 
         data() {
             return {
-             results: null,
+                results: null,
                 fullPage: false,
                 first_name: '',
                 last_name: '',
@@ -122,6 +123,7 @@
                 email: '',
                 password: '',
                 c_password: '',
+                show_phone_error : false,
                 customErrors: {
                     first_name: {required: 'Please enter your first name'},
                     last_name: {required: 'Please enter your last name'},
@@ -136,63 +138,70 @@
             first_name: {required},
             last_name: {required},
             company_name: {required},
-           // company_reg_no: {required},
-           phone: {required},
+            // company_reg_no: {required},
+            phone: {required},
             email: {required, email},
             password: {required, minLength: minLength(5)},
             c_password: {required, minLength: minLength(5)},
         },
 
         methods: {
-                submit() {
-                    this.$v.$touch();
-                        if (!this.$v.$invalid) {
-                            let loader = this.$loading.show({
-                                // Optional parameters
-                                container: this.fullPage ? null : this.$refs.formContainer,
-                                canCancel: false,
-                                onCancel: this.onCancel,
-                                color: '#342C58',
-                                });
-                            let result1 = JSON.parse(this.results);
-                            if(!result1.isValid){
-                                toast.error("Invalid phone number");
-                                loader.hide();
-                                return false;
-                            }
-                            let formData = {
-                                    first_name: this.first_name,
-                                    last_name: this.last_name,
-                                    company_name: this.company_name,
-                                   // reg_no: this.company_reg_no,
-                                   phone: result1.formatInternational,
-                                    country_code:result1.countryCode,
-                                    email: this.email,
-                                    password: this.password,
-                                    confirm_password: this.c_password,
-                                }
-                                axios.post(API_BASE_URL + '/register/company', formData)
-                                .then((res) => {
-                                    toast.success('Company Registered Successfully, Please check you email.');
-                                    this.$router.push('sign-up-msg');
-                                })
-                                .catch((error) => {
-                                    if(error.response.data.error['confirm_password']){
-                                        console.log(error.response.data.error['confirm_password']);
-                                        toast.error(error.response.data.error['confirm_password']);
-                                    }
-                                    else if(error.response.data.error['email']){
-                                        console.log(error.response.data.error['email']);
-                                        toast.error(error.response.data.error['email']);
-                                    }
-                                    else{
-                                        toast.error(error.response.data.error);
-                                    }
-                                }).finally((error) => {
-                                loader.hide();
-                                })               
-                        }
+            submit() {
+                let result1 = JSON.parse(this.results);
+            
+                if(result1.formatInternational){
+                    this.show_phone_error = false;
                 }
+                else{
+                    this.show_phone_error = true;
+                }
+                this.$v.$touch();
+                if (!this.$v.$invalid) {
+                    let loader = this.$loading.show({
+                        // Optional parameters
+                        container: this.fullPage ? null : this.$refs.formContainer,
+                        canCancel: false,
+                        onCancel: this.onCancel,
+                        color: '#342C58',
+                    });
+                    if(!result1.isValid){
+                        toast.error("Invalid phone number");
+                        loader.hide();
+                        return false;
+                    }
+                    let formData = {
+                            first_name: this.first_name,
+                            last_name: this.last_name,
+                            company_name: this.company_name,
+                            // reg_no: this.company_reg_no,
+                            phone: result1.formatInternational,
+                            country_code:result1.countryCode,
+                            email: this.email,
+                            password: this.password,
+                            confirm_password: this.c_password,
+                        }
+                        axios.post(API_BASE_URL + '/register/company', formData)
+                        .then((res) => {
+                            toast.success('Company Registered Successfully, Please check you email.');
+                            this.$router.push('sign-up-msg');
+                        })
+                        .catch((error) => {
+                            if(error.response.data.error['confirm_password']){
+                                console.log(error.response.data.error['confirm_password']);
+                                toast.error(error.response.data.error['confirm_password']);
+                            }
+                            else if(error.response.data.error['email']){
+                                console.log(error.response.data.error['email']);
+                                toast.error(error.response.data.error['email']);
+                            }
+                            else{
+                                toast.error(error.response.data.error);
+                            }
+                        }).finally((error) => {
+                        loader.hide();
+                        })               
+                }
+            }
         }
     }
 </script>
