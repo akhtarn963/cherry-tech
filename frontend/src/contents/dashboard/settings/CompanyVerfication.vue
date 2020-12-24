@@ -1339,8 +1339,8 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
                     toast.error('Please upload Company Registration / Official Statment');
                 }
                 if(company_verification && !validImageTypes.includes(company_verification.type)){
-                    this.errors.company_verification = "Please upload file type 'image/jpeg' for Company Registration / Official Statment";
-                    toast.error('Please upload Company Registration / Official Statment');
+                    this.errors.company_verification = "Please upload file type 'image/jpeg', 'image/png' for Company Registration / Official Statment";
+                    toast.error("Please upload file type 'image/jpeg', 'image/png' for Company Registration / Official Statment");
                 }
 
                 console.log(this.errors);
@@ -1367,8 +1367,8 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
                     toast.error('Please upload Utility bills for address verification');
                 }
                 if(address_verification && !validImageTypes.includes(address_verification.type)){
-                    this.errors.address_verification = "Please upload file type 'image/jpeg' for Utility bills";
-                    toast.error("Please upload file type 'image/jpeg' for Utility bills");
+                    this.errors.address_verification = "Please upload file type 'image/jpeg', 'image/png' for Utility bills";
+                    toast.error("Please upload file type 'image/jpeg', 'image/png' for Utility bills");
                 }
 
                 console.log(this.errors);
@@ -1395,8 +1395,8 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
                     toast.error('Please upload Employment proof');
                 }
                 if(employment_letter && employment_letter.type !== 'image/jpeg'){
-                    this.errors.employment_letter = "Please upload file type 'image/jpeg' for Employment proof";
-                    toast.error("Please upload file type 'image/jpeg' for Employment proof");
+                    this.errors.employment_letter = "Please upload file type 'image/jpeg', 'image/png' for Employment proof";
+                    toast.error("Please upload file type 'image/jpeg', 'image/png' for Employment proof");
                 }
 
                 console.log(this.errors);
@@ -1594,7 +1594,25 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
                                 this.form.phone= result1.formatInternational;
                                 this.form.country_code=result1.countryCode;
                                 
-                                axios.post(API_BASE_URL + '/card/application/company/customer', this.form,{headers})
+                                let formData = new FormData();
+                                formData.append('first_name', this.form.first_name);
+                                formData.append('last_name', this.form.last_name);
+                                formData.append('email', this.form.email);
+                                formData.append('phone', this.form.phone);
+                                formData.append('country_code', this.form.country_code);
+                                formData.append('designation', this.form.country_code);
+                                formData.append('birth_date', this.form.birth_date);
+                                formData.append('gender', this.form.gender);
+                                formData.append('present_address', this.form.present_address);
+                                formData.append('present_country', this.form.present_country);
+                                formData.append('perm_country', this.form.perm_country);
+                                formData.append('meeting_time_from', this.form.meeting_time_from);
+                                formData.append('time_slot_id', this.form.time_slot_id);
+                                formData.append('company_verification', this.$refs.company_verification.files[0]);
+                                formData.append('address_verification', this.$refs.address_verification.files[0]);
+                                formData.append('employment_letter', this.$refs.employment_letter.files[0]);
+
+                                axios.post(API_BASE_URL + '/card/application/company/customer', formData,{headers})
                                 .then((res) => {
                                     toast.success(res.data.response);
                                     this.$router.push('/dashboard/card-success');
@@ -1678,6 +1696,8 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
                 })
             },
             validateFourTab: function(){
+                // this.$v.$touch();
+                
                 this.errors = {};
                 const first_name = validateName(this.form.first_name);
 
@@ -1733,27 +1753,28 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
                 const email = validateEmail(this.form.email);
                 
                 if (email.error) {
-                   this.errors.email = email.error;
+                    this.errors.email = email.error;
+                    return this.show_errors();
                 }
-                
-                let headers = {
-                    Authorization: 'Bearer '+this.$session.get('authtoken'),
-                    Accept: 'application/json',
-                }
-
-                return axios.post(API_BASE_URL + '/email_already_exists', {email : this.form.email},{headers})
-                .then((res) => {
-                    if(res.data.success == 1){
-                        this.errors.email = "Email already exists, Use another!";
+                else{
+                    let headers = {
+                        Authorization: 'Bearer '+this.$session.get('authtoken'),
+                        Accept: 'application/json',
                     }
-                    return this.show_errors();
-                })
-                .catch((error) => {
-                    // console.log(error.response.data.error);
-                }).finally((error) => {
-                    return this.show_errors();
-                }) 
 
+                    return axios.post(API_BASE_URL + '/email_already_exists', {email : this.form.email},{headers})
+                    .then((res) => {
+                        if(res.data.success == 1){
+                            this.errors.email = "Email already exists, Use another!";
+                        }
+                        return this.show_errors();
+                    })
+                    .catch((error) => {
+                        // console.log(error.response.data.error);
+                    }).finally((error) => {
+                        return this.show_errors();
+                    }) 
+                }
             },
             handleValidation: function(isValid, tabIndex){                
                 console.log('Tab: '+tabIndex+ ' valid: '+isValid);

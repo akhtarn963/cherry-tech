@@ -1397,8 +1397,8 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
                     toast.error('Please upload Company Registration / Official Statment');
                 }
                 if(company_verification && !validImageTypes.includes(company_verification.type)){
-                    this.errors.company_verification = "Please upload file type 'image/jpeg' for Company Registration / Official Statment";
-                    toast.error('Please upload Company Registration / Official Statment');
+                    this.errors.company_verification = "Please upload file type 'image/jpeg', 'image/png' for Company Registration / Official Statment";
+                    toast.error("Please upload file type 'image/jpeg', 'image/png' Company Registration / Official Statment");
                 }
 
                 console.log(this.errors);
@@ -1407,7 +1407,7 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
                 return new Promise((resolve, reject) => {
                     setTimeout(() => {
                         if(Object.keys(this.errors).length >0){
-                            reject(this.errors)
+                            reject()
                         }else{
                             this.errors='';
                             resolve(true)
@@ -1424,8 +1424,8 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
                     toast.error('Please upload Utility bills for address verification');
                 }
                 if(address_verification && !validImageTypes.includes(address_verification.type)){
-                    this.errors.address_verification = "Please upload file type 'image/jpeg' for Utility bills";
-                    toast.error("Please upload file type 'image/jpeg' for Utility bills");
+                    this.errors.address_verification = "Please upload file type 'image/jpeg', 'image/png' for Utility bills";
+                    toast.error("Please upload file type 'image/jpeg', 'image/png' for Utility bills");
                 }
 
                 console.log(this.errors);
@@ -1434,7 +1434,7 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
                 return new Promise((resolve, reject) => {
                     setTimeout(() => {
                         if(Object.keys(this.errors).length >0){
-                            reject(this.errors)
+                            reject()
                         }else{
                             this.errors='';
                             resolve(true)
@@ -1451,8 +1451,8 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
                     toast.error('Please upload Employment proof');
                 }
                 if(employment_letter && !validImageTypes.includes(employment_letter.type)){
-                    this.errors.employment_letter = "Please upload file type 'image/jpeg' for Employment proof";
-                    toast.error("Please upload file type 'image/jpeg' for Employment proof");
+                    this.errors.employment_letter = "Please upload file type 'image/jpeg', 'image/png' for Employment proof";
+                    toast.error("Please upload file type 'image/jpeg', 'image/png' for Employment proof");
                 }
 
                 console.log(this.errors);
@@ -1461,7 +1461,7 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
                 return new Promise((resolve, reject) => {
                     setTimeout(() => {
                         if(Object.keys(this.errors).length >0){
-                            reject(this.errors)
+                            reject()
                         }else{
                             this.errors='';
                             resolve(true)

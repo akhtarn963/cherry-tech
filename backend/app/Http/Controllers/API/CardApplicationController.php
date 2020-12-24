@@ -150,7 +150,12 @@ class CardApplicationController extends Controller
             'meeting_time_from'=>date("Y-m-d H:i:s",strtotime($request->meeting_time_from)),
             'time_slot_id'=>$request->time_slot_id,
         );    
-        if ($request->file() && $request->file('company_verification')->isValid() && $request->file('address_verification')->isValid() && $request->file('passport_holding_img')->isValid()) 
+        if (
+            $request->file() && 
+            $request->file('company_verification')->isValid() && 
+            $request->file('address_verification')->isValid() && 
+            $request->file('employment_letter')->isValid()
+        ) 
         {
             $input['is_completed'] = 1;
             $input['completion_date'] = date("Y-m-d");
