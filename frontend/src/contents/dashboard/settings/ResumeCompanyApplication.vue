@@ -1392,8 +1392,7 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
             companyVerificationTab: function(){
                 this.errors = {};
                 const company_verification = this.$refs.company_verification.files[0];
-
-                if (!company_verification) {
+                if (!company_verification && this.form.fileName1 == "") {
                     this.errors.company_verification = "Please upload Company Registration / Official Statment";
                     toast.error('Please upload Company Registration / Official Statment');
                 }
@@ -1420,8 +1419,7 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
             addressVerificationTab: function(){
                 this.errors = {};
                 const address_verification = this.$refs.address_verification.files[0];
-
-                if (!address_verification) {
+                if (!address_verification && this.form.fileName2 == "") {
                     this.errors.address_verification = "Please upload Utility bills for address verification";
                     toast.error('Please upload Utility bills for address verification');
                 }
@@ -1448,12 +1446,11 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
             employmentTab: function(){
                 this.errors = {};
                 const employment_letter = this.$refs.employment_letter.files[0];
-
-                if (!employment_letter) {
+                if (!employment_letter && this.form.fileName3 == "") {
                     this.errors.employment_letter = "Please upload Employment proof";
                     toast.error('Please upload Employment proof');
                 }
-                if(employment_letter && employment_letter.type !== 'image/jpeg'){
+                if(employment_letter && !validImageTypes.includes(employment_letter.type)){
                     this.errors.employment_letter = "Please upload file type 'image/jpeg' for Employment proof";
                     toast.error("Please upload file type 'image/jpeg' for Employment proof");
                 }
