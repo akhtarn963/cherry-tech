@@ -1349,7 +1349,7 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
                 return new Promise((resolve, reject) => {
                     setTimeout(() => {
                         if(Object.keys(this.errors).length >0){
-                            reject(this.errors)
+                            reject()
                         }else{
                             this.errors='';
                             resolve(true)
@@ -1669,7 +1669,7 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
                 return new Promise((resolve, reject) => {
                 setTimeout(() => {
                     if(Object.keys(this.errors).length >0){
-                        reject(this.errors)
+                        reject()
                     }else{
                         this.errors='';
                         resolve(true)
