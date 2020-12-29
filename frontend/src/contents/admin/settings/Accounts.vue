@@ -38,6 +38,9 @@
                                     <span v-else-if="row.column.field == 'user_type' && row.row.user_type == 'company'" class="buy-thumb">     
                                         <i class="la la-university"></i>
                                     </span>  
+                                    <span v-else-if="row.column.field == 'user_type' && row.row.user_type == 'staff'" class="buy-thumb">     
+                                        <i class="la la-users"></i>
+                                    </span>  
                                     <span v-else-if="row.column.field == 'status' && row.row.status == 'inactive'" class="badge badge-danger">     
                                         Inactive
                                     </span>     
@@ -147,7 +150,8 @@
                     trigger: '', //only trigger on enter not on keyup ,
                     filterDropdownItems: [  
                             { value: 'individual', text: 'Individual User' },  
-                            { value: 'company', text: 'Company' } 
+                            { value: 'company', text: 'Company' }, 
+                            { value: 'staff', text: 'Staff' } 
                         ],
                 },
             },
