@@ -8,7 +8,7 @@
                 <div class="card-body">
                     <form @submit.prevent="submit" name="myform" class="personal_validate">
                     <!-- for individal -->
-                        <div class="form-row" v-if="this.$session.get('user_type')=='individual'">
+                        <div class="form-row" v-if="this.$session.get('user_type')!='company'">
                             <validate-field title="First Name" field="first_name" :validations.sync="$v.form.first_name" class="col-xl-6" disable_validate="1"/> 
                              <validate-field title="Last Name" field="last_name" :validations.sync="$v.form.last_name" class="col-xl-6" disable_validate="1"/>
                             <div class="form-group col-xl-6">

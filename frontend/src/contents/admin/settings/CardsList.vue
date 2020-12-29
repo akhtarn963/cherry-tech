@@ -29,7 +29,7 @@
                                 :pagination-options="{
                                     enabled: true,
                                     mode: 'records',
-                                    perPage: 5,                                    
+                                    perPage: 10,                                    
                                 }"
                                 :sort-options="{
                                         enabled: false,
@@ -116,7 +116,7 @@
                 columnFilters: {
                 },
                 page: 1, // what page I want to show
-                perPage: 5 // how many items I'm showing per page
+                perPage: 10 // how many items I'm showing per page
         },
         offset: 4,
         totalRecords: 0,

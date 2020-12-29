@@ -19,11 +19,12 @@ class CompanyStaffController extends Controller
 
     public function get_staff( Request $request ) {
 
-        $company_id = Auth::User()->id;
+        $company_id = (Auth::User()->user_type=='super-admin') ? $request->company_id :Auth::User()->id;
         $staff = DB::table('company_staffs as s')
             ->join('users as u', 'u.id', '=', 's.user_id')
-            ->select('s.*','u.first_name', 'u.last_name', 'u.email','u.phone','u.status','u.user_type',DB::raw("(select count(id) from company_assigned_cards where user_id=u.id) as count"))
+            ->select('s.*','u.first_name', 'u.last_name', 'u.email','u.phone','u.status','u.user_type',DB::raw("(select count(id) from assigned_cards where user_id=u.id AND company_id=$company_id) as count"),DB::raw("CONCAT(u.first_name,' ',u.last_name) as staff_name"))
             ->where('s.company_id',$company_id)
+            ->having('count','<',2)
            // ->where('u.user_type','individual')
             ->get();
             return response()->json(['success'=>1,'message'=>"",'response' => $staff], $this-> successStatus); 

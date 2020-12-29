@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 use App\CustIndividual; 
 use App\User; 
+use App\CompanyStaff; 
 use Illuminate\Support\Facades\Auth; 
 use Validator;
 use Illuminate\Support\Facades\DB;
@@ -17,12 +18,23 @@ class CustIndividualController extends Controller
     public function editProfile() 
     { 
         $id = Auth::User()->id;
-        $user = DB::table('cust_individuals as cust')
+        $user_type = Auth::User()->user_type;
+        if($user_type=='staff'){
+            $user = DB::table('company_staffs as cust')
+            ->join('users as u', 'u.id', '=', 'cust.user_id')
+            ->select('cust.*','u.first_name', 'u.last_name', 'u.email','u.phone','u.status','u.user_type')
+            ->where('u.id',$id)
+            ->where('u.user_type','staff')
+            ->get()->first();
+        }else{
+            $user = DB::table('cust_individuals as cust')
             ->join('users as u', 'u.id', '=', 'cust.user_id')
             ->select('cust.*','u.first_name', 'u.last_name', 'u.email','u.phone','u.status','u.user_type')
             ->where('u.id',$id)
             ->where('u.user_type','individual')
             ->get()->first();
+        }
+        
         
         $cards = DB::table('assigned_cards as ac')
             ->join('cards as c', 'ac.card_id', '=', 'c.id')
@@ -71,8 +83,12 @@ class CustIndividualController extends Controller
             'perm_post_code'=>$request->perm_post_code,
             'perm_country'=>$request->perm_country
         );
-
-        $update =  CustIndividual::where('user_id',$id)->update($data);
+        if($user_type=='staff'){
+            $update =  CompanyStaff::where('user_id',$id)->update($data);
+        }else{
+            $update =  CustIndividual::where('user_id',$id)->update($data);
+        }
+        
         if($update==1){
             Activity('Profile')->withProperties($data)->log('Updated');
             return response()->json(['success'=>1,'message'=>"profile updated successfully!",'response' => "Profile updated successfully"], $this-> successStatus); 

@@ -91,7 +91,7 @@
         },
         beforeCreate: function () {
             console.log(this.$session.get('phone_verified'));
-           if (this.$session.exists() && this.$session.get('phone_verified')==1 && (this.$session.get('user_type')== 'individual' || this.$session.get('user_type')== 'company')) {
+           if (this.$session.exists() && this.$session.get('phone_verified')==1 && (this.$session.get('user_type')== 'individual' || this.$session.get('user_type')== 'staff' || this.$session.get('user_type')== 'company')) {
                 this.$router.push('/dashboard/settings');
             }           
         },

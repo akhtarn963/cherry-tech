@@ -5,9 +5,9 @@
                     <div class="card-header border-0 py-0">
                         <h4 class="card-title">Company Card Holders</h4>
                     </div>
-                    <div class="mt-2 mr-5 text-right">
-                        <router-link v-if="this.$session.get('user_type') == 'company'" to="/dashboard/settings/add-company-staff" class="btn btn-success px-4">Add Company Card Holder</router-link>  
-                    </div>
+                    <!--<div class="mt-2 mr-5 text-right">
+                        <router-link v-if="this.$session.get('user_type') == 'company'" to="/dashboard/settings/add-company-staff" class="btn btn-success px-4">Add Staff</router-link>  
+                    </div>-->
                     <div class="card-body">
                         <div class="transaction-table">
                             <div class="table-responsive">
@@ -34,8 +34,8 @@
                                 <template slot="table-row" slot-scope="row">                                
                                     <span v-if="row.column.field == 'action'"> 
                                         <router-link :to="'/dashboard/settings/staff/' + row.row.id" class="badge badge-info"><i class="fa fa-eye"></i></router-link> 
-                                        <!-- <router-link :to="'/dashboard/settings/edit-company-staff/' + row.row.id" class="badge badge-primary"><i class="fa fa-pencil"></i></router-link>  -->
-                                        <!-- <a href="javascript:;" v-on:click="deleteAccount(row.row.id)" class="badge badge-danger"><i class="fa fa-trash"></i></a> -->
+                                        <!--<router-link :to="'/dashboard/settings/edit-company-staff/' + row.row.id" class="badge badge-primary"><i class="fa fa-pencil"></i></router-link> 
+                                        <a href="javascript:;" v-on:click="deleteAccount(row.row.id)" class="badge badge-danger"><i class="fa fa-trash"></i></a> -->
                                     </span>
                                     <span v-else>
                                         {{ row.formattedRow[row.column.field] }}

@@ -88,30 +88,30 @@ public function __construct(Service $verify)
         if(Auth::check()){                 
             $user = Auth::user();  
             $messages='';
-            if($user->user_type=='individual') {
-              //$user['is_phone_verified'] = CustIndividual::where('user_id',$user->id)->first()->is_phone_verified;    
-              //$user['is_otp'] = CustIndividual::where('user_id',$user->id)->first()->is_otp;  
-                $CustIndividual = CustIndividual::select('is_phone_verified','is_otp','is_verified')->where('user_id',$user->id)->first();
-                $user['is_phone_verified'] = $CustIndividual->is_phone_verified;
-                $user['is_otp'] = $CustIndividual->is_otp; 
-                $user['is_verified'] = $CustIndividual->is_verified;    
-              if($user['is_otp'] == 1 && $user->status=='active'){
-                $messages =   $this->sendCode(request(),$user);
-              }
-              Activity('Login')->log('User Login');
-            }else{
-                $CustCompany = CustCompany::select('is_phone_verified','is_otp','company_phone','country_code','is_verified')->where('user_id',$user->id)->first();    
-                $user['is_phone_verified'] = $CustCompany->is_phone_verified;
-                $user['is_otp'] = $CustCompany->is_otp;
+            if($user->user_type=='company'){
+                $CustCompany = CustCompany::select('company_phone','country_code')->where('user_id',$user->id)->first();    
+               // $user['is_phone_verified'] = $CustCompany->is_phone_verified;
+                //$user['is_otp'] = $CustCompany->is_otp;
                 $user['company_phone'] = $CustCompany->company_phone;
                 $user['country_code'] = $CustCompany->country_code;
-                $user['is_verified'] = $CustCompany->is_verified;
+                //$user['is_verified'] = $CustCompany->is_verified;
                 //$user['is_otp'] = CustCompany::where('user_id',$user->id)->first()->is_otp;  
                 if($user['is_otp'] == 1 && $user->status=='active'){
                     $messages =   $this->sendCode(request(),$user);
                 }
                 Activity('Login')->log('Company Login');
-            }  
+                }  else {
+              //$user['is_phone_verified'] = CustIndividual::where('user_id',$user->id)->first()->is_phone_verified;    
+              //$user['is_otp'] = CustIndividual::where('user_id',$user->id)->first()->is_otp;  
+                /* $CustIndividual = CustIndividual::select('is_phone_verified','is_otp','is_verified')->where('user_id',$user->id)->first();
+                $user['is_phone_verified'] = $CustIndividual->is_phone_verified;
+                $user['is_otp'] = $CustIndividual->is_otp; 
+                $user['is_verified'] = $CustIndividual->is_verified; */    
+              if($user['is_otp'] == 1 && $user->status=='active'){
+                $messages =   $this->sendCode(request(),$user);
+              }
+              Activity('Login')->log($user->user_type.' Login');
+            }
             $success['token'] =  $user->createToken('Cherry-Tech')-> accessToken; 
             $success['data'] =  $user; 
             if($user->status=='inactive' && $user->is_verified==0){
@@ -787,8 +787,10 @@ public function __construct(Service $verify)
         $user_type = Auth::user()->user_type;
         if($user_type =='individual')
             $update =  CustIndividual::where('user_id',$user_id)->update($data);  
-        else
+        if($user_type =='company')
             $update =  CustCompany::where('user_id',$user_id)->update($data);  
+
+        $update =  User::where('id',$user_id)->update($data);  
         if($update==1){
             return response()->json(['success'=>1,'message'=>"OTP updated successfully!",'response' => "Otp updated successfully"], $this-> successStatus); 
         }elseif($update==0){

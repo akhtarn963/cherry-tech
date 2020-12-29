@@ -43,9 +43,24 @@
                   label="user_name"
                   :options="users"
                   class="form-control"
+                  @input="getStaff"
                 ></v-select>
               </validate-field>
-              <div
+              <validate-field
+                title="Company User"
+                field="staff_id"
+                :validations.sync="$v.form.staff_id"
+                class="col-xl-6"
+                v-if="form.user_type == 'company' && form.user_id"
+              >
+                <v-select
+                  v-model="$v.form.staff_id.$model"
+                  label="staff_name"
+                  :options="staffs"
+                  class="form-control"
+                ></v-select>
+              </validate-field>
+              <!--<div
                 class="form-group col-xl-6"
                 v-if="form.user_type == 'company'"
               >
@@ -79,9 +94,8 @@
                   </template>
                   
                 </multiselect>
-              </div>
+              </div> -->
               <validate-field
-                v-else
                 title="Cards"
                 field="card_id"
                 :validations.sync="$v.form.card_id"
@@ -149,8 +163,10 @@ export default {
         user_type: "individual",
         user_id: "",
         card_id: "",
+        staff_id: "",
       },
       options: [],
+      staffs: [],
       last_card_id:'',
     };
   },
@@ -160,6 +176,7 @@ export default {
       user_type: {},
       user_id: {},
       card_id: {},
+      staff_id: {},
     },
   },
   mounted() {
@@ -199,6 +216,9 @@ export default {
        
     },
     getusersAndCards() {
+      this.cards=[];
+      this.options=[];
+      this.staffs=[];
       let loader = this.$loading.show({
         // Optional parameters
         container: this.fullPage ? null : this.$refs.formContainer,
@@ -230,8 +250,40 @@ export default {
           loader.hide();
         });
     },
+    getStaff() {
+      if(this.form.user_type=='company' && this.form.user_id){
+      let loader = this.$loading.show({
+        // Optional parameters
+        container: this.fullPage ? null : this.$refs.formContainer,
+        canCancel: false,
+        onCancel: this.onCancel,
+        color: "#342C58",
+      });
+      let headers = {
+        Authorization: "Bearer " + this.$session.get("authtoken"),
+        Accept: "application/json",
+      };
+      //console.log(headers);
+      return axios
+        .get(
+          API_BASE_URL +
+            "/get/company/staff?company_id=" +
+            this.form.user_id.id,
+          { headers }
+        )
+        .then((res) => {
+          this.staffs = res.data.response;
+        })
+        .catch((error) => {})
+        .finally((error) => {
+          loader.hide();
+        });
+      }else{
+        this.staffs=[];
+      }
+    },
     submit() {
-      this.$v.$touch();     
+      this.$v.$touch();    
       if (!this.$v.$invalid) {
         let loader = this.$loading.show({
           // Optional parameters

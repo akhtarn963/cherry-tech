@@ -24,10 +24,10 @@ class CompanyAssignedCardsController extends Controller
         $company_cards = DB::table('assigned_cards as ac')
         ->leftjoin('cards as c', 'ac.card_id', '=', 'c.id')        
         //->leftjoin('company_staffs as cs', 'ac.user_id', '=', 'cs.user_id')
-        ->leftjoin('company_assigned_cards as cac', 'cac.card_id', '=', 'ac.card_id')
-        ->leftjoin('users as u', 'u.id', '=', 'cac.user_id')
-        ->select('c.card_no',DB::raw("IF(cac.user_id,CONCAT(u.first_name,' ',u.last_name),'Not Assigned') as assigned_to"),'cac.user_id')
-        ->where('ac.user_id',$company_id)
+        //->leftjoin('company_assigned_cards as cac', 'cac.card_id', '=', 'ac.card_id')
+        ->leftjoin('users as u', 'u.id', '=', 'ac.user_id')
+        ->select('c.card_no',DB::raw("IF(ac.user_id,CONCAT(u.first_name,' ',u.last_name),'Not Assigned') as assigned_to"),'ac.user_id')
+        ->where('ac.company_id',$company_id)
         ->get();
         
         return response()->json(

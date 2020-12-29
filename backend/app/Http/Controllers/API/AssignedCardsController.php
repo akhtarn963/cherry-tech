@@ -47,22 +47,31 @@ class AssignedCardsController extends Controller
                     $input['card_id'] = $request->card_id['id']; 
                     $input['status'] = 'active';
                     AssignedCards::create($input); 
+                    $user = User::find($request->user_id['id']);
                }else{
-                    foreach($request->card_id as $card){
+                    /* foreach($request->card_id as $card){
                         $input = array();
                         $input['user_id'] =$request->user_id['id'];
                         $input['application_id'] = $request->user_id['application_id'];
                         $input['card_id'] = $card['id']; 
                         $input['status'] = 'active';
                         AssignedCards::create($input); 
+                } */
+                $input = array();
+                    $input['user_id'] = $request->staff_id['user_id']; 
+                    $input['company_id'] =$request->user_id['id'];
+                    $input['application_id'] = $request->user_id['application_id'];
+                    $input['card_id'] = $request->card_id['id']; 
+                    $input['status'] = 'active';
+                    AssignedCards::create($input); 
+                    $user = User::find($request->staff_id['user_id']);
                 }
-                }
-                $user = User::find($request->user_id['id']);
+                
                 // send email
                 Mail::to($user->email)
                 ->send(new CherryMailer($user, 5)); // second param is the template id
                 
-        return response()->json(['success'=>1,'message'=>"Card Assiged successfully!",'response'=>''], $this-> successStatus); 
+        return response()->json(['success'=>1,'message'=>"Card Assiged successfully!",'response'=>$input], $this-> successStatus); 
     }
 
     public function users_cards_list(Request $request) 
@@ -81,14 +90,16 @@ class AssignedCardsController extends Controller
             ->leftJoin('company_staffs as cs', 'cs.user_id', '=', 'ca.user_id')
             ->leftJoin('cust_companies as cc', 'cc.user_id', '=', 'cs.company_id')
             ->leftjoin('users as comu', 'comu.id', '=', 'cc.user_id')
-            ->select(DB::raw('cs.company_id as id'),DB::raw("cc.company_name as user_name"), DB::raw("ca.id as application_id"),'comu.user_type','comu.email','comu.phone')
+            ->select(DB::raw('cs.company_id as id'),DB::raw("cc.company_name as user_name"), DB::raw("ca.id as application_id"),'comu.user_type','comu.email','comu.phone',DB::raw('(select count(*) from assigned_cards where company_id=cs.company_id) as count'),DB::raw('(select  SUM(no_of_cards) from company_cards where user_id=cs.company_id) as requested_cards'))
            // ->whereNull('uc.application_id')
             ->where('ca.is_completed',1)
             ->where('u.status','active')
             ->where('ca.status','success')
             ->where('ca.meeting_status','done')
             ->where('ca.application_type','company')
-            ->groupby('uc.application_id');
+            ->groupby('uc.application_id')
+            ->havingRaw('count < requested_cards')
+            ;
             
         }else{
             $query = DB::table('card_applications as ca')
@@ -144,10 +155,10 @@ class AssignedCardsController extends Controller
             $cards = DB::table('assigned_cards as ac')
             ->leftjoin('cards as c', 'ac.card_id', '=', 'c.id')        
             //->leftjoin('company_staffs as cs', 'ac.user_id', '=', 'cs.user_id')
-            ->leftjoin('company_assigned_cards as cac', 'cac.card_id', '=', 'ac.card_id')
-            ->leftjoin('users as u', 'u.id', '=', 'cac.user_id')
-            ->select('c.id','c.card_no', 'c.status', 'c.expiry_date',DB::raw("IF(cac.user_id,CONCAT(u.first_name,' ',u.last_name),'Not Assigned') as assigned_to"),'cac.user_id')
-            ->where('ac.user_id',$user_id)
+            //->leftjoin('company_assigned_cards as cac', 'cac.card_id', '=', 'ac.card_id')
+            ->leftjoin('users as u', 'u.id', '=', 'ac.user_id')
+            ->select('c.id','c.card_no', 'c.status', 'c.expiry_date',DB::raw("IF(ac.user_id,CONCAT(u.first_name,' ',u.last_name),'Not Assigned') as assigned_to"),'ac.user_id')
+            ->where('ac.company_id',$user_id)
             ->get();
         }else{
             $cards = DB::table('assigned_cards as ac')

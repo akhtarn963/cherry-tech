@@ -29,13 +29,14 @@ class CardController extends Controller
     { 
         $validator = Validator::make($request->all(), [  
             'card_no' => 'required',  
-            'status' =>'required',        
+            //'status' =>'required',        
             'expiry_date' => 'required', 
         ]);
         if ($validator->fails()) { 
                     return response()->json(['success'=>0,'message'=>$validator->errors(),'error'=>$validator->errors()], 401);            
                 }                
                 $input = $request->all(); 
+                $input['status'] = 'active';
                 Cards::create($input); 
         return response()->json(['success'=>1,'message'=>"Card created successfully!",'response'=>"Card created successfully!",], $this-> successStatus); 
     }

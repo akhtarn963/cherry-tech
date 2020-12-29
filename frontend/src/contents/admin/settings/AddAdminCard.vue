@@ -19,7 +19,7 @@
                                     <label class="mr-sm-2">Expiry Date</label>
                                     <datepicker v-model="form.expiry_date" name="expiry_date" format="yyyy-MM-dd" input-class="form-control" placeholder="Expiry Date"></datepicker>
                                 </div>   
-                            <validate-field title="Status" field="status" :validations.sync="$v.form.status" class="col-xl-6">
+                            <!--<validate-field title="Status" field="status" :validations.sync="$v.form.status" class="col-xl-6">
                                 <select
                                     v-model="$v.form.status.$model"
                                     id="status"
@@ -32,7 +32,7 @@
                                     <option value="freezed">Freezed</option>
                                     <option value="blocked">Blocked</option>
                                 </select>
-                            </validate-field>
+                            </validate-field> -->
                             <div class="form-group col-12">
                                 <button class="btn btn-success pl-5 pr-5">Save</button>
                             </div>
@@ -85,7 +85,7 @@
                     card_no: '',
                     //cvv_no:'',
                     expiry_date:'',
-                    status:'',
+                    //status:'',
                 }
             }
         },
@@ -95,7 +95,7 @@
                 card_no: {required, minLength: minLength(16)},
                 //cvv_no: {required, minLength: minLength(4)},
                 expiry_date: {required},
-                status: {required},
+                //status: {required},
              }
         },
         methods: {
