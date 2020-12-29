@@ -115,9 +115,9 @@ class CompanyStaffController extends Controller
 
             $user = User::create($user_data);
             
-            $company_id = Auth::User()->id;
+            // $company_id = Auth::User()->id;
             $data = array(
-                'company_id'=>$company_id,
+                'company_id'=>$request->user_id['id'],
                 'user_id'=>$user->id,
             );
 

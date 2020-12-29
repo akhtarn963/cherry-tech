@@ -26,16 +26,31 @@
                                 />          
                             </validate-field>
                         </div>
-                            <div class="col-xl-6">
-                                <input type="checkbox" name="is_staff" id="is_staff" class="form-control" v-model="is_staff">
-                                <label class="is_staff_label" for="is_staff"> Is Company Card Holder ?</label>
-                            </div>
-                            <div v-if="is_staff">
-                                <validate-field
+                            <validate-field
+                                title="Choose User Type"
+                                field="user_type"
+                                :validations.sync="$v.form.user_type"
+                                class="col-xl-6"
+                            >
+                                <select
+                                    v-model="$v.form.user_type.$model"
+                                    id="user_type"
+                                    class="form-control"
+                                    name="user_type"
+                                    @change="getCompanyUsers"
+                                >
+                                    <option value="">Select</option>
+                                    <option value="individual">Individual</option>
+                                    <option value="company">Company</option>
+                                </select>
+                            </validate-field>
+
+                                <validate-field v-if="is_staff"
                                     title="Company"
                                     field="user_id"
                                     :validations.sync="$v.form.user_id"
                                     class="col-xl-6"
+                                    :custom-errors="customErrors.phone"
                                 >
                                     <v-select
                                         v-model="$v.form.user_id.$model"
@@ -44,7 +59,7 @@
                                         class="form-control "
                                     ></v-select>
                                 </validate-field>
-                            </div>
+
                             <div class="form-group col-12">
                                 <button class="btn btn-success pl-5 pr-5">Save</button>
                             </div>
@@ -58,7 +73,7 @@
 <script>
     import app from '@app/App.vue';
     import validateField from '@app/components/ValidateField.vue';
-    import {required, email, minLength} from 'vuelidate/lib/validators';
+    import {required, email, minLength, requiredIf} from 'vuelidate/lib/validators';
     import axios from 'axios';
     import { API_BASE_URL } from './../../../config';
     import 'izitoast/dist/css/iziToast.min.css'
@@ -90,6 +105,8 @@
         }
     };
 
+    // const valid_phone = false;
+
     export default {
         extends: app,
         components: {validateField},
@@ -102,36 +119,47 @@
                     last_name:'',
                     email:'',
                     phone:'',
-                    user_id:''
+                    user_type:'',
+                    user_id:'',
                 },
                 customErrors: {
-                    phone: {valid: 'Please enter a valid phone number'},
+                    phone: {valid_phone: 'Please enter a valid phone number'},
                 },
                 is_staff:false,
                 users:[]
             }
         },
-
+        
         validations: {
             form:{
                 first_name: {required},
                 last_name: {required},
-                email: {required},
-                phone: {required,
-                    valid : false
-                },
-                user_id: {required},
+                email: {required,email},
+                phone: {required},
+                user_type:{required},
+                user_id: {
+                    required: requiredIf(function(model) {
+                        console.log("model", model);
+                        if(model.user_type == 'company'){
+                            return true;
+                        }
+                        else{
+                            return false;
+                        }
+                    })
+                }
             }
         },
         mounted() {
             this.getCompanyUsers();
         },
         methods: {
-            // valid_phone() {
-            //     let result1 = JSON.parse(this.results);
-            //     return result1.formatInternational;
-            // },
             getCompanyUsers() {
+                this.is_staff = false;
+                if(this.form.user_type == 'individual' || this.form.user_type == ''){
+                    return;
+                }
+                this.is_staff = true;
                 let loader = this.$loading.show({
                     // Optional parameters
                     container: this.fullPage ? null : this.$refs.formContainer,
@@ -157,12 +185,12 @@
             submit() {
                 this.$v.$touch();
                 console.log(this.form);
-                // let result1 = JSON.parse(this.results);
+                let result1 = JSON.parse(this.results);
             
-                // if(result1.formatInternational){
-                //     this.$v.$invalid = true;
-                //     this.customErrors.phone;
-                // }
+                if(!result1.formatInternational){
+                    toast.error("Invalid phone number");
+                    this.$v.$invalid = true;
+                }
 
                 if (!this.$v.$invalid) {
                     let loader = this.$loading.show({
