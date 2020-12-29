@@ -356,7 +356,7 @@
                         {headers}
                         ).then((res) => {
                             console.log(res.data.response);
-                            //toast.success(res.data.response);
+                            toast.success(res.data.response);
                         }).catch((error) => {
                                toast.error(error.response.data.error);
                         }).finally((error) => {

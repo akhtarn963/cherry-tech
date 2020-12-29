@@ -72,6 +72,7 @@ import Adminaccounts from '@app/contents/admin/Accounts.vue';
 import EditAccount from '@app/contents/admin/EditAccount.vue';
 import AccountReport from '@app/contents/admin/AccountReport.vue';
 import AdminSettingsAccounts from '@app/contents/admin/settings/Accounts.vue';
+import AddAccount from '@app/contents/admin/settings/AddAccount.vue';
 import SettingEditAccount from '@app/contents/admin/settings/EditAccount.vue';
 import ApplicationStatusMsg from '@app/contents/admin/ApplicationStatusMsg.vue';
 //import AccountMsg from '@app/contents/admin/AccountMsg.vue';
@@ -192,6 +193,7 @@ export default [
             { path: 'add-user', meta: {title: 'Add Sub-admin'}, component: AddAdminUser },
             { path: 'edit-user/:id', meta: {title: 'Edit Sub-admin'}, component: EditAdminUser },
             { path: 'accounts', meta: {title: 'Accounts'}, component: AdminSettingsAccounts },
+            { path: 'add-account', meta: {title: 'Add Account'}, component: AddAccount },
             { path: 'account/edit/:id', meta: {title: 'Edit Accounts'}, component: SettingEditAccount },
             { path: 'cards', meta: {title: 'Cards Management'}, component: CardsList },
             { path: 'add-card', meta: {title: 'Cards Management'}, component: AddAdminCard },

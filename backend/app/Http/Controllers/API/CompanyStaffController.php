@@ -10,6 +10,8 @@ use App\User;
 use App\CompanyStaff; 
 use Validator;
 use Spatie\Activitylog\Models\Activity;
+use Mail;
+use App\Mail\CherryMailer;
 
 class CompanyStaffController extends Controller
 {
@@ -101,13 +103,13 @@ class CompanyStaffController extends Controller
         }
 
         try{
-
             $user_data = array(
                 'first_name'=>$request->first_name,
                 'last_name'=>$request->last_name,
                 'email'=>$request->email,
                 'phone'=>$request->phone,
                 'user_type'=> 'staff',
+                'password' => bcrypt('abc123')
             );
 
             $user = User::create($user_data);
@@ -119,6 +121,9 @@ class CompanyStaffController extends Controller
             );
 
             $create =  CompanyStaff::create($data);
+            Mail::to($request->email)
+            ->send(new CherryMailer($user, 7));
+
             if($create){
                 // Activity('Profile')->withProperties($data)->log('Updated');
                 return response()->json(['success'=>1,'message'=>"Staff created successfully",'response' => "Staff created successfully"], $this-> successStatus); 

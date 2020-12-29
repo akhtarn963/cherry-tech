@@ -37,6 +37,7 @@ Route::group(['middleware' => 'auth:api'], function(){
     // Users/company data apis
     Route::post('details', 'API\UserController@details');
     Route::get('get/users/list', 'API\UserController@getRecords');
+    Route::get('get/users/dropdownmenu', 'API\UserController@getUsersDropDownMenu');
     Route::get('get/account/list', 'API\UserController@getAccountRecords');
     Route::get('get/user/{id}', 'API\UserController@getUser');
     Route::post('update/user/{id}', 'API\UserController@updateUser');

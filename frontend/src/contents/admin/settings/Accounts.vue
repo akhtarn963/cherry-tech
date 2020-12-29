@@ -5,6 +5,9 @@
                     <div class="card-header border-0 py-0">
                         <h4 class="card-title">User Management</h4>
                     </div>
+                    <div class="mt-2 mr-5 text-right">
+                        <router-link to="/admin/settings/add-account" class="btn btn-success px-4">Add User</router-link>  
+                    </div>
                     <div class="card-body">
                         <div class="transaction-table">
                             <div class="table-responsive">
