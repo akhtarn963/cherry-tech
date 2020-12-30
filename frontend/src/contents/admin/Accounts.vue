@@ -23,7 +23,7 @@
                                 :pagination-options="{
                                     enabled: true,
                                     mode: 'records',
-                                    perPage: 5,                                    
+                                    perPage: 10,                                    
                                 }"
                                 :sort-options="{
                                         enabled: false,
@@ -103,11 +103,11 @@
        data(){
     return {
          fullPage: false,
-        users: {
+        filter: {
                 columnFilters: {
                 },
                 page: 1, // what page I want to show
-                perPage: 5 // how many items I'm showing per page
+                perPage: 10 // how many items I'm showing per page
         },
         offset: 4,
         totalRecords: 0,
@@ -116,26 +116,56 @@
                 label: 'First Name',
                 field: 'first_name',            
                 thClass: 'tdwidth',
+                filterOptions: {
+                enabled: true, // enable filter for this column
+                placeholder: 'Search First Name', // placeholder for filter input
+                filterValue: '', // initial populated value for this filter
+                trigger: 'enter', //only trigger on enter not on keyup 
+                },
             },
             {
             label: 'Last Name',
             field: 'last_name',
-                thClass: 'tdwidth',
+            thClass: 'tdwidth',
+            filterOptions: {
+                enabled: true, // enable filter for this column
+                placeholder: 'Search Last Name', // placeholder for filter input
+                filterValue: '', // initial populated value for this filter
+                trigger: 'enter', //only trigger on enter not on keyup 
+                },
             },
             {
             label: 'Email',
             field: 'email',
-                thClass: 'tdwidth',
+            thClass: 'tdwidth',
+            filterOptions: {
+                enabled: true, // enable filter for this column
+                placeholder: 'Search Email', // placeholder for filter input
+                filterValue: '', // initial populated value for this filter
+                trigger: 'enter', //only trigger on enter not on keyup 
+                },
             },
             {
             label: 'Mobile',
             field: 'phone',
-                thClass: 'tdwidth',
+            thClass: 'tdwidth',
+            filterOptions: {
+                enabled: true, // enable filter for this column
+                placeholder: 'Search Mobile', // placeholder for filter input
+                filterValue: '', // initial populated value for this filter
+                trigger: 'enter', //only trigger on enter not on keyup 
+                },
             },
             {
             label: 'Company',
             field: 'company_name',
-                thClass: 'tdwidth',
+            thClass: 'tdwidth',
+            filterOptions: {
+                enabled: true, // enable filter for this column
+                placeholder: 'Search Company', // placeholder for filter input
+                filterValue: '', // initial populated value for this filter
+                trigger: 'enter', //only trigger on enter not on keyup 
+                },
             },
             {
                 label: 'Number of Cards',
@@ -152,11 +182,24 @@
         rows: [],      
     };
   },
+  computed: {
+        axiosParams() {
+            const params = new URLSearchParams();
+            params.append('first_name', this.filter.columnFilters.first_name);
+            params.append('last_name', this.filter.columnFilters.last_name);
+            params.append('email', this.filter.columnFilters.email);
+            params.append('phone', this.filter.columnFilters.phone);
+            params.append('company_name', this.filter.columnFilters.company_name);
+            //params.append('card_count', this.filter.columnFilters.card_count);
+            params.append('perPage', this.filter.perPage);
+            params.append('page', this.filter.page);
+            return params;
+        }
+    },
   mounted() {
             this.getRecords()
         },
     methods:{
-
           deleteAccount:function(id){
              if(confirm("Do you really want to delete?")){
                   let loader = this.$loading.show({
@@ -194,8 +237,7 @@
                             Authorization: 'Bearer '+this.$session.get('authtoken'),
                             Accept: 'application/json',
                         }
-                //console.log(headers);
-                return axios.get(API_BASE_URL + '/get/account/list?perPage='+this.users.perPage+'&page='+this.users.page,
+                return axios.get(API_BASE_URL + '/get/account/list?'+this.axiosParams,
                 {headers}).then((res) => {
                     this.rows = res.data.response;
                     this.totalRecords = res.data.countRecords;
@@ -216,13 +258,13 @@
                 this.getRecords();
             },
             onPerPageChange(params) {
-                console.log(params);
+                //console.log(params);
                 this.updateParams({perPage: params.currentPerPage});
                 this.getRecords();
             },
             updateParams(newProps) {
-                this.users = Object.assign({}, this.users, newProps);
-                console.log(this.users);
+               this.filter = Object.assign({}, this.filter, newProps);
+                //console.log(this.users);
             },
       },
 };

@@ -479,26 +479,40 @@ public function __construct(Service $verify)
 
             $query = DB::table('users as u')
             ->leftJoin('assigned_cards as ac', 'ac.user_id', '=', 'u.id')
-            ->leftJoin('company_assigned_cards as cac', 'cac.user_id', '=', 'u.id')
-            ->select('u.id','u.first_name','u.last_name','u.email','u.phone','u.user_type', DB::raw("IF(u.user_type='individual',(select count(*) from assigned_cards where user_id=u.id),(select count(*) from company_assigned_cards where user_id=u.id)) card_count"),DB::raw("IF(u.user_type='staff',(select company_name from cust_companies where user_id=cac.company_id),'NA') as company_name"))
+            ->leftJoin('cust_companies as cc', 'cc.user_id', '=', 'ac.company_id')
+            ->select('u.id','u.first_name','u.last_name','u.email','u.phone','u.user_type', DB::raw("(select count(*) from assigned_cards where user_id=u.id) as card_count"),DB::raw("IF(u.user_type='staff',cc.company_name,'NA') as company_name"))
             ->whereIn('u.user_type', ['individual','staff'])
             ->whereNotNull('ac.user_id')
-            ->orwhereNotNull('cac.user_id')
+            //->orwhereNotNull('cac.user_id')
             ->groupby('u.id')
             ;
         
-        /* if ($request->has('status') && $request->status) {
-            $query->where('status', '=', $request->status);
+        if ($request->has('first_name') && $request->first_name) {
+            $query->where('u.first_name','LIKE', "%{$request->first_name}%");
         }
-        if ($request->has('user_type') && $request->user_type) {
-            $query->where('user_type', '=', $request->user_type);
+        if ($request->has('last_name') && $request->last_name) {
+            $query->where('u.last_name','LIKE', "%{$request->last_name}%");
         }
-        $query->where('status', '!=', 'blocked'); */
+        if ($request->has('email') && $request->email) {
+            $query->where('u.email','LIKE', "%{$request->email}%");
+        }
+        if ($request->has('phone') && $request->phone) {
+            $query->where('u.phone','LIKE', "%{$request->phone}%");
+        }
+        if ($request->has('company_name') && $request->company_name) {
+            $query->where('cc.company_name','LIKE', "%{$request->company_name}%");
+        }
+        if ($request->has('company_name') && $request->company_name) {
+            $query->where('cc.company_name','LIKE', "%{$request->company_name}%");
+        }
+        /* if ($request->has('card_count') && $request->card_count) {
+            $query->having('card_count',$request->card_count);
+        } */
+
         if ($request->has('perPage') && $request->perPage) {
-            $users = $query->orderBy('id', 'ASC')->paginate($request->perPage);
+            $users = $query->paginate($request->perPage);
         }else{
-            $users = $query->orderBy('id', 'ASC')->get();
-           
+            $users = $query->orderBy('id', 'ASC')->get();           
         }
         $countRecords = $users->total();
         $data =   (object) array();        
@@ -511,8 +525,7 @@ public function __construct(Service $verify)
         return response()->json(
             [
                 'success'=>1,
-                'message'=>'',
-                
+                'message'=>'',                
                 'response' => $data,
                 'countRecords'=>$countRecords,
             ],             
