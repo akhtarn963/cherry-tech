@@ -41,7 +41,7 @@ class CompanyStaffController extends Controller
             ->where('u.id',$id)
             ->get()->first();
 
-        $cards = DB::table('company_assigned_cards as ac')
+        $cards = DB::table('assigned_cards as ac')
         ->leftjoin('cards as c', 'ac.card_id', '=', 'c.id')
         ->leftJoin('top_ups as t', function($join)
             {                           

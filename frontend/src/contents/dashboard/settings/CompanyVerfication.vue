@@ -1394,7 +1394,7 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
                     this.errors.employment_letter = "Please upload Employment proof";
                     toast.error('Please upload Employment proof');
                 }
-                if(employment_letter && employment_letter.type !== 'image/jpeg'){
+                if(employment_letter && !validImageTypes.includes(employment_letter.type)){
                     this.errors.employment_letter = "Please upload file type 'image/jpeg', 'image/png' for Employment proof";
                     toast.error("Please upload file type 'image/jpeg', 'image/png' for Employment proof");
                 }

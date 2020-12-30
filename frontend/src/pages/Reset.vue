@@ -35,7 +35,7 @@
     </form-page>
     <form-page v-else>
         <template #header>
-            <h4 class="card-title">Reset Your Password</h4> {{isValidUser}}
+            <h4 class="card-title">Reset Your Password</h4>
         </template>
         <form @submit.prevent="chooseOption">
             <div class="form-group">

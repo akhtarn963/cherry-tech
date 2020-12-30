@@ -67,6 +67,7 @@ class CardApplicationController extends Controller
         $input['meeting_time_from'] = date("Y-m-d H:i:s",strtotime($request->meeting_time_from));                
         $input['user_id'] = Auth::User()->id;
         $input['application_date'] = date("Y-m-d");
+        $input['application_type'] = 'individual';
         if (
             $request->file() && 
             $request->file('address_verification') && $request->file('address_verification')->isValid() && 
@@ -115,7 +116,7 @@ class CardApplicationController extends Controller
             'phone'=>str_replace(' ','',$request->phone),
             'country_code'=>$request->country_code,
             'user_type'=>'staff',
-            'status'=>'inactive',
+            'status'=>'active',
         );    
         $user = User::create($userdata);
         $lastInsertedId = $user->id;   
@@ -284,8 +285,10 @@ class CardApplicationController extends Controller
      }
 
      public function view_application( $id ) {
-
-        $application = DB::table('card_applications as ca')
+         $user_id = CardApplications::where("id",$id)->first()->user_id;
+        $user_type = User::where("id",$user_id)->first()->user_type;
+        if($user_type=='individual'){
+            $application = DB::table('card_applications as ca')
                          ->leftJoin('time_slots as ts', 'ca.time_slot_id', '=', 'ts.id')
                         ->leftJoin('users as u', 'u.id', '=', 'ca.user_id') 
                         ->leftJoin('cust_individuals as cust', 'cust.user_id', '=', 'ca.user_id') 
@@ -293,6 +296,17 @@ class CardApplicationController extends Controller
                         ->where('ca.id',$id)
                         ->groupBy('ca.id')
                         ->get()->first();
+        }else{
+            $application = DB::table('card_applications as ca')
+                         ->leftJoin('time_slots as ts', 'ca.time_slot_id', '=', 'ts.id')
+                        ->leftJoin('users as u', 'u.id', '=', 'ca.user_id') 
+                        ->leftJoin('company_staffs as cust', 'cust.user_id', '=', 'ca.user_id') 
+                        ->select('ca.*','u.first_name', 'u.last_name', 'u.email','u.phone','cust.birth_date','cust.gender','cust.present_address','cust.present_country','cust.perm_country','ts.time_from','ts.time_to')
+                        ->where('ca.id',$id)
+                        ->groupBy('ca.id')
+                        ->get()->first();
+        }
+        
                      
                     $application->time_from = Date("H:i",strtotime($application->time_from));
                     $application->time_to = Date("H:i",strtotime($application->time_to));
@@ -406,6 +420,17 @@ class CardApplicationController extends Controller
         $CardApplications->meeting_time_from = date("Y-m-d H:i:s",strtotime($request->meeting_time_from));
         $CardApplications->time_slot_id = $request->time_slot_id;
         $input = $request->all();
+        if (
+            $request->file() && 
+            $request->file('address_verification') && $request->file('address_verification')->isValid() && 
+            $request->file('passport_id_img') && $request->file('passport_id_img')->isValid() && 
+            $request->file('passport_holding_img') && $request->file('passport_holding_img')->isValid() && 
+            $request->file('selfie_video') && $request->file('selfie_video')->isValid()
+        ) 
+        {
+            $CardApplications->is_completed = 1;
+            $CardApplications->completion_date = date("Y-m-d");
+        }
 //print_r($request->file());exit;
         $check_schedule = $this->check_schedule($id,$request->meeting_time_from,$request->time_slot_id);
        // echo $request->file('passport_id_img')->getClientOriginalName();;exit;
@@ -436,6 +461,7 @@ class CardApplicationController extends Controller
                 if($media)
                     $media->delete();
                 $CardApplications->addMediaFromRequest('selfie_video')->usingName('selfie_video')->toMediaCollection('documents'); 
+                $input['selfie_video'] = $request->file('selfie_video')->getClientOriginalName();
             }
             $CardApplications->save();
             return response()->json(['success'=>1,'message'=>"Application updated successfull",'response' => $input], $this-> successStatus); 

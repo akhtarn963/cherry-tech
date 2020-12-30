@@ -56,6 +56,7 @@ const toast = {
     });
   },
 };
+const validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
 export default {
   extends: app,
   components: { validateField },

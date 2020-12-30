@@ -40,7 +40,7 @@ class AssignedCardsController extends Controller
                /* if($user_type=='individual' && $count >1){
                 return response()->json(['success'=>0,'message'=>"You cannot assign more than 1 card to individual user!",'error'=>'You cannot assign more than 1 card to individual user!'], 401);  
                } */
-               if($request->user_id['user_type']=='individual'){
+               if($request->user_id['user_type']=='individual' || $request->user_id['user_type']=='staff'){
                     $input = array();
                     $input['user_id'] =$request->user_id['id'];
                     $input['application_id'] = $request->user_id['application_id'];
@@ -150,7 +150,7 @@ class AssignedCardsController extends Controller
     { 
         $ref_model_id = Auth::User()->ref_model_id;
         $user_id = Auth::User()->id;
-        $user_type = Auth::User()->user_type;
+        $user_type = (Auth::User()->user_type=='company') ? 'company' : 'individual';
         if($user_type=='company'){
             $cards = DB::table('assigned_cards as ac')
             ->leftjoin('cards as c', 'ac.card_id', '=', 'c.id')        
