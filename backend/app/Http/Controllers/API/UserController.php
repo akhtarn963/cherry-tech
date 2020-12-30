@@ -392,9 +392,11 @@ public function __construct(Service $verify)
             $query = DB::table('users as u')
             ->leftJoin('company_staffs as cs', 'cs.user_id', '=', 'u.id')
             ->select('u.*', DB::raw("(select count(*) from assigned_cards where user_id=u.id) as card_count"),"cs.company_id")
-            ->where('u.user_type', 'staff')
-            ->where('cs.company_id', Auth::user()->id)
-            ;
+            ->where('u.user_type', 'staff');
+            
+            if(Auth::user()->user_type == 'company'){
+                $query->where('cs.company_id', Auth::user()->id);
+            }
         }
         
         if ($request->has('status') && $request->status) {

@@ -12,6 +12,7 @@ use Validator;
 use Spatie\Activitylog\Models\Activity;
 use Mail;
 use App\Mail\CherryMailer;
+use App\CustIndividual; 
 
 class CompanyStaffController extends Controller
 {
@@ -97,6 +98,7 @@ class CompanyStaffController extends Controller
             'first_name' => 'required', 
             'last_name' => 'required', 
             'phone' => 'required', 
+            'user_type' => 'required', 
             'email' => 'required|email|unique:users|email', 
         ]);
         if ($validator->fails()) { 
@@ -109,19 +111,31 @@ class CompanyStaffController extends Controller
                 'last_name'=>$request->last_name,
                 'email'=>$request->email,
                 'phone'=>$request->phone,
-                'user_type'=> 'staff',
                 'password' => bcrypt('abc123')
             );
 
-            $user = User::create($user_data);
-            
-            // $company_id = Auth::User()->id;
-            $data = array(
-                'company_id'=>$request->user_id['id'],
-                'user_id'=>$user->id,
-            );
+            if($request->user_type == "individual"){
+                $user_data['user_type'] = "individual";
+            }
+            else{
+                $user_data['user_type'] = "staff";
+            }
 
-            $create =  CompanyStaff::create($data);
+            $user = User::create($user_data);
+            if($request->user_type == "individual"){
+                $user_data['user_id'] = $user->id;
+                $CustIndividual = CustIndividual::create($user_data);
+            }
+            
+            if($request->user_type == "company"){
+                // $company_id = Auth::User()->id;
+                $data = array(
+                    'company_id'=>$request->user_id['id'],
+                    'user_id'=>$user->id,
+                );
+                $create =  CompanyStaff::create($data);
+            }
+
             Mail::to($request->email)
             ->send(new CherryMailer($user, 7));
 
