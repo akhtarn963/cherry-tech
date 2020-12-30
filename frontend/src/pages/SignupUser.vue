@@ -35,7 +35,7 @@
                 :no-flags="true" 
                 :show-code-on-list="true"
                 size="lg"
-                :default-country-code="SG"
+                :default-country-code="national_number"
                 :border-radius="15"
                 :validations="$v.phone"
                 @update="results = JSON.stringify($event)"
@@ -124,7 +124,8 @@
                     password: {required: 'Please provide a password'},
                     password: {valid: 'Minimum of 8 characters, 1 Uppercase, 1 Lowercase, 1 Special, 1 Numeral'},
                     c_password: {sameAsPassword: 'Confirm Password is not same as password'}
-                }
+                },
+                national_number:'SG',
             }
         },
 

@@ -635,7 +635,6 @@
                                     :show-code-on-list="true"
                                     :default-country-code="national_number"
                                     size="lg"
-                                    :preferred-countries="['SG', 'PK']"
                                     :border-radius="15"
                                     @update="results = JSON.stringify($event)"
                                     />          

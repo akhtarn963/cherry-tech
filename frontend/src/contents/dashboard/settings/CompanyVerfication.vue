@@ -1009,7 +1009,7 @@
                                         :no-flags="true" 
                                         :show-code-on-list="true"
                                         size="lg"
-                                        :preferred-countries="['SG', 'PK']"
+                                        :default-country-code="national_number"
                                         :border-radius="15"
                                         @update="results = JSON.stringify($event)"
                                         />
@@ -1254,7 +1254,8 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
             no_of_cards:'',
             isCompanyReg:false,
             isBills:false,
-            isEmployee:false
+            isEmployee:false,
+            national_number:'SG',
             }
         },
 
