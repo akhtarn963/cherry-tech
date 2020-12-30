@@ -50,7 +50,6 @@
                                     field="user_id"
                                     :validations.sync="$v.form.user_id"
                                     class="col-xl-6"
-                                    :custom-errors="customErrors.phone"
                                 >
                                     <v-select
                                         v-model="$v.form.user_id.$model"
@@ -79,11 +78,6 @@
     import 'izitoast/dist/css/iziToast.min.css'
     import iZtoast from 'izitoast'
 
-    const valid_phone = () => {
-        let result1 = JSON.parse(this.results);
-        return result1.formatInternational;
-    };
-
     const toast = {
         error: (message, title = 'Error') => {
             return iZtoast.error({
@@ -104,8 +98,6 @@
             });
         }
     };
-
-    // const valid_phone = false;
 
     export default {
         extends: app,
@@ -135,11 +127,22 @@
                 first_name: {required},
                 last_name: {required},
                 email: {required,email},
-                phone: {required},
+                phone: {
+                    required,
+                    valid_phone:function(model) {
+                        if(this.results){
+                            let result1 = JSON.parse(this.results);
+                            return result1.isValid
+                        }
+                        else{
+                            return true;
+                        }
+                    }
+                },
                 user_type:{required},
                 user_id: {
                     required: requiredIf(function(model) {
-                        console.log("model", model);
+                        // console.log("model", model);
                         if(model.user_type == 'company'){
                             return true;
                         }
@@ -175,7 +178,6 @@
                 return axios.get(API_BASE_URL + '/get/users/dropdownmenu?user_type=company', {headers})
                 .then((res) => {
                     this.users = res.data.response;
-                    //(this.options).push({id: 212, card_no: "5432 8765 9876 1232", new: 1});
                 })
                 .catch((error) => {})
                 .finally((error) => {
@@ -185,12 +187,6 @@
             submit() {
                 this.$v.$touch();
                 console.log(this.form);
-                let result1 = JSON.parse(this.results);
-            
-                if(!result1.formatInternational){
-                    toast.error("Invalid phone number");
-                    this.$v.$invalid = true;
-                }
 
                 if (!this.$v.$invalid) {
                     let loader = this.$loading.show({
@@ -208,7 +204,7 @@
                     axios.post(API_BASE_URL + '/create/company-staff', this.form,{headers})
                     .then((res) => {
                         toast.success(res.data.response);
-                        this.$router.push('/admin/settings');
+                        this.$router.push('/admin/settings/accounts');
                     })
                     .catch((error) => {
                         console.log(error.response.data.error['confirm_password']);
@@ -222,7 +218,6 @@
                     .finally((error) => {
                         loader.hide();
                     })
-                    //this.$router.push('/admin/settings/user-added');
                 }
             }
         }
