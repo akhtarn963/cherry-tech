@@ -978,7 +978,7 @@
 
         data() {
             return {
-            national_number:'',
+            national_number:'SG',
             validate_Reg:false,
                 form:{},
                 is_default_birth_date:true,

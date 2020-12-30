@@ -103,7 +103,7 @@
 
         data() {
             return {
-                national_number:'',
+                national_number:'SG',
                 form:{
                     first_name:'',
                     last_name:'',
