@@ -25,7 +25,6 @@
                                     @update="results = JSON.stringify($event)"
                                 />          
                             </validate-field>
-                        </div>
                             <validate-field
                                 title="Choose User Type"
                                 field="user_type"
@@ -58,10 +57,10 @@
                                         class="form-control "
                                     ></v-select>
                                 </validate-field>
-
-                            <div class="form-group col-12">
-                                <button class="btn btn-success pl-5 pr-5">Save</button>
-                            </div>
+                        </div>
+                        <div class="form-group col-12">
+                            <button class="btn btn-success pl-5 pr-5">Save</button>
+                        </div>
                     </form>
                 </div>
             </div>
