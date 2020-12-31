@@ -357,7 +357,7 @@
                     <div class="card">
                         <div class="card-body">                   
                             <div class="form-row">
-                                <div class="form-group col-xl-4 box-arround">
+                                <div class="form-group col-xl-6 box-arround">
                                     <label class="mr-sm-2">Utility bills/Bank Statement/Phone bills</label>
                                     <div class="media align-items-center mb-3">
                                         <div class="media-body">                                            
@@ -376,7 +376,7 @@
                                         <img v-if="url_2" :src="url_2" style="width:230px;"  />
                                     </div> 
                                 </div>                                
-                                <div class="form-group col-xl-6 ml-5 box-arround ">
+                                <div class="form-group col-xl-4 ml-5">
                                     <!-- <label class="mr-sm-2">Sample</label> -->
                                    <div>
                                         <!-- <img src="/images/id.png" style="width:80%;" /> -->
@@ -1071,7 +1071,8 @@
                                         @selected="dateSelected()"
                                         >
                                     </datepicker>
-                                </div>                            
+                                </div>
+                                <div class="form-group col-xl-2"></div>                            
                                 <div class="form-group col-xl-3 col-sm-6 col-6">
                                  <label class="mr-sm-2">Available slots</label>
                                     <div class="chart-stat-app">
@@ -1748,42 +1749,7 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
             },
             handleErrorMessage: function(errorMsg){
                 this.errorMsg = errorMsg
-            },
-            AddCardRequest() {
-                this.$v.$touch();
-                console.log(this.no_of_cards);
-               if (!this.$v.no_of_cards.$invalid) {             
-                   let loader = this.$loading.show({
-                                // Optional parameters
-                                container: this.fullPage ? null : this.$refs.formContainer,
-                                canCancel: false,
-                                onCancel: this.onCancel,
-                                color: '#342C58',
-                                });
-                                let headers = {
-                                        Authorization: 'Bearer '+this.$session.get('authtoken'),
-                                        Accept: 'application/json',
-                                    }
-                                 let formData = {
-                                    no_of_cards: this.no_of_cards
-                                }
-                                axios.post(API_BASE_URL + '/company/card/request', formData,{headers})
-                                .then((res) => {
-                                    toast.success(res.data.response);
-                                    this.$router.push('/dashboard/settings/cards');
-                                })
-                                .catch((error) => {
-                                    console.log(error.response.data.error);
-                                    if(error.response.data.error['no_of_cards'])
-                                        toast.error(error.response.data.error['no_of_cards']);
-                                    else
-                                     toast.error(error.response.data.error);     
-                                }).finally((error) => {
-                                loader.hide();
-                                }) 
-                }
-            },
-            
+            },            
         }
     }
 </script>
