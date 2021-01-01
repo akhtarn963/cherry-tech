@@ -168,8 +168,11 @@
             },
             email: {
                 required, 
-                email,
+                email:function(value) {
+                    return validEmail(value);
+                },
                 already_exists:function(value) {
+                    console.log(this.email);
                     if(!validEmail(value)){
                         return false;
                     }

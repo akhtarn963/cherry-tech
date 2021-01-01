@@ -1217,6 +1217,12 @@ const validateEmail = email => {
   return { valid: true, error: null };
 };
 
+const validEmail = email => {
+    if (!email.match(/^(([^<>()\]\\.,;:\s@"]+(\.[^<>()\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,24}))$/)) {
+        return false;
+    }
+    return true;
+};
 const validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
 
     export default {
@@ -1314,15 +1320,16 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
                 },
                 email: {
                     required, 
-                    email,
+                    email:function(value) {
+                        return validEmail(value);
+                    },
                     exists:function(value) {
-                        console.log(value);
-                        let headers = {
-                            Authorization: 'Bearer '+this.$session.get('authtoken'),
-                            Accept: 'application/json',
+                        // console.log(value);
+                        if(!validEmail(value)){
+                            return true;
                         }
 
-                        return axios.post(API_BASE_URL + '/email_already_exists', {email : value},{headers})
+                        return axios.post(API_BASE_URL + '/email_already_exists', {email : value})
                         .then((res) => {
                             return !res.data.success;
                         })

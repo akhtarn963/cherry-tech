@@ -151,7 +151,9 @@
             },
             email: {
                 required, 
-                email,
+                email:function(value) {
+                    return validEmail(value);
+                },
                 already_exists:function(value) {
                     if(!validEmail(value)){
                         return false;
