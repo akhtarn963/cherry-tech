@@ -879,7 +879,8 @@ export default {
             isPassport:false,
             isHoldingSelfie:false,
             isSelfieVideo:false,
-            isBills:false
+            isBills:false,
+            submitted:0
         }
     },
 
@@ -1028,6 +1029,12 @@ export default {
         submit() {
             this.$v.$touch();
             if (!this.$v.$invalid) {
+                this.submitted++;
+                console.log(this.submitted);
+                if(this.submitted > 1){
+                    console.log("form already submitted");
+                    return false;
+                }
                 console.log(this.user_data);
                 let loader = this.$loading.show({
                     // Optional parameters

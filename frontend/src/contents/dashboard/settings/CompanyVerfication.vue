@@ -1636,8 +1636,8 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
                         loader.hide();
                         return false;
                     } 
-                    this.form.phone= result1.formatInternational;
-                    this.form.country_code=result1.countryCode;
+                    this.form_four.phone= result1.formatInternational;
+                    this.form_four.country_code=result1.countryCode;
                     
                     let formData = new FormData();
                     formData.append('first_name', this.form_four.first_name);
