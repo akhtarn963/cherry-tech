@@ -179,7 +179,7 @@
                     //console.log(headers);
                     return axios.get(API_BASE_URL + '/delete/user/'+id,
                     {headers}).then((res) => {
-                        toast.success(res.data.response);
+                        toast.success(res.data.message);
                     }).catch((error) => {
                             //console.log(error.response.data.error['confirm_password']);
                             //toast.error(error.response.data.error['confirm_password']);

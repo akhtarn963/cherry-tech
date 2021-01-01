@@ -1659,7 +1659,7 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
 
                     axios.post(API_BASE_URL + '/card/application/company/customer', formData,{headers})
                     .then((res) => {
-                        toast.success(res.data.response);
+                        toast.success(res.data.message);
                         this.$router.push('/dashboard/card-success');
                     })
                     .catch((error) => {

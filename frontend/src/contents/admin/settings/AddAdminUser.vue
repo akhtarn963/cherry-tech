@@ -119,7 +119,7 @@
                                     }
                                 axios.post(API_BASE_URL + '/add/sub-admin/user', this.form,{headers})
                                 .then((res) => {
-                                    toast.success(res.data.response);
+                                    toast.success(res.data.message);
                                     this.$router.push('/admin/settings');
                                 })
                                 .catch((error) => {

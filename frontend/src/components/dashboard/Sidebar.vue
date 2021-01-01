@@ -12,7 +12,7 @@
                         <span><i class="la la-exchange-alt"></i></span>
                     </router-link>
                 </li>
-                <li v-if="this.$session.get('user_type') == 'individual'">
+                <li v-if="this.$session.get('user_type') == 'individual' || this.$session.get('user_type') == 'staff'">
                     <router-link to="/dashboard/accounts" v-b-tooltip.hover="{placement: 'right'}" title="Account">
                         <span><i class="la la-user"></i></span>
                     </router-link>

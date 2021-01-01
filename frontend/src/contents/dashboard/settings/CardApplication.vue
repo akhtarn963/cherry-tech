@@ -1061,7 +1061,7 @@ export default {
                         headers
                     })
                     .then((res) => {
-                        toast.success(res.data.response);
+                        toast.success(res.data.message);
                         this.$router.push('/dashboard/card-success');
                     })
                     .catch((error) => {

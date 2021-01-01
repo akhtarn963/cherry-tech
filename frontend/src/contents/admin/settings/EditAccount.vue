@@ -134,8 +134,8 @@
                         this.user,
                         {headers}
                         ).then((res) => {
-                            console.log(res.data.response);
-                            toast.success(res.data.response);
+                            console.log(res.data.message);
+                            toast.success(res.data.message);
                             this.$router.push('/admin/settings/accounts');
                         }).catch((error) => {
                                // toast.error(error.response.data.error);

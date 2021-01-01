@@ -586,9 +586,9 @@ public function __construct(Service $verify)
             // send email
             Mail::to($user->email)
             ->send(new CherryMailer($user, 4,$request->status)); // second param is the template id, 3rd param is status
-            return response()->json(['success'=>1,'message'=>'User updated','response' => "User updated successfully"], $this-> successStatus); 
+            return response()->json(['success'=>1,'message'=>'User updated successfully','response' => $data], $this-> successStatus); 
         }elseif($update==0){
-            return response()->json(['success'=>1,'message'=>'Nothing changed','response' => "Nothing changed."], $this-> successStatus); 
+            return response()->json(['success'=>1,'message'=>'Nothing changed','response' => $data], $this-> successStatus); 
         }else{
             return response()->json(['success'=>0,'message'=>'Something went wrong','error'=>'Something went wrong.'], 401); 
         }
@@ -605,7 +605,7 @@ public function __construct(Service $verify)
             // send email
             Mail::to($user->email)
             ->send(new CherryMailer($user, 4,'blocked')); // second param is the template id, 3rd param is status
-            return response()->json(['success'=>1,'message'=>'User blocked.','response' => "User blocked successfully"], $this-> successStatus); 
+            return response()->json(['success'=>1,'message'=>'User blocked successfully','response' => "User blocked successfully"], $this-> successStatus); 
         }else{
             return response()->json(['success'=>0,'message'=>'Something went wrong','error'=>'Something went wrong.'], 401); 
         }
@@ -644,7 +644,7 @@ public function __construct(Service $verify)
         catch(\Illuminate\Database\QueryException $e){
             return response()->json(['success'=>0,'message'=> $e->getMessage(),'error'=> $e->getMessage()], 401); 
         }
-        return response()->json(['success'=>1,'message'=>"User created successfully!",'response'=>"User created successfully!",], $this-> successStatus); 
+        return response()->json(['success'=>1,'message'=>"User created successfully!",'response'=>$input], $this-> successStatus); 
     }
     public function getSubAdminUsers( Request $request ) {
 
