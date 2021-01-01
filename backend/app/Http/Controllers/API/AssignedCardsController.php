@@ -170,8 +170,10 @@ class AssignedCardsController extends Controller
         
 
         $aplications =   CardApplications::where('user_id',$user_id)->where('application_type',$user_type)->where('status','!=','reject')->count(); 
+        $assigned_cards =   AssignedCards::where('user_id',$user_id)->count(); 
+        
         if($cards){
-            return response()->json(['success'=>1,'message'=>"",'response' => $cards,'aplication_count'=>$aplications], $this-> successStatus); 
+            return response()->json(['success'=>1,'message'=>"",'response' => $cards,'aplication_count'=>$aplications,'assigned_cards'=>$assigned_cards], $this-> successStatus); 
         }else{
             return response()->json(['success'=>0,'message'=>"No card assigned.",'error'=>'No card assigned.'], 401); 
         }

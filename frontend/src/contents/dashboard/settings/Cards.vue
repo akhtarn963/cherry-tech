@@ -3,8 +3,8 @@
         <div class="card-header">
             <h4 class="card-title">My Cards</h4>
         </div>
-        <div class="mt-2 mr-5 text-right">
-            <router-link v-if="(this.$session.get('user_type') == 'individual' || this.$session.get('user_type') == 'staff') && aplication_count < 2" to="/dashboard/settings/apply-card" class="btn btn-success px-4">Apply For Card</router-link>
+        <div class="mt-2 mr-5 text-right">        
+            <router-link v-if="(this.$session.get('user_type') == 'individual' || this.$session.get('user_type') == 'staff') && aplication_count < 2 && assigned_cards < 2" to="/dashboard/settings/apply-card" class="btn btn-success px-4">Apply For Card</router-link>
             <router-link v-if="this.$session.get('user_type') == 'company'" to="/dashboard/settings/apply-company-card" class="btn btn-success px-4">Apply For Card</router-link>  
         </div>
         <div class="card-body">
@@ -113,6 +113,7 @@
         data() {
             return {
                 aplication_count:0,
+                assigned_cards:0,
                 user_data:{},
                 staff:{}
             }
@@ -146,6 +147,7 @@
                 {headers}).then((res) => {
                     this.user_data = res.data.response;
                     this.aplication_count = res.data.aplication_count;
+                    this.assigned_cards = res.data.assigned_cards;
                     console.log(this.user_data);
                 }).catch((error) => {
                         //toast.error(error.response.data.error);
