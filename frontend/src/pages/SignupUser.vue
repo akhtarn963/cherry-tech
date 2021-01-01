@@ -19,34 +19,30 @@
                 placeholder="Doe"
             />
 
-           <!-- <validate-field
+            <validate-field
                 title="Phone"
                 field="phone"
+                :custom-errors="customErrors.phone"
                 :validations="$v.phone"
-                placeholder="123456"
-            /> -->
-            <div class="form-group">
-            <label class="mr-sm-2">Phone</label>
-            <!--<input-mask id="phone" type="text" ref="phone" name="phone" v-model="phone" placeholder="Phone" class="form-control" mask="+99 99 999 999" required> </input-mask>-->
-            <vue-phone-number-input 
-                v-model="phone" 
-                name="phone" 
-                id="phone" 
-                :no-flags="true" 
-                :show-code-on-list="true"
-                size="lg"
-                :default-country-code="national_number"
-                :border-radius="15"
-                :validations="$v.phone"
-                @update="results = JSON.stringify($event)"
+            >
+                <vue-phone-number-input  
+                    v-model="$v.phone.$model" 
+                    name="phone" 
+                    id="phone" 
+                    :no-flags="true" 
+                    :show-code-on-list="true"
+                    size="lg"
+                    :default-country-code="national_number"
+                    :border-radius="15"
+                    @update="phone_json_str = JSON.stringify($event)"
                 />
-                <label for="phone" class="error" v-if="show_phone_error" >This field is required </label>    
-        </div>
+            </validate-field>
 
             <validate-field
                 title="Email"
                 field="email"
                 :validations="$v.email"
+                :custom-errors="customErrors.email"
                 placeholder="hello@example.com"
             />
 
@@ -102,13 +98,20 @@
             });
         }
     };
+    
+    const validEmail = email => {
+        if (!email.match(/^(([^<>()\]\\.,;:\s@"]+(\.[^<>()\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,24}))$/)) {
+            return false;
+        }
+        return true;
+    };
 
     export default {
         components: {validateField, formPage,toast},
 
         data() {
             return {
-                results: null,
+                phone_json_str: null,
                 fullPage: false,
                 first_name: '',
                 last_name: '',
@@ -120,7 +123,9 @@
                 customErrors: {
                     first_name: {required: 'Please enter your first name'},
                     last_name: {required: 'Please enter your last name'},
+                    phone: {valid_phone: 'Please enter a valid phone number'},
                     email: {required: 'Please enter your email'},
+                    email: {already_exists: 'This email already exists'},
                     password: {required: 'Please provide a password'},
                     password: {valid: 'Minimum of 8 characters, 1 Uppercase, 1 Lowercase, 1 Special, 1 Numeral'},
                     c_password: {sameAsPassword: 'Confirm Password is not same as password'}
@@ -132,8 +137,37 @@
         validations: {
             first_name: {required},
             last_name: {required},  
-            phone: {required},
-            email: {required, email},
+            phone: {
+                required,
+                valid_phone:function(model) {
+                    if(this.phone_json_str){
+                        let phone_json = JSON.parse(this.phone_json_str);
+                        return phone_json.isValid
+                    }
+                    else{
+                        return false;
+                    }
+                }
+            },
+            email: {
+                required, 
+                email,
+                already_exists:function(value) {
+                    if(!validEmail(value)){
+                        return false;
+                    }
+
+                    return axios.post(API_BASE_URL + '/email_already_exists', {email : value})
+                    .then((res) => {
+                        return !res.data.success;
+                    })
+                    .catch((error) => {
+                    }).finally((error) => {
+                        console.log(error);
+                        return false;
+                    })
+                }
+            },
             password: {
                 required, 
                 // minLength: minLength(5),
@@ -151,14 +185,6 @@
         methods: {
             submit() {
                 this.$v.$touch();
-                let result1 = JSON.parse(this.results);
-                
-                if(result1.formatInternational){
-                    this.show_phone_error = false;
-                }
-                else{
-                    this.show_phone_error = true;
-                }
                 if (!this.$v.$invalid) {
                     let loader = this.$loading.show({
                         // Optional parameters
@@ -167,41 +193,37 @@
                         onCancel: this.onCancel,
                         color: '#342C58',
                     });
-                    
-                    if(!result1.isValid){
-                        toast.error("Invalid phone number");
-                        loader.hide();
-                        return false;
-                    } 
+
+                    let phone_json = JSON.parse(this.phone_json_str);
                     let formData = {
-                            first_name: this.first_name,
-                            last_name: this.last_name,
-                            phone: result1.formatInternational,
-                            country_code:result1.countryCode,
-                            email: this.email,
-                            password: this.password,
-                            c_password: this.c_password,
+                        first_name: this.first_name,
+                        last_name: this.last_name,
+                        phone: phone_json.formatInternational,
+                        country_code:phone_json.countryCode,
+                        email: this.email,
+                        password: this.password,
+                        c_password: this.c_password,
+                    }
+                    axios.post(API_BASE_URL + '/register', formData)
+                    .then((res) => {
+                        toast.success('User Registered Successfully, Please check you email.');
+                        this.$router.push('sign-up-msg');
+                    })
+                    .catch((error) => {
+                        if(error.response.data.error['c_password']){
+                            console.log(error.response.data.error['c_password']);
+                            toast.error(error.response.data.error['c_password']);
                         }
-                        axios.post(API_BASE_URL + '/register', formData)
-                        .then((res) => {
-                            toast.success('User Registered Successfully, Please check you email.');
-                            this.$router.push('sign-up-msg');
-                        })
-                        .catch((error) => {
-                            if(error.response.data.error['c_password']){
-                                console.log(error.response.data.error['c_password']);
-                                toast.error(error.response.data.error['c_password']);
-                            }
-                            else if(error.response.data.error['email']){
-                                console.log(error.response.data.error['email']);
-                                toast.error(error.response.data.error['email']);
-                            }
-                            else{
-                                toast.error(error.response.data.error);
-                            }
-                        }).finally((error) => {
-                           loader.hide();
-                        })               
+                        else if(error.response.data.error['email']){
+                            console.log(error.response.data.error['email']);
+                            toast.error(error.response.data.error['email']);
+                        }
+                        else{
+                            toast.error(error.response.data.error);
+                        }
+                    }).finally((error) => {
+                        loader.hide();
+                    })
                 }
             }
         }
