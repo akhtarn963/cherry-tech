@@ -1054,7 +1054,7 @@
                 }
                 return axios.post(API_URL, this.form,{headers})
                             .then((res) => {
-                                toast.success(res.data.response);
+                                toast.success(res.data.message);
                                 this.$session.set('name', this.form.first_name);
                                 //this.$router.go(0);
                             }).catch((error) => {

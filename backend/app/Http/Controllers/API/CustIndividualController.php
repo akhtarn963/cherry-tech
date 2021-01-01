@@ -64,6 +64,7 @@ class CustIndividualController extends Controller
 
     public function updateProfile(Request $request) 
     { 
+        $requested_data = $request->all();
         $id = Auth::User()->id;
         $user_type = Auth::User()->user_type;
          $user_data = array(
@@ -92,9 +93,9 @@ class CustIndividualController extends Controller
         
         if($update==1){
             Activity('Profile')->withProperties($data)->log('Updated');
-            return response()->json(['success'=>1,'message'=>"profile updated successfully!",'response' => "Profile updated successfully"], $this-> successStatus); 
+            return response()->json(['success'=>1,'message'=>"profile updated successfully!",'response' => $requested_data], $this-> successStatus); 
         }elseif($update==0){
-            return response()->json(['success'=>1,'message'=>"Nothing changed",'response' => "Nothing changed."], $this-> successStatus); 
+            return response()->json(['success'=>1,'message'=>"Nothing changed",'response' => $requested_data], $this-> successStatus); 
         }else{
             return response()->json(['success'=>0,'message'=>"Something went wrong",'error'=>'Something went wrong.'], 401); 
         }
