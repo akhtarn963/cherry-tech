@@ -9,12 +9,14 @@
                 type="password"
                 title="Password"
                 field="password"
+                :custom-errors="customErrors.password"
                 :validations="$v.password"
             />
             <validate-field
                 type="password"
                 title="Confirm Password"
                 field="c_password"
+                :custom-errors="customErrors.c_password"
                 :validations="$v.c_password"
             />
 
@@ -28,7 +30,7 @@
 
 <script>
     import formPage from '@app/components/FormPage.vue';
-    import {required, email, minLength} from 'vuelidate/lib/validators';
+    import {required, email, minLength, sameAs} from 'vuelidate/lib/validators';
     import validateField from '@app/components/ValidateField.vue';
     import axios from 'axios';
     import { API_BASE_URL } from './../config';
@@ -60,12 +62,26 @@
             return {
                 password: '',
                 c_password: '',
+                customErrors: {
+                    password: {valid: 'Minimum of 8 characters, 1 Uppercase, 1 Lowercase, 1 Symbol, 1 Numeral'},
+                    c_password: {sameAsPassword: 'Confirm Password is not same as password'}
+                }
             }
         },
 
         validations: {
-            password: {required, minLength: minLength(5)},
-            c_password: {required, minLength: minLength(5)},
+            password: {
+                required, 
+                valid: function(value) {
+                    const minLength = value.toString().length
+                    const containsUppercase = /[A-Z]/.test(value)
+                    const containsLowercase = /[a-z]/.test(value)
+                    const containsNumber = /[0-9]/.test(value)
+                    const containsSpecial = /[#?!@$%^&*-,./<>?;'\\:"|+=-]/.test(value)
+                    return (minLength >= 8) && containsUppercase && containsLowercase && containsNumber && containsSpecial
+                }
+            },
+            c_password: {required, sameAsPassword: sameAs('password')},
         },
 
         methods: {

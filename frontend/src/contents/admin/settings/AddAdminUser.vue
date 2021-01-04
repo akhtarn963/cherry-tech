@@ -12,8 +12,8 @@
                             <validate-field title="Last Name" field="last_name" :validations.sync="$v.form.last_name" class="col-xl-6" placeholder="Doe"/>
                             <validate-field title="Email" field="email" :validations.sync="$v.form.email" class="col-xl-6" placeholder="john@test.com"/>
                             <validate-field title="user_name" field="user_name" :validations.sync="$v.form.user_name" class="col-xl-6" placeholder="john_123"/>
-                            <validate-field type="password" title="Password" field="password" :validations="$v.form.password" class="col-xl-6" placeholder="Password"/>
-                            <validate-field type="password" title="Confirm Password" field="c_password" :validations="$v.form.c_password" class="col-xl-6" placeholder="Confirm Password"/>
+                            <validate-field type="password" title="Password" field="password" :validations="$v.form.password" :custom-errors="customErrors.password" class="col-xl-6" placeholder="Password"/>
+                            <validate-field type="password" title="Confirm Password" field="c_password" :validations="$v.form.c_password" :custom-errors="customErrors.c_password" class="col-xl-6" placeholder="Confirm Password"/>
                             
                             <validate-field title="Status" field="status" :validations.sync="$v.form.status" class="col-xl-6">
                                 <select
@@ -43,7 +43,7 @@
 <script>
     import app from '@app/App.vue';
     import validateField from '@app/components/ValidateField.vue';
-    import {required, email, minLength} from 'vuelidate/lib/validators';
+    import {required, email, minLength, sameAs} from 'vuelidate/lib/validators';
     import axios from 'axios';
     import { API_BASE_URL } from './../../../config';
     import 'izitoast/dist/css/iziToast.min.css'
@@ -85,6 +85,10 @@
                     password:'',
                     c_password:'',
                     status:''
+                },
+                customErrors: {
+                    password: {valid: 'Minimum of 8 characters, 1 Uppercase, 1 Lowercase, 1 Symbol, 1 Numeral'},
+                    c_password: {sameAsPassword: 'Confirm Password is not same as password'}
                 }
             }
         },
@@ -95,8 +99,18 @@
                 last_name: {required, minLength: minLength(4)},
                 email: {required, email},
                 user_name: {required, minLength: minLength(5)},
-                password: {required, minLength: minLength(5)},
-                c_password: {required, minLength: minLength(5)},
+                password: {
+                    required, 
+                    valid: function(value) {
+                        const minLength = value.toString().length
+                        const containsUppercase = /[A-Z]/.test(value)
+                        const containsLowercase = /[a-z]/.test(value)
+                        const containsNumber = /[0-9]/.test(value)
+                        const containsSpecial = /[#?!@$%^&*-,./<>?;'\\:"|+=-]/.test(value)
+                        return (minLength >= 8) && containsUppercase && containsLowercase && containsNumber && containsSpecial
+                    }
+                },
+                c_password: {required, sameAsPassword: sameAs('password')},
                 status:{required}
              }
         },

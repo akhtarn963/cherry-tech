@@ -127,7 +127,7 @@
                     email: {required: 'Please enter your email'},
                     email: {already_exists: 'This email already exists'},
                     password: {required: 'Please provide a password'},
-                    password: {valid: 'Minimum of 8 characters, 1 Uppercase, 1 Lowercase, 1 Special, 1 Numeral'},
+                    password: {valid: 'Minimum of 8 characters, 1 Uppercase, 1 Lowercase, 1 Symbol, 1 Numeral'},
                     c_password: {sameAsPassword: 'Confirm Password is not same as password'}
                 },
                 national_number:'SG',
@@ -172,13 +172,13 @@
             },
             password: {
                 required, 
-                // minLength: minLength(5),
                 valid: function(value) {
+                    const minLength = value.toString().length
                     const containsUppercase = /[A-Z]/.test(value)
                     const containsLowercase = /[a-z]/.test(value)
                     const containsNumber = /[0-9]/.test(value)
-                    const containsSpecial = /[#?!@$%^&*-]/.test(value)
-                    return containsUppercase && containsLowercase && containsNumber && containsSpecial
+                    const containsSpecial = /[#?!@$%^&*-,./<>?;'\\:"|+=-]/.test(value)
+                    return (minLength >= 8) && containsUppercase && containsLowercase && containsNumber && containsSpecial
                 }
             },
             c_password: {required, sameAsPassword: sameAs('password')},
