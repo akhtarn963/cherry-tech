@@ -81,7 +81,7 @@
         },     
         validations: {
             username: {required},
-            password: {required, minLength: minLength(5)},
+            password: {required},
         },
         beforeCreate: function () {
             console.log(this.$session.get('user_type'));

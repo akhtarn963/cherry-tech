@@ -87,7 +87,7 @@
 
         validations: {
             email: {required},
-            password: {required, minLength: minLength(5)},
+            password: {required},
         },
         beforeCreate: function () {
             console.log(this.$session.get('phone_verified'));
