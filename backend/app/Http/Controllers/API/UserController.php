@@ -266,6 +266,7 @@ public function __construct(Service $verify)
         $validator = Validator::make($request->all(), [  
             'first_name' => 'required', 
             'last_name' => 'required', 
+            'birth_date' => 'required', 
             'phone' => 'required', 
             'email' => 'required|email|unique:users|email', 
             'password' => 'required', 

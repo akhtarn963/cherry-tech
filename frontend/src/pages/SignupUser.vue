@@ -20,6 +20,23 @@
             />
 
             <validate-field
+                title="Date of birth"
+                field="birth_date"
+                :custom-errors="customErrors.birth_date"
+                :validations="$v.birth_date"
+            >
+                    <datepicker 
+                        v-model="$v.birth_date.$model" 
+                        name="birth_date"
+                        input-class="form-control" 
+                        placeholder="Date of birth"
+                        :custom-errors="customErrors.birth_date"
+                        :validations="$v.birth_date"
+                        >
+                    </datepicker>
+            </validate-field>
+
+            <validate-field
                 title="Phone"
                 field="phone"
                 :custom-errors="customErrors.phone"
@@ -115,6 +132,7 @@
                 fullPage: false,
                 first_name: '',
                 last_name: '',
+                birth_date:'',
                 phone: '',
                 email: '',
                 password: '',
@@ -123,6 +141,8 @@
                 customErrors: {
                     first_name: {required: 'Please enter your first name'},
                     last_name: {required: 'Please enter your last name'},
+                    birth_date: {required: 'Please enter your date of birth'},
+                    birth_date: {age_limit: 'You are under 18.'},
                     phone: {valid_phone: 'Please enter a valid phone number'},
                     email: {required: 'Please enter your email'},
                     email: {already_exists: 'This email already exists'},
@@ -137,6 +157,27 @@
         validations: {
             first_name: {required},
             last_name: {required},  
+            birth_date: {required,
+            age_limit:function(model) {
+                    /*if(this.phone_json_str){
+                        let phone_json = JSON.parse(this.phone_json_str);
+                        return phone_json.isValid
+                    }
+                    else{
+                        return false;
+                    } */
+                    let currentDate = new Date();
+                    let birthDate = new Date(this.birth_date);
+                    let difference = currentDate - birthDate;
+                    let age = Math.floor(difference/31557600000);
+                    //return age
+                    console.log(age);
+                    if(age < 18)
+                    return false;
+                    else
+                    return true;
+                }
+                },
             phone: {
                 required,
                 valid_phone:function(model) {
@@ -200,6 +241,7 @@
                     let formData = {
                         first_name: this.first_name,
                         last_name: this.last_name,
+                        birth_date: this.birth_date,
                         phone: phone_json.formatInternational,
                         country_code:phone_json.countryCode,
                         email: this.email,
@@ -231,3 +273,14 @@
         }
     }
 </script>
+<style>
+.vdp-datepicker__calendar .day__month_btn {
+    background: none !important;
+}
+.vdp-datepicker__calendar .day-header {
+    background: #342c58 !important;
+}
+.vdp-datepicker__calendar .blank {
+    background: none !important;
+}
+</style>

@@ -671,7 +671,7 @@
                                     <div id="preview" class="form-group mt-3">
                                         <!-- <a v-if="url_4" href="javascript:void(0);" v-on:click="isSelfieVideo = !isSelfieVideo">Click to Preview</a> -->
 
-                                        <video width="320" height="240" controls v-if="url_4">
+                                        <video style="width:100%;" controls v-if="url_4">
                                             <source v-if="url_4" :src="url_4" type="video/mp4">
                                             Your browser does not support the video tag.
                                         </video>
@@ -769,7 +769,6 @@
                 <span class="error">{{errorMsg}}</span>
             </div>
             <div class="loader" v-if="loadingWizard"></div>
-
         </form-wizard>
     </form>
 </div>

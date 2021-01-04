@@ -189,4 +189,7 @@ border-left-color: #3a3361 !important;
     background:#a09c9c !important;
     cursor: pointer;
 }
+.card-title{
+    font-size:20px;
+}
 </style>
