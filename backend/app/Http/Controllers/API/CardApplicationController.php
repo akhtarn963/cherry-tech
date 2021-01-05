@@ -274,8 +274,10 @@ class CardApplicationController extends Controller
                     if ($request->has('sort') && $request->sort) {
                         $sorting = json_decode($request->sort);
                         $query->orderBy('application_date', $sorting[0]->type);
+                        $query->orderBy('ca.id', 'desc');
                     }else{
                         $query->orderBy('application_date', 'desc');
+                        $query->orderBy('ca.id', 'desc');
                     }
         
         $applications = $query->paginate($request->perPage);       
