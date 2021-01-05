@@ -726,7 +726,7 @@
                                 <div class="form-group col-xl-4">
                                     <label class="mr-sm-2">Meeting Time From</label>
                                      <datepicker 
-                                        v-model="user_data.meeting_time_from" 
+                                        v-model="form_last.meeting_time_from" 
                                         name="meeting_time_from" 
                                         :format="DatePickerFormat"
                                         :disabledDates="disabledDates"
@@ -886,18 +886,18 @@ export default {
     validations: {
         user_data: {
             first_name: {required},
-                last_name: {required},
-                birth_date: {required},
-                gender: {required},
-                perm_country: {required},
-                present_country: {required},
-                present_address: {required},
-                phone: {required},
-                email: {required, email},   
-                meeting_time_from:{},  
-                
+            last_name: {required},
+            birth_date: {required},
+            gender: {required},
+            perm_country: {required},
+            present_country: {required},
+            present_address: {required},
+            phone: {required},
+            email: {required, email},   
         },
-
+        form_last:{
+            meeting_time_from:{},
+        },
     },
     mounted() {
     //var a = new Date(); ;
@@ -910,7 +910,7 @@ export default {
     methods: {
         dateSelected(){
             this.$nextTick(() => {
-                this.selectedDate = moment(this.user_data.meeting_time_from).format('YYYY-MM-DD');
+                this.selectedDate = moment(this.form_last.meeting_time_from).format('YYYY-MM-DD');
                 console.log('dateSelected');
                 console.log(this.selectedDate);
                 this.getSlots(this.selectedDate);
@@ -987,7 +987,7 @@ export default {
                 // this.user_data.meeting_time_from = today;
                 this.CurrentDate = moment(new Date()).format('YYYY-MM-DD');
                 this.selectedDate = this.get_selected_date();
-                this.user_data.meeting_time_from = this.selectedDate;
+                this.form_last.meeting_time_from = this.selectedDate;
                 this.user_data.time_slot_id = '';
                 console.log(this.user_data);
                 // get slots
@@ -1046,7 +1046,7 @@ export default {
                     Authorization: 'Bearer ' + this.$session.get('authtoken'),
                     Accept: 'application/json',
                 }
-                let meeting_time_from = moment(this.user_data.meeting_time_from).format('YYYY-MM-DDThh:mm');
+                let meeting_time_from = moment(this.form_last.meeting_time_from).format('YYYY-MM-DDThh:mm');
                 let formData = new FormData();
                 formData.append('meeting_time_from', meeting_time_from);
                 formData.append('time_slot_id', this.user_data.time_slot_id);
@@ -1078,90 +1078,8 @@ export default {
             this.$refs.submit.click();
         },
         validateFirstTab: function () {
-            this.errors = {};
-            const first_name = validateName(this.user_data.first_name);
-
-            if (first_name.error) {
-                this.errors.first_name = first_name.error;
-            }
-
-            const last_name = validateName(this.user_data.last_name);
-
-            if (last_name.error) {
-                this.errors.last_name = last_name.error;
-            }
-
-            const birth_date = validateName(this.user_data.birth_date);
-            if (birth_date.error) {
-                this.errors.birth_date = birth_date.error;
-            }
-
-            const gender = validateName(this.user_data.gender);
-            if (gender.error) {
-                this.errors.gender = gender.error;
-            }
-
-            const country = validateName(this.user_data.perm_country);
-            if (country.error) {
-                this.errors.country = country.error;
-            }
-
-            const present_country = validateName(this.user_data.present_country);
-
-            if (present_country.error) {
-                this.errors.present_country = present_country.error;
-            }
-
-            const present_address = validateName(this.user_data.present_address);
-
-            if (present_address.error) {
-                this.errors.present_address = present_address.error;
-            }
-
-            const phone = validateName(this.user_data.phone);
-
-            if (phone.error) {
-                this.errors.phone = phone.error;
-            }
-
-            const email = validateEmail(this.user_data.email);
-
-            if (email.error) {
-                this.errors.email = email.error;
-            }
-
-            console.log(this.errors);
-            console.log(Object.keys(this.errors).length);
-
-            // 1. Loop the keys
-            for (let key in Object.keys(this.errors)) {
-                // 2. Extract the input
-                const input = Object.keys(this.errors)[key];
-                // 3. Remove special properties
-                if (input.includes("$")) return false;
-
-                // 4. Check for errors
-                if (this.errors[input]) {
-                    // 5. Focus the input with the error
-                    console.log(this.$refs[input].$el.lastElementChild);
-                    //this.$refs[input].$el.children[1].add('error');
-                    this.$refs[input].$el.children[1].focus();
-                    // 6. Break out of the loop
-                    break;
-                }
-            }
-
-            return new Promise((resolve, reject) => {
-                setTimeout(() => {
-                    if (Object.keys(this.errors).length > 0) {
-                        reject();
-                    } else {
-                        this.errors = '';
-                        resolve(true)
-                    }
-                }, 1000)
-            })
-
+            this.$v.user_data.$touch();
+            return !this.$v.form_four.$invalid;
         },
         
         validateSecondTab: function(){

@@ -1286,6 +1286,7 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
                 isBills:false,
                 isEmployee:false,
                 national_number:'SG',
+                submitted:0
             }
         },
 
@@ -1564,39 +1565,6 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
                         loader.hide();
                     }) 
             },
-            show_errors(){
-                console.log(this.errors);
-                console.log(Object.keys(this.errors).length);
-
-                // 1. Loop the keys
-                for (let key in Object.keys(this.errors)) {
-                    // 2. Extract the input
-                    const input = Object.keys(this.errors)[key];
-                    // 3. Remove special properties
-                    if (input.includes("$")) return false;
-
-                    // 4. Check for errors
-                    if (this.errors[input]) {
-                        // 5. Focus the input with the error
-                        console.log(this.$refs[input].$el.lastElementChild);
-                        //this.$refs[input].$el.children[1].add('error');
-                        this.$refs[input].$el.children[1].focus();
-                        // 6. Break out of the loop
-                        break;
-                    }
-                }
-
-                return new Promise((resolve, reject) => {
-                    setTimeout(() => {
-                        if(Object.keys(this.errors).length >0){
-                            reject();
-                        }else{
-                            this.errors='';
-                            resolve(true)
-                        }
-                    }, 1000)
-                }) 
-            },
             getSlots(dt) {
                 let loader = this.$loading.show({
                     // Optional parameters
@@ -1626,6 +1594,12 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
                 this.$v.form_last.$touch();
                 console.log(this.form);
                 if (!this.$v.form_last.$invalid) {
+                    this.submitted++;
+                    console.log(this.submitted);
+                    if(this.submitted > 1){
+                        console.log("form already submitted");
+                        return false;
+                    }
                    let loader = this.$loading.show({
                         // Optional parameters
                         container: this.fullPage ? null : this.$refs.formContainer,
@@ -1688,64 +1662,9 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
             setLoading: function(value) {
                 this.loadingWizard = value
             },
-            validateFirstTab: function(){
-                this.errors = {};
-                const company_name = validateName(this.form.company_name);
-               
-                if (company_name.error) {
-                     this.errors.company_name = company_name.error;
-                }
-
-                const address = validateName(this.form.address);               
-                if (address.error) {
-                    this.errors.address = address.error;
-                }
-
-                const reg_no = validateName(this.form.reg_no);               
-                if (reg_no.error) {
-                     this.errors.reg_no = reg_no.error;
-                }
-
-                const company_phone = validateName(this.form.company_phone);                
-                if (company_phone.error) {
-                   this.errors.company_phone = company_phone.error;
-                }
-
-                const country = validateName(this.form.country);
-                
-                if (country.error) {
-                   this.errors.country = country.error;
-                }
-
-                console.log(this.errors);
-                console.log(Object.keys(this.errors).length);// 1. Loop the keys
-                for (let key in Object.keys(this.errors)) {
-                // 2. Extract the input
-                const input = Object.keys(this.errors)[key];
-                // 3. Remove special properties
-                if (input.includes("$")) return false;
-
-                // 4. Check for errors
-                if (this.errors[input]) {
-                    // 5. Focus the input with the error
-                    console.log(this.$refs[input].$el.lastElementChild);
-                    //this.$refs[input].$el.children[1].add('error');
-                    this.$refs[input].$el.children[1].focus();
-                    // 6. Break out of the loop
-                    break;
-                }
-                }
-
-                return new Promise((resolve, reject) => {
-                setTimeout(() => {
-                    if(Object.keys(this.errors).length >0){
-                        reject()
-                    }else{
-                        this.errors='';
-                        resolve(true)
-                    }
-                }, 1000)
-                })
+            validateFirstTab: function () {
+                this.$v.form.$touch();
+                return !this.$v.form.$invalid;
             },
             validateFourTab: function(){
                 this.$v.form_four.$touch();
