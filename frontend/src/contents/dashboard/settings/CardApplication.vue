@@ -879,7 +879,10 @@ export default {
             isHoldingSelfie:false,
             isSelfieVideo:false,
             isBills:false,
-            submitted:0
+            submitted:0,
+            form_last:{
+                meeting_time_from:{},
+            },
         }
     },
 
