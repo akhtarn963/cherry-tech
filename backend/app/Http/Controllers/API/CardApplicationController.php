@@ -81,23 +81,30 @@ class CardApplicationController extends Controller
         }
         $application =  CardApplications::create($input); 
         Activity('Card Application')->withProperties($input)->log('Individual Card Application');
-        if ($request->file() && $request->file('address_verification') && $request->file('address_verification')->isValid()) {
-            $application->addMediaFromRequest('address_verification')->usingName('address_verification')->toMediaCollection('documents'); 
-            $input['address_verification'] = $request->file('address_verification')->getClientOriginalName();
+        
+        try{
+            if ($request->file() && $request->file('address_verification') && $request->file('address_verification')->isValid()) {
+                $application->addMediaFromRequest('address_verification')->usingName('address_verification')->toMediaCollection('documents'); 
+                $input['address_verification'] = $request->file('address_verification')->getClientOriginalName();
+            }
+            if ($request->file()  &&  $request->file('passport_id_img') &&  $request->file('passport_id_img')->isValid()) {
+                $application->addMediaFromRequest('passport_id_img')->usingName('passport_id_img')->toMediaCollection('documents'); 
+                $input['passport_id_img'] = $request->file('passport_id_img')->getClientOriginalName();
+            }
+            if ($request->file()  && $request->file('passport_holding_img') && $request->file('passport_holding_img')->isValid()) {
+                $application->addMediaFromRequest('passport_holding_img')->usingName('passport_holding_img')->toMediaCollection('documents'); 
+                $input['passport_holding_img'] = $request->file('passport_holding_img')->getClientOriginalName();
+            }
+            if ($request->file()  && $request->file('selfie_video') && $request->file('selfie_video')->isValid()) {
+                $application->addMediaFromRequest('selfie_video')->usingName('selfie_video')->toMediaCollection('documents'); 
+                $input['selfie_video'] = $request->file('selfie_video')->getClientOriginalName();
+            }
+            return response()->json(['success'=>1,'message'=>"Your Application is sent successfully!",'response'=>$input], $this-> successStatus);
         }
-        if ($request->file()  &&  $request->file('passport_id_img') &&  $request->file('passport_id_img')->isValid()) {
-            $application->addMediaFromRequest('passport_id_img')->usingName('passport_id_img')->toMediaCollection('documents'); 
-            $input['passport_id_img'] = $request->file('passport_id_img')->getClientOriginalName();
+        catch(Exception $e) {
+            echo 'Message: ' .$e->getMessage();
+            return response()->json(['success'=>0,'message'=>$e->getMessage(),'error'=>$e->getMessage()], 401);            
         }
-        if ($request->file()  && $request->file('passport_holding_img') && $request->file('passport_holding_img')->isValid()) {
-            $application->addMediaFromRequest('passport_holding_img')->usingName('passport_holding_img')->toMediaCollection('documents'); 
-            $input['passport_holding_img'] = $request->file('passport_holding_img')->getClientOriginalName();
-        }
-        if ($request->file()  && $request->file('selfie_video') && $request->file('selfie_video')->isValid()) {
-            $application->addMediaFromRequest('selfie_video')->usingName('selfie_video')->toMediaCollection('documents'); 
-            $input['selfie_video'] = $request->file('selfie_video')->getClientOriginalName();
-        }
-        return response()->json(['success'=>1,'message'=>"Your Application is sent successfully!",'response'=>$input], $this-> successStatus); 
     }
 
     public function company_card_application(Request $request, User $User) 
@@ -168,19 +175,25 @@ class CardApplicationController extends Controller
         }
         $application = CardApplications::create($input); 
         Activity('Card Application')->withProperties($input)->log('Company Card Application');
-        if ($request->file()  &&  $request->file('company_verification') &&  $request->file('company_verification')->isValid()) {
-            $application->addMediaFromRequest('company_verification')->usingName('company_verification')->toMediaCollection('documents'); 
-            $requested_data['company_verification'] = $request->file('company_verification')->getClientOriginalName();
+        try{
+            if ($request->file()  &&  $request->file('company_verification') &&  $request->file('company_verification')->isValid()) {
+                $application->addMediaFromRequest('company_verification')->usingName('company_verification')->toMediaCollection('documents'); 
+                $requested_data['company_verification'] = $request->file('company_verification')->getClientOriginalName();
+            }
+            if ($request->file() && $request->file('address_verification') && $request->file('address_verification')->isValid()) {
+                $application->addMediaFromRequest('address_verification')->usingName('address_verification')->toMediaCollection('documents'); 
+                $requested_data['address_verification'] = $request->file('address_verification')->getClientOriginalName();
+            }        
+            if ($request->file()  && $request->file('employment_letter') && $request->file('employment_letter')->isValid()) {
+                $application->addMediaFromRequest('employment_letter')->usingName('employment_letter')->toMediaCollection('documents'); 
+                $requested_data['employment_letter'] = $request->file('employment_letter')->getClientOriginalName();
+            }
+            return response()->json(['success'=>1,'message'=>"Your Application sent successfully!",'response'=>$requested_data], $this-> successStatus); 
         }
-        if ($request->file() && $request->file('address_verification') && $request->file('address_verification')->isValid()) {
-            $application->addMediaFromRequest('address_verification')->usingName('address_verification')->toMediaCollection('documents'); 
-            $requested_data['address_verification'] = $request->file('address_verification')->getClientOriginalName();
-        }        
-        if ($request->file()  && $request->file('employment_letter') && $request->file('employment_letter')->isValid()) {
-            $application->addMediaFromRequest('employment_letter')->usingName('employment_letter')->toMediaCollection('documents'); 
-            $requested_data['employment_letter'] = $request->file('employment_letter')->getClientOriginalName();
+        catch(Exception $e) {
+            echo 'Message: ' .$e->getMessage();
+            return response()->json(['success'=>0,'message'=>$e->getMessage(),'error'=>$e->getMessage()], 401);            
         }
-        return response()->json(['success'=>1,'message'=>"Your Application sent successfully!",'response'=>$requested_data], $this-> successStatus); 
     }
     public function company_card_request(Request $request){
         $validator = Validator::make($request->all(), [  
