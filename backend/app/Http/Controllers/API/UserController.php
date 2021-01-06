@@ -191,34 +191,20 @@ public function __construct(Service $verify)
             }            
     }
 
-    public function search_user(Request $request){ 
+     public function forgot_password(Request $request){ 
         $data = ($request->reset_link==1) ? $request->data : ltrim($request->data, '0');
         $user = User::where('email',$data)->orwhere('phone','like','%' . $data.'%')->get()->first();  
-       //echo $user->id;exit;
-       $message = ($request->reset_link==1) ? "Email is not registered" : "Phone is not registered";
-        if($user) {      
-            return response()->json(['success'=>1,'message'=>'','response' => $user], $this-> successStatus);  
+
+        if($request->reset_link == 1) {
+            Mail::to($user->email)
+            ->send(new CherryMailer($user, 2)); // second param is the template id
+            return response()->json(['success'=>1,'message'=>'Reset password link is sent to email.','response' => ''], $this-> successStatus);  
+        } elseif($request->reset_link == 2) {      
+            $messages =   $this->sendCode($request,$user);
+            return response()->json(['success'=>1,'message'=>'Reset password code is sent to phone.','response' => ''], $this-> successStatus);  
         } else{
-            return response()->json(['success'=>0,'message'=>$message,'error'=>$message], 401); 
-        }            
-}
-
-     public function forgot_password(Request $request){ 
-            $user = User::where('email',$request->email)->get()->first();  
-           //echo $user->id;exit;
-            if($request->reset_link == 1) {      
-                // send email
-                Mail::to($request->email)
-                ->send(new CherryMailer($user, 2)); // second param is the template id
-
-                return response()->json(['success'=>1,'message'=>'Reset password link is sent to email.','response' => ''], $this-> successStatus);  
-            } elseif($request->reset_link == 2) {      
-                $messages =   $this->sendCode($request,$user);
-
-                return response()->json(['success'=>1,'message'=>'Reset password code is sent to phone.','response' => ''], $this-> successStatus);  
-            } else{
-                return response()->json(['success'=>0,'message'=>'User not found','error'=>'User not found.'], 401); 
-            }            
+            return response()->json(['success'=>0,'message'=>'User not found','error'=>'User not found.'], 401); 
+        }
     }
 
     public function resetpassword_code_verification(Request $request){ 

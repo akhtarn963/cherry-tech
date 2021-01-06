@@ -29,7 +29,7 @@ class CherryMailer extends Mailable
         $this->template_body = $email_template->template_body;
         $this->template_body = str_replace("[%USER%]", $user->first_name, $this->template_body);
         $this->template_body = str_replace("[%COMPANY%]", $user->first_name, $this->template_body);
-        $verify_link = Crypt::encryptString($user->email);
+        $verify_link = Crypt::encryptString($user->email."|".time());
         /* echo $verify_link;
         $dec_link = Crypt::decryptString($verify_link);
         echo $dec_link;exit; */

@@ -27,7 +27,6 @@
                 <button type="submit" class="btn btn-success btn-block">Verify</button>
             </div>
         </form>
-        </form>
         <!--<div class="new-account mt-3">
             <p class="mb-1">Not Received? </p>
             <a class="text-primary" href="#" @click="$router.go()">Resend</a>
@@ -37,7 +36,7 @@
         <template #header>
             <h4 class="card-title">Reset Your Password</h4>
         </template>
-        <form @submit.prevent="finduser">
+        <form @submit.prevent="send">
             <div class="form-group">
             <label class="mr-sm-2">How do you want to reset your password?</label> 
             <h5>
@@ -62,13 +61,11 @@
             </h5>
             </div>
             <validate-field v-if="this.reset_link ==1"
-                title="Please enter your registered email address."
                 field="email"
                 :validations="$v.email"
                 placeholder="Enter Email address"
             />
             <validate-field v-if="this.reset_link ==2"
-                title="Please enter your registered Phone."
                 field="phone"
                 :validations="$v.phone"
                 placeholder="Enter Phone number"
@@ -131,82 +128,64 @@
         },
 
         methods: {
-        chooseOption() {     
-            },
-        finduser() {
+            send() {
                 this.$v.$touch();
                 let vaildate_data = (this.reset_link==1) ? this.$v.email.$invalid : this.$v.phone.$invalid;
-                 if (!vaildate_data) {
+                if (!vaildate_data) {
                     let formData = {
-                            data: (this.reset_link==1) ? this.email : this.phone,
-                            reset_link: this.reset_link,
-                        }
-                        axios.post(API_BASE_URL + '/search-user', formData)
-                        .then((res) => {                            
-                            this.user = res.data.response;
-                            this.submit();
-                        })
-                        .catch((error) => {
-                            console.log(error.response.data.error['data']);
-                            if(error.response.data.error['data'])
-                           toast.error(error.response.data.error['data']);
-                           else
-                           toast.error(error.response.data.message);
-                        }).finally((error) => {
-                           //loader.hide();
-                        })               
-                }
-            },
-            submit() {
-                this.$v.$touch();
-                console.log(this.user);
-                 if (!this.$v.$invalid) {
-                         let formData = {
-                            reset_link: this.reset_link,
-                           phone: this.user.phone,
-                            email: this.user.email,
-                        }
-                        axios.post(API_BASE_URL + '/forgot-password', formData)
-                        .then((res) => {
-                            this.isValidUser = false;
-                            toast.success(res.data.message);
-                            if(this.reset_link==1)
+                        data: (this.reset_link==1) ? this.email : this.phone,
+                        reset_link: this.reset_link,
+                        phone: this.user.phone,
+                        email: this.user.email,
+                    }
+                    axios.post(API_BASE_URL + '/forgot-password', formData)
+                    .then((res) => {                            
+                        // this.user = res.data.response;
+                        this.isValidUser = false;
+                        toast.success(res.data.message);
+                        if(this.reset_link==1)
                             this.$router.push('sign-in');
-                           else
+                        else
                             this.addCode = true;
-                        })
-                        .catch((error) => {
-                            console.log(error.response.data.error['email']);
-                            if(error.response.data.error['email'])
-                           toast.error(error.response.data.error['email']);
-                           else
-                           toast.error(error.response.data.error);
-                        }).finally((error) => {
-                           //loader.hide();
-                        })               
+                    })
+                    .catch((error) => {
+                        console.log(error.response.data.error['data']);
+                        if(error.response.data.error['data'])
+                            toast.error(error.response.data.error['data']);
+                        else
+                            toast.error(error.response.data.message);
+
+                        // console.log(error.response.data.error['email']);
+                        // if(error.response.data.error['email'])
+                        //     toast.error(error.response.data.error['email']);
+                        // else
+                        //     toast.error(error.response.data.error);
+                    }).finally((error) => {
+                        //loader.hide();
+                    })
                 }
             },
             VerifyCode() {
                 this.$v.$touch();
-                 if (!this.$v.$invalid) {
+                if (!this.$v.$invalid) {
                     let formData = {
-                            code: this.code,
-                            phone: this.user.phone,
-                            email: this.user.email,
-                        }
-                        axios.post(API_BASE_URL + '/resetpassword-code-verification', formData)
-                        .then((res) => {
-                            this.$router.push('reset-password/'+res.data.response);
-                        })
-                        .catch((error) => {
-                            console.log(error.response.data.error['email']);
-                            if(error.response.data.error['email'])
-                           toast.error(error.response.data.error['email']);
-                           else
-                           toast.error(error.response.data.error);
-                        }).finally((error) => {
-                           loader.hide();
-                        })               
+                        code: this.code,
+                        phone: this.user.phone,
+                        email: this.user.email,
+                    }
+                    axios.post(API_BASE_URL + '/resetpassword-code-verification', formData)
+                    .then((res) => {
+                        this.$router.push('reset-password/'+res.data.response);
+                    })
+                    .catch((error) => {
+                        console.log(error.response.data.error['email']);
+                        if(error.response.data.error['email'])
+                        toast.error(error.response.data.error['email']);
+                        else
+                        toast.error(error.response.data.error);
+                    }).finally((error) => {
+                        loader.hide();
+                    })
                 }
             },
         }

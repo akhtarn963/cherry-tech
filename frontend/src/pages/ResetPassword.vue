@@ -1,10 +1,11 @@
 <template>
     <form-page>
         <template #header>
-            <h4 class="card-title">Choose A New Password</h4>
+            <h4 class="card-title" v-if="link_expired">Reset Password</h4>
+            <h4 class="card-title" v-else>Choose A New Password</h4>
         </template>
-
-        <form @submit.prevent="submit" name="myform" class="signup_validate">
+        <div v-if="link_expired">The link you accessed has expired</div>
+        <form v-else @submit.prevent="submit" name="myform" class="signup_validate">
             <validate-field
                 type="password"
                 title="Password"
@@ -65,7 +66,8 @@
                 customErrors: {
                     password: {valid: 'Minimum of 8 characters, 1 Uppercase, 1 Lowercase, 1 Symbol, 1 Numeral'},
                     c_password: {sameAsPassword: 'Confirm Password is not same as password'}
-                }
+                },
+                link_expired: false,
             }
         },
 
@@ -83,38 +85,46 @@
             },
             c_password: {required, sameAsPassword: sameAs('password')},
         },
-
+        mounted(){
+            let link = atob(this.$route.params.link);
+            // console.log(link);
+            var link_parts = link.split('|')
+            console.log("diff", Math.floor(Date.now() / 1000) - link_parts[1]);
+            if((Math.floor(Date.now() / 1000) - link_parts[1]) > 86400){
+                this.link_expired = true;
+            }
+        },
         methods: {
             submit() {
                 this.$v.$touch();
-                 if (!this.$v.$invalid) {
+                if (!this.$v.$invalid) {
                     let loader = this.$loading.show({
                         // Optional parameters
                         container: this.fullPage ? null : this.$refs.formContainer,
                         canCancel: false,
                         onCancel: this.onCancel,
-                         color: '#342C58',
-                        });
-                     let link = this.$route.params.link;
+                        color: '#342C58',
+                    });
+                    let link = this.$route.params.link;
                     let formData = {
-                            password: this.password,
-                            c_password: this.c_password,
-                            link: link,
-                        }
-                        axios.post(API_BASE_URL + '/reset/password', formData)
-                        .then((res) => {
-                            toast.success('Your password has been updated.');
-                            this.$router.push('/sign-in');
-                        })
-                        .catch((error) => {
-                            console.log(error.response.data.error['confirm_password']);
-                            if(error.response.data.error['confirm_password'])
-                           toast.error(error.response.data.error['confirm_password']);
-                           else
-                           toast.error(error.response.data.error);
-                        }).finally((error) => {
-                           loader.hide();
-                        })               
+                        password: this.password,
+                        c_password: this.c_password,
+                        link: link,
+                    }
+                    axios.post(API_BASE_URL + '/reset/password', formData)
+                    .then((res) => {
+                        toast.success('Your password has been updated.');
+                        this.$router.push('/sign-in');
+                    })
+                    .catch((error) => {
+                        console.log(error.response.data.error['confirm_password']);
+                        if(error.response.data.error['confirm_password'])
+                        toast.error(error.response.data.error['confirm_password']);
+                        else
+                        toast.error(error.response.data.error);
+                    }).finally((error) => {
+                        loader.hide();
+                    })
                 }
             }
         }
