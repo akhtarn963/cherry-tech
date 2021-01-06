@@ -10,6 +10,7 @@ use App\CompanyStaff;
 use App\CompanyCard; 
 use App\CustCompany; 
 use App\CustIndividual; 
+use App\TimeSlot; 
 use Illuminate\Support\Facades\Auth; 
 use Validator;
 use Illuminate\Support\Facades\DB;
@@ -430,18 +431,33 @@ class CardApplicationController extends Controller
         }else{
             $data['is_completed'] = 0;
         }
-        $user_id = CardApplications::find($id)->user_id;  
+        $application = CardApplications::find($id);  
+        $user_id = $application->user_id;  
         $update =  CardApplications::where('id',$id)->update($data);  
         if($update==1){
             $user = User::find($user_id);
             $user->remarks = $request->remarks;
             $user->video_meeting_link = $request->video_meeting_link;
+            $user->meeting_date = Date("d F Y ",strtotime($application->meeting_time_from));
+            $timeSlot = TimeSlot::where('id',$application->time_slot_id)->get()->first();
+            $user->meeting_time = Date("h:i A",strtotime($timeSlot->time_from)).' - '.Date("h:i A",strtotime($timeSlot->time_to));
             // send email
-            Mail::to($user->email)
-            ->send(new CherryMailer($user, 3,$request->status)); // second param is the template id, 3rd param is status
+            if($request->status=='inprogress'){
+               Mail::to($user->email)
+            ->send(new CherryMailer($user, 3));
+            }
+            if($request->status=='success'){
+                Mail::to($user->email)
+             ->send(new CherryMailer($user, 12));
+             }
+             if($request->status=='reject'){
+                Mail::to($user->email)
+             ->send(new CherryMailer($user, 13));
+             }
+            
             if($request->meeting_status=='confirm'){
                 Mail::to($user->email)
-                ->send(new CherryMailer($user, 11)); // second param is the template id, 3rd param is status
+                ->send(new CherryMailer($user, 11));
             }
 
             return response()->json(['success'=>1,'message'=>"Application status updated successfully",'response' => $user], $this-> successStatus); 
