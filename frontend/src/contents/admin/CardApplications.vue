@@ -50,9 +50,12 @@
                                     <span v-else-if="row.column.field == 'status' && row.row.status == 'reject'" class="badge badge-danger">     
                                         Rejected
                                     </span>   
-                                    <span v-else-if="row.column.field == 'meeting_status' && row.row.meeting_status == 'pending'" class="badge badge-warning">     
+                                    <span v-else-if="row.column.field == 'meeting_status' && row.row.meeting_status == 'pending'" class="badge badge-info">     
                                         Pending
                                     </span>  
+                                    <span v-else-if="row.column.field == 'meeting_status' && row.row.meeting_status == 'confirm'" class="badge badge-warning">     
+                                        Confirm
+                                    </span> 
                                      <span v-else-if="row.column.field == 'meeting_status' && row.row.meeting_status == 'done'" class="badge badge-success">     
                                         Done
                                     </span>   

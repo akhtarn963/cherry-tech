@@ -99,6 +99,10 @@ class CardApplicationController extends Controller
                 $application->addMediaFromRequest('selfie_video')->usingName('selfie_video')->toMediaCollection('documents'); 
                 $input['selfie_video'] = $request->file('selfie_video')->getClientOriginalName();
             }
+            $user = Auth::User();
+            Mail::to($user->email)
+                ->send(new CherryMailer($user, 9)); // second param is the template id, 3rd param is status
+
             return response()->json(['success'=>1,'message'=>"Your Application is sent successfully!",'response'=>$input], $this-> successStatus);
         }
         catch(Exception $e) {
@@ -188,6 +192,11 @@ class CardApplicationController extends Controller
                 $application->addMediaFromRequest('employment_letter')->usingName('employment_letter')->toMediaCollection('documents'); 
                 $requested_data['employment_letter'] = $request->file('employment_letter')->getClientOriginalName();
             }
+            $user = Auth::User();
+            $company_name = CustCompany::where("user_id",$user->id)->get()->first()->company_name;
+            $user->first_name = $company_name;
+            Mail::to($user->email)
+                ->send(new CherryMailer($user, 10));
             return response()->json(['success'=>1,'message'=>"Your Application sent successfully!",'response'=>$requested_data], $this-> successStatus); 
         }
         catch(Exception $e) {
@@ -413,6 +422,7 @@ class CardApplicationController extends Controller
             'meeting_status'=>$request->meeting_status,
             'remarks'=>$request->remarks,
             'notes'=>$request->notes,
+            'video_meeting_link'=>$request->video_meeting_link,
         );
         if($request->status=='success'){
             $data['is_completed'] = 1;
@@ -424,11 +434,17 @@ class CardApplicationController extends Controller
         $update =  CardApplications::where('id',$id)->update($data);  
         if($update==1){
             $user = User::find($user_id);
+            $user->remarks = $request->remarks;
+            $user->video_meeting_link = $request->video_meeting_link;
             // send email
             Mail::to($user->email)
-            ->send(new CherryMailer($user, 3,$request->status,$request->remarks)); // second param is the template id, 3rd param is status
+            ->send(new CherryMailer($user, 3,$request->status)); // second param is the template id, 3rd param is status
+            if($request->meeting_status=='confirm'){
+                Mail::to($user->email)
+                ->send(new CherryMailer($user, 11)); // second param is the template id, 3rd param is status
+            }
 
-            return response()->json(['success'=>1,'message'=>"Application status successfully",'response' => "Application status successfully"], $this-> successStatus); 
+            return response()->json(['success'=>1,'message'=>"Application status updated successfully",'response' => $user], $this-> successStatus); 
         }elseif($update==0){
             return response()->json(['success'=>1,'message'=>"Nothing changed.",'response' => "Nothing changed."], $this-> successStatus); 
         }else{

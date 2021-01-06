@@ -30,7 +30,7 @@
   .footer {padding: 20px 30px 15px 30px;}
   .footercopy {font-family: sans-serif; font-size: 14px; color: #ffffff;}
   .footercopy a {color: #ffffff; text-decoration: underline;}
-  .btn {
+  a {
     padding: 5px 30px;
     display: inline-block;
     border-radius: 50px;
@@ -41,6 +41,8 @@
     color: #fff;
     background-color: #4c3cff;
     border-color: #412fff;
+    text-decoration: none;
+    text-align: center;
 }
 
   @media only screen and (max-width: 550px), screen and (max-device-width: 550px) {

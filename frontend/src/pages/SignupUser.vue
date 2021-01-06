@@ -273,7 +273,7 @@
         }
     }
 </script>
-<style>
+<style scoped>
 .vdp-datepicker__calendar .day__month_btn {
     background: none !important;
 }

@@ -114,7 +114,7 @@
             </div>
             </div>
             <div class="row">
-                    <div class="col-xl-4 col-lg-4 col-md-6">
+                    <div class="col-xl-6 col-lg-6 col-md-6">
                         <form @submit.prevent="submit" name="myform" class="personal_validate"  style="width:100%;">
                         <div class="form-row card-body">
                                 <validate-field title="Application Status" ref="status" field="status" :validations.sync="$v.data.status" class="col-xl-6">
@@ -143,9 +143,11 @@
                                         <option value="cancelled">Cancelled</option>
                                     </select>
                                 </validate-field>
-                                <validate-field type="textarea" title="Remarks" ref="remarks" field="remarks" :validations.sync="$v.data.remarks" class="col-xl-6">
+                                <validate-field type="textarea" title="Remarks" ref="remarks" field="remarks" :validations.sync="$v.data.remarks" class="col-xl-4">
                                 </validate-field>
-                                <validate-field type="textarea" title="Notes" ref="notes" field="notes" :validations.sync="$v.data.notes" class="col-xl-6">
+                                <validate-field type="textarea" title="Notes" ref="notes" field="notes" :validations.sync="$v.data.notes" class="col-xl-4">
+                                </validate-field>
+                                <validate-field type="textarea" title="Video Meeting Link" ref="video_meeting_link" field="video_meeting_link" :validations.sync="$v.data.video_meeting_link" class="col-xl-4">
                                 </validate-field>
                                 <div class="btn-group mb-3">
                                 <button class="btn btn-success btn-block">Update Now</button>
@@ -212,6 +214,7 @@
                 meeting_status: {required},
                 remarks: {},
                 notes: {},
+                video_meeting_link: {},
             }
         },
         mounted() {
@@ -262,7 +265,7 @@
                 let API_URL = API_BASE_URL + '/update/card/application/status/'+ID;
                 return axios.post(API_URL, this.data,{headers})
                 .then((res) => {
-                    toast.success(res.data.response);
+                    toast.success(res.data.message);
                    this.$router.push('/admin/card-applications');
                 }).catch((error) => {
                     // toast.error(error.response.data.error);

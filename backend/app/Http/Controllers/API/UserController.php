@@ -574,7 +574,7 @@ public function __construct(Service $verify)
             $user = User::find($id);
             // send email
             Mail::to($user->email)
-            ->send(new CherryMailer($user, 4,$request->status)); // second param is the template id, 3rd param is status
+            ->send(new CherryMailer($user, 4)); // second param is the template id, 3rd param is status
             return response()->json(['success'=>1,'message'=>'User updated successfully','response' => $data], $this-> successStatus); 
         }elseif($update==0){
             return response()->json(['success'=>1,'message'=>'Nothing changed','response' => $data], $this-> successStatus); 
@@ -593,7 +593,7 @@ public function __construct(Service $verify)
             $user = User::find($id);
             // send email
             Mail::to($user->email)
-            ->send(new CherryMailer($user, 4,'blocked')); // second param is the template id, 3rd param is status
+            ->send(new CherryMailer($user, 4)); // second param is the template id, 3rd param is status
             return response()->json(['success'=>1,'message'=>'User blocked successfully','response' => "User blocked successfully"], $this-> successStatus); 
         }else{
             return response()->json(['success'=>0,'message'=>'Something went wrong','error'=>'Something went wrong.'], 401); 

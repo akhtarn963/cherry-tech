@@ -21,9 +21,12 @@ class CherryMailer extends Mailable
      *
      * @return void
      */
-    public function __construct(User $user, $id = 1, $status='',$remarks='')
+    public function __construct(User $user, $id = 1, $status='')
     {
         $this->user = $user;
+        $status = ($status!='') ? $status : $user->status;
+        $remarks= ($user->remarks) ? $user->remarks : '';
+        $video_meeting_link= ($user->video_meeting_link) ? $user->video_meeting_link : '';
         $email_template = EmailTemplate::findOrFail($id);
         $this->subject = $email_template->subject;
         $this->template_body = $email_template->template_body;
@@ -36,6 +39,7 @@ class CherryMailer extends Mailable
         $this->template_body = str_replace("[%VERIFY_LINK%]", $verify_link, $this->template_body);
         $this->template_body = str_replace("[%STATUS%]", $status, $this->template_body);
         $this->template_body = str_replace("[%REMARKS%]", $remarks, $this->template_body);
+        $this->template_body = str_replace("[%METTING_LINK%]", $video_meeting_link, $this->template_body);
         //echo $this->template_body;exit;
     }
 

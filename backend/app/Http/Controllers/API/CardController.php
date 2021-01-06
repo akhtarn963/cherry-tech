@@ -130,9 +130,10 @@ class CardController extends Controller
         if($update==1){
             $user_id = AssignedCards::where('card_id',$id)->get()->first()->user_id;  
             $user = User::find($user_id);
+            $user->remarks = $request->remarks;
             // send email
             Mail::to($user->email)
-            ->send(new CherryMailer($user, 5,$request->status,$request->remarks)); // second param is the template id, 3rd param is status
+            ->send(new CherryMailer($user, 5,$request->status)); // second param is the template id, 3rd param is status
             return response()->json(['success'=>1,'message'=>"Card updated successfull",'response' => "Card updated successfully"], $this-> successStatus); 
         }elseif($update==0){
             return response()->json(['success'=>1,'message'=>"Nothing changed.",'response' => "Nothing changed."], $this-> successStatus); 
