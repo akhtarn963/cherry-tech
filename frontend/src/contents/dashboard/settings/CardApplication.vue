@@ -612,6 +612,7 @@
                                             </p>
                                             <p class="mb-0">Max file size should be 1mb
                                             </p>
+                                            <p><strong>Note:</strong> Required to submit scanned passport with all borders (Camera taken passport will not be accepted.)</p>
                                         </div>
                                     </div>
                                     <div class="file-upload-wrapper" :data-text="user_data.fileName1">
@@ -625,7 +626,7 @@
                                 <div class="form-group col-xl-4 ml-5 box-arround">
                                     <label class="mr-sm-2">Sample</label>
                                     <div>
-                                        <img src="/images/sample_passport.jpg" style="width:100%;" />
+                                        <img src="/images/sample_passport.jpg" style="width:75%;" />
                                     </div>
                                 </div>
                             </div>
@@ -636,8 +637,9 @@
                                         <div class="media-body">
                                             <p class="mb-0">Upload your selfie holding your passport <b>(jpg, png)</b> for the verification as shown in the sample image.
                                             </p>
-                                            <p class="mb-0">Max file size should be 20mb
+                                            <p class="mb-0">Max file size should be 1mb
                                             </p>
+                                            <p><strong>Note:</strong> Passport selfie is required to show till neck border at minimal.</p>
                                         </div>
                                     </div>
                                     <div class="file-upload-wrapper" :data-text="user_data.fileName2">
@@ -652,7 +654,7 @@
                                 <div class="form-group col-xl-4 ml-5 box-arround">
                                     <label class="mr-sm-2">Sample</label>
                                     <div>
-                                        <img src="/images/sample_selfie.png" style="width:100%;" />
+                                        <img src="/images/sample_selfie.png" style="width:75%;" />
                                     </div>
                                 </div>
                             </div>
@@ -662,7 +664,7 @@
                                     <div class="media align-items-center mb-3">
                                         <div class="media-body">
                                             <p class="mb-0">Upload your selfie video <b>(mp4)</b> for the verification as shown in the sample image.</p>
-                                            <p class="mb-0">Max file size should be 20mb</p>
+                                            <p class="mb-0">Max file size should be 2mb</p>
                                         </div>
                                     </div>
                                     <div class="file-upload-wrapper" :data-text="user_data.fileName4">
@@ -680,7 +682,7 @@
                                 <div class="form-group col-xl-4 ml-5 box-arround">
                                     <label class="mr-sm-2">Sample</label>
                                     <div>
-                                        <img src="/images/sample_selfie.png" style="width:100%;" />
+                                        <img src="/images/sample_selfie.png" style="width:75%;" />
                                     </div>
                                 </div>
                             </div>
@@ -699,7 +701,7 @@
                                         <div class="media-body">
                                             <p class="mb-0">Upload your utility bill or bank statment or phone bills <b>(jpg, png)</b> so that we can verify your address.
                                             </p>
-                                            <p class="mb-0">Max file size should be 20mb
+                                            <p class="mb-0">Max file size should be 1mb
                                             </p>
                                         </div>
                                     </div>

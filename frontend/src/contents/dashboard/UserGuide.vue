@@ -20,15 +20,32 @@
                             <b-card no-body class="mb-1">
                                 <b-card-header header-tag="header" role="tab">
                                     <h5 class="mb-0 c-pointer" v-b-toggle.accordion-1>
-                                        What Shipping Methods are Available?
+                                        What are some of the scenarios whereby card application will not be successful??
                                     </h5>
                                 </b-card-header>
                                 <b-collapse id="accordion-1" visible accordion="my-accordion" role="tabpanel">
                                     <b-card-body>
-                                        Anim pariatur cliche reprehenderit, enim eiusmod high
-                                        life accusamus terry richardson ad squid. 3 wolf moon officia aute, non
-                                        cupidatat skateboard dolor brunch. Food truck quinoa nesciunt laborum
-                                        eiusmod.
+                                        <ul>
+                                        <li>
+                                            Alteration of passport
+                                            <ul>
+                                                <li>
+                                                    Required to submit scanned passport with all borders (Camera taken passport will not be accepted.)
+                                                </li>
+                                            </ul>
+                                        </li>
+                                        <li>
+                                            Distortion of passport selfie
+                                            <ul>
+                                                <li>
+                                                    Passport selfie are required to show till neck border at minimal.
+                                                </li>
+                                            </ul>
+                                        </li>
+                                        <li>
+                                            Customer not toping up from own bank or not using of own credit card will be rejected
+                                        </li>
+                                        </ul>
                                     </b-card-body>
                                 </b-collapse>
                             </b-card>
@@ -123,3 +140,13 @@
         components: {currencyForm, contentBody},
     }
 </script>
+
+<style scoped>
+ul ul{
+    margin-bottom: 0;
+    margin-left: 20px;    
+}
+ul ul li {
+    list-style: circle !important;
+}
+</style>
