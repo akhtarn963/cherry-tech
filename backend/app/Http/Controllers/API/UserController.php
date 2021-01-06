@@ -192,12 +192,14 @@ public function __construct(Service $verify)
     }
 
     public function search_user(Request $request){ 
-        $user = User::where('email',$request->email)->orwhere('phone',$request->email)->get()->first();  
+        $data = ($request->reset_link==1) ? $request->data : ltrim($request->data, '0');
+        $user = User::where('email',$data)->orwhere('phone','like','%' . $data.'%')->get()->first();  
        //echo $user->id;exit;
+       $message = ($request->reset_link==1) ? "Email is not registered" : "Phone is not registered";
         if($user) {      
             return response()->json(['success'=>1,'message'=>'','response' => $user], $this-> successStatus);  
         } else{
-            return response()->json(['success'=>0,'message'=>'Email is not registered','error'=>'Email is not registered.'], 401); 
+            return response()->json(['success'=>0,'message'=>$message,'error'=>$message], 401); 
         }            
 }
 
@@ -209,13 +211,13 @@ public function __construct(Service $verify)
                 Mail::to($request->email)
                 ->send(new CherryMailer($user, 2)); // second param is the template id
 
-                return response()->json(['success'=>1,'message'=>'','response' => 'Reset password link is sent to this email.'], $this-> successStatus);  
+                return response()->json(['success'=>1,'message'=>'Reset password link is sent to email.','response' => ''], $this-> successStatus);  
             } elseif($request->reset_link == 2) {      
                 $messages =   $this->sendCode($request,$user);
 
-                return response()->json(['success'=>1,'message'=>'Code is sent','response' => 'Reset password code is sent to phone.'], $this-> successStatus);  
+                return response()->json(['success'=>1,'message'=>'Reset password code is sent to phone.','response' => ''], $this-> successStatus);  
             } else{
-                return response()->json(['success'=>0,'message'=>'User not registered','error'=>'Email is not registered.'], 401); 
+                return response()->json(['success'=>0,'message'=>'User not found','error'=>'User not found.'], 401); 
             }            
     }
 

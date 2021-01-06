@@ -1,5 +1,5 @@
 <template>
-    <form-page v-if="isValidUser">
+    <!--<form-page v-if="isValidUser">
     <template #header>
             <h4 class="card-title">Find Your Account</h4>
         </template>
@@ -15,8 +15,8 @@
                <button type="submit" class="btn btn-success btn-block">Search</button>
             </div>
         </form>
-    </form-page>
-    <form-page v-else-if="addCode">
+    </form-page> -->
+    <form-page v-if="addCode">
         <h3 class="text-center">Enter Code</h3>
         <form @submit.prevent="VerifyCode" class="signin_validate">
             <div class="form-group">
@@ -37,7 +37,7 @@
         <template #header>
             <h4 class="card-title">Reset Your Password</h4>
         </template>
-        <form @submit.prevent="chooseOption">
+        <form @submit.prevent="finduser">
             <div class="form-group">
             <label class="mr-sm-2">How do you want to reset your password?</label> 
             <h5>
@@ -46,7 +46,7 @@
                     value="1"
                     name="reset_link"
                     id="email_link"
-                    v-model="reset_link"
+                    v-model="reset_link"                    
                 />
                 <label for="email_link">Via Email Link</label>
             </h5>
@@ -56,11 +56,23 @@
                     value="2"
                     name="reset_link"
                     id="phone_code"
-                    v-model="reset_link"
+                    v-model="reset_link"                    
                 />
                 <label for="phone_code">Via Phone Code</label>
             </h5>
             </div>
+            <validate-field v-if="this.reset_link ==1"
+                title="Please enter your registered email address."
+                field="email"
+                :validations="$v.email"
+                placeholder="Enter Email address"
+            />
+            <validate-field v-if="this.reset_link ==2"
+                title="Please enter your registered Phone."
+                field="phone"
+                :validations="$v.phone"
+                placeholder="Enter Phone number"
+            />
             <div class="text-center">
                <button type="submit" class="btn btn-success btn-block">Send</button>
             </div>
@@ -106,28 +118,28 @@
             return {
                 isValidUser:false,
                 addCode:false,
-                email: '',     
+                email: '',
+                phone: '',     
                 reset_link: '',   
                 user:{},             
             }
         },
 
         validations: {
-            email: {required},   
-
+            email: {required,email},   
+            phone: {required},
         },
 
         methods: {
-        chooseOption() {
-                console.log(this.isValidUser); 
-                this.isValidUser =true;      
-                console.log(this.isValidUser);        
+        chooseOption() {     
             },
         finduser() {
                 this.$v.$touch();
-                 if (!this.$v.$invalid) {
+                let vaildate_data = (this.reset_link==1) ? this.$v.email.$invalid : this.$v.phone.$invalid;
+                 if (!vaildate_data) {
                     let formData = {
-                            email: this.email
+                            data: (this.reset_link==1) ? this.email : this.phone,
+                            reset_link: this.reset_link,
                         }
                         axios.post(API_BASE_URL + '/search-user', formData)
                         .then((res) => {                            
@@ -135,11 +147,11 @@
                             this.submit();
                         })
                         .catch((error) => {
-                            console.log(error.response.data.error['email']);
-                            if(error.response.data.error['email'])
-                           toast.error(error.response.data.error['email']);
+                            console.log(error.response.data.error['data']);
+                            if(error.response.data.error['data'])
+                           toast.error(error.response.data.error['data']);
                            else
-                           toast.error(error.response.data.error);
+                           toast.error(error.response.data.message);
                         }).finally((error) => {
                            //loader.hide();
                         })               
@@ -157,6 +169,7 @@
                         axios.post(API_BASE_URL + '/forgot-password', formData)
                         .then((res) => {
                             this.isValidUser = false;
+                            toast.success(res.data.message);
                             if(this.reset_link==1)
                             this.$router.push('sign-in');
                            else
