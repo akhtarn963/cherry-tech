@@ -9,7 +9,6 @@
                             <div class="form-row">
                                 <validate-field title="First Name" ref="first_name" field="first_name" :validations.sync="$v.user_data.first_name" class="col-xl-6" placeholder="First name" disable_validate="1" />
                                 <validate-field title="last Name" ref="last_name" field="last_name" :validations.sync="$v.user_data.last_name" class="col-xl-6" placeholder="Last name" disable_validate="1" />
-                                <!--<validate-field title="Date of Birth" ref="birth_date" field="birth_date" :validations.sync="$v.user_data.birth_date" type="date" class="col-xl-6"/>-->
                                 <div class="form-group col-xl-6">
                                     <label class="mr-sm-2">Date of Birth</label>
                                      <datepicker 
@@ -17,6 +16,7 @@
                                         name="birth_date"
                                         :disabledDates="disableddatesdob"
                                         input-class="form-control"
+                                        :disabled="1" 
                                         >
                                     </datepicker>
                                 </div>
@@ -708,12 +708,12 @@
                                     <div class="file-upload-wrapper" :data-text="user_data.fileName3">
                                         <input name="address_verification" id="address_verification" type="file" ref="address_verification" accept='image/*' class="file-upload-field" value="" @change="updateFileName3">
                                     </div>
+                                </div>
+                                <div class="form-group col-xl-4 ml-5 box-arround">
                                     <div id="preview" class="form-group mt-3">
-                                        <!-- <a v-if="url_3" href="#">Click to Preview</a> -->
                                         <img v-if="url_3" :src="url_3" style="width:230px;" />
                                     </div>
                                 </div>
-
                             </div>
                         </div>
                     </div>
@@ -1068,6 +1068,12 @@ export default {
                 formData.append('meeting_time_from', meeting_time_from);
                 formData.append('time_slot_id', this.user_data.time_slot_id);
                 formData.append('application_type', this.user_data.user_type);
+
+                formData.append('gender', this.user_data.gender);
+                formData.append('perm_country', this.user_data.perm_country);
+                formData.append('present_country', this.user_data.present_country);
+                formData.append('present_address', this.user_data.present_address);
+
                 formData.append('address_verification', this.$refs.address_verification.files[0]);
                 formData.append('passport_id_img', this.$refs.passport_id_img.files[0]);
                 formData.append('passport_holding_img', this.$refs.passport_holding_img.files[0]);

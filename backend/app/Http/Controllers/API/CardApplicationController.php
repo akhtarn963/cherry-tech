@@ -55,35 +55,44 @@ class CardApplicationController extends Controller
         }                 
         $input = $request->all(); 
 
-        $ref_no_q =   CardApplications::latest()->take(1)->first();   
-        if($ref_no_q){
-            $ref_no = $ref_no_q->ref_no;
-            $ref_no_str = explode('-',$ref_no);
-            ++$ref_no_str[1] ;
-            $new_ref_no = $ref_no_str[0].'-'.str_pad($ref_no_str[1],7,"0",STR_PAD_LEFT);
-            $input['ref_no'] = $new_ref_no;  
-        }else{
-            $input['ref_no'] = 'APL-0000001';
-        }
-        $input['meeting_time_from'] = date("Y-m-d H:i:s",strtotime($request->meeting_time_from));                
-        $input['user_id'] = Auth::User()->id;
-        $input['application_date'] = date("Y-m-d");
-        $input['application_type'] = 'individual';
-        if (
-            $request->file() && 
-            $request->file('address_verification') && $request->file('address_verification')->isValid() && 
-            $request->file('passport_id_img') && $request->file('passport_id_img')->isValid() && 
-            $request->file('passport_holding_img') && $request->file('passport_holding_img')->isValid() && 
-            $request->file('selfie_video') && $request->file('selfie_video')->isValid()
-        ) 
-        {
-            $input['is_completed'] = 1;
-            $input['completion_date'] = date("Y-m-d");
-        }
-        $application =  CardApplications::create($input); 
-        Activity('Card Application')->withProperties($input)->log('Individual Card Application');
-        
         try{
+            $id = Auth::User()->id;
+            $data = array(
+                'gender'=>$request->gender,
+                'present_address'=>$request->present_address,
+                'present_country'=>$request->present_country,
+                'perm_country'=>$request->perm_country
+            );
+            CustIndividual::where('user_id',$id)->update($data);
+            
+            $ref_no_q =   CardApplications::latest()->take(1)->first();   
+            if($ref_no_q){
+                $ref_no = $ref_no_q->ref_no;
+                $ref_no_str = explode('-',$ref_no);
+                ++$ref_no_str[1] ;
+                $new_ref_no = $ref_no_str[0].'-'.str_pad($ref_no_str[1],7,"0",STR_PAD_LEFT);
+                $input['ref_no'] = $new_ref_no;  
+            }else{
+                $input['ref_no'] = 'APL-0000001';
+            }
+            $input['meeting_time_from'] = date("Y-m-d H:i:s",strtotime($request->meeting_time_from));                
+            $input['user_id'] = Auth::User()->id;
+            $input['application_date'] = date("Y-m-d");
+            $input['application_type'] = 'individual';
+            if (
+                $request->file() && 
+                $request->file('address_verification') && $request->file('address_verification')->isValid() && 
+                $request->file('passport_id_img') && $request->file('passport_id_img')->isValid() && 
+                $request->file('passport_holding_img') && $request->file('passport_holding_img')->isValid() && 
+                $request->file('selfie_video') && $request->file('selfie_video')->isValid()
+            ) 
+            {
+                $input['is_completed'] = 1;
+                $input['completion_date'] = date("Y-m-d");
+            }
+            $application =  CardApplications::create($input); 
+            Activity('Card Application')->withProperties($input)->log('Individual Card Application');
+        
             if ($request->file() && $request->file('address_verification') && $request->file('address_verification')->isValid()) {
                 $application->addMediaFromRequest('address_verification')->usingName('address_verification')->toMediaCollection('documents'); 
                 $input['address_verification'] = $request->file('address_verification')->getClientOriginalName();

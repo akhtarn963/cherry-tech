@@ -196,9 +196,14 @@ public function __construct(Service $verify)
         $user = User::where('email',$data)->orwhere('phone','like','%' . $data.'%')->get()->first();  
 
         if($request->reset_link == 1) {
-            Mail::to($user->email)
-            ->send(new CherryMailer($user, 2)); // second param is the template id
-            return response()->json(['success'=>1,'message'=>'Reset password link is sent to email.','response' => ''], $this-> successStatus);  
+            try{
+                Mail::to($user->email)
+                ->send(new CherryMailer($user, 2)); // second param is the template id
+                return response()->json(['success'=>1,'message'=>'Reset password link is sent to email.','response' => ''], $this-> successStatus);
+            }
+            catch(Exception $e){
+                return response()->json(['success'=>0,'message'=>'Error while sending link','error'=>'Error while sending link'], 401);
+            }  
         } elseif($request->reset_link == 2) {      
             $messages =   $this->sendCode($request,$user);
             return response()->json(['success'=>1,'message'=>'Reset password code is sent to phone.','response' => ''], $this-> successStatus);  
