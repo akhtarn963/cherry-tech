@@ -1603,6 +1603,10 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
                 this.$v.form_last.$touch();
                 console.log(this.form);
                 if (!this.$v.form_last.$invalid) {
+                    if (this.form_last.time_slot_id == "") {
+                        toast.error('Time slot is required');
+                        return false;
+                    }
                     this.submitted++;
                     console.log(this.submitted);
                     if(this.submitted > 1){

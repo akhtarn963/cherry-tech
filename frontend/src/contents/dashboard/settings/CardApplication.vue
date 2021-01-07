@@ -16,7 +16,7 @@
                                         name="birth_date"
                                         :disabledDates="disableddatesdob"
                                         input-class="form-control"
-                                        :disabled="1" 
+                                        :disabled="true" 
                                         >
                                     </datepicker>
                                 </div>
@@ -1045,6 +1045,10 @@ export default {
         submit() {
             this.$v.$touch();
             if (!this.$v.$invalid) {
+                if (this.user_data.time_slot_id == "") {
+                    toast.error('Time slot is required');
+                    return false;
+                }
                 this.submitted++;
                 console.log(this.submitted);
                 if(this.submitted > 1){
