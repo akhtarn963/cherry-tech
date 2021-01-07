@@ -643,7 +643,7 @@ class CardApplicationController extends Controller
             if(!File::exists($path)) {
                 File::makeDirectory($path, 0777, true, true);
             }
-            $pdf_file_path = $path."/".$application->ref_no.'-application.pdf';        
+            $pdf_file_path = $path."/".$application->ref_no.'.pdf';        
             $pdf->save($pdf_file_path);
 
             $files = [];
@@ -657,7 +657,7 @@ class CardApplicationController extends Controller
             echo 'Message: ' .$e->getMessage();
             return response()->json(['success'=>0,'message'=>$e->getMessage(),'error'=>$e->getMessage()], 401);            
         }
-        return response()->json(['success'=>1,'message'=>"Application zip is generated successfully!",'response'=>"Application zip is generated successfully!", "zip_url" => url('/storage/zips/application-'.$id.'.zip')], $this->successStatus); 
+        return response()->json(['success'=>1,'message'=>"Application zip is generated successfully!",'response'=>"Application zip is generated successfully!", "zip_url" => url('/storage/zips/'.$application->ref_no.'.zip')], $this->successStatus); 
     }
 
     public function zipping($files, $ref_no){
@@ -666,7 +666,7 @@ class CardApplicationController extends Controller
         if(!file_exists(storage_path('app/public/zips'))){
             File::makeDirectory(storage_path('app/public/zips'), 0777, true, true);
         }
-        $zipper->make(storage_path('app/public/zips/'.$ref_no.'_application.zip'))->add($files);
+        $zipper->make(storage_path('app/public/zips/'.$ref_no.'.zip'))->add($files);
         $zipper->close();
     }
 
