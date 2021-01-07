@@ -28,19 +28,19 @@
                                 <div class="verify">
                                     <div class="verified" v-if="item.is_completed == '1' && item.status =='success'">
                                         <span><i class="la la-check"></i></span>
-                                        <a href="#">Success</a>
+                                        Success
                                     </div>
                                     <div v-else-if="item.status =='reject'" class="not-verify">
                                         <span><i class="la la-times"></i></span>
-                                        <a href="#">Rejected</a>
+                                        Rejected
                                     </div>
                                     <div v-else-if="item.status =='inprogress'" class="inprogress">
                                         <span><i class="la la-tasks"></i></span>
-                                        <a href="#">In Progress</a>
+                                        In Progress
                                     </div>
                                     <div v-else-if="item.status =='submitted'" class="submitted">
                                         <span><i class="la la-bars"></i></span>
-                                        <a href="#">Submitted</a>
+                                        Submitted
                                     </div>
                                 </div>
                             </div> 
