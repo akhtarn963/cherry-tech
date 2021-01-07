@@ -264,6 +264,6 @@ h5, .h5 {
     font-size: 14px;
 }
 .card-profile__info h5 {
-    width: 30%;
+    width: 40%;
 }
 </style>

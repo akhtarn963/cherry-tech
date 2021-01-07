@@ -1,7 +1,7 @@
 <template>
 <div class="row">
     <form @submit.prevent="submit" name="myform" class="personal_validate" enctype="multipart/form-data" style="width:100%;">
-        <form-wizard @on-complete="onComplete" finish-button-text="Submit" @on-loading="setLoading" @on-validate="handleValidation" @on-error="handleErrorMessage" shape="circle" color="#77C454">
+        <form-wizard @on-complete="onComplete" :start-index="0" finish-button-text="Submit" @on-loading="setLoading" @on-validate="handleValidation" @on-error="handleErrorMessage" shape="circle" color="#77C454">
             <tab-content title="Personal Information" :before-change="validateFirstTab" icon="ti-user">
                 <div class="col-xl-12">
                     <div class="card">
@@ -767,6 +767,11 @@
                     </div>
                 </div>
             </tab-content>
+            <template slot="custom-buttons-right" slot-scope="props">
+                <div class="wizard-footer-left mr-5">
+                    <wizard-button class="wizard-footer-left" @click.native="saveStep(props.activeTabIndex)" :style="props.fillButtonStyle">Save</wizard-button>
+                </div>        
+            </template>
             <div v-if="errorMsg">
                 <span class="error">{{errorMsg}}</span>
             </div>
@@ -1107,6 +1112,7 @@ export default {
         validateFirstTab: function () {
             this.$v.user_data.$touch();
             return !this.$v.user_data.$invalid;
+            
         },
         
         validateSecondTab: function(){
@@ -1194,6 +1200,22 @@ export default {
         },
         handleErrorMessage: function (errorMsg) {
             this.errorMsg = errorMsg
+        },
+
+        saveStep: function (activeTabIndex) {
+            console.log('Step: ' + activeTabIndex );
+            if(activeTabIndex == 0){
+
+            }
+            if(activeTabIndex == 1){
+                
+            }
+            if(activeTabIndex == 2){
+                
+            }
+            if(activeTabIndex == 3){
+                
+            }
         },
     }
 }
