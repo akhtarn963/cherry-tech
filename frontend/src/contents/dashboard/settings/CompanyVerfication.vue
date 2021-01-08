@@ -342,9 +342,12 @@
                                     </div>
                                 </div>
                                 <div class="form-group col-xl-6 ml-5 box-arround">
-                                    <label class="mr-sm-2">Sample</label>
+                                    <label class="mr-sm-2">You are required to submit the following:</label>
                                    <div>
-                                        <img src="/images/id.png" style="width:80%;" />
+                                       <ol>
+                                            <li><strong>For Singapore Registered Company</strong>, please submit your company's ARCA and Director's Scanned Passport in a single PDF.</li>
+                                            <li><strong>For Other Countries Registered Company</strong>, please submit your Business Registration Certificate and Director's Scanned Passport in a single PDF.</li>
+                                       </ol>
                                     </div>
                                 </div>                                                      
                             </div>                   

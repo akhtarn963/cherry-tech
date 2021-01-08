@@ -47,7 +47,7 @@
                 ></v-select>
               </validate-field>
               <validate-field
-                title="Company User"
+                title="Company Staff"
                 field="staff_id"
                 :validations.sync="$v.form.staff_id"
                 class="col-xl-6"
