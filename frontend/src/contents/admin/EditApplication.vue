@@ -27,7 +27,7 @@
                                     <span class="text-muted">
                                     <span class="badge badge-info" v-if="data.status=='submitted'">  Submitted </span>
                                    <span class="badge badge-warning" v-if="data.status=='inprogress'">  In progress </span>
-                                    <span class="badge badge-success" v-if="data.status=='success'">  Success </span>
+                                    <span class="badge badge-success" v-if="data.status=='success'">  Approved </span>
                                     <span class="badge badge-danger" v-if="data.status=='reject'">  Rejected </span>
                                     </span>
                                 </li>                              
@@ -47,9 +47,9 @@
                                     <h5 class="mr-4">Video Meeting Status :</h5>
                                     <span class="text-muted">
                                     <span class="badge badge-info" v-if="data.meeting_status=='pending'">  Pending </span>
-                                    <span class="badge badge-warning" v-if="data.meeting_status=='confirm'">  Confirm </span>
-                                    <span class="badge badge-success" v-if="data.meeting_status=='done'">  Done </span>
-                                    <span class="badge badge-danger" v-if="data.meeting_status=='cancelled'">  Cancelled </span>
+                                    <span class="badge badge-warning" v-if="data.meeting_status=='confirm'">  Confirmed </span>
+                                    <span class="badge badge-success" v-if="data.meeting_status=='done'">  Completed </span>
+                                    <span class="badge badge-danger" v-if="data.meeting_status=='cancelled'">  Rejected </span>
                                     </span> 
                                 </li>
                             </ul>
@@ -126,8 +126,8 @@
                                     >
                                         <option value="submitted">Submitted</option>
                                         <option value="inprogress">In Progress</option>
-                                        <option value="success">Success</option>
-                                        <option value="reject">Reject</option>
+                                        <option value="success">Approved</option>
+                                        <option value="reject">Rejected</option>
                                     </select>
                                 </validate-field>
                                 <validate-field title="Video Meeting Status" ref="meeting_status" field="meeting_status" :validations.sync="$v.data.meeting_status" class="col-xl-6">
@@ -138,9 +138,9 @@
                                         name="meeting_status"
                                     >
                                         <option value="pending">Pending</option>
-                                        <option value="confirm">Confirm</option>
-                                        <option value="done">Done</option>
-                                        <option value="cancelled">Cancelled</option>
+                                        <option value="confirm">Confirmed</option>
+                                        <option value="done">Completed</option>
+                                        <option value="cancelled">Rejected</option>
                                     </select>
                                 </validate-field>
                                 <validate-field type="textarea" title="Remarks" ref="remarks" field="remarks" :validations.sync="$v.data.remarks" class="col-xl-4">

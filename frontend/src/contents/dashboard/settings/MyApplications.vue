@@ -28,7 +28,7 @@
                                 <div class="verify">
                                     <div class="verified" v-if="item.is_completed == '1' && item.status =='success'">
                                         <span><i class="la la-check"></i></span>
-                                        Success
+                                        Approved
                                     </div>
                                     <div v-else-if="item.status =='reject'" class="not-verify">
                                         <span><i class="la la-times"></i></span>

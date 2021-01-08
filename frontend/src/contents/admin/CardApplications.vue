@@ -45,7 +45,7 @@
                                         In Progress
                                     </span>  
                                      <span v-else-if="row.column.field == 'status' && row.row.status == 'success'" class="badge badge-success">     
-                                        Success
+                                        Approved
                                     </span>  
                                     <span v-else-if="row.column.field == 'status' && row.row.status == 'reject'" class="badge badge-danger">     
                                         Rejected
@@ -54,13 +54,13 @@
                                         Pending
                                     </span>  
                                     <span v-else-if="row.column.field == 'meeting_status' && row.row.meeting_status == 'confirm'" class="badge badge-warning">     
-                                        Confirm
+                                        Confirmed
                                     </span> 
                                      <span v-else-if="row.column.field == 'meeting_status' && row.row.meeting_status == 'done'" class="badge badge-success">     
-                                        Done
+                                        Completed
                                     </span>   
                                     <span v-else-if="row.column.field == 'meeting_status' && row.row.meeting_status == 'cancelled'" class="badge badge-danger">     
-                                        Cancelled
+                                        Rejected
                                     </span>     
                                                        
                                     <span v-else-if="row.column.field == 'action'">
@@ -189,7 +189,7 @@
                     filterDropdownItems: [  
                             { value: 'submitted', text: 'Submitted' },
                              { value: 'inprogress', text: 'In Progress' },
-                            { value: 'success', text: 'Success' },  
+                            { value: 'success', text: 'Approved' },  
                             { value: 'reject', text: 'Rejected' } 
                         ],
                 },
@@ -229,8 +229,9 @@
                     trigger: '', //only trigger on enter not on keyup ,
                     filterDropdownItems: [  
                             { value: 'pending', text: 'Pending' },  
-                            { value: 'done', text: 'Done' },
-                            { value: 'cancelled', text: 'Cancelled' } 
+                            { value: 'confirm', text: 'Confirmed' },  
+                            { value: 'done', text: 'Completed' },
+                            { value: 'cancelled', text: 'Rejected' } 
                         ],
                 },
                 sortable: false,
