@@ -27,7 +27,7 @@
         </form>
         <div class="new-account mt-3">
             <p>
-                Go back to <router-link class="text-primary" to="sign-in">Sign in</router-link> ?
+                Go back to <router-link class="text-primary" to="/sign-in">Sign in</router-link> ?
             </p>
         </div>
     </form-page>
