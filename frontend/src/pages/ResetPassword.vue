@@ -4,7 +4,7 @@
             <h4 class="card-title" v-if="link_expired">Reset Password</h4>
             <h4 class="card-title" v-else>Choose A New Password</h4>
         </template>
-        <div v-if="link_expired">The link you accessed has expired</div>
+        <div v-if="link_expired">The link you accessed has expired, please request again!</div>
         <form v-else @submit.prevent="submit" name="myform" class="signup_validate">
             <validate-field
                 type="password"
@@ -25,7 +25,11 @@
                 <button type="submit" class="btn btn-success btn-block">Submit</button>
             </div>
         </form>
-        
+        <div class="new-account mt-3">
+            <p>
+                Go back to <router-link class="text-primary" to="sign-in">Sign in</router-link> ?
+            </p>
+        </div>
     </form-page>
 </template>
 
