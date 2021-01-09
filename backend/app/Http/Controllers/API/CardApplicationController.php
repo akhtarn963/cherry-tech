@@ -447,7 +447,7 @@ class CardApplicationController extends Controller
             $user = User::find($user_id);
             $user->remarks = $request->remarks;
             $user->video_meeting_link = $request->video_meeting_link;
-            $user->meeting_date = Date("d F Y ",strtotime($application->meeting_time_from));
+            $user->meeting_date = Date("d F Y ",strtotime($application->meeting_time_from)); 
             $timeSlot = TimeSlot::where('id',$application->time_slot_id)->get()->first();
             $user->meeting_time = Date("h:i A",strtotime($timeSlot->time_from)).' - '.Date("h:i A",strtotime($timeSlot->time_to));
             // send email

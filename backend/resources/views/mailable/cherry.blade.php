@@ -113,7 +113,7 @@
       </tr>
       <tr>
         <td class="innerpadding borderbottom" style="padding: 30px 30px 30px 30px;">
-          <table width="100%" border="0" cellspacing="0" cellpadding="0">
+          <table width="100%" border="0" cellspacing="0" cellpadding="0"> 
            <!--  <tr>
               <td class="h2" style="padding: 0 0 15px 0; font-size: 24px; line-height: 28px; font-weight: bold; color:#FFF;">
                 Hello {{$user->first_name}},
