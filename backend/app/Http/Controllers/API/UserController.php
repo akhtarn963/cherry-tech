@@ -167,11 +167,16 @@ public function __construct(Service $verify)
     }
 
     public function verify_user(){ 
-        $user_email = Crypt::decryptString(request('link'));
-           
+        //$user_email = Crypt::decryptString(request('link'));
+           $link = explode("|",base64_decode(request('link')));
+           $user_email = $link[0];
             $user = User::where('email',$user_email)->get()->first();  
             if($user) {
-                $data = array('status'=>'active');
+                $data = array(
+                    'status'=>'active',
+                    'is_verified'=>1,
+                    'verified_date'=>date('Y-m-d')
+                );
                 $update =  User::where('email',$user_email)->update($data);  
 
                 $data_2 = array(
@@ -232,7 +237,9 @@ public function __construct(Service $verify)
     }
 
     public function reset_password(Request $request){ 
-        $user_email = Crypt::decryptString($request->link);
+        //$user_email = Crypt::decryptString($request->link);
+        $link = explode("|",base64_decode($request->link));
+        $user_email = $link[0];
            
             $user = User::where('email',$user_email)->get()->first();  
             if($user) {

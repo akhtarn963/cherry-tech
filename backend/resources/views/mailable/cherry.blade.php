@@ -97,7 +97,7 @@
                   </tr>
                   <tr>
                     <td class="h1" style="padding: 5px 0 0 0;font-size: 33px; line-height: 38px; font-weight: bold; color:#FFF;">
-                      Technology
+                      PAY
                     </td>
                   </tr>
                 </table>

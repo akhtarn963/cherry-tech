@@ -6,8 +6,8 @@
                     <div class="terms_condition-content">
                         <div class="terms_condition-text">
                             <h3>Terms of Service : </h3>
-                            <p>By using CherryTech.com you agree to and are bound by these Terms and Conditions in their entirety and, without reservation, all applicable laws and regulations, and you agree that you are responsible for compliance with
-                                any applicable laws. These Terms of Service govern your use of this website. If you do not agree with any of these terms, you are prohibited from using CherryTech.com.
+                            <p>By using CherryPay.com you agree to and are bound by these Terms and Conditions in their entirety and, without reservation, all applicable laws and regulations, and you agree that you are responsible for compliance with
+                                any applicable laws. These Terms of Service govern your use of this website. If you do not agree with any of these terms, you are prohibited from using CherryPay.com.
                             </p>
                         </div>
 
@@ -16,7 +16,7 @@
                             <ul>
                                 <li>
                                     <i class="fa fa-circle"></i>
-                                    <p>You must not use CherryTech.com in any way that can cause damage to CherryTech.com or in any way which is unlawful, illegal, fraudulent or harmful, or in connection with any illegal, fraudulent, or harmful activity.
+                                    <p>You must not use CherryPay.com in any way that can cause damage to CherryPay.com or in any way which is unlawful, illegal, fraudulent or harmful, or in connection with any illegal, fraudulent, or harmful activity.
                                     </p>
                                 </li>
                                 <li>
@@ -26,7 +26,7 @@
                                 </li>
                                 <li>
                                     <i class="fa fa-circle"></i>
-                                    <p>You must not use this website for any purposes related to marketing without the permission of CherryTech.com.</p>
+                                    <p>You must not use this website for any purposes related to marketing without the permission of CherryPay.com.</p>
                                 </li>
                                 <li>
                                     <i class="fa fa-circle"></i>
@@ -58,7 +58,7 @@
                                 </li>
                                 <li>
                                     <i class="fa fa-circle"></i>
-                                    <p>Account balance may not be transferred, exchanged, sold, or otherwise change ownership under any circumstances, except by CherryTech.com</p>
+                                    <p>Account balance may not be transferred, exchanged, sold, or otherwise change ownership under any circumstances, except by CherryPay.com</p>
                                 </li>
                                 <li>
                                     <i class="fa fa-circle"></i>
@@ -73,16 +73,16 @@
 
                         <div class="terms_condition-text">
                             <h3>Indemnity : </h3>
-                            <p>You hereby indemnify CherryTech.com and undertake to keep CherryTech.com indemnified against any losses, damages, costs, liabilities, and/or expenses (including without limitation legal expenses) and any amounts paid by CherryTech.com
-                                to a third party in settlement of a claim or dispute on the advice of CherryTech.com’s legal advisers) incurred or suffered by CherryTech.com arising out of any breach by you of any provision of these terms and conditions,
+                            <p>You hereby indemnify CherryPay.com and undertake to keep CherryPay.com indemnified against any losses, damages, costs, liabilities, and/or expenses (including without limitation legal expenses) and any amounts paid by CherryPay.com
+                                to a third party in settlement of a claim or dispute on the advice of CherryPay.com’s legal advisers) incurred or suffered by CherryPay.com arising out of any breach by you of any provision of these terms and conditions,
                                 or arising out of any claim that you have breachedany provision of these terms and conditions.
                             </p>
                         </div>
 
                         <div class="terms_condition-text">
                             <h3>No warranties : </h3>
-                            <p>CherryTech is provided “as is” without any representations or warranties. CherryTech.com makes no representations or warranties in relation to this website or the information and materials provided on this website.</p>
-                            <p>CherryTech.com does not warrant that:</p>
+                            <p>CherryPay is provided “as is” without any representations or warranties. CherryPay.com makes no representations or warranties in relation to this website or the information and materials provided on this website.</p>
+                            <p>CherryPay.com does not warrant that:</p>
 
                             <ul>
                                 <li>
@@ -114,7 +114,7 @@
 
                         <div class="terms_condition-text">
                             <h3>Modifications: </h3>
-                            <p>CherryTech.com may revise these terms of use for its website at any time without notice. By using this web site you are agreeing to be bound by the then current version of these terms of service.</p>
+                            <p>CherryPay.com may revise these terms of use for its website at any time without notice. By using this web site you are agreeing to be bound by the then current version of these terms of service.</p>
                         </div>
 
                         <div class="terms_condition-text">
@@ -122,11 +122,11 @@
                             <ul>
                                 <li>
                                     <i class="fa fa-circle"></i>
-                                    <p>CherryTech.com reserves the rights under these terms and conditions to take action if you breach these terms and conditions in any way. </p>
+                                    <p>CherryPay.com reserves the rights under these terms and conditions to take action if you breach these terms and conditions in any way. </p>
                                 </li>
                                 <li>
                                     <i class="fa fa-circle"></i>
-                                    <p>CherryTech.com may take such action as seems appropriate to deal with the breach, including suspending your access to the website, suspending your earnings made trough CherryTech.com,prohibiting you from accessing the
+                                    <p>CherryPay.com may take such action as seems appropriate to deal with the breach, including suspending your access to the website, suspending your earnings made trough CherryPay.com,prohibiting you from accessing the
                                         website, or bringing court proceedings against you.</p>
                                 </li>
                             </ul>

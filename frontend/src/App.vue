@@ -42,7 +42,7 @@
 
         methods: {
             setTitle() {
-                document.title = this.title ? 'CherryTech ~ ' + this.title : 'CherryTech';
+                document.title = this.title ? 'CherryPay ~ ' + this.title : 'CherryPay';
             },
 
             initWaves() {

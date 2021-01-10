@@ -6,7 +6,7 @@
                     <div class="section_heading">
                         <span>Join Us</span>
                         <h3>Create your portfolio today</h3>
-                        <p>CherryTech has a variety of features that make it the best place to start</p>
+                        <p>CherryPay has a variety of features that make it the best place to start</p>
                     </div>
                 </div>
             </div>
@@ -40,7 +40,7 @@
                             <span class="port-icon"> <i class="la la-mobile"></i></span>
                             <div class="media-body">
                                 <h4>Mobile apps</h4>
-                                <p>Stay on top of the markets with the CherryTech app for <a href="#">Android</a> or
+                                <p>Stay on top of the markets with the CherryPay app for <a href="#">Android</a> or
                                     <a href="#">iOS</a>.</p>
                             </div>
                         </div>
