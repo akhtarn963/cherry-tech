@@ -29,7 +29,7 @@
                                         name="card_id"
                                     >
                                         <option value="all">All</option>
-                                        <option v-for="card in cards" :value="card.id">{{card.card_no}}</option>
+                                        <option v-for="card in cards" :value="card.card_id">{{card.card_no}}</option>
                                     </select>
                                 </validate-field>
                                 <validate-field title="From Date" ref="from_date" field="from" :validations.sync="$v.data.from_date" class="col-xl-3">

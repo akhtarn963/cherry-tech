@@ -65,7 +65,7 @@
                                                        
                                     <span v-else-if="row.column.field == 'action'">
                                         <router-link :to="'/admin/application/view/' + row.row.id" class="badge badge-info"><i class="fa fa-eye"></i></router-link> 
-                                        <router-link v-if="row.row.status != 'success' && row.row.status != 'reject'" :to="'/admin/application/edit/' + row.row.id" class="badge badge-primary"><i class="fa fa-pencil"></i></router-link>
+                                        <router-link v-if="row.row.status != 'success' && row.row.status != 'reject' && row.row.meeting_status != 'done'"  :to="'/admin/application/edit/' + row.row.id" class="badge badge-primary"><i class="fa fa-pencil"></i></router-link>
                                     </span>
                                     <span v-else>
                                         {{ row.formattedRow[row.column.field] }}
