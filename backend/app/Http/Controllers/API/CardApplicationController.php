@@ -389,7 +389,7 @@ class CardApplicationController extends Controller
                         ->leftJoin('company_staffs as staff', 'staff.user_id', '=', 'u.id') 
                         ->leftJoin('cust_companies as com', 'com.user_id', '=', 'staff.company_id') 
                         ->leftJoin('users as comu', 'comu.id', '=', 'staff.company_id')
-                        ->select('ca.*','u.first_name', 'u.last_name', 'u.email','u.phone','staff.designation','staff.birth_date','staff.gender','staff.present_address','staff.present_city','staff.present_post_code','staff.present_country','staff.perm_address','staff.perm_city','staff.perm_post_code','staff.perm_country','com.company_name','com.reg_no','com.company_phone','com.address','com.country','ts.time_from','ts.time_to',DB::raw("comu.email as company_email"))
+                        ->select('ca.*','u.first_name', 'u.last_name', 'u.email','u.phone','staff.designation','staff.birth_date','staff.gender','staff.present_address','staff.present_city','staff.present_post_code','staff.present_country','staff.perm_address','staff.perm_city','staff.perm_post_code','staff.perm_country','com.company_name','com.reg_no','com.company_phone','com.address','com.post_code' ,'com.country','ts.time_from','ts.time_to',DB::raw("comu.email as company_email"))
                         ->where('ca.id',$id)
                         ->groupBy('ca.id')
                         ->get()->first();

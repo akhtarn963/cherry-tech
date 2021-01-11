@@ -1494,8 +1494,8 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
                         container: this.fullPage ? null : this.$refs.formContainer,
                         canCancel: false,
                         onCancel: this.onCancel,
-                         color: '#342C58',
-                        });
+                        color: '#342C58',
+                    });
                 let headers = {
                             Authorization: 'Bearer '+this.$session.get('authtoken'),
                             Accept: 'application/json',
@@ -1553,7 +1553,7 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
                 {headers}).then((res) => {
                     //  var currentDate = new Date();
                     this.form = res.data.response;    
-                          
+                    this.form.address = res.data.response.address + " (" + res.data.response.post_code + ")";
                     
                     var default_dob = new Date(new Date().setFullYear(new Date().getFullYear()-19));
                     this.is_default_birth_date = (this.form_four.birth_date) ? false : true;

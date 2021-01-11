@@ -1246,6 +1246,7 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
                 return axios.get(API_BASE_URL + '/view/company/card/application/'+AppID,
                 {headers}).then((res) => {
                     this.form = res.data.response;
+                    this.form.address = res.data.response.address + " (" + res.data.response.post_code + ")";
                     var media = res.data.media;
                     this.form.meeting_time_from = moment(res.data.response.meeting_time_from).format('YYYY-MM-DD');
                     this.CurrentDate = moment(new Date()).format('YYYY-MM-DD');

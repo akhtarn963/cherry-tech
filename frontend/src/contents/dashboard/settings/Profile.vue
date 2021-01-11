@@ -1043,7 +1043,7 @@
                 },
                 address: {required},
                 city: {},
-                post_code: {},
+                post_code: {required},
                 country: {required},
             }
         },
