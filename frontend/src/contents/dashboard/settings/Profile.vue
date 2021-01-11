@@ -9,12 +9,12 @@
                     <form @submit.prevent="submit" name="myform" class="personal_validate">
                     <!-- for individal -->
                         <div class="form-row" v-if="this.$session.get('user_type')!='company'">
-                            <validate-field title="First Name" field="first_name" :validations.sync="$v.form.first_name" class="col-xl-6" disable_validate="1"/> 
-                             <validate-field title="Last Name" field="last_name" :validations.sync="$v.form.last_name" class="col-xl-6" disable_validate="1"/>
+                            <validate-field title="First Name" field="first_name" :validations="$v.form_individual.first_name" class="col-xl-6" disable_validate="1"/> 
+                            <validate-field title="Last Name" field="last_name" :validations="$v.form_individual.last_name" class="col-xl-6" disable_validate="1"/>
                             <div class="form-group col-xl-6">
                                     <label class="mr-sm-2">Date of Birth</label>
                                    <datepicker 
-                                        v-model="form.birth_date" 
+                                        v-model="form_individual.birth_date" 
                                         name="birth_date"
                                         :disabledDates="disabledDates"
                                         input-class="form-control"
@@ -22,24 +22,24 @@
                                         >
                                     </datepicker>
                             </div>
-                            <validate-field title="Gender" ref="gender" field="gender" :validations.sync="$v.form.gender" class="col-xl-6">
-                                    <select
-                                        v-model="$v.form.gender.$model"
-                                        id="gender"
-                                        class="form-control"
-                                        name="gender"                                        
-                                    >
-                                        <option value="">Select</option>
-                                        <option value="male">Male</option>
-                                        <option value="female">Female</option>
-                                    </select>
-                                </validate-field>
-                            <validate-field title="Present Address" field="present-address" :validations.sync="$v.form.present_address" class="col-xl-6"/>                           
-                            <validate-field title="Present City" field="present_city" :validations.sync="$v.form.present_city" class="col-xl-6"/>
-                            <validate-field title="Present Postal Code" field="present_post_code" :validations.sync="$v.form.present_post_code" class="col-xl-6"/>
-                            <validate-field title="Present Country" field="present_country" :validations.sync="$v.form.present_country" class="col-xl-6">
+                            <validate-field title="Gender" ref="gender" field="gender" :validations="$v.form_individual.gender" class="col-xl-6">
                                 <select
-                                    v-model="$v.form.present_country.$model"
+                                    v-model="$v.form_individual.gender.$model"
+                                    id="gender"
+                                    class="form-control"
+                                    name="gender"                                        
+                                >
+                                    <option value="">Select</option>
+                                    <option value="male">Male</option>
+                                    <option value="female">Female</option>
+                                </select>
+                            </validate-field>
+                            <validate-field title="Present Address" field="present-address" :validations="$v.form_individual.present_address" class="col-xl-6"/>                           
+                            <validate-field title="Present City" field="present_city" :validations="$v.form_individual.present_city" class="col-xl-6"/>
+                            <validate-field title="Present Postal Code" field="present_post_code" :validations="$v.form_individual.present_post_code" class="col-xl-6"/>
+                            <validate-field title="Present Country" field="present_country" :validations="$v.form_individual.present_country" class="col-xl-6">
+                                <select
+                                    v-model="$v.form_individual.present_country.$model"
                                     id="present_country"
                                     class="form-control"
                                     name="present_country"
@@ -324,12 +324,12 @@
                                     <option value="Zimbabwe">Zimbabwe</option>
                                 </select>
                             </validate-field>
-                            <validate-field title="Permanent Address" field="perm_address" :validations.sync="$v.form.perm_address" class="col-xl-6"/>                           
-                            <validate-field title="Permanent City" field="perm_city" :validations.sync="$v.form.perm_city" class="col-xl-6"/>
-                            <validate-field title="Permanent Postal Code" field="perm_post_code" :validations.sync="$v.form.perm_post_code" class="col-xl-6"/>
-                            <validate-field title="Permanent Country" field="perm_country" :validations.sync="$v.form.perm_country" class="col-xl-6">
+                            <validate-field title="Permanent Address" field="perm_address" :validations="$v.form_individual.perm_address" class="col-xl-6"/>                           
+                            <validate-field title="Permanent City" field="perm_city" :validations="$v.form_individual.perm_city" class="col-xl-6"/>
+                            <validate-field title="Permanent Postal Code" field="perm_post_code" :validations="$v.form_individual.perm_post_code" class="col-xl-6"/>
+                            <validate-field title="Permanent Country" field="perm_country" :validations="$v.form_individual.perm_country" class="col-xl-6">
                                 <select
-                                    v-model="$v.form.perm_country.$model"
+                                    v-model="$v.form_individual.perm_country.$model"
                                     id="perm_country"
                                     class="form-control"
                                     name="perm_country"
@@ -621,14 +621,11 @@
                         </div>
                          <!-- for company -->
                         <div class="form-row" v-if="this.$session.get('user_type')=='company'">
-                            <!--<validate-field title="First Name" field="first_name" :validations.sync="$v.form.first_name" class="col-xl-6" disable_validate="1"/> 
-                             <validate-field title="Last Name" field="last_name" :validations.sync="$v.form.last_name" class="col-xl-6" disable_validate="1"/> -->
-                            <validate-field title="Company Name" field="company_name" :validations.sync="$v.form.company_name" class="col-xl-6" disable_validate="1"/> 
-                            <validate-field title="Registration No." field="reg_no" :validations.sync="$v.form.reg_no" class="col-xl-6" :disable_validate="validate_Reg"/>                            
-                            <!--<validate-field title="Company Phone" field="company_phone" :validations.sync="$v.form.company_phone" class="col-xl-6"/>  -->
-                            <validate-field title="Company Phone" field="company_phone" :validations.sync="$v.form.company_phone" class="col-xl-6">
-                               <vue-phone-number-input 
-                                     v-model="$v.form.company_phone.$model"
+                            <validate-field title="Company Name" field="company_name" :validations="$v.form_company.company_name" class="col-xl-6" disable_validate="1"/> 
+                            <validate-field title="Registration No." field="reg_no" :validations="$v.form_company.reg_no" class="col-xl-6" :disable_validate="validate_Reg"/>                            
+                            <validate-field title="Company Phone" field="company_phone" :validations="$v.form_company.company_phone" :custom-errors="customErrors.company_phone" class="col-xl-6">
+                                <vue-phone-number-input 
+                                    v-model="$v.form_company.company_phone.$model"
                                     name="company_phone" 
                                     id="company_phone" 
                                     :no-flags="true" 
@@ -636,15 +633,15 @@
                                     :default-country-code="national_number"
                                     size="lg"
                                     :border-radius="15"
-                                    @update="results = JSON.stringify($event)"
-                                    />          
+                                    @update="phone_json = $event"
+                                />
                             </validate-field>                          
-                            <validate-field title="Address" field="address" :validations.sync="$v.form.address" class="col-xl-6"/>
-                            <validate-field title="City" field="city" :validations.sync="$v.form.city" class="col-xl-6"/>
-                            <validate-field title="Post Code" field="post_code" :validations.sync="$v.form.post_code" class="col-xl-6"/>
-                            <validate-field title="Country" field="country" :validations.sync="$v.form.country" class="col-xl-6">
+                            <validate-field title="Address" field="address" :validations="$v.form_company.address" class="col-xl-6"/>
+                            <validate-field title="City" field="city" :validations="$v.form_company.city" class="col-xl-6"/>
+                            <validate-field title="Post Code" field="post_code" :validations="$v.form_company.post_code" class="col-xl-6"/>
+                            <validate-field title="Country" field="country" :validations="$v.form_company.country" class="col-xl-6">
                                 <select
-                                    v-model="$v.form.country.$model"
+                                    v-model="$v.form_company.country.$model"
                                     id="country"
                                     class="form-control"
                                     name="country"
@@ -978,105 +975,158 @@
 
         data() {
             return {
-            national_number:'SG',
-            validate_Reg:false,
-                form:{},
+                phone_json: null,
+                national_number:'SG',
+                validate_Reg:false,
+                form_individual:{
+                    first_name: "",
+                    last_name: "",
+                    birth_date: "",
+                    gender: "",
+                    present_address: "",
+                    present_city: "",
+                    present_post_code: "",
+                    present_country: "",
+                    perm_address: "",
+                    perm_city: "",
+                    perm_post_code: "",
+                    perm_country: "",
+                },
+                form_company:{
+                    company_name: "",
+                    reg_no: "",
+                    company_phone: "",
+                    address: "",
+                    city: "",
+                    post_code: "",
+                    country: "",
+                },
+                customErrors: {
+                    company_phone: {valid_phone: 'Please enter a valid phone number'},
+                },
                 is_default_birth_date:true,
                 disabledDates: {
-                        //to: new Date(new Date().setDate(new Date().getDate()-1)),
-                       from: new Date(new Date().setFullYear(new Date().getFullYear()-18)),
-                    }
+                    //to: new Date(new Date().setDate(new Date().getDate()-1)),
+                    from: new Date(new Date().setFullYear(new Date().getFullYear()-18)),
+                }
             }
         },
 
-        validations: {        
-            form:{
+        validations: {
+            form_individual:{
                 first_name: {required},
                 last_name: {required},
-                birth_date: {},
-                gender: {},
-                present_address: {},
+                birth_date: {required},
+                gender: {required},
+                present_address: {required},
                 present_city: {},
                 present_post_code: {},
-                present_country: {},
+                present_country: {required},
                 perm_address: {},
                 perm_city: {},
                 perm_post_code: {},
-                perm_country: {},
+                perm_country: {required},
+            },
+            form_company:{
                 company_name: {},
                 reg_no: {},
-                company_phone: {},
-                address: {},
+                company_phone: {
+                    required,
+                    valid_phone:function(model) {
+                        if(this.phone_json){
+                            return this.phone_json.isValid
+                        }
+                        else{
+                            return false;
+                        }
+                    }
+                },
+                address: {required},
                 city: {},
                 post_code: {},
-                country: {},
-
+                country: {required},
             }
         },
         computed: {
             isDisable(val) {
                 return (val) ? 1 : 0;
             }
-         },
-         mounted() {
+        },
+        mounted() {
             this.EditRecord()
         },
         methods: {
             submit() {
-                this.$v.$touch();
-                if (!this.$v.$invalid) {
+                this.$v.form_individual.$touch();
+                if (!this.$v.form_individual.$invalid) {
                     let loader = this.$loading.show({
                         // Optional parameters
                         container: this.fullPage ? null : this.$refs.formContainer,
                         canCancel: false,
                         onCancel: this.onCancel,
-                         color: '#342C58',
-                        });
-                let headers = {
-                            Authorization: 'Bearer '+this.$session.get('authtoken'),
-                            Accept: 'application/json',
-                        }
-                //console.log(headers);
-                let API_URL = '';
-                if(this.$session.get('user_type')=='company'){
-                let result1 = JSON.parse(this.results);
-                if(!result1.isValid){
-                    toast.error("Invalid phone number");
-                    loader.hide();
-                    return false;
-                } 
-                this.form.company_phone = result1.formattedNumber;
-                this.form.country_code = result1.countryCode;
-                this.validate_Reg =   (this.form.reg_no !='' && this.form.reg_no !=null) ? true : false; 
-                    API_URL = API_BASE_URL + '/update/company/customer/profile';
-                }else{
-                    API_URL = API_BASE_URL + '/update/individual/customer/profile';
+                        color: '#342C58',
+                    });
+                    let headers = {
+                        Authorization: 'Bearer '+this.$session.get('authtoken'),
+                        Accept: 'application/json',
+                    }
+                    //console.log(headers);
+                    let API_URL = API_BASE_URL + '/update/individual/customer/profile';
+                    return axios.post(API_URL, this.form_individual,{headers})
+                    .then((res) => {
+                        toast.success(res.data.message);
+                        this.$session.set('name', this.form_individual.first_name);
+                        //this.$router.go(0);
+                    }).catch((error) => {
+                        // toast.error(error.response.data.error);
+                    }).finally((error) => {
+                        loader.hide();
+                    })
                 }
-                return axios.post(API_URL, this.form,{headers})
-                            .then((res) => {
-                                toast.success(res.data.message);
-                                this.$session.set('name', this.form.first_name);
-                                //this.$router.go(0);
-                            }).catch((error) => {
-                               // toast.error(error.response.data.error);
-                            }).finally((error) => {
-                                loader.hide();
-                            }) 
-                }
-            },
-            EditRecord(){
-                let userID = this.$session.get('ref_model_id');
-                /*let loader = this.$loading.show({
+                // if(this.$session.get('user_type')=='company'){
+                this.$v.form_company.$touch();
+                if (!this.$v.form_company.$invalid) {
+                    let loader = this.$loading.show({
                         // Optional parameters
                         container: this.fullPage ? null : this.$refs.formContainer,
                         canCancel: false,
                         onCancel: this.onCancel,
-                         color: '#342C58',
-                        }); */
+                        color: '#342C58',
+                    });
+                    let headers = {
+                        Authorization: 'Bearer '+this.$session.get('authtoken'),
+                        Accept: 'application/json',
+                    }
+                    this.form_company.company_phone = this.phone_json.formattedNumber;
+                    this.form_company.country_code = this.phone_json.countryCode;
+                    this.validate_Reg =   (this.form_company.reg_no !='' && this.form_company.reg_no !=null) ? true : false; 
+                    let API_URL = API_BASE_URL + '/update/company/customer/profile';
+                    
+                    return axios.post(API_URL, this.form_company,{headers})
+                    .then((res) => {
+                        toast.success(res.data.message);
+                        // this.$session.set('name', this.form_company.first_name);
+                        //this.$router.go(0);
+                    }).catch((error) => {
+                        // toast.error(error.response.data.error);
+                    }).finally((error) => {
+                        loader.hide();
+                    })
+                }
+            },
+            EditRecord(){
+                let userID = this.$session.get('ref_model_id');
+                /* let loader = this.$loading.show({
+                    // Optional parameters
+                    container: this.fullPage ? null : this.$refs.formContainer,
+                    canCancel: false,
+                    onCancel: this.onCancel,
+                    color: '#342C58',
+                }); */
                 let headers = {
-                            Authorization: 'Bearer '+this.$session.get('authtoken'),
-                            Accept: 'application/json',
-                        }
+                    Authorization: 'Bearer '+this.$session.get('authtoken'),
+                    Accept: 'application/json',
+                }
                 let API_URL = '';
                 if(this.$session.get('user_type')=='company'){
                     API_URL = API_BASE_URL + '/get/company/customer/profile';
@@ -1085,19 +1135,22 @@
                 }
                 return axios.get(API_URL,{headers})
                 .then((res) => {
-                    this.form = res.data.response;
-                    var default_dob = new Date(new Date().setFullYear(new Date().getFullYear()-18));
-                    this.is_default_birth_date = (this.form.birth_date) ? false : true;
-                    this.form.birth_date = (this.form.birth_date) ? this.form.birth_date : default_dob;    
                     if(this.$session.get('user_type')=='company'){
-                        this.national_number =   this.form.country_code;  
-                        this.validate_Reg =   (this.form.reg_no !='' && this.form.reg_no !=null) ? true : false;  
-                    }        
+                        this.form_company = res.data.response;
+                        this.national_number = this.form_company.country_code;  
+                        this.validate_Reg = (this.form_company.reg_no !='' && this.form_company.reg_no !=null) ? true : false;  
+                    }
+                    else{
+                        this.form_individual = res.data.response;
+                        var default_dob = new Date(new Date().setFullYear(new Date().getFullYear()-18));
+                        this.is_default_birth_date = (this.form_individual.birth_date) ? false : true;
+                        this.form_individual.birth_date = (this.form_individual.birth_date) ? this.form_individual.birth_date : default_dob;
+                    }
                 }).catch((error) => {
-                        //toast.error(error.response.data.error);
+                    //toast.error(error.response.data.error);
                 }).finally((error) => {
-                       // loader.hide();
-                    }) 
+                    // loader.hide();
+                }) 
             }
         }
     }
