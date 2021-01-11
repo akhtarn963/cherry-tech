@@ -143,6 +143,9 @@
                                         <option value="reject">Rejected</option>
                                     </select>
                                 </validate-field>                                
+                                <div class="form-group col-xl-12" v-if="data.meeting_status=='confirm'">
+                                 <label style="color:#5eaa3b;"><strong>Note:</strong> Please add the video meeting link</label>
+                                </div>
                                 <validate-field type="textarea" title="Remarks" ref="remarks" field="remarks" :validations.sync="$v.data.remarks" class="col-xl-4">
                                 </validate-field>
                                 <validate-field type="textarea" title="Notes" ref="notes" field="notes" :validations.sync="$v.data.notes" class="col-xl-4">
