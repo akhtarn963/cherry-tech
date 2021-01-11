@@ -73,7 +73,7 @@
                                 </li>  
                                 <li>
                                     <h5 class="mr-4">Gender :</h5>
-                                    <span class="text-muted">{{data.gender.charAt(0).toUpperCase() + data.gender.slice(1)}}</span>
+                                    <span class="text-muted">{{data.gender}}</span>
                                 </li>                              
                                 <li>
                                     <h5 class="mr-4">Permanent Country :</h5>
@@ -117,19 +117,6 @@
                     <div class="col-xl-6 col-lg-6 col-md-6">
                         <form @submit.prevent="submit" name="myform" class="personal_validate"  style="width:100%;">
                         <div class="form-row card-body">
-                                <validate-field title="Application Status" ref="status" field="status" :validations.sync="$v.data.status" class="col-xl-6">
-                                    <select
-                                        v-model="$v.data.status.$model"
-                                        id="status"
-                                        class="form-control"
-                                        name="status"
-                                    >
-                                        <option value="submitted">Submitted</option>
-                                        <option value="inprogress">In Progress</option>
-                                        <option value="success">Approved</option>
-                                        <option value="reject">Rejected</option>
-                                    </select>
-                                </validate-field>
                                 <validate-field title="Video Meeting Status" ref="meeting_status" field="meeting_status" :validations.sync="$v.data.meeting_status" class="col-xl-6">
                                     <select
                                         v-model="$v.data.meeting_status.$model"
@@ -143,6 +130,19 @@
                                         <option value="cancelled">Rejected</option>
                                     </select>
                                 </validate-field>
+                                <validate-field title="Application Status" ref="status" field="status" :validations.sync="$v.data.status" class="col-xl-6">
+                                    <select
+                                        v-model="$v.data.status.$model"
+                                        id="status"
+                                        class="form-control"
+                                        name="status"
+                                    >
+                                        <option value="submitted">Submitted</option>
+                                        <option value="inprogress">In Progress</option>
+                                        <option value="success" :disabled="data.meeting_status!='done'">Approved</option>
+                                        <option value="reject">Rejected</option>
+                                    </select>
+                                </validate-field>                                
                                 <validate-field type="textarea" title="Remarks" ref="remarks" field="remarks" :validations.sync="$v.data.remarks" class="col-xl-4">
                                 </validate-field>
                                 <validate-field type="textarea" title="Notes" ref="notes" field="notes" :validations.sync="$v.data.notes" class="col-xl-4">
@@ -249,6 +249,14 @@
             submit() {
                 this.$v.$touch();
                 if (!this.$v.$invalid) {
+                    if(this.data.meeting_status=='confirm' && this.data.video_meeting_link==''){
+                        toast.error("Please add the video meeting link");
+                        return false;
+                    }
+                    if(this.data.status=='success' && this.data.meeting_status!='done'){
+                        toast.error("Video meeting status is not completed!");
+                        return false;
+                    }
                      let ID = this.$route.params.id;
                     let loader = this.$loading.show({
                         // Optional parameters

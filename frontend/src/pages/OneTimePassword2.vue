@@ -3,11 +3,11 @@
        <!-- <router-link to="sign-in" class="page-back text-muted">
             <span><i class="fa fa-angle-left"></i></span> Back
         </router-link> -->
-        <h3 class="text-center">OTP Verification</h3>
-        <p class="text-center mb-5">We had sent one-time code to your phone number.</p>
+        <h3 class="text-center">OTP Verify by Phone</h3>
+        <p class="text-center" style="color:#fff;">We just sent you a verification code by text message to your registered mobile number.</p>
+        <p class="text-center">Your OTP will expire in 10 minutes.</p>        
         <form @submit.prevent="submit" class="signin_validate">
-            <div class="form-group">
-                <label>Your OTP Code</label>
+            <div class="form-group">                
                 <input type="text" class="form-control text-center font-weight-bold" name="code" id="code" v-model="code">
             </div>
             <div class="text-center">
@@ -15,7 +15,7 @@
             </div>
         </form>
         <div class="new-account mt-3 d-flex justify-content-between">
-            <p>Didn't get a code? click <a href="#" class="text-primary" @click="resendCode()">Resend</a></p>
+            <p>Didn't get a code? click <a href="#" class="text-primary" @click="resendCode()">Resend Code</a></p>
         </div>
     </form-page>
 </template>

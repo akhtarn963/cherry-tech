@@ -3,7 +3,7 @@
  
 <head>
   <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-  <title>Cherry Technology Email</title>
+  <title>Cherry Pay Email</title>
   <style type="text/css">
   body {
     font-family: "Biko";
@@ -21,7 +21,8 @@
   .innerpadding {padding: 30px 30px 30px 30px;}
   .borderbottom {border-bottom: 1px solid #f2eeed;}
   .subhead {font-size: 15px; color: #ffffff; font-family: sans-serif; letter-spacing: 10px;}
-  .h1, .h2, .bodycopy {color: #fff; font-family: sans-serif;}
+  .h1, .h2, {color: #fff; font-family: sans-serif;}
+  .bodycopy {color: #000; font-family: sans-serif;}
   .h1 {font-size: 33px; line-height: 38px; font-weight: bold;}
   .h2 {padding: 0 0 15px 0; font-size: 24px; line-height: 28px; font-weight: bold;}
   .bodycopy {font-size: 16px; line-height: 22px;}
@@ -71,7 +72,7 @@
         <tr>
           <td>
     <![endif]-->     
-    <table bgcolor="#3A3361" class="content" align="center" cellpadding="0" cellspacing="0" border="0">
+    <table class="content" align="center" cellpadding="0" cellspacing="0" border="0">
       <tr>
         <td bgcolor="#342C58" class="header" style="padding: 40px 30px 20px 30px;border-bottom: 1px solid #423A6F;">
           <table width="70" align="left" border="0" cellpadding="0" cellspacing="0">  
@@ -112,7 +113,7 @@
         </td>
       </tr>
       <tr>
-        <td class="innerpadding borderbottom" style="padding: 30px 30px 30px 30px;">
+        <td class="innerpadding borderbottom" style="padding: 30px 30px 30px 30px; border:1px solid #342C58;">
           <table width="100%" border="0" cellspacing="0" cellpadding="0"> 
            <!--  <tr>
               <td class="h2" style="padding: 0 0 15px 0; font-size: 24px; line-height: 28px; font-weight: bold; color:#FFF;">
@@ -120,7 +121,7 @@
               </td>
             </tr> -->
             <tr>
-              <td class="bodycopy" style="color: #fff;">                
+              <td class="bodycopy">                
               {!! $template_body !!}       
               </td>
             </tr>

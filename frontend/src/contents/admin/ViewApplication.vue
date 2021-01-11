@@ -72,7 +72,7 @@
                                 </li>  
                                 <li>
                                     <h5 class="mr-4">Gender :</h5>
-                                    <span class="text-muted">{{data.gender.charAt(0).toUpperCase() + data.gender.slice(1)}}</span>
+                                    <span class="text-muted">{{data.gender}}</span>
                                 </li>                              
                                 <li>
                                     <h5 class="mr-4">Permanent Country :</h5>

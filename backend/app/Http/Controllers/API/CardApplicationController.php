@@ -356,6 +356,7 @@ class CardApplicationController extends Controller
                     $application->application_date = Date("d M, Y",strtotime($application->application_date));
                     $application->meeting_date = Date("d M, Y",strtotime($application->meeting_time_from));
                     $application->meeting_time = $application->time_from.' - '.$application->time_to;
+                    $application->gender = ucfirst($application->gender);
 
                     $CardApplications = CardApplications::find($id);
                     $media = $CardApplications->getMedia('documents');
