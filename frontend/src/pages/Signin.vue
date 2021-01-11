@@ -127,6 +127,7 @@
                                 this.$session.set('phone_verified', res.data.response.data.is_phone_verified); 
                                 this.$session.set('name', res.data.response.data.first_name);
                                 this.$session.set('email', res.data.response.data.email);
+                                this.$session.set('is_otp', res.data.response.data.is_otp);
                                 
                                 if(res.data.response.data.is_otp==1){
                                     this.$router.push('otp-2'); 
