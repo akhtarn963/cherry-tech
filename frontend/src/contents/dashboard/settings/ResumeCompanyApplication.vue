@@ -1,18 +1,21 @@
 <template>
     <div class="row">   
         <form @submit.prevent="submit" name="myform" class="personal_validate" enctype="multipart/form-data" style="width:100%;"> 
-            <form-wizard @on-complete="onComplete"
-                        @on-loading="setLoading"
-                        @on-validate="handleValidation"
-                        @on-error="handleErrorMessage"
-                        shape="circle"
-                        finish-button-text="Submit"
-                        color="#77C454">
-            <tab-content title="Basic Information"                        
+            <form-wizard 
+                @on-complete="onComplete"
+                @on-loading="setLoading"
+                @on-validate="handleValidation"
+                @on-error="handleErrorMessage"
+                shape="circle"
+                finish-button-text="Submit"
+                next-button-text="Save & Continue"
+                color="#77C454"
+            >
+            <tab-content title="Basic Information"
                         icon="ti-user">
                 <div class="col-xl-12">
                     <div class="card">
-                        <div class="card-body">                   
+                        <div class="card-body">
                                 <div class="form-row">
                                     <validate-field title="Company Name" field="company_name" ref="company_name" :validations.sync="$v.form.company_name" class="col-xl-6" placeholder="Company Name" disable_validate="1"/>
                                     <validate-field title="Company Address" field="address" ref="address" :validations.sync="$v.form.address" class="col-xl-6" placeholder="Company Address" disable_validate="1"/>
@@ -324,20 +327,20 @@
                                 <div class="form-group col-xl-4 box-arround">
                                     <label class="mr-sm-2">Company Registration / Official Statment</label>
                                     <div class="media align-items-center mb-3">
-                                        <div class="media-body">                                            
-                                           <p class="mb-0">Upload company registration document or official statement (Image type jpg, png) for company verification process..
-                                            </p>
-                                            <p class="mb-0">Max file size should be 60kb
-                                            </p>
+                                        <div class="media-body">
+                                            <p class="mb-0">PDF file to be uploaded only, maximum size of 50MB</p>
+                                            <ul>
+                                                <li><b>For Singapore Registered Company,</b> please submit your Company's ARCA and Director's Scanned Passport, in a single PDF</li>
+                                                <li><b>For Other Countries Registered Company,</b> please submit your Business Registration Certificate and Director's Scanned Passport, in a single PDF</li>
+                                            </ul>
                                         </div>
                                     </div>
                                     <div class="file-upload-wrapper" :data-text="form.fileName1">
-                                        <input name="company_verification" id="company_verification" type="file" ref="company_verification" accept='image/*'
+                                        <input name="company_verification" id="company_verification" type="file" ref="company_verification" accept='application/pdf'
                                                 class="file-upload-field" value="" @change="updateFileName1">
                                     </div> 
                                     <div id="preview" class="form-group mt-3">
-                                        <!-- <a v-if="url_1" href="javascript:void(0);" v-on:click="isCompanyReg = !isCompanyReg">Click to Preview</a> -->
-                                        <img v-if="url_1" :src="url_1" style="width:230px;" />
+                                        <a v-if="url_1" :href="url_1" target="_black">{{form.fileName1}}</a>
                                     </div>
                                 </div>
                                 <div class="form-group col-xl-6 ml-5 box-arround">
@@ -386,21 +389,20 @@
                     <div class="card">
                         <div class="card-body">                   
                             <div class="form-row">
-                                <validate-field title="First Name" ref="first_name" field="first_name" :validations.sync="$v.form.first_name" class="col-xl-6" placeholder="First name" disable_validate="1"/>
-                                <validate-field title="last Name" ref="last_name" field="last_name" :validations.sync="$v.form.last_name" class="col-xl-6" placeholder="Last name" disable_validate="1"/>
-                                <validate-field title="Designation" ref="designation" field="designation" :validations.sync="$v.form.designation" class="col-xl-6" placeholder="Designation" disable_validate="1"/>
-                                <!--<validate-field title="Date of Birth" ref="birth_date" field="birth_date" :validations.sync="$v.form.birth_date" type="date" class="col-xl-6" disable_validate="1"/> -->
+                                <validate-field title="First Name" ref="first_name" field="first_name" :validations.sync="$v.form.first_name" class="col-xl-6" placeholder="First name" :disable_validate="disabled_flag"/>
+                                <validate-field title="last Name" ref="last_name" field="last_name" :validations.sync="$v.form.last_name" class="col-xl-6" placeholder="Last name" :disable_validate="disabled_flag"/>
+                                <validate-field title="Designation" ref="designation" field="designation" :validations.sync="$v.form.designation" class="col-xl-6" placeholder="Designation" :disable_validate="disabled_flag"/>
                                 <div class="form-group col-xl-6">
                                     <label class="mr-sm-2">Date of Birth</label>
-                                    <datepicker v-model="form.birth_date" name="birth_date" input-class="form-control" disabled></datepicker>
+                                    <datepicker v-model="form.birth_date" name="birth_date" input-class="form-control" :disabled="disabled_flag"></datepicker>
                             </div>
-                                <validate-field title="Gender" ref="gender" field="gender" :validations.sync="$v.form.gender" class="col-xl-6" disable_validate="1">
+                                <validate-field title="Gender" ref="gender" field="gender" :validations.sync="$v.form.gender" class="col-xl-6">
                                     <select
                                         v-model="$v.form.gender.$model"
                                         id="gender"
                                         class="form-control"
                                         name="gender"
-                                        disabled
+                                        :disabled="disabled_flag"
                                     >
                                         <option value="">Select</option>
                                         <option value="male">Male</option>
@@ -413,7 +415,7 @@
                                         id="perm_country"
                                         class="form-control"
                                         name="perm_country"
-                                        disabled
+                                        :disabled="disabled_flag"
                                     >
                                         <option value="">Select</option>
                                         <option value="Afghanistan">Afghanistan</option>
@@ -701,7 +703,7 @@
                                         id="present_country"
                                         class="form-control"
                                         name="present_country"
-                                        disabled
+                                        :disabled="disabled_flag"
                                     >
                                         <option value="">Select</option>
                                         <option value="Afghanistan">Afghanistan</option>
@@ -983,19 +985,15 @@
                                         <option value="Zimbabwe">Zimbabwe</option>
                                     </select>
                                 </validate-field>
-                                <validate-field title="Present Address" ref="present_address" field="present_address" :validations.sync="$v.form.present_address" class="col-xl-6" disable_validate="1"/>
-                                <validate-field title="Phone" ref="phone" field="phone" :validations.sync="$v.form.phone" class="col-xl-6" disable_validate="1"/>
-                                <!--<div class="form-group col-xl-6">
-                                    <label class="mr-sm-2">Phone</label>
-                                    <input-mask id="phone" ref="phone" type="text" name="phone" v-model="form.phone" class="form-control" mask="+99 99 999 999" disabled> </input-mask>
-                                </div>-->
-                                <validate-field title="Email" ref="email" field="email" :validations.sync="$v.form.email" class="col-xl-6" disable_validate="1"/>                        
+                                <validate-field title="Present Address" ref="present_address" field="present_address" :validations.sync="$v.form.present_address" class="col-xl-6" :disable_validate="disabled_flag"/>
+                                <validate-field title="Phone" ref="phone" field="phone" :validations.sync="$v.form.phone" class="col-xl-6" :disable_validate="disabled_flag"/>
+                                <validate-field title="Email" ref="email" field="email" :validations.sync="$v.form.email" class="col-xl-6" :disable_validate="disabled_flag"/>                        
                             </div>                   
                         </div>
                     </div>
                 </div>
             </tab-content>
-            <tab-content title="Employment Proof" :before-change="employmentTab" icon="ti-settings">
+            <tab-content title="Employment Proof" icon="ti-settings">
                  <div class="col-xl-12">
                     <div class="card">
                         <div class="card-body">                   
@@ -1027,53 +1025,8 @@
                                 </div>
                             </div>                   
                         </div>
-                    </div>
-                </div>
-            </tab-content>
-            <tab-content title="Video Meeting"
-                        icon="ti-check">
-                <div class="col-xl-12">
-                    <div class="card">
-                        <div class="card-body">                   
-                            <div class="form-row">
-                                <!--<validate-field title="Meeting Time From" type="datetime-local" ref="meeting_time_from" field="meeting_time_from" :validations.sync="$v.form.meeting_time_from" class="col-xl-6"/> -->
-                                <div class="form-group col-xl-4">
-                                    <label class="mr-sm-2">Meeting Time From</label>
-                                      <datepicker 
-                                        v-model="form.meeting_time_from" 
-                                        name="meeting_time_from" 
-                                        :format="DatePickerFormat"
-                                        :disabledDates="disabledDates"
-                                        :inline="true" 
-                                        input-class="form-control"
-                                        @selected="dateSelected()"
-                                        >
-                                    </datepicker>
-                                </div>                            
-                                <div class="form-group col-xl-3 col-sm-6 col-6">
-                                 <label class="mr-sm-2">Available slots</label>
-                                    <div class="chart-stat-app">
-                                        <h5 v-for="(slot,index) in slots" :key="index" :class="{'selected': (slot_id == slot.id)}">
-                                        <input
-                                        class="radio_btn"
-                                            type="radio"
-                                            :value="slot.id"
-                                            name="time_slots"
-                                            :id="'slot_id_'+slot.id"
-                                            v-model="slot_id"
-                                            @click="handleChange(slot,slot.id)"
-                                            :disabled="(slot.count >= 3  || (slot.org_time_from < currentTime && selectedDate == CurrentDate) )"
-                                        />
-                                        <label :class="{'booked': (slot.count >= 3 || (slot.org_time_from < currentTime && selectedDate == CurrentDate) )}" :for="'slot_id_'+slot.id">{{slot.time_from}} - {{slot.time_to}}</label>
-                                        </h5>
-                                    </div>
-                                </div>    
-                                 <!--<validate-field title="Number of Cards" type="number" ref="no_of_cards" field="no_of_cards" :validations.sync="$v.form.no_of_cards" class="col-xl-5"/>    -->              
-                                <div class="form-group col-12" style="display:none;">
-                                    <button ref="submit" class="btn btn-success pl-5 pr-5">Save</button>
-                                </div>
-                                <!-- <label v-if="$v.$invalid" class="error" for="address_verification">All fields are required</label> -->
-                            </div>                     
+                        <div class="form-group col-12" style="display:none;">
+                            <button ref="submit" class="btn btn-success pl-5 pr-5">Save</button>
                         </div>
                     </div>
                 </div>
@@ -1167,8 +1120,8 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
                 url_1:null,
                 url_2:null,
                 url_3:null,
-                slots: {},
-                slot_id:0,
+                // slots: {},
+                // slot_id:0,
                 currentTime:'',
                 CurrentDate:'',
                 selectedDate:'',
@@ -1180,7 +1133,8 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
                 },
                 isCompanyReg:false,
                 isBills:false,
-                isEmployee:false
+                isEmployee:false,
+                disabled_flag:true
             }
         },
 
@@ -1201,7 +1155,7 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
                 present_address: {},
                 phone: {},
                 email: {required, email},   
-                meeting_time_from:{},
+                // meeting_time_from:{},
                 no_of_cards:{},  
             } ,
         },
@@ -1212,70 +1166,59 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
             this.currentTime = moment(today).format("H:mm:00");
             console.log(this.currentTime);
             this.companyData();
+            this.disabled_flag = true
         },
         methods: {
-            dateSelected(){
-                this.$nextTick(() => {
-                    this.selectedDate = moment(this.form.meeting_time_from).format('YYYY-MM-DD');
-                    console.log('dateSelected');
-                    console.log(this.selectedDate);
-                    this.getSlots(this.selectedDate);
-                })
-            },
-            handleChange(e,id){
-                this.slots.filter(o=>o.id===id)
-                {
-                    this.slot_id=id;
-                    this.form.time_slot_id=id;
-                }
-            },
             companyData(){
-                 let AppID = this.$route.params.id;
+                let AppID = this.$route.params.id;
                 let loader = this.$loading.show({
-                        // Optional parameters
-                        container: this.fullPage ? null : this.$refs.formContainer,
-                        canCancel: false,
-                        onCancel: this.onCancel,
-                         color: '#342C58',
-                        });
+                    // Optional parameters
+                    container: this.fullPage ? null : this.$refs.formContainer,
+                    canCancel: false,
+                    onCancel: this.onCancel,
+                    color: '#342C58',
+                });
                 let headers = {
-                            Authorization: 'Bearer '+this.$session.get('authtoken'),
-                            Accept: 'application/json',
-                        }
+                    Authorization: 'Bearer '+this.$session.get('authtoken'),
+                    Accept: 'application/json',
+                }
 
                 return axios.get(API_BASE_URL + '/view/company/card/application/'+AppID,
                 {headers}).then((res) => {
                     this.form = res.data.response;
                     this.form.address = res.data.response.address + " (" + res.data.response.post_code + ")";
                     var media = res.data.media;
-                    this.form.meeting_time_from = moment(res.data.response.meeting_time_from).format('YYYY-MM-DD');
                     this.CurrentDate = moment(new Date()).format('YYYY-MM-DD');
-                    this.selectedDate = moment(res.data.response.meeting_time_to).format('YYYY-MM-DD');
                     this.form.fileName1 = '';
                     this.form.fileName2 = '';
                     this.form.fileName3 = '';
                     this.form.no_of_cards = 1;
-                     this.slot_id = this.form.time_slot_id;
+                    //  this.slot_id = this.form.time_slot_id;
 
                     var application_date = moment(res.data.response.application_date).format('YYYY-MM-DD');
                     this.disabledDates.to = new Date(new Date().setDate(new Date().getDate()-1))
                     if(application_date == this.CurrentDate){
                         this.disabledDates.to = new Date(new Date().setDate(new Date().getDate()+1))
                     }
+                    if(res.data.response.status == "reject"){
+                        this.disabled_flag = false
+                    }
+                    else{
+                        this.disabled_flag = true
+                    }
 
-                     console.log(media);
-                     this.getSlots(this.selectedDate);
+                    console.log(media);
                     if(media){
                         media.forEach((value, index) => {
                             if(value.name=='company_verification'){
                                 this.url_1 = value.url;
                                 this.form.fileName1 = value.filename;
                             }
-                            if(value.name=='employment_letter'){
+                            if(value.name=='address_verification'){
                                 this.url_2 = value.url;
                                 this.form.fileName2 = value.filename;
                             }
-                            if(value.name=='address_verification'){
+                            if(value.name=='employment_letter'){
                                 this.url_3 = value.url;
                                 this.form.fileName3 = value.filename;
                             }
@@ -1288,88 +1231,72 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
                 }).catch((error) => {
                         //toast.error(error.response.data.error);
                 }).finally((error) => {
-                        loader.hide();
-                    }) 
-            },
-            getSlots(dt) {
-                let loader = this.$loading.show({
-                    // Optional parameters
-                    container: this.fullPage ? null : this.$refs.formContainer,
-                    canCancel: false,
-                    onCancel: this.onCancel,
-                    color: '#342C58',
-                });
-
-                let headers = {
-                    Authorization: 'Bearer ' + this.$session.get('authtoken'),
-                    Accept: 'application/json',
-                }
-
-                return axios.get(API_BASE_URL + '/get/time/slots/'+dt, {
-                    headers
-                }).then((res) => {
-                    var currentDate = new Date();
-                    this.slots = res.data.response;
-                    console.log(this.slots);
                     loader.hide();
-                }).catch((error) => {
-                    //toast.error(error.response.data.error);
-                })
+                }) 
             },
             submit() {
-                this.$v.$touch();
-                console.log(this.form);
-                if (!this.$v.$invalid) {     
+
+                this.errors = {};
+                const employment_letter = this.$refs.employment_letter.files[0];
+                if (!employment_letter && this.form.fileName3 == "") {
+                    this.errors.employment_letter = "Please upload Employment proof";
+                    toast.error('Please upload Employment proof');
+                    return false;
+                }
+                if(employment_letter && (!validImageTypes.includes(employment_letter.type) || employment_letter.size > 61440)){
+                    this.errors.employment_letter = "Please upload file type 'image/jpeg', 'image/png' less than 60kb for Employment proof";
+                    toast.error("Please upload file type 'image/jpeg', 'image/png' less than 60kb for Employment proof");
+                    return false;
+                }
+
+                // this.$v.$touch();
+                // console.log(this.form);
+                // if (!this.$v.$invalid) 
+                if(employment_letter){
                     let AppID = this.$route.params.id;              
-                   let loader = this.$loading.show({
-                                // Optional parameters
-                                container: this.fullPage ? null : this.$refs.formContainer,
-                                canCancel: false,
-                                onCancel: this.onCancel,
-                                color: '#342C58',
-                                });
-                                let headers = {
-                                        Authorization: 'Bearer '+this.$session.get('authtoken'),
-                                        Accept: 'application/json',
-                                    }
-                                let meeting_time_from = moment(this.form.meeting_time_from).format('YYYY-MM-DDThh:mm');
-                                let formData = new FormData();
-                                formData.append('meeting_time_from', meeting_time_from);
-                                formData.append('time_slot_id', this.form.time_slot_id);
-                                formData.append('company_verification', this.$refs.company_verification.files[0]);
-                                formData.append('address_verification', this.$refs.address_verification.files[0]);
-                                formData.append('employment_letter', this.$refs.employment_letter.files[0]);
-                                console.log(formData);
-                                axios.post(API_BASE_URL + '/update/company/card/application/'+AppID, formData,{headers})
-                                .then((res) => {
-                                    toast.success(res.data.response);
-                                     this.$router.push('/dashboard/settings/applications');
-                                })
-                                .catch((error) => {
-                                    console.log(error.response.data.error);
-                                    if(error.response.data.error['meeting_time_from'])
-                                        toast.error(error.response.data.error['meeting_time_from']);
-                                    else if(error.response.data.error['time_slot_id'])
-                                        toast.error(error.response.data.error['time_slot_id']);
-                                    else
-                                        toast.error(error.response.data.error);
-                                }).finally((error) => {
-                                loader.hide();
-                                }) 
+                    let loader = this.$loading.show({
+                        // Optional parameters
+                        container: this.fullPage ? null : this.$refs.formContainer,
+                        canCancel: false,
+                        onCancel: this.onCancel,
+                        color: '#342C58',
+                    });
+                    let headers = {
+                        Authorization: 'Bearer '+this.$session.get('authtoken'),
+                        Accept: 'application/json',
+                    }
+                    let formData = new FormData();
+                    formData.append('employment_letter', this.$refs.employment_letter.files[0]);
+                    console.log(formData);
+                    axios.post(API_BASE_URL + '/update/company/card/application/'+AppID, formData,{headers})
+                    .then((res) => {
+                        toast.success(res.data.response);
+                        this.$router.push('/dashboard/settings/applications');
+                    })
+                    .catch((error) => {
+                        console.log(error.response.data.error);
+                        toast.error(error.response.data.error);
+                    }).finally((error) => {
+                        loader.hide();
+                    }) 
+                }
+                else{
+                    toast.success("");
+                    this.$router.push('/dashboard/settings/applications');
                 }
             },
             onComplete: function(){
-                this.$refs.submit.click();                 
+                this.$refs.submit.click();
             },
             updateFileName1($e) {              
                 this.form.fileName1 = $e.target.value.replace(/.*(\/|\\)/, '');
                 const file = $e.target.files[0];
                 this.url_1 = "";
-                if (file && validImageTypes.includes(file.type) && file.size < 61440) {
+                if (file && file.type == "application/pdf" && file.size < 52428800) {
                     this.url_1 = URL.createObjectURL(file);
                 }
                 else{
-                    toast.error("Please upload file type 'image/jpeg', 'image/png' less than 60kb for Company Registration / Official Statment");
+                    toast.error("Please upload a PDF file less than 50mb for Company Registration / Official Statment");
                 }
             },
             updateFileName2($e) {
@@ -1400,26 +1327,22 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
                 if (!company_verification && this.form.fileName1 == "") {
                     this.errors.company_verification = "Please upload Company Registration / Official Statment";
                     toast.error('Please upload Company Registration / Official Statment');
+                    return false;
                 }
-                if(company_verification && (!validImageTypes.includes(company_verification.type) || company_verification.size > 61440)){
-                    this.errors.company_verification = "Please upload file type 'image/jpeg', 'image/png' less than 60kb for Company Registration / Official Statment";
-                    toast.error("Please upload file type 'image/jpeg', 'image/png' less than 60kb for Company Registration / Official Statment");
+                if(company_verification && (company_verification.type != "application/pdf" || company_verification.size > 52428800)){
+                    this.errors.company_verification = "Please upload a PDF file less than 50mb for Company Registration / Official Statment";
+                    toast.error("Please upload a PDF file less than 50mb for Company Registration / Official Statment");
+                    return false;
                 }
-
-                console.log(this.errors);
-                console.log(Object.keys(this.errors).length);
-
-                return new Promise((resolve, reject) => {
-                    setTimeout(() => {
-                        if(Object.keys(this.errors).length >0){
-                            reject()
-                        }else{
-                            this.errors='';
-                            resolve(true)
-                        }
-                    }, 1000)
-                })
-
+                if(company_verification){
+                    let formData = new FormData();
+                    formData.append('company_verification', this.$refs.company_verification.files[0]);
+                    console.log(formData);
+                    return this.saveData(formData);
+                }
+                else{
+                    return true;
+                }
             },
             addressVerificationTab: function(){
                 this.errors = {};
@@ -1427,53 +1350,49 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
                 if (!address_verification && this.form.fileName2 == "") {
                     this.errors.address_verification = "Please upload Utility bills for address verification";
                     toast.error('Please upload Utility bills for address verification');
+                    return false;
                 }
                 if(address_verification && (!validImageTypes.includes(address_verification.type) || address_verification.size > 61440)){
                     this.errors.address_verification = "Please upload file type 'image/jpeg', 'image/png' less than 60kb for Utility bills";
                     toast.error("Please upload file type 'image/jpeg', 'image/png' less than 60kb for Utility bills");
+                    return false;
                 }
 
-                console.log(this.errors);
-                console.log(Object.keys(this.errors).length);
-
-                return new Promise((resolve, reject) => {
-                    setTimeout(() => {
-                        if(Object.keys(this.errors).length >0){
-                            reject()
-                        }else{
-                            this.errors='';
-                            resolve(true)
-                        }
-                    }, 1000)
-                })
-
+                if(address_verification){
+                    let formData = new FormData();
+                    formData.append('address_verification', this.$refs.address_verification.files[0]);
+                    console.log(formData);
+                    return this.saveData(formData);
+                }
+                else{
+                    return true;
+                }
             },
-            employmentTab: function(){
-                this.errors = {};
-                const employment_letter = this.$refs.employment_letter.files[0];
-                if (!employment_letter && this.form.fileName3 == "") {
-                    this.errors.employment_letter = "Please upload Employment proof";
-                    toast.error('Please upload Employment proof');
+            saveData(formData){
+                let headers = {
+                    Authorization: 'Bearer '+this.$session.get('authtoken'),
+                    Accept: 'application/json',
                 }
-                if(employment_letter && (!validImageTypes.includes(employment_letter.type) || employment_letter.size > 61440)){
-                    this.errors.employment_letter = "Please upload file type 'image/jpeg', 'image/png' less than 60kb for Employment proof";
-                    toast.error("Please upload file type 'image/jpeg', 'image/png' less than 60kb for Employment proof");
-                }
-
-                console.log(this.errors);
-                console.log(Object.keys(this.errors).length);
-
-                return new Promise((resolve, reject) => {
-                    setTimeout(() => {
-                        if(Object.keys(this.errors).length >0){
-                            reject()
-                        }else{
-                            this.errors='';
-                            resolve(true)
-                        }
-                    }, 1000)
+                let loader = this.$loading.show({
+                    // Optional parameters
+                    container: this.fullPage ? null : this.$refs.formContainer,
+                    canCancel: false,
+                    onCancel: this.onCancel,
+                    color: '#342C58',
+                });
+                
+                let AppID = this.$route.params.id;
+                return axios.post(API_BASE_URL + '/update/company/card/application/'+AppID, formData,{headers})
+                .then((res) => {
+                    return true;
                 })
-
+                .catch((error) => {
+                    toast.error(error.response.data.error);
+                    return false;
+                }).finally((error) => {
+                    loader.hide();
+                    return true;
+                })
             },
             setLoading: function(value) {
                 this.loadingWizard = value

@@ -95,6 +95,7 @@ Route::group(['middleware' => 'auth:api'], function(){
     Route::get('get/company/customer/profile', 'API\CustCompanyController@editProfile');
     Route::post('update/company/customer/profile', 'API\CustCompanyController@updateProfile');
     Route::post('card/application/company/customer', 'API\CardApplicationController@company_card_application');
+    Route::post('card/application/company_app_media_upload', 'API\CardApplicationController@company_app_media_upload');
     Route::post('company/card/request', 'API\CardApplicationController@company_card_request');
     Route::get('get/company/staff', 'API\CompanyStaffController@get_staff');
     Route::get('get/company-staff/{id}', 'API\CompanyStaffController@get_staff_by_id');
