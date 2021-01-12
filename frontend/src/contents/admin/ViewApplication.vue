@@ -6,7 +6,7 @@
                     <div class="card profile_card">
                         <div class="card-body">
                             <div class="media">
-                                <img class="mr-3 rounded-circle mr-0 mr-sm-3" src="/images/profile/2.png" width="60"
+                                <img class="mr-3 rounded-circle mr-0 mr-sm-3" src="/images/profile/3.png" width="60"
                                      height="60" alt="">
                                 <div class="media-body">
                                     <h4 class="mb-2">{{data.first_name}} {{data.last_name}}</h4>
@@ -72,7 +72,7 @@
                                 </li>  
                                 <li>
                                     <h5 class="mr-4">Gender :</h5>
-                                    <span class="text-muted">{{data.gender.charAt(0).toUpperCase() + data.gender.slice(1)}}</span>
+                                    <span class="text-muted">{{data.gender}}</span>
                                 </li>                              
                                 <li>
                                     <h5 class="mr-4">Permanent Country :</h5>

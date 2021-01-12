@@ -4,7 +4,7 @@
             <h4 class="card-title">Sign up your company account</h4>
         </template>
 
-        <form @submit.prevent="submit" name="myform" class="signup_validate">
+        <form @submit.prevent="submit" name="myform" class="signup_validate p-3">
             <validate-field
                 title="First Name"
                 field="first_name"
@@ -78,7 +78,7 @@
                 <button type="submit" class="btn btn-success btn-block">Sign up</button>
             </div>
         </form>
-        <div class="new-account mt-3">
+        <div class="new-account p-3">
             <p>Already have an account? <router-link class="text-primary" to="sign-in">Sign in</router-link>
             </p>
         </div>

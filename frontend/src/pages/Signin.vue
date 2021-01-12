@@ -4,7 +4,7 @@
             <h4 class="card-title">Sign in</h4>
         </template>
 
-        <form @submit.prevent="submit" class="signin_validate">
+        <form @submit.prevent="submit" class="signin_validate p-3">
             <validate-field
                 title="Email or Mobile No."
                 field="email"
@@ -37,7 +37,7 @@
                 <button type="submit" class="btn btn-success btn-block">Sign in</button>
             </div>
         </form>
-        <div class="new-account mt-3">
+        <div class="new-account p-3">
             <p>Don't have an account? <router-link class="text-primary" to="sign-up">Sign
                 up</router-link></p>
         </div>
@@ -127,6 +127,7 @@
                                 this.$session.set('phone_verified', res.data.response.data.is_phone_verified); 
                                 this.$session.set('name', res.data.response.data.first_name);
                                 this.$session.set('email', res.data.response.data.email);
+                                this.$session.set('is_otp', res.data.response.data.is_otp);
                                 
                                 if(res.data.response.data.is_otp==1){
                                     this.$router.push('otp-2'); 

@@ -3,7 +3,7 @@
  
 <head>
   <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-  <title>Cherry Technology Email</title>
+  <title>Cherry Pay Email</title>
   <style type="text/css">
   body {
     font-family: "Biko";
@@ -21,7 +21,8 @@
   .innerpadding {padding: 30px 30px 30px 30px;}
   .borderbottom {border-bottom: 1px solid #f2eeed;}
   .subhead {font-size: 15px; color: #ffffff; font-family: sans-serif; letter-spacing: 10px;}
-  .h1, .h2, .bodycopy {color: #fff; font-family: sans-serif;}
+  .h1, .h2 {color: #000; font-family: sans-serif;}
+  .bodycopy {color: #000; font-family: sans-serif;}
   .h1 {font-size: 33px; line-height: 38px; font-weight: bold;}
   .h2 {padding: 0 0 15px 0; font-size: 24px; line-height: 28px; font-weight: bold;}
   .bodycopy {font-size: 16px; line-height: 22px;}
@@ -38,7 +39,7 @@
     font-size: 16px;
     font-weight: 500;
     padding: 12px;
-    color: #fff;
+    color: #fff !important;
     background-color: #4c3cff;
     border-color: #412fff;
     text-decoration: none;
@@ -49,7 +50,7 @@
   body[yahoo] .hide {display: none!important;}
   body[yahoo] .buttonwrapper {background-color: transparent!important;}
   body[yahoo] .button {padding: 0px!important;}
-  body[yahoo] .button a {background-color: #e05443; padding: 15px 15px 13px!important;}
+  body[yahoo] .button a {/* background-color: #e05443; */ padding: 15px 15px 13px!important;}
   body[yahoo] .unsubscribe {display: block; margin-top: 20px; padding: 10px 50px; background: #2f3942; border-radius: 5px; text-decoration: none!important; font-weight: bold;}
   }
 
@@ -71,16 +72,16 @@
         <tr>
           <td>
     <![endif]-->     
-    <table bgcolor="#3A3361" class="content" align="center" cellpadding="0" cellspacing="0" border="0">
+    <table class="content" align="center" cellpadding="0" cellspacing="0" border="0">
       <tr>
         <td bgcolor="#342C58" class="header" style="padding: 40px 30px 20px 30px;border-bottom: 1px solid #423A6F;">
-          <table width="70" align="left" border="0" cellpadding="0" cellspacing="0">  
+          <!-- <table width="70" align="left" border="0" cellpadding="0" cellspacing="0">  
             <tr>
               <td height="70" style="padding: 0 20px 20px 0;">
                 <img class="fix" src="https://cherrytech.tswtech.sg/images/w_logo.png" width="70" height="70" border="0" alt="" />
               </td>
             </tr>
-          </table>
+          </table> -->
           <!--[if (gte mso 9)|(IE)]>
             <table width="425" align="left" cellpadding="0" cellspacing="0" border="0">
               <tr>
@@ -88,6 +89,9 @@
           <![endif]-->
           <table class="col425" align="left" border="0" cellpadding="0" cellspacing="0" style="max-width: 425px;">  
             <tr>
+            <td height="70" style="padding: 0 20px 20px 0;">
+                <img class="fix" src="https://cherrytech.tswtech.sg/images/w_logo.png" width="70" height="70" border="0" alt="" />
+              </td>
               <td height="70">
                 <table width="100%" border="0" cellspacing="0" cellpadding="0">
                   <tr>
@@ -112,7 +116,7 @@
         </td>
       </tr>
       <tr>
-        <td class="innerpadding borderbottom" style="padding: 30px 30px 30px 30px;">
+        <td class="innerpadding borderbottom" style="padding: 30px 30px 30px 30px; border:1px solid #342C58;">
           <table width="100%" border="0" cellspacing="0" cellpadding="0"> 
            <!--  <tr>
               <td class="h2" style="padding: 0 0 15px 0; font-size: 24px; line-height: 28px; font-weight: bold; color:#FFF;">
@@ -120,7 +124,7 @@
               </td>
             </tr> -->
             <tr>
-              <td class="bodycopy" style="color: #fff;">                
+              <td class="bodycopy">                
               {!! $template_body !!}       
               </td>
             </tr>
@@ -130,7 +134,7 @@
                 </td>
               </tr>
               <tr>
-                <td class="innerpadding borderbottom">
+                <td class="innerpadding">
                   <table width="115" align="left" border="0" cellpadding="0" cellspacing="0">  
                     <tr>
                       <td height="115" style="padding: 0 20px 20px 0;">
@@ -154,7 +158,7 @@
                           </tr>
                           <tr>
                             <td style="padding: 20px 0 0 0;">
-                              <table class="buttonwrapper" bgcolor="#e05443" border="0" cellspacing="0" cellpadding="0">
+                              <table class="buttonwrapper"  border="0" cellspacing="0" cellpadding="0">
                                 <tr>
                                   <td class="button1" height="45">
                                     <!-- <a href="#">Claim yours!</a> -->

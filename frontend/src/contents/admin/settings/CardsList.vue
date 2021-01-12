@@ -288,7 +288,8 @@
                         headers: headers,
                         data: formData,
                         }).then((res) => {
-                           toast.success(res.data.response);
+                            //console.log(res.data);
+                           toast.success("Cards imported successfully!");
                            this.getRecords();
                         }).catch((error) => {
 

@@ -18,16 +18,25 @@
     </form-page> -->
     <form-page v-if="addCode">
         <h3 class="text-center">Enter Code</h3>
-        <form @submit.prevent="VerifyCode" class="signin_validate">
+        <p class="text-center">Your OTP Code will expire in 10 minutes.</p>
+        <form @submit.prevent="VerifyCode" class="signin_validate p-3">
             <div class="form-group">
-                <label>Your OTP Code</label>
-                <input type="text" class="form-control text-center font-weight-bold" name="code" id="code" v-model="code">
+                <!--<label>Your OTP Code</label>
+                <input type="text" class="form-control text-center font-weight-bold" name="code" id="code" v-model="code" placeholder="Your OTP Code">-->
+                <validate-field
+                title=""
+                field="code"
+                :validations="$v.code"
+                placeholder="Your OTP Code"
+            >
+            <input type="text" class="form-control text-center font-weight-bold" name="code" id="code" v-model="$v.code.$model"  placeholder="Your OTP Code">
+            </validate-field>
             </div>
             <div class="text-center">
                 <button type="submit" class="btn btn-success btn-block">Verify</button>
             </div>
         </form>
-        <!--<div class="new-account mt-3">
+        <!--<div class="new-account p-3">
             <p class="mb-1">Not Received? </p>
             <a class="text-primary" href="#" @click="$router.go()">Resend</a>
         </div> -->
@@ -36,7 +45,7 @@
         <template #header>
             <h4 class="card-title">Reset Your Password</h4>
         </template>
-        <form @submit.prevent="send">
+        <form @submit.prevent="send" class="p-3">
             <div class="form-group">
             <label class="mr-sm-2">How do you want to reset your password?</label> 
             <h5>
@@ -57,7 +66,7 @@
                     id="phone_code"
                     v-model="reset_link"                    
                 />
-                <label for="phone_code">Via Phone Code</label>
+                <label for="phone_code">Via Phone Number</label>
             </h5>
             </div>
             <validate-field v-if="this.reset_link ==1"
@@ -65,16 +74,35 @@
                 :validations="$v.email"
                 placeholder="Enter Email address"
             />
-            <validate-field v-if="this.reset_link ==2"
+            <!--<validate-field v-if="this.reset_link ==2"
                 field="phone"
                 :validations="$v.phone"
                 placeholder="Enter Phone number"
-            />
+            /> -->
+            <validate-field 
+            v-if="this.reset_link ==2"
+                title=""
+                field="phone"               
+                :validations="$v.phone"
+                :custom-errors="customErrors.phone"
+            >
+                <vue-phone-number-input  
+                    v-model="$v.phone.$model" 
+                    name="phone" 
+                    id="phone" 
+                    :no-flags="true" 
+                    :show-code-on-list="true"
+                    size="lg"
+                    :default-country-code="national_number"
+                    :border-radius="15"
+                    @update="phone_json_str = JSON.stringify($event)"
+                />
+            </validate-field>
             <div class="text-center">
-               <button type="submit" class="btn btn-success btn-block">Send</button>
+               <button type="submit" :disabled="ClickSend" class="btn btn-success btn-block">Send</button>
             </div>
         </form>
-        <!--<div class="new-account mt-3">
+        <!--<div class="new-account p-3">
             <p class="mb-1">Not Received? </p>
             <a class="text-primary" href="#" @click="$router.go()">Resend</a>
         </div> -->
@@ -114,33 +142,54 @@
         data() {
             return {
                 isValidUser:false,
+                ClickSend:false,
                 addCode:false,
+                code:'',
                 email: '',
                 phone: '',     
                 reset_link: '',   
-                user:{},             
+                user:{},    
+                national_number:'SG',   
+                customErrors: {
+                    phone: {valid_phone: 'Please enter a valid phone number'},
+                },      
             }
         },
 
         validations: {
             email: {required,email},   
-            phone: {required},
+            phone: {
+                required,
+                valid_phone:function(model) {
+                    if(this.phone_json_str){
+                        let phone_json = JSON.parse(this.phone_json_str);
+                        return phone_json.isValid
+                    }
+                    else{
+                        return false;
+                    }
+                }
+            },
+             code: {required},
         },
 
         methods: {
             send() {
                 this.$v.$touch();
                 let vaildate_data = (this.reset_link==1) ? this.$v.email.$invalid : this.$v.phone.$invalid;
+                if(this.reset_link==2){
+                    let phone_json = JSON.parse(this.phone_json_str);
+                    this.phone = phone_json.formatInternational;
+                }
                 if (!vaildate_data) {
+                    this.ClickSend = true;
                     let formData = {
                         data: (this.reset_link==1) ? this.email : this.phone,
                         reset_link: this.reset_link,
-                        phone: this.user.phone,
-                        email: this.user.email,
                     }
                     axios.post(API_BASE_URL + '/forgot-password', formData)
                     .then((res) => {                            
-                        // this.user = res.data.response;
+                         this.user = res.data.response;
                         this.isValidUser = false;
                         toast.success(res.data.message);
                         if(this.reset_link==1)
@@ -150,10 +199,11 @@
                     })
                     .catch((error) => {
                         console.log(error.response.data.error['data']);
-                        if(error.response.data.error['data'])
+                        if(error.response.data.error['data']){
                             toast.error(error.response.data.error['data']);
-                        else
+                        }else{
                             toast.error(error.response.data.message);
+                        }
 
                         // console.log(error.response.data.error['email']);
                         // if(error.response.data.error['email'])
@@ -161,13 +211,14 @@
                         // else
                         //     toast.error(error.response.data.error);
                     }).finally((error) => {
+                        this.ClickSend=false;
                         //loader.hide();
                     })
                 }
             },
             VerifyCode() {
                 this.$v.$touch();
-                if (!this.$v.$invalid) {
+                if (!this.$v.code.$invalid) {
                     let formData = {
                         code: this.code,
                         phone: this.user.phone,

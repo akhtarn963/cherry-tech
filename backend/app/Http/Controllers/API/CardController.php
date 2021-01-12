@@ -118,9 +118,14 @@ class CardController extends Controller
 
     public function import(Request $request) 
     {
-        Excel::import(new DataImport, $request->file('cards'));
-        
-        return response()->json(['success'=>1,'message'=>"Cards imported successfully",'response' => "Cards imported successfully"], $this-> successStatus); 
+        try{
+            Excel::import(new DataImport, $request->file('cards'));        
+            return response()->json(['success'=>1,'message'=>"Cards imported successfully",'response' => "Cards imported successfully"], $this-> successStatus); 
+        }
+        catch (\Maatwebsite\Excel\Validators\ValidationException $failures)
+        {
+            return response()->json(['success'=>0,'message'=>"Failes",'error' =>$failures ], 401); 
+        }
     }
 
     public function updateCardStatus($id, Request $request) 

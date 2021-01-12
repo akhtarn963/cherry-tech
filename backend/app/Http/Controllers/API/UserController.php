@@ -99,7 +99,10 @@ public function __construct(Service $verify)
                 if($user['is_otp'] == 1 && $user->status=='active'){
                     $messages =   $this->sendCode(request(),$user);
                 }
-                Activity('Login')->log('Company Login');
+                $logCount = Activity::select(DB::raw("COUNT(*) as total_log"))->where('log_name' , 'Login')->where('causer_id',$user->id)->get()->first()->total_log;
+                if($user->status=='active'){
+                    Activity('Login')->log('Company Login');
+                }
                 }  else {
               //$user['is_phone_verified'] = CustIndividual::where('user_id',$user->id)->first()->is_phone_verified;    
               //$user['is_otp'] = CustIndividual::where('user_id',$user->id)->first()->is_otp;  
@@ -110,12 +113,22 @@ public function __construct(Service $verify)
               if($user['is_otp'] == 1 && $user->status=='active'){
                 $messages =   $this->sendCode(request(),$user);
               }
-              Activity('Login')->log($user->user_type.' Login');
+              $logCount = Activity::select(DB::raw("COUNT(*) as total_log"))->where('log_name' , 'Login')->where('causer_id',$user->id)->get()->first()->total_log; 
+              if($user->status=='active'){
+                  Activity('Login')->log($user->user_type.' Login');
+              }
+              
             }
             $success['token'] =  $user->createToken('Cherry-Tech')-> accessToken; 
             $success['data'] =  $user; 
             if($user->status=='inactive' && $user->is_verified==0){
                 $success['data']='';
+                if($logCount==0){
+                    $template_id = ($user->user_type=='company') ? 6 : 1;
+                    Mail::to($user->email)
+                    ->send(new CherryMailer($user, $template_id));
+                    return response()->json(['success'=>1,'status'=>0,'message'=>'This is not a verified account. We have resent email verification link to this email, Please confirm.','response' => $success], $this-> successStatus);
+                }
                 return response()->json(['success'=>1,'status'=>0,'message'=>'This is not a verified account.','response' => $success], $this-> successStatus);
             }elseif($user->status=='inactive' && $user->is_verified==1){
                 $success['data'] ='';
@@ -135,7 +148,7 @@ public function __construct(Service $verify)
     public function resend_code(Request $request){
         $user = User::where('id',$request->user_id)->get()->first(); 
         $messages =   $this->sendCode($request,$user);
-        return response()->json(['success'=>1,'message'=>$messages,'response' => $user], $this-> successStatus); 
+        return response()->json(['success'=>1,'message'=>'Your code had been resend to your registered mobile number.','response' => $user], $this-> successStatus); 
     }
 
     public function code_verification(Request $request){ 
@@ -197,23 +210,25 @@ public function __construct(Service $verify)
     }
 
      public function forgot_password(Request $request){ 
-        $data = ($request->reset_link==1) ? $request->data : ltrim($request->data, '0');
+        $data = ($request->reset_link==1) ? $request->data : str_replace(' ','',$request->data);
+        $input = ($request->reset_link==1) ? "Email address" : "Phone number";
         $user = User::where('email',$data)->orwhere('phone','like','%' . $data.'%')->get()->first();  
-
+        if($user){
         if($request->reset_link == 1) {
             try{
                 Mail::to($user->email)
                 ->send(new CherryMailer($user, 2)); // second param is the template id
-                return response()->json(['success'=>1,'message'=>'Reset password link is sent to email.','response' => ''], $this-> successStatus);
+                return response()->json(['success'=>1,'message'=>'Reset password link is sent to email.','response' => $user], $this-> successStatus);
             }
             catch(Exception $e){
                 return response()->json(['success'=>0,'message'=>'Error while sending link','error'=>'Error while sending link'], 401);
             }  
         } elseif($request->reset_link == 2) {      
             $messages =   $this->sendCode($request,$user);
-            return response()->json(['success'=>1,'message'=>'Reset password code is sent to phone.','response' => ''], $this-> successStatus);  
-        } else{
-            return response()->json(['success'=>0,'message'=>'User not found','error'=>'User not found.'], 401); 
+            return response()->json(['success'=>1,'message'=>'Reset password code is sent to phone.','response' => $user], $this-> successStatus);  
+        } 
+    }else{
+            return response()->json(['success'=>0,'message'=>'This '.$input. ' is not registered','error'=>'This '.$input. ' is not registered'], 401); 
         }
     }
 
