@@ -4,7 +4,7 @@
             <h4 class="card-title">Sign in</h4>
         </template>
 
-        <form @submit.prevent="submit" class="signin_validate">
+        <form @submit.prevent="submit" class="signin_validate p-3">
             <validate-field
                 title="User Name"
                 field="username"

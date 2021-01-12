@@ -135,7 +135,7 @@ public function __construct(Service $verify)
     public function resend_code(Request $request){
         $user = User::where('id',$request->user_id)->get()->first(); 
         $messages =   $this->sendCode($request,$user);
-        return response()->json(['success'=>1,'message'=>$messages,'response' => $user], $this-> successStatus); 
+        return response()->json(['success'=>1,'message'=>'Your code had been resend to your registered mobile number.','response' => $user], $this-> successStatus); 
     }
 
     public function code_verification(Request $request){ 

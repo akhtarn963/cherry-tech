@@ -6,7 +6,7 @@
         <h3 class="text-center">OTP Verify by Phone</h3>
         <p class="text-center" style="color:#fff;">We just sent you a verification code by text message to your registered mobile number.</p>
         <p class="text-center">Your OTP will expire in 10 minutes.</p>        
-        <form @submit.prevent="submit" class="signin_validate">
+        <form @submit.prevent="submit" class="signin_validate p-3">
             <div class="form-group">                
                 <input type="text" class="form-control text-center font-weight-bold" name="code" id="code" v-model="code">
             </div>
@@ -14,7 +14,7 @@
                 <button type="submit" class="btn btn-success btn-block">Verify</button>
             </div>
         </form>
-        <div class="new-account mt-3 d-flex justify-content-between">
+        <div class="new-account p-3 d-flex justify-content-between">
             <p>Didn't get a code? click <a href="#" class="text-primary" @click="resendCode()">Resend Code</a></p>
         </div>
     </form-page>
@@ -93,7 +93,8 @@
                         }
                 axios.post(API_BASE_URL + '/resend-code',formData)
                         .then((res) => {
-                           toast.success(res.message);
+                            console.log(res);
+                           toast.success(res.data.message);
                         })
                         .catch((error) => {
                            toast.error(error.response.data.error);

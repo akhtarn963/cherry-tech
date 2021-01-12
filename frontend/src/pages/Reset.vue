@@ -19,7 +19,7 @@
     <form-page v-if="addCode">
         <h3 class="text-center">Enter Code</h3>
         <p class="text-center">Your OTP Code will expire in 10 minutes.</p>
-        <form @submit.prevent="VerifyCode" class="signin_validate">
+        <form @submit.prevent="VerifyCode" class="signin_validate p-3">
             <div class="form-group">
                 <!--<label>Your OTP Code</label>
                 <input type="text" class="form-control text-center font-weight-bold" name="code" id="code" v-model="code" placeholder="Your OTP Code">-->
@@ -36,7 +36,7 @@
                 <button type="submit" class="btn btn-success btn-block">Verify</button>
             </div>
         </form>
-        <!--<div class="new-account mt-3">
+        <!--<div class="new-account p-3">
             <p class="mb-1">Not Received? </p>
             <a class="text-primary" href="#" @click="$router.go()">Resend</a>
         </div> -->
@@ -45,7 +45,7 @@
         <template #header>
             <h4 class="card-title">Reset Your Password</h4>
         </template>
-        <form @submit.prevent="send">
+        <form @submit.prevent="send" class="p-3">
             <div class="form-group">
             <label class="mr-sm-2">How do you want to reset your password?</label> 
             <h5>
@@ -102,7 +102,7 @@
                <button type="submit" :disabled="ClickSend" class="btn btn-success btn-block">Send</button>
             </div>
         </form>
-        <!--<div class="new-account mt-3">
+        <!--<div class="new-account p-3">
             <p class="mb-1">Not Received? </p>
             <a class="text-primary" href="#" @click="$router.go()">Resend</a>
         </div> -->
