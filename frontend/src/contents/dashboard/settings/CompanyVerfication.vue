@@ -1229,7 +1229,10 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
                 isBills:false,
                 isEmployee:false,
                 national_number:'SG',
-                submitted:0
+                submitted:0,
+                application_id:'',
+                fileName1_changed:false,
+                fileName2_changed:false,
             }
         },
 
@@ -1294,6 +1297,7 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
                 this.form.fileName1 = $e.target.value.replace(/.*(\/|\\)/, '');
                 const file = $e.target.files[0];
                 this.url_1 = "";
+                this.fileName1_changed = true;
                 if (file && file.type == "application/pdf" && file.size < 52428800) {
                     this.url_1 = URL.createObjectURL(file);
                 }
@@ -1305,6 +1309,7 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
                 this.form.fileName2 = $e.target.value.replace(/.*(\/|\\)/, '');
                 const file = $e.target.files[0];
                 this.url_2 = "";
+                this.fileName2_changed = true;
                 if (file && validImageTypes.includes(file.type) && file.size < 61440) {
                     this.url_2 = URL.createObjectURL(file);
                 }
@@ -1341,7 +1346,13 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
                     formData.append('company_verification', this.$refs.company_verification.files[0]);
                     formData.append('application_id', this.application_id);
                     console.log(formData);
-                    return this.saveMedia(formData);
+                    if(this.fileName1_changed){
+                        this.fileName1_changed = false;
+                        return this.saveMedia(formData);
+                    }
+                    else{
+                        return true; //already uploaded
+                    }
                 }
                 else{
                     return true;
@@ -1367,7 +1378,13 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
                     formData.append('address_verification', this.$refs.address_verification.files[0]);
                     formData.append('application_id', this.application_id);
                     console.log(formData);
-                    return this.saveMedia(formData);
+                    if(this.fileName2_changed){
+                        this.fileName2_changed = false;
+                        return this.saveMedia(formData);
+                    }
+                    else{
+                        return true; //already uploaded
+                    }
                 }
                 else{
                     return true;
