@@ -99,7 +99,10 @@ public function __construct(Service $verify)
                 if($user['is_otp'] == 1 && $user->status=='active'){
                     $messages =   $this->sendCode(request(),$user);
                 }
-                Activity('Login')->log('Company Login');
+                $logCount = Activity::select(DB::raw("COUNT(*) as total_log"))->where('log_name' , 'Login')->where('causer_id',$user->id)->get()->first()->total_log;
+                if($user->status=='active'){
+                    Activity('Login')->log('Company Login');
+                }
                 }  else {
               //$user['is_phone_verified'] = CustIndividual::where('user_id',$user->id)->first()->is_phone_verified;    
               //$user['is_otp'] = CustIndividual::where('user_id',$user->id)->first()->is_otp;  
@@ -110,12 +113,22 @@ public function __construct(Service $verify)
               if($user['is_otp'] == 1 && $user->status=='active'){
                 $messages =   $this->sendCode(request(),$user);
               }
-              Activity('Login')->log($user->user_type.' Login');
+              $logCount = Activity::select(DB::raw("COUNT(*) as total_log"))->where('log_name' , 'Login')->where('causer_id',$user->id)->get()->first()->total_log; 
+              if($user->status=='active'){
+                  Activity('Login')->log($user->user_type.' Login');
+              }
+              
             }
             $success['token'] =  $user->createToken('Cherry-Tech')-> accessToken; 
             $success['data'] =  $user; 
             if($user->status=='inactive' && $user->is_verified==0){
                 $success['data']='';
+                if($logCount==0){
+                    $template_id = ($user->user_type=='company') ? 6 : 1;
+                    Mail::to($user->email)
+                    ->send(new CherryMailer($user, $template_id));
+                    return response()->json(['success'=>1,'status'=>0,'message'=>'This is not a verified account. We have resent email verification link to this email, Please confirm.','response' => $success], $this-> successStatus);
+                }
                 return response()->json(['success'=>1,'status'=>0,'message'=>'This is not a verified account.','response' => $success], $this-> successStatus);
             }elseif($user->status=='inactive' && $user->is_verified==1){
                 $success['data'] ='';

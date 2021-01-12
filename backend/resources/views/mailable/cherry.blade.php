@@ -39,7 +39,7 @@
     font-size: 16px;
     font-weight: 500;
     padding: 12px;
-    color: #fff;
+    color: #fff !important;
     background-color: #4c3cff;
     border-color: #412fff;
     text-decoration: none;
