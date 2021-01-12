@@ -213,27 +213,37 @@ class CardApplicationController extends Controller
                 $app_data['is_completed'] = 1;
                 $app_data['completion_date'] = date("Y-m-d");
             }
-            $application->update($input);   
+            $application->update($input);
+            
+            $user = Auth::User();
+            $company_name = CustCompany::where("user_id",$user->id)->get()->first()->company_name;
+            $user->first_name = $company_name;
+            Mail::to($user->email)
+                ->send(new CherryMailer($user, 10));
         }
 
         try{
             if ($request->file()  &&  $request->file('company_verification') &&  $request->file('company_verification')->isValid()) {
+                $media = Media::whereName('company_verification')->where('model_id',$application->id)->first();
+                if($media)
+                    $media->delete();
                 $application->addMediaFromRequest('company_verification')->usingName('company_verification')->toMediaCollection('documents'); 
                 $requested_data['company_verification'] = $request->file('company_verification')->getClientOriginalName();
             }
             if ($request->file() && $request->file('address_verification') && $request->file('address_verification')->isValid()) {
+                $media = Media::whereName('address_verification')->where('model_id',$application->id)->first();
+                if($media)
+                    $media->delete();
                 $application->addMediaFromRequest('address_verification')->usingName('address_verification')->toMediaCollection('documents'); 
                 $requested_data['address_verification'] = $request->file('address_verification')->getClientOriginalName();
             }        
             if ($request->file()  && $request->file('employment_letter') && $request->file('employment_letter')->isValid()) {
+                $media = Media::whereName('employment_letter')->where('model_id',$application->id)->first();
+                if($media)
+                    $media->delete();
                 $application->addMediaFromRequest('employment_letter')->usingName('employment_letter')->toMediaCollection('documents'); 
                 $requested_data['employment_letter'] = $request->file('employment_letter')->getClientOriginalName();
             }
-            $user = Auth::User();
-            $company_name = CustCompany::where("user_id",$user->id)->get()->first()->company_name;
-            $user->first_name = $company_name;
-            // Mail::to($user->email)
-            //     ->send(new CherryMailer($user, 10));
             return response()->json(['success'=>1,'message'=>"Your Application sent successfully!",'response'=>$requested_data, "app_id" => $application->id], $this->successStatus); 
         }
         catch(Exception $e) {

@@ -1373,13 +1373,6 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
                     Authorization: 'Bearer '+this.$session.get('authtoken'),
                     Accept: 'application/json',
                 }
-                let loader = this.$loading.show({
-                    // Optional parameters
-                    container: this.fullPage ? null : this.$refs.formContainer,
-                    canCancel: false,
-                    onCancel: this.onCancel,
-                    color: '#342C58',
-                });
                 
                 let AppID = this.$route.params.id;
                 return axios.post(API_BASE_URL + '/update/company/card/application/'+AppID, formData,{headers})
@@ -1390,7 +1383,6 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
                     toast.error(error.response.data.error);
                     return false;
                 }).finally((error) => {
-                    loader.hide();
                     return true;
                 })
             },

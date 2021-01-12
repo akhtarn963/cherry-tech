@@ -1326,7 +1326,6 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
             companyVerificationTab: function(){
                 this.errors = {};
                 const company_verification = this.$refs.company_verification.files[0];
-
                 if (!company_verification) {
                     this.errors.company_verification = "Please upload Company Registration / Official Statment";
                     toast.error('Please upload Company Registration / Official Statment');
@@ -1340,6 +1339,7 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
                 if(company_verification){
                     let formData = new FormData();
                     formData.append('company_verification', this.$refs.company_verification.files[0]);
+                    formData.append('application_id', this.application_id);
                     console.log(formData);
                     return this.saveMedia(formData);
                 }
@@ -1471,13 +1471,6 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
                 }
             },
             saveMedia(formData) {
-                let loader = this.$loading.show({
-                    // Optional parameters
-                    container: this.fullPage ? null : this.$refs.formContainer,
-                    canCancel: false,
-                    onCancel: this.onCancel,
-                    color: '#342C58',
-                });
                 let headers = {
                     Authorization: 'Bearer '+this.$session.get('authtoken'),
                     Accept: 'application/json',
@@ -1493,7 +1486,6 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
                     toast.error(error.response.data.error);
                     return false;
                 }).finally((error) => {
-                    loader.hide();
                     return true;
                 }) 
             },
