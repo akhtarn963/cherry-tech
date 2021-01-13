@@ -111,7 +111,7 @@
                 .then((res) => {
                     this.verification =   res.data.response;
                     if(this.verification.is_completed==0){  
-                        this.$router.push('/dashboard/settings/company/application/'+this.verification.id); 
+                        this.$router.push('/dashboard/settings/company/verification/'+this.verification.id); 
                     }
                 }).catch((error) => {
                     toast.error(error.response.data.error);
