@@ -38,15 +38,15 @@
                                 <div class="verify">
                                     <div class="verified" v-if="item.status =='active'">
                                         <span><i class="la la-check"></i></span>
-                                        <a href="#">Active</a>
+                                        Active
                                     </div>
                                     <div v-else-if="item.status =='inactive'" class="not-verify">
                                         <span><i class="la la-times"></i></span>
-                                        <a href="#">Inactive</a>
+                                        Inactive
                                     </div>
                                     <div v-else-if="item.status =='blocked'" class="not-verify">
                                         <span><i class="la la-tasks"></i></span>
-                                        <a href="#">Blocked</a>
+                                        Blocked
                                     </div>
                                 </div>
                             </div>

@@ -29,7 +29,10 @@ class CherryMailer extends Mailable
         $video_meeting_link= ($user->video_meeting_link) ? $user->video_meeting_link : '';
         $meeting_date= ($user->meeting_date) ? $user->meeting_date : '';
         $meeting_time= ($user->meeting_time) ? $user->meeting_time : '';
+        $number_of_cards= ($user->number_of_cards) ? $user->number_of_cards : '';
+        $refference_no= ($user->refference_no) ? $user->refference_no : '';
         $email_template = EmailTemplate::findOrFail($id);
+
         $this->subject = $email_template->subject;
         $this->template_body = $email_template->template_body;
         $this->template_body = str_replace("[%USER%]", $user->first_name, $this->template_body);
@@ -44,6 +47,9 @@ class CherryMailer extends Mailable
         $this->template_body = str_replace("[%METTING_LINK%]", $video_meeting_link, $this->template_body);
         $this->template_body = str_replace("[%DATE%]", $meeting_date, $this->template_body);
         $this->template_body = str_replace("[%TIME%]", $meeting_time, $this->template_body);
+        $this->template_body = str_replace("[%APPLICANT%]", $user->first_name, $this->template_body);
+        $this->template_body = str_replace("[%NUMBER_OF_CARDS%]", $number_of_cards, $this->template_body);
+        $this->template_body = str_replace("[%REFFERENCE_NO%]", $refference_no, $this->template_body);
         //echo $this->template_body;exit;
     }
 
