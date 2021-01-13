@@ -1246,6 +1246,9 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
                 return axios.get(API_BASE_URL + '/view/company/card/application/'+AppID,
                 {headers}).then((res) => {
                     this.form_four = res.data.response;
+                    if(res.data.response.email=='dummy'+this.$session.get('user_id')+'@gmail.com'){
+                        this.form_four.email='';
+                    }                    
                     this.form = res.data.response;
                     this.form.address = res.data.response.address + " (" + res.data.response.post_code + ")";
                     var media = res.data.media;

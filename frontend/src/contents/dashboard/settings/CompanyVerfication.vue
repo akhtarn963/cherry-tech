@@ -110,7 +110,7 @@
                 return axios.post(API_BASE_URL + '/card/application/get_application/', {}, {headers})
                 .then((res) => {
                     this.verification =   res.data.response;
-                    this.$router.push('/dashboard/settings/company/application/'+this.verification.id); 
+                    this.$router.push('/dashboard/settings/company/verification/'+this.verification.id); 
                 }).catch((error) => {
                     toast.error(error.response.data.error);
                 }).finally((error) => {

@@ -64,14 +64,14 @@ class CardApplicationController extends Controller
                 // create user
                 $password = '123456';
                 $userdata = array(
-                    'email'=>'dummy@email.com',
+                    'email'=>'dummy'.Auth::User()->id.'@email.com',
                     'password'=>Hash::make($password),
                     'user_type'=>'staff',
                     'status'=>'active',
                 );
                 $user = User::create($userdata);
-                $user->email .= $user->id;
-                $user->save();
+                /* $user->email .= $user->id;
+                $user->save(); */
 
                 $lastInsertedId = $user->id;
                 // create staff
@@ -93,6 +93,7 @@ class CardApplicationController extends Controller
                     $input['ref_no'] = 'APL-0000001';
                 }
                 $input['user_id'] = $lastInsertedId;
+                $input['application_type'] = 'company';
                 $application =  CardApplications::create($input);
                 return response()->json(['success'=>1,'message'=>"Your Application is created successfully!",'response'=>$application], $this->successStatus);
             }
@@ -370,7 +371,7 @@ class CardApplicationController extends Controller
                      
                     $application->time_from = Date("H:i",strtotime($application->time_from));
                     $application->time_to = Date("H:i",strtotime($application->time_to));
-                    $application->birth_date = Date("d M, Y",strtotime($application->birth_date));
+                    $application->birth_date = ($application->birth_date) ? Date("d M, Y",strtotime($application->birth_date)) : Date("d M, Y",strtotime('-18 years'));
                     $application->application_date = Date("d M, Y",strtotime($application->application_date));
                     $application->meeting_date = Date("d M, Y",strtotime($application->meeting_time_from));
                     $application->meeting_time = $application->time_from.' - '.$application->time_to;
