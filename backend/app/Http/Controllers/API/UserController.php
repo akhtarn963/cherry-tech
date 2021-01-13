@@ -723,7 +723,12 @@ public function __construct(Service $verify)
     public function email_already_exists(Request $request) 
     { 
         $user_email =$request->email;
-        $user = User::where('email',$user_email)->get()->first();  
+        if(isset($request->user_id)){
+            $user = User::where('email',$user_email)->where('id', '<>', $request->user_id)->get()->first();
+        }
+        else{
+            $user = User::where('email',$user_email)->get()->first(); 
+        }
         if($user) {
             return response()->json(['success'=>1,'message'=>'Email is already exists, use another!','response'=>'Email verification is susscesfull'], $this->successStatus); 
         } else{

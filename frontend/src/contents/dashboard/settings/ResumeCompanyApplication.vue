@@ -20,7 +20,6 @@
                                     <validate-field title="Company Name" field="company_name" ref="company_name" :validations.sync="$v.form.company_name" class="col-xl-6" placeholder="Company Name" disable_validate="1"/>
                                     <validate-field title="Company Address" field="address" ref="address" :validations.sync="$v.form.address" class="col-xl-6" placeholder="Company Address" disable_validate="1"/>
                                     <validate-field title="Company Registration No." field="reg_no" ref="reg_no" :validations.sync="$v.form.reg_no" class="col-xl-6" placeholder="Company Registration No." disable_validate="1"/>
-                                    <!--<validate-field title="Company Phone" field="company_phone" ref="company_phone" :validations.sync="$v.form.company_phone" class="col-xl-6" placeholder="Company Phone"/>-->
                                     <div class="form-group col-xl-6">
                                         <label class="mr-sm-2">Company Phone</label>
                                         <input-mask id="company_phone" type="text" name="company_phone" ref="company_phone" v-model="form.company_phone" class="form-control" mask="+99 99 999 999" disabled> </input-mask>
@@ -384,21 +383,21 @@
                     </div>
                 </div>
             </tab-content>
-            <tab-content title="Person In Charge Information" icon="ti-check">
+            <tab-content title="Person In Charge Information" :before-change="validateFourTab" icon="ti-check">
                 <div class="col-xl-12">
                     <div class="card">
                         <div class="card-body">                   
                             <div class="form-row">
-                                <validate-field title="First Name" ref="first_name" field="first_name" :validations.sync="$v.form.first_name" class="col-xl-6" placeholder="First name" :disable_validate="disabled_flag"/>
-                                <validate-field title="last Name" ref="last_name" field="last_name" :validations.sync="$v.form.last_name" class="col-xl-6" placeholder="Last name" :disable_validate="disabled_flag"/>
-                                <validate-field title="Designation" ref="designation" field="designation" :validations.sync="$v.form.designation" class="col-xl-6" placeholder="Designation" :disable_validate="disabled_flag"/>
+                                <validate-field title="First Name" ref="first_name" field="first_name" :validations.sync="$v.form_four.first_name" class="col-xl-6" placeholder="First name" :disable_validate="disabled_flag"/>
+                                <validate-field title="last Name" ref="last_name" field="last_name" :validations.sync="$v.form_four.last_name" class="col-xl-6" placeholder="Last name" :disable_validate="disabled_flag"/>
+                                <validate-field title="Designation" ref="designation" field="designation" :validations.sync="$v.form_four.designation" class="col-xl-6" placeholder="Designation" :disable_validate="disabled_flag"/>
                                 <div class="form-group col-xl-6">
                                     <label class="mr-sm-2">Date of Birth</label>
-                                    <datepicker v-model="form.birth_date" name="birth_date" input-class="form-control" :disabled="disabled_flag"></datepicker>
-                            </div>
-                                <validate-field title="Gender" ref="gender" field="gender" :validations.sync="$v.form.gender" class="col-xl-6">
+                                    <datepicker v-model="form_four.birth_date" name="birth_date" input-class="form-control" :disabled="disabled_flag"></datepicker>
+                                </div>
+                                <validate-field title="Gender" ref="gender" field="gender" :validations.sync="$v.form_four.gender" class="col-xl-6">
                                     <select
-                                        v-model="$v.form.gender.$model"
+                                        v-model="$v.form_four.gender.$model"
                                         id="gender"
                                         class="form-control"
                                         name="gender"
@@ -409,9 +408,9 @@
                                         <option value="female">Female</option>
                                     </select>
                                 </validate-field>
-                                <validate-field title="Country" ref="perm_country" field="perm_country" :validations.sync="$v.form.perm_country" class="col-xl-6">
+                                <validate-field title="Country" ref="perm_country" field="perm_country" :validations.sync="$v.form_four.perm_country" class="col-xl-6">
                                     <select
-                                        v-model="$v.form.perm_country.$model"
+                                        v-model="$v.form_four.perm_country.$model"
                                         id="perm_country"
                                         class="form-control"
                                         name="perm_country"
@@ -697,9 +696,9 @@
                                         <option value="Zimbabwe">Zimbabwe</option>
                                     </select>
                                 </validate-field>
-                                <validate-field title="Resident Country" ref="present_country" field="present_country" :validations.sync="$v.form.present_country" class="col-xl-6">
+                                <validate-field title="Resident Country" ref="present_country" field="present_country" :validations.sync="$v.form_four.present_country" class="col-xl-6">
                                     <select
-                                        v-model="$v.form.present_country.$model"
+                                        v-model="$v.form_four.present_country.$model"
                                         id="present_country"
                                         class="form-control"
                                         name="present_country"
@@ -985,9 +984,22 @@
                                         <option value="Zimbabwe">Zimbabwe</option>
                                     </select>
                                 </validate-field>
-                                <validate-field title="Present Address" ref="present_address" field="present_address" :validations.sync="$v.form.present_address" class="col-xl-6" :disable_validate="disabled_flag"/>
-                                <validate-field title="Phone" ref="phone" field="phone" :validations.sync="$v.form.phone" class="col-xl-6" :disable_validate="disabled_flag"/>
-                                <validate-field title="Email" ref="email" field="email" :validations.sync="$v.form.email" class="col-xl-6" :disable_validate="disabled_flag"/>                        
+                                <validate-field title="Present Address" ref="present_address" field="present_address" :validations.sync="$v.form_four.present_address" class="col-xl-6" :disable_validate="disabled_flag"/>
+                                <validate-field title="Phone" field="phone" :validations.sync="$v.form_four.phone" class="col-xl-6" :custom-errors="customErrors.phone">
+                                    <vue-phone-number-input 
+                                            v-model="$v.form_four.phone.$model"
+                                            name="phone" 
+                                            id="phone" 
+                                            :no-flags="true" 
+                                            :show-code-on-list="true"
+                                            :default-country-code="national_number"
+                                            size="lg"
+                                            :border-radius="15"
+                                            @update="phone_json = $event"
+                                            :disabled="disabled_flag"
+                                        />          
+                                </validate-field>
+                                <validate-field title="Email" ref="email" field="email" :validations.sync="$v.form_four.email" class="col-xl-6" :disable_validate="disabled_flag"/>                        
                             </div>                   
                         </div>
                     </div>
@@ -1104,6 +1116,12 @@ const validateEmail = email => {
   return { valid: true, error: null };
 };
 
+const validEmail = email => {
+    if (!email.match(/^(([^<>()\]\\.,;:\s@"]+(\.[^<>()\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,24}))$/)) {
+        return false;
+    }
+    return true;
+};
 const validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
 
     export default {
@@ -1113,17 +1131,26 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
 
         data() {
             return {
+                phone_json: null,
                 loadingWizard: false,
                 errorMsg: '',
                 errors: {},
                 form:{},
+                form_four:{
+                    first_name: '',
+                    last_name: '',
+                    designation: '',
+                    birth_date: '',
+                    gender: '',
+                    perm_country: '',
+                    present_country: '',
+                    present_address: '',
+                    phone: '',
+                    email: '',   
+                },
                 url_1:null,
                 url_2:null,
                 url_3:null,
-                // slots: {},
-                // slot_id:0,
-                currentTime:'',
-                CurrentDate:'',
                 selectedDate:'',
                 DatePickerFormat: "yyyy-MM-dd",
                 disabledDates: {
@@ -1131,10 +1158,15 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
                     from: new Date(new Date().setDate(new Date().getDate()+9)),
                     days: [6, 0],
                 },
+                customErrors: {
+                    phone: {valid_phone: 'Please enter a valid phone number'},
+                    email: {exists: 'Email already exists, please another'},
+                },
                 isCompanyReg:false,
                 isBills:false,
                 isEmployee:false,
-                disabled_flag:true
+                disabled_flag:true,
+                national_number:'SG',
             }
         },
 
@@ -1145,28 +1177,56 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
                 reg_no: {required},
                 company_phone: {required},
                 country: {required},
-                first_name: {},
-                last_name: {},
-                designation: {},
-                birth_date: {},
-                gender: {},
-                perm_country: {},
-                present_country: {},
-                present_address: {},
-                phone: {},
-                email: {required, email},   
-                // meeting_time_from:{},
-                no_of_cards:{},  
-            } ,
+            },
+            form_four:{
+                first_name: {required},
+                last_name: {required},
+                designation: {required},
+                birth_date: {required},
+                gender: {required},
+                perm_country: {required},
+                present_country: {required},
+                present_address: {required},
+                phone: {
+                    required,
+                    valid_phone:function(model) {
+                        if(this.phone_json){
+                            return this.phone_json.isValid
+                        }
+                        else{
+                            return true;
+                        }
+                    }
+                },
+                email: {
+                    required, 
+                    email:function(value) {
+                        return validEmail(value);
+                    },
+                    exists:function(value) {
+                        // console.log(value);
+                        if(!validEmail(value)){
+                            return true;
+                        }
+
+                        return axios.post(API_BASE_URL + '/email_already_exists', {email : value, user_id : this.form.user_id })
+                        .then((res) => {
+                            return !res.data.success;
+                        })
+                        .catch((error) => {
+                        }).finally((error) => {
+                            console.log(error);
+                            return false;
+                        }) 
+                    }
+                },
+            },
+            no_of_cards:{},  
         },
         mounted() {
-            //var a = new Date(); ;
-            //console.log(new Date(new Date().setDate(a.getDate()+1)));
-            const today = new Date();
-            this.currentTime = moment(today).format("H:mm:00");
-            console.log(this.currentTime);
             this.companyData();
-            this.disabled_flag = true
+            this.disabled_flag = true;
+            this.application_id = this.$route.params.id;
         },
         methods: {
             companyData(){
@@ -1185,6 +1245,7 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
 
                 return axios.get(API_BASE_URL + '/view/company/card/application/'+AppID,
                 {headers}).then((res) => {
+                    this.form_four = res.data.response;
                     this.form = res.data.response;
                     this.form.address = res.data.response.address + " (" + res.data.response.post_code + ")";
                     var media = res.data.media;
@@ -1193,7 +1254,6 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
                     this.form.fileName2 = '';
                     this.form.fileName3 = '';
                     this.form.no_of_cards = 1;
-                    //  this.slot_id = this.form.time_slot_id;
 
                     var application_date = moment(res.data.response.application_date).format('YYYY-MM-DD');
                     this.disabledDates.to = new Date(new Date().setDate(new Date().getDate()-1))
@@ -1249,9 +1309,6 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
                     return false;
                 }
 
-                // this.$v.$touch();
-                // console.log(this.form);
-                // if (!this.$v.$invalid) 
                 if(employment_letter){
                     let AppID = this.$route.params.id;              
                     let loader = this.$loading.show({
@@ -1337,6 +1394,7 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
                 if(company_verification){
                     let formData = new FormData();
                     formData.append('company_verification', this.$refs.company_verification.files[0]);
+                    formData.append('application_id', this.application_id);
                     console.log(formData);
                     return this.saveData(formData);
                 }
@@ -1361,6 +1419,7 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
                 if(address_verification){
                     let formData = new FormData();
                     formData.append('address_verification', this.$refs.address_verification.files[0]);
+                    formData.append('application_id', this.application_id);
                     console.log(formData);
                     return this.saveData(formData);
                 }
@@ -1385,6 +1444,50 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
                 }).finally((error) => {
                     return true;
                 })
+            },
+            validateFourTab: function(){
+                this.$v.form_four.$touch();
+                if(!this.$v.form_four.$invalid){
+                    this.form_four.phone= this.phone_json.formatInternational;
+                    this.form_four.country_code = this.phone_json.countryCode;
+                    this.form_four.birth_date = moment(this.form_four.birth_date).format('YYYY-MM-DD');
+                    let AppID = this.$route.params.id;
+                    let formData = new FormData();
+                    formData.append('application_id', AppID);
+                    formData.append('user_id', this.form_four.user_id);
+                    formData.append('first_name', this.form_four.first_name);
+                    formData.append('last_name', this.form_four.last_name);
+                    formData.append('email', this.form_four.email);
+                    formData.append('phone', this.form_four.phone);
+                    formData.append('country_code', this.form_four.country_code);
+                    formData.append('designation', this.form_four.designation);
+                    formData.append('birth_date', this.form_four.birth_date);
+                    formData.append('gender', this.form_four.gender);
+                    formData.append('present_address', this.form_four.present_address);
+                    formData.append('present_country', this.form_four.present_country);
+                    formData.append('perm_country', this.form_four.perm_country);
+                    console.log(formData);
+                    let headers = {
+                        Authorization: 'Bearer '+this.$session.get('authtoken'),
+                        Accept: 'application/json',
+                    }
+                    return axios.post(API_BASE_URL + '/card/application/company/customer', formData,{headers})
+                    .then((res) => {
+                        return (res.data.success == 1) ? true : false;
+                        // toast.success(res.data.message);
+                        // this.$router.push('/dashboard/card-success');
+                    })
+                    .catch((error) => {
+                        console.log(error.response.data.error);
+                        toast.error(error.response.data.error);     
+                        return false;
+                    }).finally((error) => {
+                        return true;
+                    }) 
+                }
+                else{
+                    return false;
+                }
             },
             setLoading: function(value) {
                 this.loadingWizard = value

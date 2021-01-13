@@ -135,8 +135,14 @@ class CardApplicationController extends Controller
             'country_code'=>$request->country_code,
             'user_type'=>'staff',
             'status'=>'active',
-        );    
-        $user = User::create($userdata);
+        );
+        if(isset($request->user_id)){
+            User::find($request->user_id)->update($userdata);
+            $user = User::find($request->user_id);
+        }
+        else{
+            $user = User::create($userdata);
+        }
         $lastInsertedId = $user->id;   
         // create staff
         $data = array(
@@ -148,8 +154,14 @@ class CardApplicationController extends Controller
             'present_address'=>$request->present_address,
             'present_country'=>$request->present_country,
             'perm_country'=>$request->perm_country,
-        );    
-        $staff = CompanyStaff::create($data);   
+        );
+        
+        if(isset($request->user_id)){
+            $staff =   CompanyStaff::where(["user_id" => $request->user_id, "company_id" => Auth::User()->id])->update($data);  
+        }
+        else{
+            $staff = CompanyStaff::create($data);
+        }
         
         $application =   CardApplications::find($request->application_id)->update(['user_id'=>$lastInsertedId]);   
         if ($application){

@@ -395,7 +395,6 @@
                                 <validate-field title="First Name" ref="first_name" field="first_name" :validations.sync="$v.form_four.first_name" class="col-xl-6" placeholder="First name"/>
                                 <validate-field title="last Name" ref="last_name" field="last_name" :validations.sync="$v.form_four.last_name" class="col-xl-6" placeholder="Last name"/>
                                 <validate-field title="Designation" ref="designation" field="designation" :validations.sync="$v.form_four.designation" class="col-xl-6" placeholder="Designation" />
-                                <!--<validate-field title="Date of Birth" ref="birth_date" field="birth_date" :validations.sync="$v.form.birth_date" type="date" class="col-xl-6"/> -->
                                 <div class="form-group col-xl-6">
                                     <label class="mr-sm-2">Date of Birth</label>
                                    <datepicker 
@@ -1045,13 +1044,13 @@
                                         <img src="/images/id.png" style="width:80%;" />
                                     </div>
                                 </div>
-                                <div class="form-group col-12" style="display:none;">
-                                    <button ref="submit" class="btn btn-success pl-5 pr-5">Save</button>
-                                </div>
-                            </div>                 
+                            </div>                   
+                        </div>
+                        <div class="form-group col-12" style="display:none;">
+                            <button ref="submit" class="btn btn-success pl-5 pr-5">Save</button>
                         </div>
                     </div>
-                </div>           
+                </div>
             </tab-content>
             <div v-if="errorMsg">
                 <span class="error">{{errorMsg}}</span>
