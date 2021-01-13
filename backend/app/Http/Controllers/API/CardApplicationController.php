@@ -57,7 +57,17 @@ class CardApplicationController extends Controller
             ->get()->first();
         }
         if(isset($application->id)){
-            return response()->json(['success'=>1,'message'=>"Your Application is already created!",'response'=>$application], $this->successStatus);
+            $data = ($application) ? $application : 0;
+            if($application && $application->is_completed ==1 && $application->status=='success'){
+                $message = "The company verfication process is completed. You can apply for cards."; 
+            }elseif($application && $application->is_completed ==1 && $application->status!='success'){
+                $message = "The company verfication process is completed. Waiting for approval."; 
+            }elseif($application && $application->is_completed ==0){
+                $message = "The company verfication process is not completed. Please complete the process."; 
+            }else{
+                $message = "This is not verified company. Please fill the verification form.";
+            }
+            return response()->json(['success'=>1,'message'=>$message,'response'=>$data], $this->successStatus);
         }
         else{
             try{
@@ -95,7 +105,8 @@ class CardApplicationController extends Controller
                 $input['user_id'] = $lastInsertedId;
                 $input['application_type'] = 'company';
                 $application =  CardApplications::create($input);
-                return response()->json(['success'=>1,'message'=>"Your Application is created successfully!",'response'=>$application], $this->successStatus);
+                $data = ($application) ? $application : 0;
+                return response()->json(['success'=>1,'message'=>"This is not verified company. Please fill the verification form.",'response'=>$data], $this->successStatus);
             }
             catch(Exception $e) {
                 echo 'Message: ' .$e->getMessage();
