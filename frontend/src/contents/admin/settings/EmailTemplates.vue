@@ -25,7 +25,7 @@
                                 :pagination-options="{
                                     enabled: true,
                                     mode: 'records',
-                                    perPage: 5,                                    
+                                    perPage: 10,                                    
                                 }"
                                 :sort-options="{
                                         enabled: false,
@@ -35,7 +35,7 @@
                                                             
                                     <span v-if="row.column.field == 'action'">
                                         <router-link :to="'/admin/settings/edit-template/' + row.row.id" class="badge badge-primary"><i class="fa fa-pencil"></i></router-link> 
-                                        <a href="javascript:;" v-on:click="deleteTemplate(row.row.id)" class="badge badge-danger"><i class="fa fa-trash"></i></a>
+                                        <!--<a href="javascript:;" v-on:click="deleteTemplate(row.row.id)" class="badge badge-danger"><i class="fa fa-trash"></i></a>-->
                                     </span>
                                     <span v-else>
                                         {{ row.formattedRow[row.column.field] }}
@@ -93,7 +93,7 @@
                 columnFilters: {
                 },
                 page: 1, // what page I want to show
-                perPage: 5 // how many items I'm showing per page
+                perPage: 10 // how many items I'm showing per page
         },
         offset: 4,
         totalRecords: 0,

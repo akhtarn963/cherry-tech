@@ -277,8 +277,15 @@ class CardApplicationController extends Controller
         );
 
         $application =  CompanyCard::create($data); 
+        $user = User::where('user_type','super-admin')->get()->first();
+        if(Auth::User()->user_type=='company'){
+            $user->first_name = CustCompany::select("company_name")->where('user_id',Auth::User()->id)->get()->first()->company_name;
+        }
+        $user->number_of_cards = $request->no_of_cards;
+        Mail::to($user->email)
+            ->send(new CherryMailer($user, 14)); // second param is the template id, 3rd param is status
         Activity('Card Request')->withProperties($data)->log('Number of cards required');
-        return response()->json(['success'=>1,'message'=>"Your Card request is sent successfully!",'response'=>"Your Card request is sent successfully!",], $this-> successStatus); 
+        return response()->json(['success'=>1,'message'=>"Your Card request is sent successfully!",'response'=>$request->all()], $this-> successStatus); 
     }
     public function get_user_applications() 
     { 
