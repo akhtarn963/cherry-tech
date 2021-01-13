@@ -25,11 +25,13 @@
                                 :pagination-options="{
                                     enabled: true,
                                     mode: 'records',
-                                    perPage: 5,                                    
+                                    perPage: 10,                                    
                                 }"
                                 :sort-options="{
-                                        enabled: false,
-                                    }"
+                                    enabled: true,
+                                    initialSortBy: {field: 'first_name', type: 'asc'}
+                                }"
+                                @on-sort-change="onSortChange"
                                 >
                                 <template slot="table-row" slot-scope="row">                                
                                     <span v-if="row.column.field == 'user_type' && row.row.user_type == 'individual'" class="buy-thumb">     
@@ -106,11 +108,17 @@
        data(){
     return {
          fullPage: false,
-        users: {
+        filter: {
                 columnFilters: {
                 },
+                sort: [
+                        {
+                        field: '', // example: 'name'
+                        type: '' // 'asc' or 'desc'
+                        }
+                    ],
                 page: 1, // what page I want to show
-                perPage: 5 // how many items I'm showing per page
+                perPage:10 // how many items I'm showing per page
         },
         offset: 4,
         totalRecords: 0,
@@ -119,22 +127,26 @@
                 label: 'First Name',
                 field: 'first_name',            
                 thClass: 'tdwidth',
+                 sortable: true,
             },
             {
-            label: 'Last Name',
-            field: 'last_name',
+                label: 'Last Name',
+                field: 'last_name',
                 thClass: 'tdwidth',
+                 sortable: true,
             },
             {
                 label: 'Email',
                 field: 'email',
                 type: 'email',
                 thClass: 'tdwidth',
+                 sortable: false,
             },
             {
                 label: 'Phone',
                 field: 'phone',
                 thClass: 'tdwidth',
+                 sortable: false,
             },
             {
                 label: 'User Type',
@@ -154,6 +166,7 @@
                             { value: 'staff', text: 'Staff' } 
                         ],
                 },
+                 sortable: false,
             },
             {
                 label: 'Status',
@@ -173,25 +186,31 @@
                             { value: 'blocked', text: 'Blocked' }
                         ],
                 },
+                 sortable: false,
             },
             {
                 label: 'Action',
                 field: 'action',
                 html: true,
                 thClass: 'tdwidth',
+                 sortable: false,
             },
-            /*{
-            label: 'Created On',
-            field: 'createdAt',
-            type: 'date',
-            dateInputFormat: 'yyyy-MM-dd',
-            dateOutputFormat: 'MMM do yy',
-            thClass: 'tdwidth',
-            } */
         ],
         rows: [],      
     };
   },
+  computed: {
+        axiosParams() {
+
+            const params = new URLSearchParams();
+            params.append('status', this.filter.columnFilters.status);
+            params.append('user_type', this.filter.columnFilters.user_type);
+            params.append('sort', JSON.stringify(this.filter.sort));
+            params.append('perPage', this.filter.perPage);
+            params.append('page', this.filter.page);
+            return params;
+        }
+    },
   mounted() {
             this.getRecords()
         },
@@ -235,7 +254,8 @@
                             Accept: 'application/json',
                         }
                 //console.log(headers);
-                return axios.get(API_BASE_URL + '/get/users/list?status='+this.users.columnFilters.status+'&user_type='+this.users.columnFilters.user_type+'&perPage='+this.users.perPage+'&page='+this.users.page,
+                //return axios.get(API_BASE_URL + '/get/users/list?status='+this.users.columnFilters.status+'&user_type='+this.users.columnFilters.user_type+'&perPage='+this.users.perPage+'&page='+this.users.page,
+                return axios.get(API_BASE_URL + '/get/users/list?'+this.axiosParams,
                 {headers}).then((res) => {
                     this.rows = res.data.response;
                     this.totalRecords = res.data.countRecords;
@@ -251,6 +271,21 @@
                 this.getRecords();
                 return false;
             },
+            onSortChange(params) {
+                /*this.updateParams({
+                    sort: [{
+                    type: params.sortType,
+                    field: this.columns[params.columnIndex].field,
+                    }],
+                }); */
+                this.updateParams({
+                    sort: [{
+                    type: params[0].type,
+                    field: params[0].field,
+                    }],
+                });
+               this.getRecords();
+            },
             onPageChange(params) {
                 this.updateParams({page: params.currentPage});
                 this.getRecords();
@@ -261,8 +296,8 @@
                 this.getRecords();
             },
             updateParams(newProps) {
-                this.users = Object.assign({}, this.users, newProps);
-                console.log(this.users);
+                this.filter = Object.assign({}, this.filter, newProps);
+                console.log(this.filter);
             },
       },
 };

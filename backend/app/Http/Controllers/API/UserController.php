@@ -421,9 +421,17 @@ public function __construct(Service $verify)
         if ($request->has('user_type') && $request->user_type) {
             $query->where('user_type', '=', $request->user_type);
         }
+        $sorting = json_decode($request->sort);
+        if ($request->has('sort') && $request->sort && $sorting[0]->field) {
+            
+            $query->orderBy($sorting[0]->field, $sorting[0]->type);
+        }else{
+            $query->orderBy('first_name', 'asc');
+        }
         $query->where('status', '!=', 'blocked');
         if ($request->has('perPage') && $request->perPage) {
-            $users = $query->orderBy('id', 'ASC')->paginate($request->perPage);
+            //$users = $query->orderBy('id', 'ASC')->paginate($request->perPage);
+            $users = $query->paginate($request->perPage); 
         }else{
             $users = $query->orderBy('id', 'ASC')->get();
            
