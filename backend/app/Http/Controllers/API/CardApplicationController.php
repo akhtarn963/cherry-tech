@@ -43,6 +43,66 @@ class CardApplicationController extends Controller
             //$check =  DB::table('card_applications')->where('meeting_time_from','>=',$start)->where('meeting_time_to','>=',$end)->toSQL();  
             return $check;
     }
+    
+    public function get_application(Request $request, User $User) 
+    {
+        $id = Auth::User()->id;
+        $user_type = Auth::User()->user_type;
+        // return $id."=>".$user_type;
+        if($user_type=='company'){
+            $application = DB::table('card_applications as ca')
+            ->leftjoin('company_staffs as cs', 'cs.user_id', '=', 'ca.user_id')
+            ->select('ca.meeting_status','ca.status','ca.is_completed',DB::raw('DATE_FORMAT(ca.completion_date, "%d %b,%Y") as completion_date'),'ca.ref_no','ca.id')
+            ->where('cs.company_id',$id)
+            ->get()->first();
+        }
+        if(isset($application->id)){
+            return response()->json(['success'=>1,'message'=>"Your Application is already created!",'response'=>$application], $this->successStatus);
+        }
+        else{
+            try{
+                // create user
+                $password = '123456';
+                $userdata = array(
+                    'email'=>'dummy@email.com',
+                    'password'=>Hash::make($password),
+                    'user_type'=>'staff',
+                    'status'=>'active',
+                );
+                $user = User::create($userdata);
+                $user->email .= $user->id;
+                $user->save();
+
+                $lastInsertedId = $user->id;
+                // create staff
+                $data = array(
+                    'company_id'=>Auth::User()->id,
+                    'user_id'=>$lastInsertedId,
+                );
+                
+                $staff = CompanyStaff::create($data);
+                
+                $ref_no_q =   CardApplications::latest()->take(1)->first();   
+                if($ref_no_q){
+                    $ref_no = $ref_no_q->ref_no;
+                    $ref_no_str = explode('-',$ref_no);
+                    ++$ref_no_str[1] ;
+                    $new_ref_no = $ref_no_str[0].'-'.str_pad($ref_no_str[1],7,"0",STR_PAD_LEFT);
+                    $input['ref_no'] = $new_ref_no;  
+                }else{
+                    $input['ref_no'] = 'APL-0000001';
+                }
+                $input['user_id'] = $lastInsertedId;
+                $application =  CardApplications::create($input);
+                return response()->json(['success'=>1,'message'=>"Your Application is created successfully!",'response'=>$application], $this->successStatus);
+            }
+            catch(Exception $e) {
+                echo 'Message: ' .$e->getMessage();
+                return response()->json(['success'=>0,'message'=>$e->getMessage(),'error'=>$e->getMessage()], 401);            
+            }
+        }
+    }
+
     public function card_application(Request $request, User $User) 
     { 
 
@@ -120,7 +180,6 @@ class CardApplicationController extends Controller
             return response()->json(['success'=>0,'message'=>$e->getMessage(),'error'=>$e->getMessage()], 401);            
         }
     }
-
     public function company_card_application(Request $request, User $User) 
     { 
         $requested_data = $request->all();
@@ -210,28 +269,25 @@ class CardApplicationController extends Controller
             $media = $application->getMedia('documents');
             $media_arr = [];
             if(count($media) > 0){
-                $media = $application->getMedia('documents');
                 foreach($media as $m){
-                    $media_arr[] = $media[0]->name;
+                    $media_arr[] = $m->name;
                 }
             }
-
-            $app_data = [];
             if (
                 in_array('company_verification', $media_arr) && 
                 in_array('address_verification', $media_arr) && 
                 in_array('employment_letter', $media_arr)
             ){
-                $app_data['is_completed'] = 1;
-                $app_data['completion_date'] = date("Y-m-d");
+                $application->is_completed = 1;
+                $application->completion_date = date("Y-m-d");
+                $application->save();
             }
-            $application->update($input);
             
             $user = Auth::User();
             $company_name = CustCompany::where("user_id",$user->id)->get()->first()->company_name;
             $user->first_name = $company_name;
-            Mail::to($user->email)
-                ->send(new CherryMailer($user, 10));
+            // Mail::to($user->email)
+            //     ->send(new CherryMailer($user, 10));
         }
 
         try{
@@ -530,44 +586,60 @@ class CardApplicationController extends Controller
     }
 
     public function update_application($id, Request $request){
-
         $CardApplications = CardApplications::find($id);
         $CardApplications->meeting_time_from = date("Y-m-d H:i:s",strtotime($request->meeting_time_from));
         $CardApplications->time_slot_id = $request->time_slot_id;
-        $input = $request->all();
+        
+        $media = $CardApplications->getMedia('documents');
+        $media_arr = [];
+        if(count($media) > 0){
+            foreach($media as $m){
+                $media_arr[] = $media[0]->name;
+            }
+        }
+
         if (
-            $request->file() && 
-            $request->file('address_verification') && $request->file('address_verification')->isValid() && 
-            $request->file('passport_id_img') && $request->file('passport_id_img')->isValid() && 
-            $request->file('passport_holding_img') && $request->file('passport_holding_img')->isValid() && 
-            $request->file('selfie_video') && $request->file('selfie_video')->isValid()
-        ) 
-        {
+            in_array('address_verification', $media_arr) && 
+            in_array('passport_id_img', $media_arr) && 
+            in_array('passport_holding_img', $media_arr) && 
+            in_array('selfie_video', $media_arr)
+        ){
             $CardApplications->is_completed = 1;
             $CardApplications->completion_date = date("Y-m-d");
         }
-//print_r($request->file());exit;
+        
         $check_schedule = $this->check_schedule($id,$request->meeting_time_from,$request->time_slot_id);
-       // echo $request->file('passport_id_img')->getClientOriginalName();;exit;
-        if($check_schedule <3){
+        if($check_schedule < 3) {
+            $CardApplications->save();
+            $input = $request->all();
+            return response()->json(['success'=>1,'message'=>"Application updated successfully",'response' => $input], $this->successStatus); 
+        }
+        else{
+            return response()->json(['success'=>0,'message'=>"This meeting slot is full. Please choose another.",'error'=>'This meeting slot is full. Please choose another.'], 401); 
+        }
+    }
+
+    public function update_media($id, Request $request){
+        $CardApplications = CardApplications::find($id);
+        try{
             if ($request->file()  &&  $request->file('passport_id_img') &&  $request->file('passport_id_img')->isValid()) {
                 $media = Media::whereName('passport_id_img')->where('model_id',$id)->first();
                 if($media)
-                $media->delete();
+                    $media->delete();
                 $CardApplications->addMediaFromRequest('passport_id_img')->usingName('passport_id_img')->toMediaCollection('documents'); 
                 $input['passport_id_img'] = $request->file('passport_id_img')->getClientOriginalName();
             }
             if ($request->file()  && $request->file('passport_holding_img') && $request->file('passport_holding_img')->isValid()) {
                 $media = Media::whereName('passport_holding_img')->where('model_id',$id)->first();
                 if($media)
-                $media->delete();
+                    $media->delete();
                 $CardApplications->addMediaFromRequest('passport_holding_img')->usingName('passport_holding_img')->toMediaCollection('documents'); 
                 $input['passport_holding_img'] = $request->file('passport_holding_img')->getClientOriginalName();
             }
             if ($request->file() && $request->file('address_verification') && $request->file('address_verification')->isValid()) {
                 $media = Media::whereName('address_verification')->where('model_id',$id)->first();
                 if($media)
-                $media->delete();
+                    $media->delete();
                 $CardApplications->addMediaFromRequest('address_verification')->usingName('address_verification')->toMediaCollection('documents'); 
                 $input['address_verification'] = $request->file('address_verification')->getClientOriginalName();
             }
@@ -578,22 +650,20 @@ class CardApplicationController extends Controller
                 $CardApplications->addMediaFromRequest('selfie_video')->usingName('selfie_video')->toMediaCollection('documents'); 
                 $input['selfie_video'] = $request->file('selfie_video')->getClientOriginalName();
             }
-            $CardApplications->save();
-            return response()->json(['success'=>1,'message'=>"Application updated successfull",'response' => $input], $this-> successStatus); 
-        }else{
-            return response()->json(['success'=>0,'message'=>"This meeting slot is full. Please choose another.",'error'=>'This meeting slot is full. Please choose another.'], 401); 
+            $input = $request->all();
+            return response()->json(['success'=>1,'message'=>"Media updated successfully",'response' => $input], $this->successStatus);
+        }
+        catch(Exception $e) {
+            echo 'Message: ' .$e->getMessage();
+            return response()->json(['success'=>0,'message'=>$e->getMessage(),'error'=>$e->getMessage()], 401);            
         }
     }
 
     public function update_company_application($id, Request $request){
 
         $CardApplications = CardApplications::find($id);
-        // $CardApplications->meeting_time_from = date("Y-m-d H:i:s",strtotime($request->meeting_time_from));
-        // $CardApplications->time_slot_id = $request->time_slot_id;
         $input = $request->all();
-        // $check_schedule = $this->check_schedule($id,$request->meeting_time_from,$request->time_slot_id);
-        // if($check_schedule <3)
-        {
+        try{
             if ($request->file()  &&  $request->file('company_verification') && $request->file('company_verification')->isValid()) {
                 $media = Media::whereName('company_verification')->where('model_id',$id)->first();
                 if($media)
@@ -618,9 +688,10 @@ class CardApplicationController extends Controller
             $CardApplications->save();
             return response()->json(['success'=>1,'message'=>"Application updated successfull",'response' => $input], $this-> successStatus); 
         }
-        // else{
-        //     return response()->json(['success'=>0,'message'=>"This meeting slot is full. Please choose another.",'error'=>'This meeting slot is full. Please choose another.'], 401); 
-        // }
+        catch(Exception $e) {
+            echo 'Message: ' .$e->getMessage();
+            return response()->json(['success'=>0,'message'=>$e->getMessage(),'error'=>$e->getMessage()], 401);            
+        }
     }
 
     public function get_time_slots($date="") 

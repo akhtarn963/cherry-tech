@@ -874,6 +874,7 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
         data() {
             
             return {
+                AppID:'',
                 loadingWizard: false,
                 errorMsg: '',
                 errors: {},
@@ -913,17 +914,16 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
                 phone: {required},
                 email: {required, email},   
                 meeting_time_from:{},
-                //meeting_time_to:{},  
+                //meeting_time_to:{},
             } ,
             
 
         },
         mounted() {
-        //var a = new Date(); ;
-        //console.log(new Date(new Date().setDate(a.getDate()+1)));
-        const today = new Date();
-        this.currentTime = moment(today).format("H:mm:00");
-        console.log(this.currentTime);
+            const today = new Date();
+            this.currentTime = moment(today).format("H:mm:00");
+            console.log(this.currentTime);
+            this.AppID = this.$route.params.id;
             this.ApplicationData();
         },
         methods: {    
@@ -943,21 +943,20 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
                 }
             },
             ApplicationData(){
-                 let AppID = this.$route.params.id;
                 let loader = this.$loading.show({
-                        // Optional parameters
-                        container: this.fullPage ? null : this.$refs.formContainer,
-                        canCancel: false,
-                        onCancel: this.onCancel,
-                         color: '#342C58',
-                        });
+                    // Optional parameters
+                    container: this.fullPage ? null : this.$refs.formContainer,
+                    canCancel: false,
+                    onCancel: this.onCancel,
+                    color: '#342C58',
+                });
                 let headers = {
-                            Authorization: 'Bearer '+this.$session.get('authtoken'),
-                            Accept: 'application/json',
-                        }
+                    Authorization: 'Bearer '+this.$session.get('authtoken'),
+                    Accept: 'application/json',
+                }
 
-                return axios.get(API_BASE_URL + '/view/card/application/'+AppID,
-                {headers}).then((res) => {
+                return axios.get(API_BASE_URL + '/view/card/application/'+this.AppID, {headers})
+                .then((res) => {
                     this.user_data = res.data.response;
                     var media = res.data.media;
                     this.user_data.meeting_time_from = moment(res.data.response.meeting_time_from).format('YYYY-MM-DD');
@@ -1004,8 +1003,8 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
                 }).catch((error) => {
                         //toast.error(error.response.data.error);
                 }).finally((error) => {
-                        loader.hide();
-                    }) 
+                    loader.hide();
+                }) 
             },
             getSlots(dt) {
                 
@@ -1036,44 +1035,39 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
                 this.$v.$touch();
                 if (!this.$v.$invalid) {
                     console.log(this.user_data);
-                     let AppID = this.$route.params.id;
                     let loader = this.$loading.show({
-                                // Optional parameters
-                                container: this.fullPage ? null : this.$refs.formContainer,
-                                canCancel: false,
-                                onCancel: this.onCancel,
-                                color: '#342C58',
-                                });
-                                let headers = {
-                                        Authorization: 'Bearer '+this.$session.get('authtoken'),
-                                        Accept: 'application/json',
-                                    }
-                               let meeting_time_from = moment(this.user_data.meeting_time_from).format('YYYY-MM-DDThh:mm');
-                                let formData = new FormData();
-                                formData.append('meeting_time_from', meeting_time_from);
-                                formData.append('time_slot_id', this.user_data.time_slot_id);
-                                formData.append('address_verification', this.$refs.address_verification.files[0]);
-                                formData.append('passport_id_img', this.$refs.passport_id_img.files[0]);
-                                formData.append('passport_holding_img', this.$refs.passport_holding_img.files[0]);
-                                formData.append('selfie_video', this.$refs.selfie_video.files[0]);
-                                console.log(formData);
- 
-                                axios.post(API_BASE_URL + '/update/card/application/'+AppID, formData,{headers})
-                                .then((res) => {
-                                    toast.success(res.data.response);
-                                    this.$router.push('/dashboard/settings/applications');
-                                })
-                                .catch((error) => {
-                                    console.log(error.response.data.error);
-                                    if(error.response.data.error['meeting_time_from'])
-                                        toast.error(error.response.data.error['meeting_time_from']);
-                                    else if(error.response.data.error['time_slot_id'])
-                                        toast.error(error.response.data.error['time_slot_id']);
-                                    else
-                                        toast.error(error.response.data.error);
-                                }).finally((error) => {
-                                loader.hide();
-                                }) 
+                        // Optional parameters
+                        container: this.fullPage ? null : this.$refs.formContainer,
+                        canCancel: false,
+                        onCancel: this.onCancel,
+                        color: '#342C58',
+                    });
+                    let headers = {
+                        Authorization: 'Bearer '+this.$session.get('authtoken'),
+                        Accept: 'application/json',
+                    }
+                    let meeting_time_from = moment(this.user_data.meeting_time_from).format('YYYY-MM-DDThh:mm');
+                    let formData = new FormData();
+                    formData.append('meeting_time_from', meeting_time_from);
+                    formData.append('time_slot_id', this.user_data.time_slot_id);
+                    console.log(formData);
+
+                    axios.post(API_BASE_URL + '/update/card/application/'+this.AppID, formData,{headers})
+                    .then((res) => {
+                        toast.success(res.data.response);
+                        this.$router.push('/dashboard/settings/applications');
+                    })
+                    .catch((error) => {
+                        console.log(error.response.data.error);
+                        if(error.response.data.error['meeting_time_from'])
+                            toast.error(error.response.data.error['meeting_time_from']);
+                        else if(error.response.data.error['time_slot_id'])
+                            toast.error(error.response.data.error['time_slot_id']);
+                        else
+                            toast.error(error.response.data.error);
+                    }).finally((error) => {
+                        loader.hide();
+                    }) 
                 }
             },
             onComplete: function(){
@@ -1125,16 +1119,19 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
             },
             validateSecondTab: function(){
                 this.errors = {};
+                var valid = true;
                 console.log(this.user_data);
                 const passport_id_img = this.$refs.passport_id_img.files[0];
 
                 if (!passport_id_img && this.user_data.fileName1 == "") {
                     this.errors.passport_id_img = "Please upload passport / personal ID";
                     toast.error('Please upload passport / personal ID');
+                    valid = false;
                 }
                 if(passport_id_img && (!validImageTypes.includes(passport_id_img.type) || passport_id_img.size > 61440)){
                     this.errors.passport_id_img = "Please upload file types 'image/jpeg', 'image/png' less than 60kb for passport / personal ID";
                     toast.error( "Please upload file types 'image/jpeg', 'image/png' less than 60kb passport / personal ID");
+                    valid = false;
                 }
 
                 const passport_holding_img = this.$refs.passport_holding_img.files[0];
@@ -1142,10 +1139,12 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
                 if (!passport_holding_img && this.user_data.fileName2 == "") {
                     this.errors.passport_holding_img = "Please upload passport holding selfie";
                     toast.error('Please upload passport holding selfie');
+                    valid = false;
                 }
                 if(passport_holding_img && (!validImageTypes.includes(passport_holding_img.type) || passport_holding_img.size > 61440)){
                     this.errors.passport_holding_img = "Please upload file type 'image/jpeg', 'image/png' less than 60kb for passport holding selfie";
                     toast.error("Please upload file type 'image/jpeg', 'image/png' less than 60kb for passport holding selfie");
+                    valid = false;
                 }
 
                 const selfie_video = this.$refs.selfie_video.files[0];
@@ -1153,26 +1152,25 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
                 if (!selfie_video && this.user_data.fileName4 == "") {
                     this.errors.selfie_video = "Please upload a selfie video ('type .mp4')";
                     toast.error("Please upload a selfie video ('type .mp4')");
+                    valid = false;
                 }
                 if(selfie_video && (selfie_video.type !== 'video/mp4' || selfie_video.size > 3145728)){
                     this.errors.selfie_video = "Please upload video type 'video/mp4' less than 3mb for selfie video";
                     toast.error("Please upload video type 'video/mp4' less than 3mb for selfie video");
+                    valid = false;
                 }
 
-                console.log(this.errors);
-                console.log(Object.keys(this.errors).length);
-
-                return new Promise((resolve, reject) => {
-                    setTimeout(() => {
-                        if(Object.keys(this.errors).length >0){
-                            reject()
-                        }else{
-                            this.errors='';
-                            resolve(true)
-                        }
-                    }, 1000)
-                })
-
+                if(valid){
+                    let formData = new FormData();
+                    formData.append('passport_id_img', passport_id_img);
+                    formData.append('company_verification', passport_holding_img);
+                    formData.append('selfie_video', selfie_video);
+                    formData.append('application_id', this.application_id);
+                    return this.saveMedia(formData);
+                }
+                else{
+                    return false; //already uploaded
+                }
             },
             validateThirdTab: function(){
                 this.errors = {};
@@ -1186,18 +1184,31 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
                     this.errors.address_verification = "Please upload file type 'image/jpeg', 'image/png' less than 60kb for utility /phone bill";
                     toast.error("Please upload file type 'image/jpeg', 'image/png' less than 60kb for utility /phone bill");
                 }
-                console.log(this.errors);
-                console.log(Object.keys(this.errors).length);
-
-                return new Promise((resolve, reject) => {
-                    setTimeout(() => {
-                        if(Object.keys(this.errors).length >0){
-                            reject()
-                        }else{
-                            this.errors='';
-                            resolve(true)
-                        }
-                    }, 1000)
+                if(valid){
+                    let formData = new FormData();
+                    formData.append('address_verification', address_verification);
+                    formData.append('application_id', this.application_id);
+                    return this.saveMedia(formData);
+                }
+                else{
+                    return false; //already uploaded
+                }
+            },
+            saveMedia(formData){
+                let headers = {
+                    Authorization: 'Bearer '+this.$session.get('authtoken'),
+                    Accept: 'application/json',
+                }
+                
+                return axios.post(API_BASE_URL + '/update/application/media/'+this.AppID, formData,{headers})
+                .then((res) => {
+                    return true;
+                })
+                .catch((error) => {
+                    toast.error(error.response.data.error);
+                    return false;
+                }).finally((error) => {
+                    return true;
                 })
             },
             setLoading: function(value) {
