@@ -106,6 +106,7 @@ class CardApplicationController extends Controller
                 $input['application_type'] = 'company';
                 $application =  CardApplications::create($input);
                 $data = ($application) ? $application : 0;
+                $data->is_completed = 0;
                 return response()->json(['success'=>1,'message'=>"This is not verified company. Please fill the verification form.",'response'=>$data], $this->successStatus);
             }
             catch(Exception $e) {
