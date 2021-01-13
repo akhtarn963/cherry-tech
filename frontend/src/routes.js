@@ -163,7 +163,7 @@ export default [
             { path: 'company-verification', meta: {title: 'Company Card Application'}, component: CompanyVerfication },
             { path: 'applications', meta: {title: 'My Applications'}, component: MyApplications },
             { path: 'application/:id', meta: {title: 'Resume Applications'}, component: ResumeApplication },
-            { path: 'company/application/:id', meta: {title: 'Resume Applications'}, component: ResumeCompanyApplication },
+            { path: 'company/verification/:id', meta: {title: 'Company Verification'}, component: ResumeCompanyApplication },
             { path: 'staff/:id', meta: {title: 'Staff Account'}, component: Staff },
             
         ]},

@@ -388,20 +388,19 @@
                     <div class="card">
                         <div class="card-body">                   
                             <div class="form-row">
-                                <validate-field title="First Name" ref="first_name" field="first_name" :validations.sync="$v.form_four.first_name" class="col-xl-6" placeholder="First name" :disable_validate="disabled_flag"/>
-                                <validate-field title="last Name" ref="last_name" field="last_name" :validations.sync="$v.form_four.last_name" class="col-xl-6" placeholder="Last name" :disable_validate="disabled_flag"/>
-                                <validate-field title="Designation" ref="designation" field="designation" :validations.sync="$v.form_four.designation" class="col-xl-6" placeholder="Designation" :disable_validate="disabled_flag"/>
+                                <validate-field title="First Name" ref="first_name" field="first_name" :validations.sync="$v.form_four.first_name" class="col-xl-6" placeholder="First name"/>
+                                <validate-field title="last Name" ref="last_name" field="last_name" :validations.sync="$v.form_four.last_name" class="col-xl-6" placeholder="Last name"/>
+                                <validate-field title="Designation" ref="designation" field="designation" :validations.sync="$v.form_four.designation" class="col-xl-6" placeholder="Designation"/>
                                 <div class="form-group col-xl-6">
                                     <label class="mr-sm-2">Date of Birth</label>
-                                    <datepicker v-model="form_four.birth_date" name="birth_date" input-class="form-control" :disabled="disabled_flag"></datepicker>
+                                    <datepicker v-model="form_four.birth_date" name="birth_date" input-class="form-control" :disabledDates="disableddatesdob" ></datepicker>
                                 </div>
                                 <validate-field title="Gender" ref="gender" field="gender" :validations.sync="$v.form_four.gender" class="col-xl-6">
                                     <select
                                         v-model="$v.form_four.gender.$model"
                                         id="gender"
                                         class="form-control"
-                                        name="gender"
-                                        :disabled="disabled_flag"
+                                        name="gender"                                        
                                     >
                                         <option value="">Select</option>
                                         <option value="male">Male</option>
@@ -414,7 +413,7 @@
                                         id="perm_country"
                                         class="form-control"
                                         name="perm_country"
-                                        :disabled="disabled_flag"
+                                        
                                     >
                                         <option value="">Select</option>
                                         <option value="Afghanistan">Afghanistan</option>
@@ -702,7 +701,7 @@
                                         id="present_country"
                                         class="form-control"
                                         name="present_country"
-                                        :disabled="disabled_flag"
+                                        
                                     >
                                         <option value="">Select</option>
                                         <option value="Afghanistan">Afghanistan</option>
@@ -984,7 +983,7 @@
                                         <option value="Zimbabwe">Zimbabwe</option>
                                     </select>
                                 </validate-field>
-                                <validate-field title="Present Address" ref="present_address" field="present_address" :validations.sync="$v.form_four.present_address" class="col-xl-6" :disable_validate="disabled_flag"/>
+                                <validate-field title="Present Address" ref="present_address" field="present_address" :validations.sync="$v.form_four.present_address" class="col-xl-6"/>
                                 <validate-field title="Phone" field="phone" :validations.sync="$v.form_four.phone" class="col-xl-6" :custom-errors="customErrors.phone">
                                     <vue-phone-number-input 
                                             v-model="$v.form_four.phone.$model"
@@ -996,10 +995,10 @@
                                             size="lg"
                                             :border-radius="15"
                                             @update="phone_json = $event"
-                                            :disabled="disabled_flag"
+                                            
                                         />          
                                 </validate-field>
-                                <validate-field title="Email" ref="email" field="email" :validations.sync="$v.form_four.email" class="col-xl-6" :disable_validate="disabled_flag"/>                        
+                                <validate-field title="Email" ref="email" field="email" :validations.sync="$v.form_four.email" class="col-xl-6"/>                        
                             </div>                   
                         </div>
                     </div>
@@ -1126,8 +1125,7 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
 
     export default {
         extends: app,
-        components: {validateField,FormWizard, TabContent},
-        
+        components: {validateField,FormWizard, TabContent},     
 
         data() {
             return {
@@ -1158,6 +1156,9 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
                     from: new Date(new Date().setDate(new Date().getDate()+9)),
                     days: [6, 0],
                 },
+                disableddatesdob: {
+                    from: new Date(new Date().setFullYear(new Date().getFullYear()-18)),
+                },
                 customErrors: {
                     phone: {valid_phone: 'Please enter a valid phone number'},
                     email: {exists: 'Email already exists, please another'},
@@ -1169,7 +1170,6 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
                 national_number:'SG',
             }
         },
-
         validations: {
             form:{
                 company_name: {required},
@@ -1260,6 +1260,10 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
                     if(application_date == this.CurrentDate){
                         this.disabledDates.to = new Date(new Date().setDate(new Date().getDate()+1))
                     }
+                    var default_dob = new Date(new Date().setFullYear(new Date().getFullYear()-19));
+                    this.is_default_birth_date = (this.form_four.birth_date) ? false : true;
+                    this.form_four.birth_date = (this.form_four.birth_date) ? this.form_four.birth_date : default_dob; 
+
                     if(res.data.response.status == "reject"){
                         this.disabled_flag = false
                     }
@@ -1293,55 +1297,7 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
                 }).finally((error) => {
                     loader.hide();
                 }) 
-            },
-            submit() {
-
-                this.errors = {};
-                const employment_letter = this.$refs.employment_letter.files[0];
-                if (!employment_letter && this.form.fileName3 == "") {
-                    this.errors.employment_letter = "Please upload Employment proof";
-                    toast.error('Please upload Employment proof');
-                    return false;
-                }
-                if(employment_letter && (!validImageTypes.includes(employment_letter.type) || employment_letter.size > 61440)){
-                    this.errors.employment_letter = "Please upload file type 'image/jpeg', 'image/png' less than 60kb for Employment proof";
-                    toast.error("Please upload file type 'image/jpeg', 'image/png' less than 60kb for Employment proof");
-                    return false;
-                }
-
-                if(employment_letter){
-                    let AppID = this.$route.params.id;              
-                    let loader = this.$loading.show({
-                        // Optional parameters
-                        container: this.fullPage ? null : this.$refs.formContainer,
-                        canCancel: false,
-                        onCancel: this.onCancel,
-                        color: '#342C58',
-                    });
-                    let headers = {
-                        Authorization: 'Bearer '+this.$session.get('authtoken'),
-                        Accept: 'application/json',
-                    }
-                    let formData = new FormData();
-                    formData.append('employment_letter', this.$refs.employment_letter.files[0]);
-                    console.log(formData);
-                    axios.post(API_BASE_URL + '/update/company/card/application/'+AppID, formData,{headers})
-                    .then((res) => {
-                        toast.success(res.data.response);
-                        this.$router.push('/dashboard/settings/applications');
-                    })
-                    .catch((error) => {
-                        console.log(error.response.data.error);
-                        toast.error(error.response.data.error);
-                    }).finally((error) => {
-                        loader.hide();
-                    }) 
-                }
-                else{
-                    toast.success("");
-                    this.$router.push('/dashboard/settings/applications');
-                }
-            },
+            },            
             onComplete: function(){
                 this.$refs.submit.click();
             },
@@ -1395,8 +1351,9 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
                     let formData = new FormData();
                     formData.append('company_verification', this.$refs.company_verification.files[0]);
                     formData.append('application_id', this.application_id);
+                    formData.append('step_id', 1);
                     console.log(formData);
-                    return this.saveData(formData);
+                    return this.saveApplication(formData);
                 }
                 else{
                     return true;
@@ -1420,30 +1377,13 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
                     let formData = new FormData();
                     formData.append('address_verification', this.$refs.address_verification.files[0]);
                     formData.append('application_id', this.application_id);
+                    formData.append('step_id', 2);
                     console.log(formData);
-                    return this.saveData(formData);
+                    return this.saveApplication(formData);
                 }
                 else{
                     return true;
                 }
-            },
-            saveData(formData){
-                let headers = {
-                    Authorization: 'Bearer '+this.$session.get('authtoken'),
-                    Accept: 'application/json',
-                }
-                
-                let AppID = this.$route.params.id;
-                return axios.post(API_BASE_URL + '/update/company/card/application/'+AppID, formData,{headers})
-                .then((res) => {
-                    return true;
-                })
-                .catch((error) => {
-                    toast.error(error.response.data.error);
-                    return false;
-                }).finally((error) => {
-                    return true;
-                })
             },
             validateFourTab: function(){
                 this.$v.form_four.$touch();
@@ -1466,29 +1406,61 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
                     formData.append('present_address', this.form_four.present_address);
                     formData.append('present_country', this.form_four.present_country);
                     formData.append('perm_country', this.form_four.perm_country);
+                    formData.append('step_id', 3);
                     console.log(formData);
-                    let headers = {
-                        Authorization: 'Bearer '+this.$session.get('authtoken'),
-                        Accept: 'application/json',
-                    }
-                    return axios.post(API_BASE_URL + '/card/application/company/customer', formData,{headers})
-                    .then((res) => {
-                        return (res.data.success == 1) ? true : false;
-                        // toast.success(res.data.message);
-                        // this.$router.push('/dashboard/card-success');
-                    })
-                    .catch((error) => {
-                        console.log(error.response.data.error);
-                        toast.error(error.response.data.error);     
-                        return false;
-                    }).finally((error) => {
-                        return true;
-                    }) 
+                    return this.saveApplication(formData); 
                 }
                 else{
                     return false;
                 }
             },
+            submit() {
+                this.errors = {};
+                const employment_letter = this.$refs.employment_letter.files[0];
+                console.log(employment_letter);
+                console.log(this.form.fileName3);
+                if (!employment_letter && this.form.fileName3 == "") {
+                    this.errors.employment_letter = "Please upload Employment proof";
+                    toast.error('Please upload Employment proof');
+                    return false;
+                }
+                if(employment_letter && (!validImageTypes.includes(employment_letter.type) || employment_letter.size > 61440)){
+                    this.errors.employment_letter = "Please upload file type 'image/jpeg', 'image/png' less than 60kb for Employment proof";
+                    toast.error("Please upload file type 'image/jpeg', 'image/png' less than 60kb for Employment proof");
+                    return false;
+                }
+                let formData = new FormData();
+                formData.append('step_id', 4);
+                formData.append('application_id', this.application_id);
+                if(employment_letter){
+                    formData.append('employment_letter', this.$refs.employment_letter.files[0]);
+                }
+                if(this.saveApplication(formData)){
+                    toast.success("Application submitted successfully!");
+                    this.$router.push('/dashboard/card-success');
+                }
+                else{
+                    return false;
+                }
+            },
+            saveApplication(formData){
+                let headers = {
+                    Authorization: 'Bearer '+this.$session.get('authtoken'),
+                    Accept: 'application/json',
+                }
+                
+                let AppID = this.$route.params.id;
+                return axios.post(API_BASE_URL + '/company/verification/'+AppID, formData,{headers})
+                .then((res) => {
+                    return true;
+                })
+                .catch((error) => {
+                    toast.error(error.response.data.error);
+                    return false;
+                }).finally((error) => {
+                    return true;
+                })
+            },            
             setLoading: function(value) {
                 this.loadingWizard = value
             },
@@ -1497,8 +1469,7 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
             },
             handleErrorMessage: function(errorMsg){
                 this.errorMsg = errorMsg
-            },
-            
+            },            
         }
     }
 </script>

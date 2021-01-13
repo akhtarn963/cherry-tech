@@ -711,6 +711,80 @@ class CardApplicationController extends Controller
         }
     }
 
+    public function company_verification($id, Request $request){
+        $CardApplications = CardApplications::find($id);
+        $input = $request->all();
+        if($request->step_id == 1){
+            if ($request->file()  &&  $request->file('company_verification') && $request->file('company_verification')->isValid()) {
+                $media = Media::whereName('company_verification')->where('model_id',$id)->first();
+                if($media)
+                $media->delete();
+                $CardApplications->addMediaFromRequest('company_verification')->usingName('company_verification')->toMediaCollection('documents'); 
+                $input['company_verification'] = $request->file('company_verification')->getClientOriginalName();
+            }            
+        }
+        if($request->step_id == 2){
+            if ($request->file()  &&  $request->file('address_verification') && $request->file('address_verification')->isValid()) {
+                $media = Media::whereName('address_verification')->where('model_id',$id)->first();
+                if($media)
+                $media->delete();
+                $CardApplications->addMediaFromRequest('address_verification')->usingName('address_verification')->toMediaCollection('documents'); 
+                $input['address_verification'] = $request->file('address_verification')->getClientOriginalName();
+            }              
+        }
+        if($request->step_id == 3){
+            $password = Str::lower($request->first_name).'_123';
+            $userdata = array(
+                'first_name'=>$request->first_name,
+                'last_name'=>$request->last_name,
+                'email'=>$request->email,
+                'password'=>Hash::make($password),
+                'phone'=>str_replace(' ','',$request->phone),
+                'country_code'=>$request->country_code,
+            );
+            User::find($request->user_id)->update($userdata);   
+            $data = array(
+                'company_id'=>Auth::User()->id,
+                'user_id'=>$request->user_id,
+                'designation'=>$request->designation,
+                'birth_date'=>$request->birth_date,
+                'gender'=>$request->gender,
+                'present_address'=>$request->present_address,
+                'present_country'=>$request->present_country,
+                'perm_country'=>$request->perm_country,
+            );
+            $staff =   CompanyStaff::where(["user_id" => $request->user_id, "company_id" => Auth::User()->id])->update($data);  
+ 
+        }
+        if($request->step_id == 4){
+            if ($request->file()  &&  $request->file('employment_letter')  && $request->file('employment_letter')->isValid()) {
+                $media = Media::whereName('employment_letter')->where('model_id',$id)->first();
+                if($media)
+                $media->delete();
+                $CardApplications->addMediaFromRequest('employment_letter')->usingName('employment_letter')->toMediaCollection('documents'); 
+                $input['employment_letter'] = $request->file('employment_letter')->getClientOriginalName();
+            }  
+            $CardApplications->is_completed = 1;
+            $CardApplications->completion_date = date("Y-m-d"); 
+            // notify admin
+            $userAdmin = User::where('user_type','super-admin')->get()->first();
+            if(Auth::User()->user_type=='company'){
+                $userAdmin->first_name = CustCompany::select("company_name")->where('user_id',Auth::User()->id)->get()->first()->company_name;
+            }            
+            $userAdmin->refference_no = $CardApplications->ref_no;
+            Mail::to($userAdmin->email)
+                ->send(new CherryMailer($userAdmin, 15)); // second param is the template id, 3rd param is status
+            // confirm user
+            $user = Auth::User();
+            $company_name = CustCompany::where("user_id",$user->id)->get()->first()->company_name;
+            $user->first_name = $company_name;
+            Mail::to($user->email)
+                ->send(new CherryMailer($user, 10));
+        }
+        $CardApplications->save();
+        return response()->json(['success'=>1,'message'=>"Application submitted successfully",'response' => $input], $this-> successStatus);
+    }
+
     public function get_time_slots($date="") 
     { 
         //$id = Auth::User()->id;

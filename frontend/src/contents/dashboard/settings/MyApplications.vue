@@ -19,7 +19,7 @@
                                         <router-link :to="'/dashboard/settings/application/' + item.id" class="btn btn-primary px-4 mr-3">Resume</router-link>
                                     </div>
                                      <div class="edit-option" v-if="item.is_completed == '0' && item.status != 'reject' && item.application_type =='company'">
-                                        <router-link :to="'/dashboard/settings/company/application/' + item.id" class="btn btn-primary px-4 mr-3">Resume</router-link>
+                                        <router-link :to="'/dashboard/settings/company/verification/' + item.id" class="btn btn-primary px-4 mr-3">Resume</router-link>
                                     </div>
                                     
                                 </div>
