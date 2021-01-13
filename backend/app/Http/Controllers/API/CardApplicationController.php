@@ -215,18 +215,27 @@ class CardApplicationController extends Controller
                     $media_arr[] = $media[0]->name;
                 }
             }
-
-            $app_data = [];
+           
             if (
                 in_array('company_verification', $media_arr) && 
                 in_array('address_verification', $media_arr) && 
                 in_array('employment_letter', $media_arr)
             ){
+                $app_data = [];
                 $app_data['is_completed'] = 1;
                 $app_data['completion_date'] = date("Y-m-d");
-            }
-            $application->update($input);
-            
+                $application->update($app_data);
+
+                $userAdmin = User::where('user_type','super-admin')->get()->first();
+                if(Auth::User()->user_type=='company'){
+                    $userAdmin->first_name = CustCompany::select("company_name")->where('user_id',Auth::User()->id)->get()->first()->company_name;
+                }
+                $userAdmin->refference_no = $application->ref_no;
+                Mail::to($userAdmin->email)
+                    ->send(new CherryMailer($userAdmin, 15)); // second param is the template id, 3rd param is status
+
+            }          
+
             $user = Auth::User();
             $company_name = CustCompany::where("user_id",$user->id)->get()->first()->company_name;
             $user->first_name = $company_name;
@@ -338,23 +347,23 @@ class CardApplicationController extends Controller
                     ->leftJoin('time_slots as ts', 'ca.time_slot_id', '=', 'ts.id')                     
                     ->select('ca.*','u.first_name', 'u.last_name', 'u.email','u.phone','ts.time_from','ts.time_to');
         }
-                    if ($request->has('application_type') && $request->application_type) {
-                        $query->where('ca.application_type', '=', $request->application_type);
-                    }
-                    if ($request->has('status') && $request->status) {
-                        $query->where('ca.status', '=', $request->status);
-                    }
-                    if ($request->has('meeting_status') && $request->meeting_status) {
-                        $query->where('ca.meeting_status', '=', $request->meeting_status);
-                    }
-                    if ($request->has('sort') && $request->sort) {
-                        $sorting = json_decode($request->sort);
-                        $query->orderBy('application_date', $sorting[0]->type);
-                        $query->orderBy('ca.id', 'desc');
-                    }else{
-                        $query->orderBy('application_date', 'desc');
-                        $query->orderBy('ca.id', 'desc');
-                    }
+            if ($request->has('application_type') && $request->application_type) {
+                $query->where('ca.application_type', '=', $request->application_type);
+            }
+            if ($request->has('status') && $request->status) {
+                $query->where('ca.status', '=', $request->status);
+            }
+            if ($request->has('meeting_status') && $request->meeting_status) {
+                $query->where('ca.meeting_status', '=', $request->meeting_status);
+            }
+            if ($request->has('sort') && $request->sort) {
+                $sorting = json_decode($request->sort);
+                $query->orderBy('application_date', $sorting[0]->type);
+                $query->orderBy('ca.id', 'desc');
+            }else{
+                $query->orderBy('application_date', 'desc');
+                $query->orderBy('ca.id', 'desc');
+            }
         
         $applications = $query->paginate($request->perPage);       
         // Total Records 
