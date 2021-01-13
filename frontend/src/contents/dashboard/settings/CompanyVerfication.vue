@@ -88,7 +88,7 @@
         
         data() {
             return {
-                verification:{is_completed:0},
+                verification:{is_completed:0,message:''},
             }
         },
         mounted() {
@@ -110,6 +110,7 @@
                 return axios.post(API_BASE_URL + '/card/application/get_application/', {}, {headers})
                 .then((res) => {
                     this.verification =   res.data.response;
+                    this.verification.message =   res.data.message
                     if(this.verification.is_completed == 0){  
                         this.$router.push('/dashboard/settings/company/verification/'+this.verification.id); 
                     }

@@ -196,7 +196,7 @@
             sortable: true,
             firstSortType: 'desc',
             },
-            {
+            /*{
             label: 'Meeting Date',
             field: 'meeting_date',
             type: 'date',
@@ -227,7 +227,7 @@
                         ],
                 },
                 sortable: false,
-            },
+            },*/
             {
                 label: 'Action',
                 field: 'action',
@@ -243,7 +243,7 @@
             this.filter.columnFilters.status= (this.filter.columnFilters.status) ? this.filter.columnFilters.status : 'submitted';
             const params = new URLSearchParams();
             params.append('status', this.filter.columnFilters.status);
-            params.append('meeting_status', this.filter.columnFilters.meeting_status);
+            //params.append('meeting_status', this.filter.columnFilters.meeting_status);
             params.append('application_type', 'company'); //this.filter.columnFilters.application_type
             params.append('sort', JSON.stringify(this.filter.sort));
             params.append('perPage', this.filter.perPage);

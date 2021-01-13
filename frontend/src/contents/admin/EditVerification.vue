@@ -35,7 +35,7 @@
                                     <h5 class="mr-4">Submission Date :</h5>
                                     <span class="text-muted">{{data.application_date}}</span>
                                 </li>
-                                <li>
+                                <!--<li>
                                     <h5 class="mr-4">Video Meeting Date :</h5>
                                     <span class="text-muted">{{data.meeting_date}}</span>
                                 </li>
@@ -51,7 +51,7 @@
                                     <span class="badge badge-success" v-if="data.meeting_status=='done'">  Completed </span>
                                     <span class="badge badge-danger" v-if="data.meeting_status=='cancelled'">  Rejected </span>
                                     </span> 
-                                </li>
+                                </li>-->
                             </ul>
                         </div>
                     </div>
@@ -117,7 +117,7 @@
                     <div class="col-xl-4 col-lg-4 col-md-6">
                         <form @submit.prevent="submit" name="myform" class="personal_validate"  style="width:100%;">
                         <div class="form-row card-body">
-                                <validate-field title="Application Status" ref="status" field="status" :validations.sync="$v.data.status" class="col-xl-6">
+                                <validate-field title="Application Status" ref="status" field="status" :validations.sync="$v.data.status" class="col-xl-4">
                                     <select
                                         v-model="$v.data.status.$model"
                                         id="status"
@@ -130,7 +130,7 @@
                                         <option value="reject">Rejected</option>
                                     </select>
                                 </validate-field>
-                                <validate-field title="Video Meeting Status" ref="meeting_status" field="meeting_status" :validations.sync="$v.data.meeting_status" class="col-xl-6">
+                                <!--<validate-field title="Video Meeting Status" ref="meeting_status" field="meeting_status" :validations.sync="$v.data.meeting_status" class="col-xl-4">
                                     <select
                                         v-model="$v.data.meeting_status.$model"
                                         id="meeting_status"
@@ -142,10 +142,10 @@
                                         <option value="done">Completed</option>
                                         <option value="cancelled">Rejected</option>
                                     </select>
+                                </validate-field> -->
+                                <validate-field type="textarea" title="Remarks" ref="remarks" field="remarks" :validations.sync="$v.data.remarks" class="col-xl-4">
                                 </validate-field>
-                                <validate-field type="textarea" title="Remarks" ref="remarks" field="remarks" :validations.sync="$v.data.remarks" class="col-xl-6">
-                                </validate-field>
-                                <validate-field type="textarea" title="Notes" ref="notes" field="notes" :validations.sync="$v.data.notes" class="col-xl-6">
+                                <validate-field type="textarea" title="Notes" ref="notes" field="notes" :validations.sync="$v.data.notes" class="col-xl-4">
                                 </validate-field>
                                 <div class="btn-group mb-3">
                                 <button class="btn btn-success btn-block">Update Now</button>

@@ -74,7 +74,7 @@ class CardApplicationController extends Controller
                 // create user
                 $password = '123456';
                 $userdata = array(
-                    'email'=>'dummy'.Auth::User()->id.'@email.com',
+                    'email'=>'dummy'.Auth::User()->id.'@gmail.com',
                     'password'=>Hash::make($password),
                     'user_type'=>'staff',
                     'status'=>'active',
@@ -104,6 +104,7 @@ class CardApplicationController extends Controller
                 }
                 $input['user_id'] = $lastInsertedId;
                 $input['application_type'] = 'company';
+                $input['application_date'] = date("Y-m-d");
                 $application =  CardApplications::create($input);
                 $data = ($application) ? $application : 0;
                 $data->is_completed = 0;
@@ -433,10 +434,12 @@ class CardApplicationController extends Controller
         if($update==1){
             $user = User::find($user_id);
             $user->remarks = $request->remarks;
+            if($application->application_type=='individual'){
             $user->video_meeting_link = $request->video_meeting_link;
             $user->meeting_date = Date("d F Y ",strtotime($application->meeting_time_from)); 
             $timeSlot = TimeSlot::where('id',$application->time_slot_id)->get()->first();
             $user->meeting_time = Date("h:i A",strtotime($timeSlot->time_from)).' - '.Date("h:i A",strtotime($timeSlot->time_to));
+            }
             // send email
             if($request->status=='inprogress'){
                Mail::to($user->email)

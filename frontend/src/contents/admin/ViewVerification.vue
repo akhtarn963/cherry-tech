@@ -35,7 +35,7 @@
                                     <h5 class="mr-4">Submission Date :</h5>
                                     <span class="text-muted">{{data.application_date}}</span>
                                 </li>
-                                <li>
+                               <!-- <li>
                                     <h5 class="mr-4">Video Meeting Date :</h5>
                                     <span class="text-muted">{{data.meeting_date}}</span>
                                 </li>
@@ -50,7 +50,7 @@
                                     <span class="badge badge-success" v-if="data.meeting_status=='done'">  Done </span>
                                     <span class="badge badge-danger" v-if="data.meeting_status=='cancelled'">  Cancelled </span>
                                     </span>
-                                </li>
+                                </li> -->
                             </ul>
                         </div>
                     </div>
@@ -128,7 +128,7 @@
             <div class="row" v-if="data.status!='success' && data.status!='reject'">
                     <div class="col-xl-4 col-lg-4 col-md-6">
                         <div class="btn-group mb-3">
-                            <router-link :to="'/admin/application/edit/' + data.id" class="mt-5"><button class="btn btn-success btn-block">Edit Application</button></router-link>
+                            <router-link :to="'/admin/verification/edit/' + data.id" class="mt-5"><button class="btn btn-success btn-block">Edit Application</button></router-link>
                         </div>
                     </div>
                     <div class="col-xl-4 col-lg-4 col-md-6">
