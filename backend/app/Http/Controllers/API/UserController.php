@@ -408,7 +408,8 @@ public function __construct(Service $verify)
             $query = DB::table('users as u')
             ->leftJoin('company_staffs as cs', 'cs.user_id', '=', 'u.id')
             ->select('u.*', DB::raw("(select count(*) from assigned_cards where user_id=u.id) as card_count"),"cs.company_id")
-            ->where('u.user_type', 'staff');
+            ->where('u.user_type', 'staff')
+            ->where('u.email', 'not like', "%dummy%");
             
             if(Auth::user()->user_type == 'company'){
                 $query->where('cs.company_id', Auth::user()->id);
@@ -575,7 +576,7 @@ public function __construct(Service $verify)
             ->where('ac.user_id',$id)
             ->get();
         }
-            $other_info='';
+        $other_info='';
         if($user->user_type=='individual'){
             $other_info = CustIndividual::where('user_id',$id)->get()->first();
             $other_info->birth_date = Date("d M, Y",strtotime($other_info->birth_date));
@@ -585,6 +586,8 @@ public function __construct(Service $verify)
         }else{
             $other_info = CustCompany::where('user_id',$id)->get()->first();
         }
+
+        $other_info->gender = ucfirst($other_info->gender);;
 
         if($user){
             return response()->json(['success'=>1,'message'=>'','response' => $user,'cards'=>$cards,'other_info'=>$other_info], $this-> successStatus); 

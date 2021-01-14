@@ -8,7 +8,7 @@
                             <div class="media">
                                 <img class="mr-3 rounded-circle mr-0 mr-sm-3" src="/images/profile/3.png" width="60"
                                      height="60" alt="">
-                                <div class="media-body" v-if="user.user_type=='individual'">
+                                <div class="media-body" v-if="user.user_type=='individual' || user.user_type=='staff'">
                                     <h4 class="mb-2">{{user.first_name}} {{user.last_name}}</h4>
                                     <p class="mb-1"> <span><i class="fa fa-phone mr-2 text-primary"></i></span> {{user.phone}}</p>
                                     <p class="mb-1"> <span><i class="fa fa-envelope mr-2 text-primary"></i></span> {{user.email}}</p>
@@ -20,14 +20,14 @@
                                 </div>
                             </div>
 
-                            <ul class="card-profile__info" v-if="user.user_type=='individual'">
+                            <ul class="card-profile__info" v-if="user.user_type=='individual' || user.user_type=='staff'">
                                 <li>
                                     <h5 class="mr-4">Dob :</h5>
                                     <span class="text-muted">{{other_info.birth_date}}</span>
                                 </li>  
                                 <li>
                                     <h5 class="mr-4">Gender :</h5>
-                                    <span class="text-muted">{{other_info.gender.charAt(0).toUpperCase() + other_info.gender.slice(1)}}</span>
+                                    <span class="text-muted">{{other_info.gender}}</span>
                                 </li>                              
                                 <li>
                                     <h5 class="mr-4">Permanent Country :</h5>
@@ -102,9 +102,13 @@
                                                     <a href="#">Inactive</a>
                                                 </div>
                                                 <div v-else-if="item.status =='blocked'" class="not-verify">
-                                                    <span><i class="la la-tasks"></i></span>
+                                                    <span><i class="la la-ban"></i></span>
                                                     <a href="#">Blocked</a>
                                                 </div>
+                                                 <div v-else-if="item.status =='freezed'" class="not-verify">
+                                                <span><i class="la la-times"></i></span>
+                                                Freezed
+                                            </div>
                                             </div>
                                         </div>
                                     </div>                                    

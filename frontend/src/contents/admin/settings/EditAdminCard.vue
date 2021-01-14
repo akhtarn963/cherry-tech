@@ -19,7 +19,7 @@
                                     <label class="mr-sm-2">Expiry Date</label>
                                     <datepicker v-model="form.expiry_date" name="expiry_date" format="yyyy-MM-dd" input-class="form-control" placeholder="Expiry Date"></datepicker>
                                 </div> 
-                            <validate-field title="Status" field="status" :validations.sync="$v.form.status" class="col-xl-6">
+                           <validate-field title="Status" field="status" :validations.sync="$v.form.status" class="col-xl-6">
                                 <select
                                     v-model="$v.form.status.$model"
                                     id="status"
@@ -120,7 +120,7 @@
                         {headers}
                         ).then((res) => {
                             console.log(res.data.response);
-                            toast.success(res.data.response);
+                            toast.success(res.data.message);
                             this.$router.push('/admin/settings/cards');
                         }).catch((error) => {
                                // toast.error(error.response.data.error);

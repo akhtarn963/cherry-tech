@@ -31,6 +31,7 @@ class CherryMailer extends Mailable
         $meeting_time= ($user->meeting_time) ? $user->meeting_time : '';
         $number_of_cards= ($user->number_of_cards) ? $user->number_of_cards : '';
         $refference_no= ($user->refference_no) ? $user->refference_no : '';
+        $last_four_digits= ($user->last_four_digits) ? $user->last_four_digits : '';
         $email_template = EmailTemplate::findOrFail($id);
 
         $this->subject = $email_template->subject;
@@ -50,6 +51,7 @@ class CherryMailer extends Mailable
         $this->template_body = str_replace("[%APPLICANT%]", $user->first_name, $this->template_body);
         $this->template_body = str_replace("[%NUMBER_OF_CARDS%]", $number_of_cards, $this->template_body);
         $this->template_body = str_replace("[%REFFERENCE_NO%]", $refference_no, $this->template_body);
+        $this->template_body = str_replace("[%LAST_FOUR_DIGIT%]", $last_four_digits, $this->template_body);
         //echo $this->template_body;exit;
     }
 

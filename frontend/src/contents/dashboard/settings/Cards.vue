@@ -45,8 +45,12 @@
                                         Inactive
                                     </div>
                                     <div v-else-if="item.status =='blocked'" class="not-verify">
-                                        <span><i class="la la-tasks"></i></span>
+                                        <span><i class="la la-ban"></i></span>
                                         Blocked
+                                    </div>
+                                    <div v-else-if="item.status =='freezed'" class="not-verify">
+                                        <span><i class="la la-times"></i></span>
+                                        Freezed
                                     </div>
                                 </div>
                             </div>

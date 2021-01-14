@@ -8,7 +8,7 @@
                             <div class="media">
                                 <img class="mr-3 rounded-circle mr-0 mr-sm-3" src="/images/profile/3.png" width="60"
                                      height="60" alt="">
-                                <div class="media-body" v-if="user.user_type=='individual'">
+                                <div class="media-body" v-if="user.user_type=='individual' || user.user_type=='staff'">
                                     <h4 class="mb-2">{{user.first_name}} {{user.last_name}}</h4>
                                     <p class="mb-1"> <span><i class="fa fa-phone mr-2 text-primary"></i></span> {{user.phone}}</p>
                                     <p class="mb-1"> <span><i class="fa fa-envelope mr-2 text-primary"></i></span> {{user.email}}</p>
@@ -20,7 +20,7 @@
                                 </div>
                             </div>
 
-                            <ul class="card-profile__info" v-if="user.user_type=='individual'">
+                            <ul class="card-profile__info" v-if="user.user_type=='individual' || user.user_type=='staff'">
                                 <li>
                                     <h5 class="mr-4">Dob :</h5>
                                     <span class="text-muted">{{other_info.birth_date}}</span>

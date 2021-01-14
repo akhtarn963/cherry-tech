@@ -327,11 +327,7 @@
                                     <label class="mr-sm-2">Company Registration / Official Statment</label>
                                     <div class="media align-items-center mb-3">
                                         <div class="media-body">
-                                            <p class="mb-0">PDF file to be uploaded only, maximum size of 50MB</p>
-                                            <ul>
-                                                <li><b>For Singapore Registered Company,</b> please submit your Company's ARCA and Director's Scanned Passport, in a single PDF</li>
-                                                <li><b>For Other Countries Registered Company,</b> please submit your Business Registration Certificate and Director's Scanned Passport, in a single PDF</li>
-                                            </ul>
+                                            <p class="mb-0">PDF file to be uploaded only, maximum size of 50MB</p>                                            
                                         </div>
                                     </div>
                                     <div class="file-upload-wrapper" :data-text="form.fileName1">
@@ -343,9 +339,14 @@
                                     </div>
                                 </div>
                                 <div class="form-group col-xl-6 ml-5 box-arround">
-                                    <label class="mr-sm-2">Sample</label>
-                                   <div>
-                                        <img src="/images/id.png" style="width:80%;" />
+                                    <label class="mr-sm-2">You are required to submit the following:</label>
+                                    <div class="media align-items-center mb-3">
+                                        <div class="media-body">
+                                            <ul>
+                                                <li><b>For Singapore Registered Company,</b> please submit your Company's ARCA and Director's Scanned Passport, in a single PDF</li>
+                                                <li><b>For Other Countries Registered Company,</b> please submit your Business Registration Certificate and Director's Scanned Passport, in a single PDF</li>
+                                            </ul>
+                                        </div>
                                     </div>
                                 </div>                                                      
                             </div>                   

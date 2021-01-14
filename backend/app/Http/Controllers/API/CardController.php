@@ -90,9 +90,26 @@ class CardController extends Controller
         $data = $request->all(); 
         $update =  Cards::where('id',$id)->update($data);  
         if($update==1){
-            return response()->json(['success'=>1,'message'=>"Card updated successfull",'response' => "Card updated successfully"], $this-> successStatus); 
+            $isAssinged = AssignedCards::where('card_id',$id)->exists();
+            if($isAssinged){
+                $card = Cards::find($id);
+                $user_id = AssignedCards::where('card_id',$id)->get()->first()->user_id;  
+                $user = User::find($user_id);
+                $user->remarks = $request->remarks;
+                $user->last_four_digits = substr($card->card_no, -4);
+                // send email
+                if($request->status=='freezed'){
+                Mail::to($user->email)
+                ->send(new CherryMailer($user, 16));
+                } 
+                if($request->status=='blocked'){
+                    Mail::to($user->email)
+                    ->send(new CherryMailer($user, 17));
+                    }// second param is the template id, 3rd param is status
+            }
+            return response()->json(['success'=>1,'message'=>"Card updated successfull",'response' => $data], $this-> successStatus); 
         }elseif($update==0){
-            return response()->json(['success'=>1,'message'=>"Nothing changed.",'response' => "Nothing changed."], $this-> successStatus); 
+            return response()->json(['success'=>1,'message'=>"Nothing changed.",'response' => $data], $this-> successStatus); 
         }else{
             return response()->json(['success'=>0,'message'=>"Something went wrong.",'error'=>'Something went wrong.'], 401); 
         }        
@@ -100,8 +117,8 @@ class CardController extends Controller
 
     public function deleteCard($id) 
     { 
-        $card = Cards::find($id);
-       $delete =  $card->delete();
+        //$card = Cards::find($id);
+       $delete =  DB::table('cards')->where('id',$id)->delete();
         if($delete){
             return response()->json(['success'=>1,'message'=>"Card deleted successfull",'response' => "Card deleted successfully"], $this-> successStatus); 
         }else{
@@ -133,15 +150,23 @@ class CardController extends Controller
         $data = $request->all(); 
         $update =  Cards::where('id',$id)->update($data);  
         if($update==1){
+            $card = Cards::find($id);
             $user_id = AssignedCards::where('card_id',$id)->get()->first()->user_id;  
             $user = User::find($user_id);
             $user->remarks = $request->remarks;
+            $user->last_four_digits = substr($card->card_no, -4);
             // send email
+            if($request->status=='freezed'){
             Mail::to($user->email)
-            ->send(new CherryMailer($user, 5,$request->status)); // second param is the template id, 3rd param is status
-            return response()->json(['success'=>1,'message'=>"Card updated successfull",'response' => "Card updated successfully"], $this-> successStatus); 
+            ->send(new CherryMailer($user, 16));
+            } 
+            if($request->status=='blocked'){
+                Mail::to($user->email)
+                ->send(new CherryMailer($user, 17));
+                }// second param is the template id, 3rd param is status
+            return response()->json(['success'=>1,'message'=>"Card updated successfull",'response' => $data], $this-> successStatus); 
         }elseif($update==0){
-            return response()->json(['success'=>1,'message'=>"Nothing changed.",'response' => "Nothing changed."], $this-> successStatus); 
+            return response()->json(['success'=>1,'message'=>"Nothing changed.",'response' => $data], $this-> successStatus); 
         }else{
             return response()->json(['success'=>0,'message'=>"Something went wrong.",'error'=>'Something went wrong.'], 401); 
         }        
