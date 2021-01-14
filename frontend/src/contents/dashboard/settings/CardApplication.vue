@@ -1107,8 +1107,7 @@ export default {
         validateFirstTab: function () {
             this.$v.user_data.$touch();
             return !this.$v.user_data.$invalid;
-        },
-        
+        },        
         validateSecondTab: function(){
             this.errors = {};
             const passport_id_img = this.$refs.passport_id_img.files[0];
@@ -1157,7 +1156,6 @@ export default {
                     }
                 }, 1000)
             })
-
         },
         validateThirdTab: function(){
             this.errors = {};
@@ -1184,8 +1182,7 @@ export default {
                     }
                 }, 1000)
             })
-        },
-        
+        },        
         setLoading: function (value) {
             this.loadingWizard = value
         },

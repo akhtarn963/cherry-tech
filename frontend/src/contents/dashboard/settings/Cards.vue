@@ -3,8 +3,9 @@
         <div class="card-header">
             <h4 class="card-title">My Cards</h4>
         </div>
-        <div class="mt-2 mr-5 text-right">        
-            <router-link v-if="(this.$session.get('user_type') == 'individual' || this.$session.get('user_type') == 'staff') && aplication_count < 2 && assigned_cards < 2" to="/dashboard/settings/apply-card" class="btn btn-success px-4">Apply For Card</router-link>
+        <div class="mt-2 mr-5 text-right">   
+            <a v-if="(this.$session.get('user_type') == 'individual' || this.$session.get('user_type') == 'staff') && aplication_count < 2 && assigned_cards < 2" href="javascript:;" v-on:click="createApplication()" class="btn btn-success px-4">Apply For Card</a>     
+            <!--<router-link v-if="(this.$session.get('user_type') == 'individual' || this.$session.get('user_type') == 'staff') && aplication_count < 2 && assigned_cards < 2" to="/dashboard/settings/apply-card" class="btn btn-success px-4">Apply For Card</router-link>-->
             <router-link v-if="this.$session.get('user_type') == 'company'" to="/dashboard/settings/apply-company-card" class="btn btn-success px-4">Apply For Card</router-link>  
         </div>
         <div class="card-body">
@@ -192,7 +193,30 @@
                         toast.error(error.response.data.error);                              
                     }).finally((error) => {
                     })
-            }
+            },
+            createApplication(){
+                let loader = this.$loading.show({
+                    // Optional parameters
+                    container: this.fullPage ? null : this.$refs.formContainer,
+                    canCancel: false,
+                    onCancel: this.onCancel,
+                    color: '#342C58',
+                });
+                let headers = {
+                    Authorization: 'Bearer '+this.$session.get('authtoken'),
+                    Accept: 'application/json',
+                }
+                return axios.post(API_BASE_URL + '/card/application/get_application', {}, {headers})
+                .then((res) => {
+                    this.verification =   res.data.response;
+                    this.verification.message =   res.data.message
+                    this.$router.push('/dashboard/settings/application/'+this.verification.id); 
+                }).catch((error) => {
+                    toast.error(error.response.data.error);
+                }).finally((error) => {
+                    loader.hide();
+                }) 
+            },
         }
     }
 </script>

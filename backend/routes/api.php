@@ -81,7 +81,7 @@ Route::group(['middleware' => 'auth:api'], function(){
     Route::get('get/individual/customer/profile', 'API\CustIndividualController@editProfile');
     Route::post('update/individual/customer/profile', 'API\CustIndividualController@updateProfile');
     // Card Applications
-    Route::post('card/application/individual/customer', 'API\CardApplicationController@card_application');
+    //Route::post('card/application/individual/customer', 'API\CardApplicationController@card_application');
     Route::get('get/card/application/customer', 'API\CardApplicationController@get_user_applications');
     //Assigned cards
     Route::get('get/card/assigned/customer', 'API\AssignedCardsController@get_assigned_cards');
@@ -110,8 +110,7 @@ Route::group(['middleware' => 'auth:api'], function(){
     Route::get('view/card/application/{id}', 'API\CardApplicationController@view_application');
     Route::get('view/company/card/application/{id}', 'API\CardApplicationController@view_company_application');
     Route::post('update/card/application/status/{id}', 'API\CardApplicationController@update_application_status');
-    Route::post('update/card/application/{id}', 'API\CardApplicationController@update_application');
-    Route::post('update/application/media/{id}', 'API\CardApplicationController@update_media');    
+    Route::post('update/card/application/{id}', 'API\CardApplicationController@update_application');   
     // get user and cards to assign card
     Route::get('get/cards/users/list', 'API\AssignedCardsController@users_cards_list');
     Route::post('assign/card', 'API\AssignedCardsController@assign_card');    

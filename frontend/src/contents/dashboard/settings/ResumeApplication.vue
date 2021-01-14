@@ -6,42 +6,36 @@
                         @on-validate="handleValidation"
                         @on-error="handleErrorMessage"
                         finish-button-text="Submit"
+                        next-button-text="Save & Continue"
                         shape="circle"
                         color="#77C454">
-            <tab-content title="Personal Information"                        
-                        icon="ti-user">
+            <tab-content title="Personal Information" :before-change="validateFirstTab" icon="ti-user">
                 <div class="col-xl-12">
                     <div class="card">
-                        <div class="card-body">                   
+                        <div class="card-body">
                             <div class="form-row">
-                                <validate-field title="First Name" ref="first_name" field="first_name" :validations.sync="$v.user_data.first_name" class="col-xl-6" placeholder="First name" disable_validate="1"/>
-                                <validate-field title="last Name" ref="last_name" field="last_name" :validations.sync="$v.user_data.last_name" class="col-xl-6" placeholder="Last name" disable_validate="1"/>
-                                <!--<validate-field title="Date of Birth" ref="birth_date" field="birth_date" :validations.sync="$v.user_data.birth_date" type="date" class="col-xl-6" disable_validate="1"/> -->
+                                <validate-field title="First Name" ref="first_name" field="first_name" :validations.sync="$v.user_data.first_name" class="col-xl-6" placeholder="First name" disable_validate="1" />
+                                <validate-field title="last Name" ref="last_name" field="last_name" :validations.sync="$v.user_data.last_name" class="col-xl-6" placeholder="Last name" disable_validate="1" />
                                 <div class="form-group col-xl-6">
                                     <label class="mr-sm-2">Date of Birth</label>
-                                    <datepicker v-model="user_data.birth_date" name="birth_date" input-class="form-control" disabled></datepicker>
-                            </div>
-                                <validate-field title="Gender" ref="gender" field="gender" :validations.sync="$v.user_data.gender" class="col-xl-6" disable_validate="1">
-                                    <select
-                                        v-model="$v.user_data.gender.$model"
-                                        id="gender"
-                                        class="form-control"
-                                        name="gender"
-                                        disabled
-                                    >
+                                     <datepicker 
+                                        v-model="user_data.birth_date" 
+                                        name="birth_date"
+                                        :disabledDates="disableddatesdob"
+                                        input-class="form-control"
+                                        :disabled="true" 
+                                        >
+                                    </datepicker>
+                                </div>
+                                <validate-field title="Gender" ref="gender" field="gender" :validations.sync="$v.user_data.gender" class="col-xl-6">
+                                    <select v-model="$v.user_data.gender.$model" id="gender" class="form-control" name="gender">
                                         <option value="">Select</option>
                                         <option value="male">Male</option>
                                         <option value="female">Female</option>
                                     </select>
                                 </validate-field>
-                                <validate-field title="Country" ref="perm_country" field="perm_country" :validations.sync="$v.user_data.perm_country" class="col-xl-6" disable_validate="1">
-                                    <select
-                                        v-model="$v.user_data.perm_country.$model"
-                                        id="perm_country"
-                                        class="form-control"
-                                        name="perm_country"
-                                        disabled
-                                    >
+                                <validate-field title="Country" ref="perm_country" field="perm_country" :validations.sync="$v.user_data.perm_country" class="col-xl-6">
+                                    <select v-model="$v.user_data.perm_country.$model" id="perm_country" class="form-control" name="perm_country">
                                         <option value="">Select</option>
                                         <option value="Afghanistan">Afghanistan</option>
                                         <option value="Åland Islands">Åland Islands</option>
@@ -322,14 +316,8 @@
                                         <option value="Zimbabwe">Zimbabwe</option>
                                     </select>
                                 </validate-field>
-                                <validate-field title="Resident Country" ref="present_country" field="present_country" :validations.sync="$v.user_data.present_country" class="col-xl-6" disable_validate="1">
-                                    <select
-                                        v-model="$v.user_data.present_country.$model"
-                                        id="present_country"
-                                        class="form-control"
-                                        name="present_country"
-                                        disabled
-                                    >
+                                <validate-field title="Resident Country" ref="present_country" field="present_country" :validations.sync="$v.user_data.present_country" class="col-xl-6">
+                                    <select v-model="$v.user_data.present_country.$model" id="present_country" class="form-control" name="present_country">
                                         <option value="">Select</option>
                                         <option value="Afghanistan">Afghanistan</option>
                                         <option value="Åland Islands">Åland Islands</option>
@@ -610,14 +598,10 @@
                                         <option value="Zimbabwe">Zimbabwe</option>
                                     </select>
                                 </validate-field>
-                                <validate-field title="Present Address" ref="present_address" field="present_address" :validations.sync="$v.user_data.present_address" class="col-xl-6" disable_validate="1"/>
-                               <validate-field title="Phone" ref="phone" field="phone" :validations.sync="$v.user_data.phone" class="col-xl-6" disable_validate="1"/>
-                                 <!--<div class="form-group col-xl-6">
-                                    <label class="mr-sm-2">Phone</label>
-                                    <input-mask id="phone" ref="phone" type="text" name="phone" v-model="user_data.phone" class="form-control" mask="+99 99 999 999" disabled> </input-mask>
-                                </div> -->
-                                <validate-field title="Email" ref="email" field="email" :validations.sync="$v.user_data.email" class="col-xl-6" disable_validate="1"/>                        
-                            </div>                   
+                                <validate-field title="Present Address" ref="present_address" field="present_address" :validations.sync="$v.user_data.present_address" class="col-xl-6" />
+                                <validate-field title="Phone" ref="phone" field="phone" :validations.sync="$v.user_data.phone" class="col-xl-6" disable_validate="1"/>                                 
+                                <validate-field title="Email" ref="email" field="email" :validations.sync="$v.user_data.email" class="col-xl-6" disable_validate="1" />
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -625,22 +609,22 @@
             <tab-content title="Identity Proof" :before-change="validateSecondTab" icon="ti-settings">
                 <div class="col-xl-12">
                     <div class="card">
-                        <div class="card-body">                   
+                        <div class="card-body">
                             <div class="form-row">
                                 <div class="form-group col-xl-4 box-arround">
                                     <label class="mr-sm-2">Passport / Personal ID</label>
                                     <div class="media align-items-center mb-3">
                                         <div class="media-body">
-                                            <p class="mb-0">Upload your passport image or your personal ID image <b>(jpg, png)</b> for the verification(Image) as shown in the sample image.
+                                            <p class="mb-0">Upload your passport image <b>(jpg, png)</b> or your personal ID image for the verification as shown in the sample image.
                                             </p>
                                             <p class="mb-0">Max file size should be 60kb
                                             </p>
+                                            <p><strong>Note:</strong> Required to submit scanned passport with all borders (Camera taken passport will not be accepted.)</p>
                                         </div>
                                     </div>
                                     <div class="file-upload-wrapper" :data-text="user_data.fileName1">
-                                        <input name="passport_id_img" id="passport_id_img" type="file" ref="passport_id_img" accept='image/*'
-                                                class="file-upload-field" value="" @change="updateFileName1">
-                                    </div> 
+                                        <input name="passport_id_img" id="passport_id_img" type="file" ref="passport_id_img" accept='image/*' class="file-upload-field" value="" @change="updateFileName1">
+                                    </div>
                                     <div id="preview" class="form-group mt-3">
                                         <!-- <a v-if="url_1" href="javascript:void(0);" v-on:click="isPassport = !isPassport">Click to Preview</a> -->
                                         <img v-if="url_1" :src="url_1" style="width:230px;" />
@@ -649,9 +633,9 @@
                                 <div class="form-group col-xl-4 ml-5 box-arround">
                                     <label class="mr-sm-2">Sample</label>
                                     <div>
-                                        <img src="/images/sample_passport.jpg" style="width:100%;" />
-                                    </div> 
-                                </div> 
+                                        <img src="/images/sample_passport.jpg" style="width:75%;" />
+                                    </div>
+                                </div>
                             </div>
                             <div class="form-row">
                                 <div class="form-group col-xl-4 box-arround">
@@ -659,16 +643,16 @@
                                     <div class="media align-items-center mb-3">
                                         <div class="media-body">
                                             <p class="mb-0">Upload your selfie holding your passport <b>(jpg, png)</b> for the verification as shown in the sample image.
-                                                </p>
-                                                <p class="mb-0">Max file size should be 60kb
-                                                </p>
+                                            </p>
+                                            <p class="mb-0">Max file size should be 60kb
+                                            </p>
+                                            <p><strong>Note:</strong> Passport selfie is required to show till neck border at minimal.</p>
                                         </div>
                                     </div>
                                     <div class="file-upload-wrapper" :data-text="user_data.fileName2">
-                                        <input name="passport_holding_img" id="passport_holding_img" type="file" ref="passport_holding_img" accept='image/*'
-                                                class="file-upload-field" value="" @change="updateFileName2">
-                                                <!-- <label v-if="$v.passport_holding_img" class="error" for="passport_holding_img">{{ firstError }}</label> -->
-                                    </div> 
+                                        <input name="passport_holding_img" id="passport_holding_img" type="file" ref="passport_holding_img" accept='image/*' class="file-upload-field" value="" @change="updateFileName2">
+                                        <!-- <label v-if="$v.passport_holding_img" class="error" for="passport_holding_img">{{ firstError }}</label> -->
+                                    </div>
                                     <div id="preview" class="form-group mt-3">
                                        <!-- <a v-if="url_2" href="javascript:void(0);" v-on:click="isHoldingSelfie = !isHoldingSelfie">Click to Preview</a> -->
                                         <img v-if="url_2" :src="url_2" style="width:230px;"  />
@@ -677,23 +661,22 @@
                                 <div class="form-group col-xl-4 ml-5 box-arround">
                                     <label class="mr-sm-2">Sample</label>
                                     <div>
-                                        <img src="/images/sample_selfie.png" style="width:100%;" />
+                                        <img src="/images/sample_selfie.png" style="width:75%;" />
                                     </div>
                                 </div>
-                            </div>  
+                            </div>
                             <div class="form-row">
                                 <div class="form-group col-xl-4 box-arround">
                                     <label class="mr-sm-2">Selfie Video</label>
                                     <div class="media align-items-center mb-3">
                                         <div class="media-body">
                                             <p class="mb-0">Upload your selfie video <b>(mp4)</b> for the verification as shown in the sample image.</p>
-                                            <p class="mb-0">Max file size should be 3mb (5 seconds)</p>
+                                            <p class="mb-0">Max file size should be 3mb</p>
                                         </div>
                                     </div>
                                     <div class="file-upload-wrapper" :data-text="user_data.fileName4">
-                                        <input name="selfie_video" id="selfie_video" type="file" ref="selfie_video" accept='video/mp4'
-                                                class="file-upload-field" value="" @change="updateFileName4">
-                                    </div> 
+                                        <input name="selfie_video" id="selfie_video" type="file" accept='video/mp4' ref="selfie_video" class="file-upload-field" value="" @change="updateFileName4">
+                                    </div>
                                     <div id="preview" class="form-group mt-3">
                                         <!-- <a v-if="url_4" href="javascript:void(0);" v-on:click="isSelfieVideo = !isSelfieVideo">Click to Preview</a> -->
 
@@ -704,12 +687,12 @@
                                     </div>
                                 </div>
                                 <div class="form-group col-xl-4 ml-5 box-arround">
-                                    <!-- <label class="mr-sm-2">Sample</label> -->
+                                    <label class="mr-sm-2">Sample</label>
                                     <div>
-                                        <!-- <img src="/images/sample_selfie.png" style="width:100%;" /> -->
+                                        <img src="/images/sample_selfie.png" style="width:75%;" />
                                     </div>
                                 </div>
-                            </div>              
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -717,43 +700,42 @@
             <tab-content title="Address Verification" :before-change="validateThirdTab" icon="ti-check">
                 <div class="col-xl-12">
                     <div class="card">
-                        <div class="card-body">                   
+                        <div class="card-body">
                             <div class="form-row">
                                 <div class="form-group col-xl-4 box-arround">
                                     <label class="mr-sm-2">Utility bills/Bank Statement/Phone bills</label>
                                     <div class="media align-items-center mb-3">
-                                        <div class="media-body">                                            
-                                             <p class="mb-0">Upload your utility bill or bank statment or phone bills <b>(jpg, png)</b> so that we can verify your address.
-                                                </p>
-                                                <p class="mb-0">Max file size should be 60kb
-                                                </p>
+                                        <div class="media-body">
+                                            <p class="mb-0">Upload your utility bill or bank statment or phone bills <b>(jpg, png)</b> so that we can verify your address.
+                                            </p>
+                                            <p class="mb-0">Max file size should be 60kb
+                                            </p>
                                         </div>
                                     </div>
                                     <div class="file-upload-wrapper" :data-text="user_data.fileName3">
-                                        <input name="address_verification" id="address_verification" type="file" ref="address_verification" accept='image/*'
-                                                class="file-upload-field" value="" @change="updateFileName3">
-                                    </div> 
+                                        <input name="address_verification" id="address_verification" type="file" ref="address_verification" accept='image/*' class="file-upload-field" value="" @change="updateFileName3">
+                                    </div>
+                                </div>
+                                <div class="form-group col-xl-4 ml-5 box-arround">
                                     <div id="preview" class="form-group mt-3">
-                                       <!-- <a v-if="url_3" href="javascript:void(0);" v-on:click="isBills = !isBills">Click to Preview</a> -->
                                         <img v-if="url_3" :src="url_3" style="width:230px;" />
                                     </div>
-                                </div>                               
-                            </div>                   
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
             </tab-content>
-            <tab-content title="Video Meeting"
-                        icon="ti-check">
+            <tab-content title="Video Meeting" icon="ti-check">
                 <div class="col-xl-12">
                     <div class="card">
-                        <div class="card-body">                   
+                        <div class="card-body">
+                        <p>This Video Meeting is to allow the Admin to confirm your identity based on the comparison of yourself and the passport.</p>
                             <div class="form-row">
-                                <!--<validate-field title="Meeting Time From" type="datetime-local" ref="meeting_time_from" field="meeting_time_from" :validations.sync="$v.user_data.meeting_time_from" class="col-xl-6"/> -->
                                 <div class="form-group col-xl-4">
                                     <label class="mr-sm-2">Meeting Time From</label>
-                                    <datepicker 
-                                        v-model="user_data.meeting_time_from" 
+                                     <datepicker 
+                                        v-model="form_last.meeting_time_from" 
                                         name="meeting_time_from" 
                                         :format="DatePickerFormat"
                                         :disabledDates="disabledDates"
@@ -762,8 +744,8 @@
                                         @selected="dateSelected()"
                                         >
                                     </datepicker>
-                                </div>                            
-                                <!--<validate-field title="Meeting Time To" type="datetime-local" ref="meeting_time_to" field="meeting_time_to" :validations.sync="$v.user_data.meeting_time_to" class="col-xl-6"/>   --> 
+                                </div>   
+                                <div class="form-group col-xl-1"></div>
                                 <div class="form-group col-xl-3 col-sm-6 col-6">
                                  <label class="mr-sm-2">Available slots</label>
                                     <div class="chart-stat-app">
@@ -781,12 +763,13 @@
                                         <label :class="{'booked': (slot.count >= 3 || (slot.org_time_from < currentTime && selectedDate == CurrentDate) )}" :for="'slot_id_'+slot.id">{{slot.time_from}} - {{slot.time_to}}</label>
                                         </h5>
                                     </div>
-                                </div>                   
+                                </div>  
+                                
                                 <div class="form-group col-12" style="display:none;">
                                     <button ref="submit" class="btn btn-success pl-5 pr-5">Save</button>
                                 </div>
                                 <!-- <label v-if="$v.$invalid" class="error" for="address_verification">All fields are required</label> -->
-                            </div>                   
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -878,7 +861,16 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
                 loadingWizard: false,
                 errorMsg: '',
                 errors: {},
-                user_data:{},
+                user_data:{first_name: '',
+                    last_name: '',
+                    birth_date: '',
+                    gender: '',
+                    perm_country: '',
+                    present_country: '',
+                    present_address: '',
+                    phone: '',
+                    email: ''
+                    },                     
                 form:{},
                 url_1:null,
                 url_2:null,
@@ -895,29 +887,34 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
                     from: new Date(new Date().setDate(new Date().getDate()+9)),
                     days: [6, 0],
                 },
+                disableddatesdob: {
+                    from: new Date(new Date().setFullYear(new Date().getFullYear()-18)),
+                },
                 isPassport:false,
                 isHoldingSelfie:false,
                 isSelfieVideo:false,
-                isBills:false
+                isBills:false,
+                form_last:{
+                meeting_time_from:"",
+            },
             }
         },
 
         validations: {
-            user_data:{
-                first_name: {required},
-                last_name: {required},
-                birth_date: {required},
-                gender: {required},
-                perm_country: {required},
-                present_country: {required},
-                present_address: {required},
-                phone: {required},
-                email: {required, email},   
-                meeting_time_from:{},
-                //meeting_time_to:{},
-            } ,
-            
-
+            user_data: {
+            first_name: {required},
+            last_name: {required},
+            birth_date: {required},
+            gender: {required},
+            perm_country: {required},
+            present_country: {required},
+            present_address: {required},
+            phone: {required},
+            email: {required, email},   
+        },
+        form_last:{
+            meeting_time_from:{},
+            },          
         },
         mounted() {
             const today = new Date();
@@ -929,7 +926,7 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
         methods: {    
             dateSelected(){
                 this.$nextTick(() => {
-                    this.selectedDate = moment(this.user_data.meeting_time_from).format('YYYY-MM-DD');
+                    this.selectedDate = moment(this.form_last.meeting_time_from).format('YYYY-MM-DD');
                     console.log('dateSelected');
                     console.log(this.selectedDate);
                     this.getSlots(this.selectedDate);
@@ -942,6 +939,16 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
                     this.user_data.time_slot_id=id;
                 }
             },
+            get_selected_date() {
+            var myDate = moment().add(2,"days");
+            if(myDate.day() == 6) { // if saturday
+                myDate.add(2,"days");
+            }
+            if(myDate.day() == 0) { // if sunday
+                myDate.add(1,"days");
+            }
+            return moment(myDate).format("YYYY-MM-DD");
+        },
             ApplicationData(){
                 let loader = this.$loading.show({
                     // Optional parameters
@@ -959,12 +966,13 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
                 .then((res) => {
                     this.user_data = res.data.response;
                     var media = res.data.media;
-                    this.user_data.meeting_time_from = moment(res.data.response.meeting_time_from).format('YYYY-MM-DD');
+                    this.form_last.meeting_time_from = moment(res.data.response.meeting_time_from).format('YYYY-MM-DD');
                     this.CurrentDate = moment(new Date()).format('YYYY-MM-DD');
-                    this.selectedDate = moment(res.data.response.meeting_time_to).format('YYYY-MM-DD');
+                    this.selectedDate = this.get_selected_date();
                     this.user_data.fileName1 = '';
                     this.user_data.fileName2 = '';
                     this.user_data.fileName3 = '';
+                    this.user_data.fileName4 = '';
                     this.slot_id = this.user_data.time_slot_id;
 
                     var application_date = moment(res.data.response.application_date).format('YYYY-MM-DD');
@@ -1008,13 +1016,13 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
             },
             getSlots(dt) {
                 
-                let loader = this.$loading.show({
+                /*let loader = this.$loading.show({
                     // Optional parameters
                     container: this.fullPage ? null : this.$refs.formContainer,
                     canCancel: false,
                     onCancel: this.onCancel,
                     color: '#342C58',
-                });
+                }); */
                 let headers = {
                     Authorization: 'Bearer ' + this.$session.get('authtoken'),
                     Accept: 'application/json',
@@ -1025,51 +1033,11 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
                 }).then((res) => {
                     this.slots = res.data.response;
                     console.log(this.slots);
-                    loader.hide();
+                    //loader.hide();
                 }).catch((error) => {
                     //toast.error(error.response.data.error);
                 })
-            },
-
-            submit() {
-                this.$v.$touch();
-                if (!this.$v.$invalid) {
-                    console.log(this.user_data);
-                    let loader = this.$loading.show({
-                        // Optional parameters
-                        container: this.fullPage ? null : this.$refs.formContainer,
-                        canCancel: false,
-                        onCancel: this.onCancel,
-                        color: '#342C58',
-                    });
-                    let headers = {
-                        Authorization: 'Bearer '+this.$session.get('authtoken'),
-                        Accept: 'application/json',
-                    }
-                    let meeting_time_from = moment(this.user_data.meeting_time_from).format('YYYY-MM-DDThh:mm');
-                    let formData = new FormData();
-                    formData.append('meeting_time_from', meeting_time_from);
-                    formData.append('time_slot_id', this.user_data.time_slot_id);
-                    console.log(formData);
-
-                    axios.post(API_BASE_URL + '/update/card/application/'+this.AppID, formData,{headers})
-                    .then((res) => {
-                        toast.success(res.data.response);
-                        this.$router.push('/dashboard/settings/applications');
-                    })
-                    .catch((error) => {
-                        console.log(error.response.data.error);
-                        if(error.response.data.error['meeting_time_from'])
-                            toast.error(error.response.data.error['meeting_time_from']);
-                        else if(error.response.data.error['time_slot_id'])
-                            toast.error(error.response.data.error['time_slot_id']);
-                        else
-                            toast.error(error.response.data.error);
-                    }).finally((error) => {
-                        loader.hide();
-                    }) 
-                }
-            },
+            },            
             onComplete: function(){
                 this.$refs.submit.click();  
             },
@@ -1117,6 +1085,21 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
                     toast.error("Please upload video type 'video/mp4' less than 3mb for selfie video");
                 }
             },
+            validateFirstTab: function () {
+                this.$v.user_data.$touch();
+                console.log(this.$v.user_data);
+                if(!this.$v.user_data.$invalid){
+                    let formData = new FormData();
+                    formData.append('gender', this.user_data.gender);
+                    formData.append('present_address', this.user_data.present_address);
+                    formData.append('present_country', this.user_data.present_country);
+                    formData.append('perm_country', this.user_data.perm_country);
+                    formData.append('application_id', this.$route.params.id);
+                    formData.append('step_id', 1);
+                    console.log(formData);
+                    return this.saveApplication(formData);
+                }
+            },        
             validateSecondTab: function(){
                 this.errors = {};
                 var valid = true;
@@ -1126,12 +1109,12 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
                 if (!passport_id_img && this.user_data.fileName1 == "") {
                     this.errors.passport_id_img = "Please upload passport / personal ID";
                     toast.error('Please upload passport / personal ID');
-                    valid = false;
+                    return false;
                 }
                 if(passport_id_img && (!validImageTypes.includes(passport_id_img.type) || passport_id_img.size > 61440)){
                     this.errors.passport_id_img = "Please upload file types 'image/jpeg', 'image/png' less than 60kb for passport / personal ID";
                     toast.error( "Please upload file types 'image/jpeg', 'image/png' less than 60kb passport / personal ID");
-                    valid = false;
+                    return false;
                 }
 
                 const passport_holding_img = this.$refs.passport_holding_img.files[0];
@@ -1139,68 +1122,102 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
                 if (!passport_holding_img && this.user_data.fileName2 == "") {
                     this.errors.passport_holding_img = "Please upload passport holding selfie";
                     toast.error('Please upload passport holding selfie');
-                    valid = false;
+                    return false;
                 }
                 if(passport_holding_img && (!validImageTypes.includes(passport_holding_img.type) || passport_holding_img.size > 61440)){
                     this.errors.passport_holding_img = "Please upload file type 'image/jpeg', 'image/png' less than 60kb for passport holding selfie";
                     toast.error("Please upload file type 'image/jpeg', 'image/png' less than 60kb for passport holding selfie");
-                    valid = false;
+                    return false;
                 }
 
                 const selfie_video = this.$refs.selfie_video.files[0];
-
+                console.log(selfie_video);
                 if (!selfie_video && this.user_data.fileName4 == "") {
                     this.errors.selfie_video = "Please upload a selfie video ('type .mp4')";
                     toast.error("Please upload a selfie video ('type .mp4')");
-                    valid = false;
+                    return false;
                 }
                 if(selfie_video && (selfie_video.type !== 'video/mp4' || selfie_video.size > 3145728)){
                     this.errors.selfie_video = "Please upload video type 'video/mp4' less than 3mb for selfie video";
                     toast.error("Please upload video type 'video/mp4' less than 3mb for selfie video");
-                    valid = false;
+                    return false;
                 }
-
-                if(valid){
+                console.log(valid);
+                if(passport_id_img && passport_holding_img && selfie_video){
                     let formData = new FormData();
                     formData.append('passport_id_img', passport_id_img);
-                    formData.append('company_verification', passport_holding_img);
+                    formData.append('passport_holding_img', passport_holding_img);
                     formData.append('selfie_video', selfie_video);
-                    formData.append('application_id', this.application_id);
-                    return this.saveMedia(formData);
+                    formData.append('application_id', this.$route.params.id);
+                    formData.append('step_id', 2);
+                    return this.saveApplication(formData);
                 }
                 else{
-                    return false; //already uploaded
+                    return true; //already uploaded
                 }
             },
             validateThirdTab: function(){
                 this.errors = {};
+                var valid = true;
                 const address_verification = this.$refs.address_verification.files[0];
 
                 if (!address_verification && this.user_data.fileName3 == "") {
                     this.errors.address_verification = "Please upload utility /phone bill";
                     toast.error("Please upload utility /phone bill");
+                    return false;
                 }
                 if(address_verification && (!validImageTypes.includes(address_verification.type)|| address_verification.size > 61440)){
                     this.errors.address_verification = "Please upload file type 'image/jpeg', 'image/png' less than 60kb for utility /phone bill";
                     toast.error("Please upload file type 'image/jpeg', 'image/png' less than 60kb for utility /phone bill");
+                    return false;
                 }
-                if(valid){
+                if(address_verification){
                     let formData = new FormData();
                     formData.append('address_verification', address_verification);
-                    formData.append('application_id', this.application_id);
-                    return this.saveMedia(formData);
+                    formData.append('application_id', this.$route.params.id);
+                    formData.append('step_id', 3);
+                    return this.saveApplication(formData);
                 }
                 else{
-                    return false; //already uploaded
+                    return true; //already uploaded
+                }
+            }, 
+            submit() {
+                console.log(this.form_last.meeting_time_from);
+                console.log(this.user_data.time_slot_id);
+                if (this.form_last.meeting_time_from == "") {
+                    toast.error('Please select meeting date');
+                    return false;
+                }
+                if (this.user_data.time_slot_id == "") {
+                    toast.error('Please select meeting time slot');
+                    return false;
+                }
+
+                if (this.form_last.meeting_time_from && this.user_data.time_slot_id) {                    
+                    let formData = new FormData();
+                    let meeting_time_from = moment(this.form_last.meeting_time_from).format('YYYY-MM-DDThh:mm');
+                    formData.append('meeting_time_from', meeting_time_from);
+                    formData.append('time_slot_id', this.user_data.time_slot_id);
+                    formData.append('step_id', 4);
+                    formData.append('application_id', this.$route.params.id);
+                    if(this.saveApplication(formData)){
+                        toast.success("Application submitted successfully!");
+                        this.$router.push('/dashboard/card-success');
+                    }
+                    else{
+                        return false;
+                    } 
                 }
             },
-            saveMedia(formData){
+            saveApplication(formData){
                 let headers = {
                     Authorization: 'Bearer '+this.$session.get('authtoken'),
                     Accept: 'application/json',
                 }
                 
-                return axios.post(API_BASE_URL + '/update/application/media/'+this.AppID, formData,{headers})
+                let AppID = this.$route.params.id;
+                return axios.post(API_BASE_URL + '/update/card/application/'+AppID, formData,{headers})
                 .then((res) => {
                     return true;
                 })

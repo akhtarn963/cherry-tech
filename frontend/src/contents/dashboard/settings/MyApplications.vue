@@ -38,9 +38,13 @@
                                         <span><i class="la la-tasks"></i></span>
                                         In Progress
                                     </div>
-                                    <div v-else-if="item.status =='submitted'" class="submitted">
+                                    <div v-else-if="item.status =='submitted' && item.is_completed == '1'" class="submitted">
                                         <span><i class="la la-bars"></i></span>
                                         Submitted
+                                    </div>
+                                    <div v-else-if="item.is_completed == '0'" class="submitted">
+                                        <span><i class="la la-bars"></i></span>
+                                        Incomplete
                                     </div>
                                 </div>
                             </div> 
