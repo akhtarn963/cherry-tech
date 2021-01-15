@@ -647,6 +647,7 @@ class CardApplicationController extends Controller
             $media = $application->getMedia("documents");
             if($media){
                 $video_path = "";
+                $verification_pdf = "";
                 $media_link = [];
                 foreach($media as $key=>$value){
                     // print_r($value);
@@ -657,6 +658,9 @@ class CardApplicationController extends Controller
                     $title = ucfirst(str_replace('_',' ',$value->name));
                     if(strstr($value->mime_type, "video")){
                         $video_path = storage_path('app/public/').$value->id."/".$filename;
+                    }
+                    else if(strstr($value->mime_type, "pdf")){
+                        $verification_pdf = storage_path('app/public/').$value->id."/".$filename;
                     }
                     else{
                         $media_link[] = ['name'=>$name,'url'=>$url,'filename'=>$filename,'title'=>$title];
@@ -702,6 +706,9 @@ class CardApplicationController extends Controller
 
             $files = [];
             array_push($files, $pdf_file_path);
+            if(!empty($verification_pdf)){
+                array_push($files, $verification_pdf);
+            }
             if(!empty($video_path)){
                 array_push($files, $video_path);
             }

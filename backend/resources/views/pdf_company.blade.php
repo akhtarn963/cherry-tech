@@ -94,6 +94,9 @@
     <br>
     <table>
       @foreach($media_link as $application_id => $row) 
+      @if($row['name'] == 'company_verification') 
+        @continue;
+      @endif
       <tr>
         <td><b>{{$row['title']}}</b><br></td>
       </tr>
