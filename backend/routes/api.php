@@ -81,7 +81,6 @@ Route::group(['middleware' => 'auth:api'], function(){
     Route::get('get/individual/customer/profile', 'API\CustIndividualController@editProfile');
     Route::post('update/individual/customer/profile', 'API\CustIndividualController@updateProfile');
     // Card Applications
-    //Route::post('card/application/individual/customer', 'API\CardApplicationController@card_application');
     Route::get('get/card/application/customer', 'API\CardApplicationController@get_user_applications');
     //Assigned cards
     Route::get('get/card/assigned/customer', 'API\AssignedCardsController@get_assigned_cards');

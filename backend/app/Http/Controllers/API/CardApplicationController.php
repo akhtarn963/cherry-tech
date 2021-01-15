@@ -133,84 +133,6 @@ class CardApplicationController extends Controller
                     return response()->json(['success'=>1,'message'=>"This is not verified company. Please fill the verification form.",'response'=>$application], $this->successStatus);
         }
     }
-
-    public function card_application(Request $request, User $User) 
-    { 
-
-        $validator = Validator::make($request->all(), [  
-            'meeting_time_from' => 'required',  
-            'time_slot_id' =>'required' 
-        ]);
-        if ($validator->fails()) { 
-            return response()->json(['success'=>0,'message'=>$validator->errors(),'error'=>$validator->errors()], 401);            
-        }                 
-        $input = $request->all(); 
-
-        try{
-            $id = Auth::User()->id;
-            $data = array(
-                'gender'=>$request->gender,
-                'present_address'=>$request->present_address,
-                'present_country'=>$request->present_country,
-                'perm_country'=>$request->perm_country
-            );
-            CustIndividual::where('user_id',$id)->update($data);
-            
-            $ref_no_q =   CardApplications::latest()->take(1)->first();   
-            if($ref_no_q){
-                $ref_no = $ref_no_q->ref_no;
-                $ref_no_str = explode('-',$ref_no);
-                ++$ref_no_str[1] ;
-                $new_ref_no = $ref_no_str[0].'-'.str_pad($ref_no_str[1],7,"0",STR_PAD_LEFT);
-                $input['ref_no'] = $new_ref_no;  
-            }else{
-                $input['ref_no'] = 'APL-0000001';
-            }
-            $input['meeting_time_from'] = date("Y-m-d H:i:s",strtotime($request->meeting_time_from));                
-            $input['user_id'] = Auth::User()->id;
-            $input['application_date'] = date("Y-m-d");
-            $input['application_type'] = 'individual';
-            if (
-                $request->file() && 
-                $request->file('address_verification') && $request->file('address_verification')->isValid() && 
-                $request->file('passport_id_img') && $request->file('passport_id_img')->isValid() && 
-                $request->file('passport_holding_img') && $request->file('passport_holding_img')->isValid() && 
-                $request->file('selfie_video') && $request->file('selfie_video')->isValid()
-            ) 
-            {
-                $input['is_completed'] = 1;
-                $input['completion_date'] = date("Y-m-d");
-            }
-            $application =  CardApplications::create($input); 
-            Activity('Card Application')->withProperties($input)->log('Individual Card Application');
-        
-            if ($request->file() && $request->file('address_verification') && $request->file('address_verification')->isValid()) {
-                $application->addMediaFromRequest('address_verification')->usingName('address_verification')->toMediaCollection('documents'); 
-                $input['address_verification'] = $request->file('address_verification')->getClientOriginalName();
-            }
-            if ($request->file()  &&  $request->file('passport_id_img') &&  $request->file('passport_id_img')->isValid()) {
-                $application->addMediaFromRequest('passport_id_img')->usingName('passport_id_img')->toMediaCollection('documents'); 
-                $input['passport_id_img'] = $request->file('passport_id_img')->getClientOriginalName();
-            }
-            if ($request->file()  && $request->file('passport_holding_img') && $request->file('passport_holding_img')->isValid()) {
-                $application->addMediaFromRequest('passport_holding_img')->usingName('passport_holding_img')->toMediaCollection('documents'); 
-                $input['passport_holding_img'] = $request->file('passport_holding_img')->getClientOriginalName();
-            }
-            if ($request->file()  && $request->file('selfie_video') && $request->file('selfie_video')->isValid()) {
-                $application->addMediaFromRequest('selfie_video')->usingName('selfie_video')->toMediaCollection('documents'); 
-                $input['selfie_video'] = $request->file('selfie_video')->getClientOriginalName();
-            }
-            $user = Auth::User();
-            Mail::to($user->email)
-                ->send(new CherryMailer($user, 9)); // second param is the template id, 3rd param is status
-
-            return response()->json(['success'=>1,'message'=>"Your Application is sent successfully!",'response'=>$input], $this-> successStatus);
-        }
-        catch(Exception $e) {
-            echo 'Message: ' .$e->getMessage();
-            return response()->json(['success'=>0,'message'=>$e->getMessage(),'error'=>$e->getMessage()], 401);            
-        }
-    }
     public function company_card_request(Request $request){
         $validator = Validator::make($request->all(), [  
             'no_of_cards' => 'required',  
@@ -232,7 +154,7 @@ class CardApplicationController extends Controller
         Mail::to($user->email)
             ->send(new CherryMailer($user, 14)); // second param is the template id, 3rd param is status
         Activity('Card Request')->withProperties($data)->log('Number of cards required');
-        return response()->json(['success'=>1,'message'=>"Your Card request is sent successfully!",'response'=>$request->all()], $this-> successStatus); 
+        return response()->json(['success'=>1,'message'=>"Your Card request has been submiited. Please knidly wait for our Admin to contact you shortly!",'response'=>$request->all()], $this-> successStatus); 
     }
     public function get_user_applications() 
     { 
@@ -541,8 +463,19 @@ class CardApplicationController extends Controller
             if($check_schedule < 3) {
                 $CardApplications->is_completed = 1;
                 $CardApplications->completion_date = date("Y-m-d"); 
+                $CardApplications->status = 'submitted'; 
                 $CardApplications->save();
-                $input = $request->all();
+                $input = $request->all();                
+            
+                $user = Auth::User();
+                Mail::to($user->email)
+                ->send(new CherryMailer($user, 9)); // second param is the template id, 3rd param is status
+            // notify admin
+            $userAdmin = User::where('user_type','super-admin')->get()->first();
+            $userAdmin->first_name = $user->first_name;            
+            $userAdmin->refference_no = $CardApplications->ref_no;
+            Mail::to($userAdmin->email)
+                ->send(new CherryMailer($userAdmin, 15)); // second param is the template id, 3rd param is status
             }
             else{
                 return response()->json(['success'=>0,'message'=>"This meeting slot is full. Please choose another.",'error'=>'This meeting slot is full. Please choose another.'], 401); 

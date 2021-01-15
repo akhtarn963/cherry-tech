@@ -114,7 +114,7 @@
             </div>
             </div>
             <div class="row">
-                    <div class="col-xl-4 col-lg-4 col-md-6">
+                    <div class="col-xl-6 col-lg-6 col-md-6">
                         <form @submit.prevent="submit" name="myform" class="personal_validate"  style="width:100%;">
                         <div class="form-row card-body">
                                 <validate-field title="Application Status" ref="status" field="status" :validations.sync="$v.data.status" class="col-xl-4">

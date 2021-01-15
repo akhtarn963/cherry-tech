@@ -128,7 +128,7 @@ export default {
         axios
           .post(API_BASE_URL + "/company/card/request", formData, { headers })
           .then((res) => {
-            toast.success(res.data.response);
+            toast.success(res.data.message);
             this.$router.push("/dashboard/settings/cards");
           })
           .catch((error) => {
