@@ -21,7 +21,7 @@
     <b>Company Details</b>
     <br>
     <table class="table table-bordered" width="90%">
-        <tr style="background-color:lightred">
+        <tr style="background-color:#ffcccb">
           <td><b>Reg No</b></td>
           <td><b>Name</b></td>
           <td><b>Phone</b></td>
