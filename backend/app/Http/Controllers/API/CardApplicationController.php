@@ -365,12 +365,12 @@ class CardApplicationController extends Controller
             'notes'=>$request->notes,
             'video_meeting_link'=>$request->video_meeting_link,
         );
-        if($request->status=='success'){
+        /* if($request->status=='success'){
             $data['is_completed'] = 1;
             $data['completion_date'] = date("Y-m-d");
         }else{
             $data['is_completed'] = 0;
-        }
+        } */
         $application = CardApplications::find($id);  
         $user_id = $application->user_id;  
         $update =  CardApplications::where('id',$id)->update($data);  
