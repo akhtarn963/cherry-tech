@@ -44,7 +44,7 @@ class CardApplicationController extends Controller
             return $check;
     }
     
-    public function get_application(Request $request, User $User) 
+    public function get_application(User $User) 
     {
         $id = Auth::User()->id;
         $user_type = Auth::User()->user_type;
@@ -56,7 +56,7 @@ class CardApplicationController extends Controller
             ->where('cs.company_id',$id)
             ->get()->first();
         
-            if(isset($application->id)){
+            if(isset($application->id)){                
                 $data = ($application) ? $application : 0;
                 if($application && $application->is_completed ==1 && $application->status=='success'){
                     $message = "The company verfication process is completed. You can apply for cards."; 
@@ -200,15 +200,18 @@ class CardApplicationController extends Controller
                     ->leftJoin('cust_companies as cc', 'cc.user_id', '=', 'cs.company_id')
                     ->Join('users as u', 'u.id', '=', 'cs.company_id')   
                     ->leftJoin('time_slots as ts', 'ca.time_slot_id', '=', 'ts.id')                     
-                    ->select('ca.*','cc.company_name', 'u.email','u.phone','ts.time_from','ts.time_to')->
-                    where('ca.is_completed',1);
+                    ->select('ca.*','cc.company_name', 'u.email','u.phone','ts.time_from','ts.time_to')
+                    ;
         }else{
         $query = DB::table('card_applications as ca')
                     ->Join('users as u', 'u.id', '=', 'ca.user_id')   
                     ->leftJoin('time_slots as ts', 'ca.time_slot_id', '=', 'ts.id')                     
                     ->select('ca.*','u.first_name', 'u.last_name', 'u.email','u.phone','ts.time_from','ts.time_to')
-                    ->where('ca.is_completed',1);
+                    ;
         }
+            if ($request->has('status') && $request->status!='reject') {
+                $query->where('ca.is_completed',1);
+            }
             if ($request->has('application_type') && $request->application_type) {
                 $query->where('ca.application_type', '=', $request->application_type);
             }
@@ -324,7 +327,7 @@ class CardApplicationController extends Controller
                         ->where('ca.id',$id)
                         ->groupBy('ca.id')
                         ->get()->first();
-                     
+                    $application->email = ($application->email !='dummy'.Auth::User()->id.'@gmail.com') ? $application->email  : '';  
                     $application->time_from = Date("H:i",strtotime($application->time_from));
                     $application->time_to = Date("H:i",strtotime($application->time_to));
                     $application->birth_date = ($application->birth_date) ? Date("d M, Y",strtotime($application->birth_date)) : Date("d M, Y",strtotime('-18 years'));

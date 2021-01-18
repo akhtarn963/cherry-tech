@@ -206,7 +206,7 @@
                     Authorization: 'Bearer '+this.$session.get('authtoken'),
                     Accept: 'application/json',
                 }
-                return axios.post(API_BASE_URL + '/card/application/get_application', {}, {headers})
+                return axios.get(API_BASE_URL + '/card/application/get_application', {headers})
                 .then((res) => {
                     this.verification =   res.data.response;
                     this.verification.message =   res.data.message

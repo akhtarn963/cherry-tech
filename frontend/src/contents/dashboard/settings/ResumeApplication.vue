@@ -1215,7 +1215,7 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
                     Authorization: 'Bearer '+this.$session.get('authtoken'),
                     Accept: 'application/json',
                 }
-                
+                console.log(formData);
                 let AppID = this.$route.params.id;
                 return axios.post(API_BASE_URL + '/update/card/application/'+AppID, formData,{headers})
                 .then((res) => {

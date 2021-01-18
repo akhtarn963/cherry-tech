@@ -93,7 +93,7 @@ Route::group(['middleware' => 'auth:api'], function(){
     Route::get('check/company/docs', 'API\CustCompanyController@checkVerifiedCompanyDocs');
     Route::get('get/company/customer/profile', 'API\CustCompanyController@editProfile');
     Route::post('update/company/customer/profile', 'API\CustCompanyController@updateProfile');
-    Route::post('card/application/get_application', 'API\CardApplicationController@get_application');
+    Route::get('card/application/get_application', 'API\CardApplicationController@get_application');
     Route::post('company/verification/{id}', 'API\CardApplicationController@company_verification');
     Route::post('company/card/request', 'API\CardApplicationController@company_card_request');
     Route::get('get/company/staff', 'API\CompanyStaffController@get_staff');
