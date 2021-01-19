@@ -139,8 +139,10 @@
                     last_name: {required: 'Please enter your last name'},
                     company_name: {required: 'Please enter company name'},
                     //company_reg_no: {required: 'Please enter company registration number'},
-                    phone: {valid_phone: 'Please enter a valid phone number'},
-                    phone: {already_exists: 'This phone number already exists'},
+                    phone: {
+                        valid_phone: 'Please enter a valid phone number',
+                        already_exists: 'This phone number already exists'
+                    },
                     email: {already_exists: 'This email already exists'},
                     password: {required: 'Please provide a password'},
                     password: {valid: 'Minimum of 8 characters, 1 Uppercase, 1 Lowercase, 1 Symbol, 1 Numeral'},

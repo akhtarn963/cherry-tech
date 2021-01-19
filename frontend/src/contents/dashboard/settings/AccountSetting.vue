@@ -56,18 +56,24 @@
                          <form @submit.prevent="submit1" name="myform1" class="pphone_validate">
                             <div class="form-row align-items-center">
                                 <div class="form-group col-xl-6">
-                                    <!--<input-mask id="phone" type="text" ref="phone" name="phone" v-model="phone" class="form-control" mask="+99 99 999 999 99"> </input-mask>-->
-                                    <vue-phone-number-input 
-                                    v-model="phone" 
-                                    name="phone" 
-                                    id="phone" 
-                                    :no-flags="true" 
-                                    :show-code-on-list="true"
-                                    :default-country-code="national_number"
-                                    size="lg"
-                                    :border-radius="15"
-                                    @update="results = JSON.stringify($event)"
-                                    />                                    
+                                    <validate-field
+                                        title="Phone"
+                                        field="phone"
+                                        :custom-errors="customErrors.phone"
+                                        :validations="$v.phone"
+                                    >
+                                        <vue-phone-number-input 
+                                            v-model="$v.phone.$model" 
+                                            name="phone" 
+                                            id="phone" 
+                                            :no-flags="true" 
+                                            :show-code-on-list="true"
+                                            size="lg"
+                                            :default-country-code="national_number"
+                                            :border-radius="15"
+                                            @update="phone_json = $event"
+                                        />
+                                    </validate-field>
                                     <button class="btn btn-success mt-4">Reset</button>
                                 </div>
                             </div>
@@ -180,8 +186,12 @@
                 old_password: '',
                 password: '',
                 c_password: '',
-                results: null,
+                phone_json: null,
                 customErrors: {
+                    phone: {
+                        valid_phone: 'Please enter a valid phone number',
+                        already_exists: 'This phone number already exists'
+                    },
                     password: {valid: 'Minimum of 8 characters, 1 Uppercase, 1 Lowercase, 1 Symbol, 1 Numeral'},
                     c_password: {sameAsPassword: 'Confirm Password is not same as password'}
                 }
@@ -192,7 +202,31 @@
         validations: {
             is_otp:{},
             email: {},
-            phone: {},
+            phone: {
+                required,
+                valid_phone:function(model) {
+                    if(this.phone_json){
+                        return this.phone_json.isValid
+                    }
+                    else{
+                        return false;
+                    }
+                },
+                already_exists:function(value) {
+                    if(this.phone_json == null || !this.phone_json.isValid){
+                        return false;
+                    }
+                    return axios.post(API_BASE_URL + '/phone_already_exists', {phone : this.phone_json.formatInternational})
+                    .then((res) => {
+                        return res.data.success;
+                    })
+                    .catch((error) => {
+                    }).finally((error) => {
+                        console.log(error);
+                        return false;
+                    })
+                }
+            },
             old_password: {required},
             password: {
                 required, 
@@ -215,9 +249,9 @@
              EditRecord(){
                 let userID = this.$session.get('ref_model_id');               
                 let headers = {
-                            Authorization: 'Bearer '+this.$session.get('authtoken'),
-                            Accept: 'application/json',
-                        }
+                    Authorization: 'Bearer '+this.$session.get('authtoken'),
+                    Accept: 'application/json',
+                }
                 //console.log(headers);
                 let API_URL = '';
                 if(this.$session.get('user_type')=='company'){
@@ -225,23 +259,23 @@
                 }else{
                     API_URL = API_BASE_URL + '/get/individual/customer/profile';
                 }
-                    return axios.get(API_URL,{headers})
-                        .then((res) => {
-                            this.emailData = {
-                            email: res.data.response.email,
-                            is_email_verified: res.data.response.is_verified
-                        };
-                            this.phoneData = {
-                            phone: (this.$session.get('user_type')=='company') ? res.data.response.company_phone : res.data.response.phone,
-                            is_phone_verified: res.data.response.is_phone_verified
-                        };      
-                        this.is_otp = (res.data.response.is_otp == 1) ? true : false;   
-                        console.log(this.is_otp);              
-                        }).catch((error) => {
+                return axios.get(API_URL,{headers})
+                .then((res) => {
+                    this.emailData = {
+                        email: res.data.response.email,
+                        is_email_verified: res.data.response.is_verified
+                    };
+                    this.phoneData = {
+                        phone: (this.$session.get('user_type')=='company') ? res.data.response.company_phone : res.data.response.phone,
+                        is_phone_verified: res.data.response.is_phone_verified
+                    };      
+                    this.is_otp = (res.data.response.is_otp == 1) ? true : false;   
+                    console.log(this.is_otp);              
+                }).catch((error) => {
 
-                        }).finally((error) => {
-                            // loader.hide();
-                        }) 
+                }).finally((error) => {
+                    // loader.hide();
+                }) 
             },    
 
             submit() {
@@ -276,7 +310,7 @@
                 }
             },
             submit1() {
-                this.$v.$touch();
+                this.$v.phone.$touch();
                
                 if (!this.$v.phone.$invalid) {
                     let userID = this.$session.get('ref_model_id');
@@ -285,35 +319,28 @@
                         container: this.fullPage ? null : this.$refs.formContainer,
                         canCancel: false,
                         onCancel: this.onCancel,
-                         color: '#342C58',
-                        });
-                let headers = {
-                            Authorization: 'Bearer '+this.$session.get('authtoken'),
-                            Accept: 'application/json',
-                        }
-                let result1 = JSON.parse(this.results);
-                if(!result1.isValid){
-                    toast.error("Invalid phone number");
-                    loader.hide();
-                    return false;
-                } 
-                console.log(result1);
-                console.log(result1.countryCode);
-                console.log(result1.formatInternational);
-                return axios.post(API_BASE_URL + '/reset/customer/phone',
-                        {phone:result1.formatInternational,country_code:result1.countryCode},
-                        {headers}
-                        ).then((res) => {
-                            console.log(res.data.response);
-                            this.$session.set('phone', result1.formattedNumber);
-                            this.$session.set('country_code', result1.countryCode);
-                            toast.success(res.data.message);
-                            this.$router.push('/otp-2');
-                        }).catch((error) => {
-                               toast.error(error.response.data.error['phone']);
-                        }).finally((error) => {
-                                loader.hide();
-                            })
+                        color: '#342C58',
+                    });
+                    let headers = {
+                        Authorization: 'Bearer '+this.$session.get('authtoken'),
+                        Accept: 'application/json',
+                    }
+                
+                
+                    return axios.post(API_BASE_URL + '/reset/customer/phone',
+                    {phone:this.phone_json.formatInternational,country_code:this.phone_json.countryCode},
+                    {headers}
+                    ).then((res) => {
+                        console.log(res.data.response);
+                        this.$session.set('phone', this.phone_json.formattedNumber);
+                        this.$session.set('country_code', this.phone_json.countryCode);
+                        toast.success(res.data.message);
+                        this.$router.push('/otp-2');
+                    }).catch((error) => {
+                        toast.error(error.response.data.error['phone']);
+                    }).finally((error) => {
+                        loader.hide();
+                    })
                 }
             },
             submit2() {
@@ -361,21 +388,21 @@
 
                 let userID = this.$session.get('ref_model_id');
                 let headers = {
-                            Authorization: 'Bearer '+this.$session.get('authtoken'),
-                            Accept: 'application/json',
-                        }
+                    Authorization: 'Bearer '+this.$session.get('authtoken'),
+                    Accept: 'application/json',
+                }
                 let otp_data = (this.is_otp) ? 1 : 0;
                 return axios.post(API_BASE_URL + '/reset/user/otp',
-                        {is_otp:otp_data},
-                        {headers}
-                        ).then((res) => {
-                            console.log(res.data.response);
-                            toast.success(res.data.response);
-                        }).catch((error) => {
-                               toast.error(error.response.data.error);
-                        }).finally((error) => {
-                                //loader.hide();
-                            }) 
+                {is_otp:otp_data},
+                {headers}
+                ).then((res) => {
+                    console.log(res.data.response);
+                    toast.success(res.data.response);
+                }).catch((error) => {
+                    toast.error(error.response.data.error);
+                }).finally((error) => {
+                    //loader.hide();
+                }) 
             }
         }
     }

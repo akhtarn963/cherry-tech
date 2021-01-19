@@ -143,8 +143,10 @@
                     last_name: {required: 'Please enter your last name'},
                     birth_date: {required: 'Please enter your date of birth'},
                     birth_date: {age_limit: 'You are under 18.'},
-                    phone: {valid_phone: 'Please enter a valid phone number'},
-                    phone: {already_exists: 'This phone number already exists'},
+                    phone: {
+                        valid_phone: 'Please enter a valid phone number',
+                        already_exists: 'This phone number already exists'
+                    },
                     email: {required: 'Please enter your email'},
                     email: {already_exists: 'This email already exists'},
                     password: {required: 'Please provide a password'},

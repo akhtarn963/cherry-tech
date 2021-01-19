@@ -1161,7 +1161,10 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
                     from: new Date(new Date().setFullYear(new Date().getFullYear()-18)),
                 },
                 customErrors: {
-                    phone: {valid_phone: 'Please enter a valid phone number'},
+                    phone: {
+                        valid_phone: 'Please enter a valid phone number',
+                        already_exists: 'This phone number already exists'
+                    },
                     email: {exists: 'Email already exists, please another'},
                 },
                 isCompanyReg:false,
@@ -1197,6 +1200,21 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
                         else{
                             return true;
                         }
+                    },
+                    already_exists:function(value) {
+                        if(this.phone_json == null || !this.phone_json.isValid){
+                            return false;
+                        }
+                        
+                        return axios.post(API_BASE_URL + '/phone_already_exists', {phone : this.phone_json.formatInternational, user_id:this.form_four.user_id})
+                        .then((res) => {
+                            return res.data.success;
+                        })
+                        .catch((error) => {
+                        }).finally((error) => {
+                            console.log(error);
+                            return false;
+                        })
                     }
                 },
                 email: {
