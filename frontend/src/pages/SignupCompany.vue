@@ -47,7 +47,7 @@
                     size="lg"
                     :default-country-code="national_number"
                     :border-radius="15"
-                    @update="phone_json_str = JSON.stringify($event)"
+                    @update="phone_json = $event"
                 />
             </validate-field>
 
@@ -123,7 +123,7 @@
 
         data() {
             return {
-                phone_json_str: null,
+                phone_json: null,
                 fullPage: false,
                 first_name: '',
                 last_name: '',
@@ -140,6 +140,7 @@
                     company_name: {required: 'Please enter company name'},
                     //company_reg_no: {required: 'Please enter company registration number'},
                     phone: {valid_phone: 'Please enter a valid phone number'},
+                    phone: {already_exists: 'This phone number already exists'},
                     email: {already_exists: 'This email already exists'},
                     password: {required: 'Please provide a password'},
                     password: {valid: 'Minimum of 8 characters, 1 Uppercase, 1 Lowercase, 1 Symbol, 1 Numeral'},
@@ -157,13 +158,26 @@
             phone: {
                 required,
                 valid_phone:function(model) {
-                    if(this.phone_json_str){
-                        let phone_json = JSON.parse(this.phone_json_str);
-                        return phone_json.isValid
+                    if(this.phone_json){
+                        return this.phone_json.isValid
                     }
                     else{
                         return false;
                     }
+                },
+                already_exists:function(value) {
+                    if(this.phone_json == null || !this.phone_json.isValid){
+                        return false;
+                    }
+                    return axios.post(API_BASE_URL + '/phone_already_exists', {phone : this.phone_json.formatInternational})
+                    .then((res) => {
+                        return res.data.success;
+                    })
+                    .catch((error) => {
+                    }).finally((error) => {
+                        console.log(error);
+                        return false;
+                    })
                 }
             },
             email: {
@@ -214,14 +228,13 @@
                         color: '#342C58',
                     });
 
-                    let phone_json = JSON.parse(this.phone_json_str);
                     let formData = {
                         first_name: this.first_name,
                         last_name: this.last_name,
                         company_name: this.company_name,
                         // reg_no: this.company_reg_no,
-                        phone: phone_json.formatInternational,
-                        country_code:phone_json.countryCode,
+                        phone: this.phone_json.formatInternational,
+                        country_code: this.phone_json.countryCode,
                         email: this.email,
                         password: this.password,
                         confirm_password: this.c_password,

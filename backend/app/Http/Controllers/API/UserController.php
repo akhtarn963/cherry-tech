@@ -747,6 +747,24 @@ public function __construct(Service $verify)
         }  
     }
 
+    public function phone_already_exists(Request $request) 
+    { 
+        $phone =$request->phone;
+        $phone = str_replace(' ','',$phone);
+
+        if(isset($request->user_id)){
+            $user = User::where('phone',$phone)->where('id', '<>', $request->user_id)->get()->first();
+        }
+        else{
+            $user = User::where('phone',$phone)->get()->first(); 
+        }
+        if($user) {
+            return response()->json(['success'=>0,'message'=>'Phone number already exists, use another!','response'=>'Phone number already exists, use another'], 401); 
+        } else{
+            return response()->json(['success'=>1,'message'=>'Phone number does no exist','error' => 'Phone number does no exist.'], $this->successStatus);  
+        }
+    }
+
     public function resetPhone(Request $request, User $user) 
     { 
        // echo print_r($user);

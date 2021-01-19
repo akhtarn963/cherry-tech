@@ -32,6 +32,7 @@ Route::post('forgot-password', 'API\UserController@forgot_password');
 Route::post('resetpassword-code-verification', 'API\UserController@resetpassword_code_verification');
 Route::post('reset/password', 'API\UserController@reset_password');
 Route::post('email_already_exists', 'API\UserController@email_already_exists');
+Route::post('phone_already_exists', 'API\UserController@phone_already_exists');
 
 Route::group(['middleware' => 'auth:api'], function(){
 

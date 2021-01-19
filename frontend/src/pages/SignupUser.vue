@@ -51,7 +51,7 @@
                     size="lg"
                     :default-country-code="national_number"
                     :border-radius="15"
-                    @update="phone_json_str = JSON.stringify($event)"
+                    @update="phone_json = $event"
                 />
             </validate-field>
 
@@ -128,7 +128,7 @@
 
         data() {
             return {
-                phone_json_str: null,
+                phone_json: null,
                 fullPage: false,
                 first_name: '',
                 last_name: '',
@@ -144,6 +144,7 @@
                     birth_date: {required: 'Please enter your date of birth'},
                     birth_date: {age_limit: 'You are under 18.'},
                     phone: {valid_phone: 'Please enter a valid phone number'},
+                    phone: {already_exists: 'This phone number already exists'},
                     email: {required: 'Please enter your email'},
                     email: {already_exists: 'This email already exists'},
                     password: {required: 'Please provide a password'},
@@ -159,13 +160,6 @@
             last_name: {required},  
             birth_date: {required,
             age_limit:function(model) {
-                    /*if(this.phone_json_str){
-                        let phone_json = JSON.parse(this.phone_json_str);
-                        return phone_json.isValid
-                    }
-                    else{
-                        return false;
-                    } */
                     let currentDate = new Date();
                     let birthDate = new Date(this.birth_date);
                     let difference = currentDate - birthDate;
@@ -181,13 +175,26 @@
             phone: {
                 required,
                 valid_phone:function(model) {
-                    if(this.phone_json_str){
-                        let phone_json = JSON.parse(this.phone_json_str);
-                        return phone_json.isValid
+                    if(this.phone_json){
+                        return this.phone_json.isValid
                     }
                     else{
                         return false;
                     }
+                },
+                already_exists:function(value) {
+                    if(this.phone_json == null || !this.phone_json.isValid){
+                        return false;
+                    }
+                    return axios.post(API_BASE_URL + '/phone_already_exists', {phone : this.phone_json.formatInternational})
+                    .then((res) => {
+                        return res.data.success;
+                    })
+                    .catch((error) => {
+                    }).finally((error) => {
+                        console.log(error);
+                        return false;
+                    })
                 }
             },
             email: {
@@ -237,13 +244,12 @@
                         color: '#342C58',
                     });
 
-                    let phone_json = JSON.parse(this.phone_json_str);
                     let formData = {
                         first_name: this.first_name,
                         last_name: this.last_name,
                         birth_date: this.birth_date,
-                        phone: phone_json.formatInternational,
-                        country_code:phone_json.countryCode,
+                        phone: this.phone_json.formatInternational,
+                        country_code:this.phone_json.countryCode,
                         email: this.email,
                         password: this.password,
                         c_password: this.c_password,
