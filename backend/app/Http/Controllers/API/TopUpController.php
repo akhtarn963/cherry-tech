@@ -58,14 +58,12 @@ class TopUpController extends Controller
 
     public function hasTransMedia(Request $request) 
     { 
-        $user_id = Auth::User()->id;
-        $user = User::find($user_id);
-        $media = $user->getMedia("documents");
-        if(count($media) == 0){
-            return response()->json(['success'=>0,'message'=>"No Transaction record screenshot found!",'response'=>"No Transaction record screenshot found!",], $this-> successStatus); 
+        $user = User::find(Auth::User()->id);
+        if($user->hasMedia("documents")){
+            return response()->json(['success'=>1,'message'=>"One Transaction record screenshot found!",'response'=>"One Transaction record screenshot found!",], $this-> successStatus); 
         }
         else{
-            return response()->json(['success'=>1,'message'=>"One Transaction record screenshot found!",'response'=>"One Transaction record screenshot found!",], $this-> successStatus); 
+            return response()->json(['success'=>0,'message'=>"No Transaction record screenshot found!",'response'=>"No Transaction record screenshot found!",], $this-> successStatus); 
         }
     } 
 
