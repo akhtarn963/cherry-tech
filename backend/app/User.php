@@ -4,9 +4,13 @@ use Laravel\Passport\HasApiTokens;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Spatie\Permission\Traits\HasRoles;
-class User extends Authenticatable
+use Spatie\MediaLibrary\HasMedia\HasMediaTrait;
+use Spatie\MediaLibrary\HasMedia\HasMedia;
+
+class User extends Authenticatable implements HasMedia
 {
   use HasRoles,HasApiTokens, Notifiable;
+  use HasMediaTrait;
 /**
 * The attributes that are mass assignable.
 *

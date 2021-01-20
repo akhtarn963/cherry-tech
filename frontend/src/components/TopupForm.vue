@@ -59,6 +59,16 @@
         <validate-field type="number" title="Enter your amount" field="amount" :validations="$v.topup.amount" placeholder="125.00 USD">
         </validate-field>
 
+        <div class="form-group" v-if="has_media == 0">
+            <label class="mr-sm-2">Transaction Record Screenshot</label>
+            <div class="file-upload-wrapper" :data-text="topup.fileName">
+                <input name="transaction_snap" id="transaction_snap" type="file" :validations="$v.topup.transaction_snap" ref="transaction_snap" accept='image/*' class="file-upload-field" value="" @change="updateFileName">
+            </div> 
+            <label for="file-upload-wrapper" class="error" v-if="!snap_url">Allowed image type 'image/jpeg', 'image/png' less than 60kb</label>
+            <div id="preview" class="form-group mt-3">
+                <img v-if="snap_url" :src="snap_url" style="width:230px;" />
+            </div>
+        </div>
         <div class="d-flex justify-content-between mb-3">
             <p class="mb-0">Monthly Limit</p>
             <h6 class="mb-0">$49750 remaining</h6>
@@ -70,7 +80,7 @@
 
 <script>
     import validateField from '@app/components/ValidateField.vue';
-    import {required} from 'vuelidate/lib/validators';
+    import {required, requiredIf} from 'vuelidate/lib/validators';
     import axios from 'axios';
     import { API_BASE_URL } from './../config';
     import 'izitoast/dist/css/iziToast.min.css'
@@ -97,18 +107,23 @@
         }
     };
 
+    const validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
+
     export default {
         components: {validateField},
 
         data() {
             return {
-            cards:{},
-            topup:{
+                cards:{},
+                topup:{
                     currency: '',
                     payment_method: '',
                     card_id: '',
                     amount: '',
-                }
+                    transaction_snap:null
+                },
+                snap_url:null,
+                has_media:true,
             }
         },
 
@@ -119,23 +134,42 @@
         },
 
         validations: {
-        topup:{
-            currency: {required},
-            payment_method: {required},
-            card_id: {required},
-            amount: {required}
+            topup:{
+                currency: {required},
+                payment_method: {required},
+                card_id: {required},
+                amount: {required},
+                transaction_snap: {
+                    required: requiredIf(function () {
+                        return !this.has_media;
+                    })
+                },
             }
         },
          mounted() {
-            this.getCards()
+            this.getCards();
+            this.hasMedia();
+            console.log("===>", this);
         },
         methods: {
-        getCards() {
+            updateFileName($e) {
+                this.topup.fileName = $e.target.value.replace(/.*(\/|\\)/, '');
+                const file = $e.target.files[0];
+                this.snap_url = null;
+                if (file && validImageTypes.includes(file.type) && file.size < 61440) {
+                    this.topup.transaction_snap = file;
+                    this.snap_url = URL.createObjectURL(file);
+                }
+                else{
+                    this.topup.transaction_snap = null;
+                }
+            },
+            getCards() {
 
                 let headers = {
-                            Authorization: 'Bearer '+this.$session.get('authtoken'),
-                            Accept: 'application/json',
-                        }
+                    Authorization: 'Bearer '+this.$session.get('authtoken'),
+                    Accept: 'application/json',
+                }
                 //console.log(headers);
                 return axios.get(API_BASE_URL + '/get/user-cards',
                 {headers}).then((res) => {
@@ -143,23 +177,53 @@
                 }).catch((error) => {
 
                 }).finally((error) => {
-                    }) 
+                }) 
+            },
+            hasMedia() {
+                let loader = this.$loading.show({
+                    // Optional parameters
+                    container: this.fullPage ? null : this.$refs.formContainer,
+                    canCancel: false,
+                    onCancel: this.onCancel,
+                    color: '#342C58',
+                });
+                let headers = {
+                    Authorization: 'Bearer '+this.$session.get('authtoken'),
+                    Accept: 'application/json',
+                }
+                //console.log(headers);
+                return axios.get(API_BASE_URL + '/topups/has-trans-media',
+                {headers}).then((res) => {
+                    this.has_media = res.data.success;
+                }).catch((error) => {
+
+                }).finally((error) => {
+                    loader.hide();
+                }) 
             },
             submit() {
-                this.$v.$touch();
+                this.$v.topup.$touch();
 
-                if (!this.$v.$invalid) {
-                 let headers = {
-                                Authorization: 'Bearer '+this.$session.get('authtoken'),
-                                Accept: 'application/json',
-                            }                                
-                    axios.post(API_BASE_URL + '/top-up-request', this.topup,{headers})
+                if (!this.$v.topup.$invalid) {
+                    let headers = {
+                        Authorization: 'Bearer '+this.$session.get('authtoken'),
+                        Accept: '*/*',
+                    }
+
+                    let formData = new FormData();
+                    formData.append('currency', this.topup.currency);
+                    formData.append('payment_method', this.topup.payment_method);
+                    formData.append('card_id', this.topup.card_id);
+                    formData.append('amount', this.topup.amount);
+                    formData.append('transaction_snap', this.topup.transaction_snap);
+
+                    axios.post(API_BASE_URL + '/top-up-request', formData,{headers})
                     .then((res) => {
                         toast.success(res.data.response);
                         location.reload();
                     })
                     .catch((error) => {   
-                        toast.error(error.response.data.error);                              
+                        toast.error(error.response.data.error);
                     }).finally((error) => {
                     })
                 }

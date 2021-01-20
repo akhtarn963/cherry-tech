@@ -52,7 +52,6 @@ Route::group(['middleware' => 'auth:api'], function(){
     // sub-admin user data apis
     Route::post('add/sub-admin/user', 'API\UserController@addSubAdminUser');
     Route::get('get/sub-admin/users/list', 'API\UserController@getSubAdminUsers');
-    // Route::post('email_already_exists', 'API\UserController@email_already_exists');
 
     // Cards data apis
     Route::post('add/card', 'API\CardController@addCard');
@@ -135,6 +134,8 @@ Route::group(['middleware' => 'auth:api'], function(){
     Route::get('edit/top-up/{id}', 'API\TopUpController@edit_top_up');
     Route::get('card/top-up/{id}', 'API\TopUpController@card_top_up');
     Route::post('top-up-update/{id}', 'API\TopUpController@topup_update');
+    Route::get('topups/has-trans-media', 'API\TopUpController@hasTransMedia');
+
     Route::post('status/update/card/{id}', 'API\CardController@updateCardStatus');
     // reports
     Route::post('get-reports', 'API\ReportController@get_reports');

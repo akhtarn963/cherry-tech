@@ -6,11 +6,13 @@ use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 use App\TopUp; 
 use App\Cards; 
+use App\User; 
 use App\AssignedCards; 
 use Validator;
 use Illuminate\Support\Facades\Auth; 
 use Illuminate\Support\Facades\DB;
 use Spatie\Activitylog\Models\Activity;
+use Spatie\MediaLibrary\Models\Media;
 
 class TopUpController extends Controller
 {
@@ -42,9 +44,29 @@ class TopUpController extends Controller
 
         $input = $request->all(); 
         $input['user_id'] = $user_id;
-        TopUp::create($input); 
+        TopUp::create($input);
         Activity('TopUp')->withProperties($input)->log('TopUp request');
+        if ($request->file()  &&  $request->file('transaction_snap') && $request->file('transaction_snap')->isValid()) {
+            $media = Media::whereName('transaction_snap')->where('model_id', $user_id)->first();
+            if($media)
+                $media->delete();
+            $user = User::find($user_id);
+            $user->addMediaFromRequest('transaction_snap')->usingName('transaction_snap')->toMediaCollection('documents'); 
+        }   
         return response()->json(['success'=>1,'message'=>"Top Up request is sent successfully!",'response'=>"Top Up request is sent successfully!",], $this-> successStatus); 
+    } 
+
+    public function hasTransMedia(Request $request) 
+    { 
+        $user_id = Auth::User()->id;
+        $user = User::find($user_id);
+        $media = $user->getMedia("documents");
+        if(count($media) == 0){
+            return response()->json(['success'=>0,'message'=>"No Transaction record screenshot found!",'response'=>"No Transaction record screenshot found!",], $this-> successStatus); 
+        }
+        else{
+            return response()->json(['success'=>1,'message'=>"One Transaction record screenshot found!",'response'=>"One Transaction record screenshot found!",], $this-> successStatus); 
+        }
     } 
 
     public function topup_update($id,Request $request) 
