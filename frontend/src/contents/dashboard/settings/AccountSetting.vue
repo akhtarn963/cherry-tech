@@ -216,7 +216,7 @@
                     if(this.phone_json == null || !this.phone_json.isValid){
                         return false;
                     }
-                    return axios.post(API_BASE_URL + '/phone_already_exists', {phone : this.phone_json.formatInternational})
+                    return axios.post(API_BASE_URL + '/phone_already_exists', {phone : this.phone_json.formatInternational, user_id:this.$session.get('user_id')})
                     .then((res) => {
                         return res.data.success;
                     })
