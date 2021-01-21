@@ -74,11 +74,11 @@ class TopUpController extends Controller
         TopUp::where('id',$id)->update($input);  
         $user_id = TopUp::where('id',$id)->get()->first()->user_id;  
         $user = User::where('id',$user_id);
-        if($request['status']=='success')){
+        if($request['status']=='success'){
             Mail::to($user->email)
         ->send(new CherryMailer($user, 18));
         }
-        if($request['status']=='failed')){
+        if($request['status']=='failed'){
             Mail::to($user->email)
         ->send(new CherryMailer($user, 19));
         }
