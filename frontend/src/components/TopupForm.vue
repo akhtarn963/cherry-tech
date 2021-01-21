@@ -60,10 +60,13 @@
         </validate-field>
 
         <div class="form-group" v-if="has_media == 0">
-            <label class="mr-sm-2">Transaction Record Screenshot</label>
+            <label class="mr-sm-2">
+                Transaction Record Screenshot
+                <span class="icon" title="Upload your screenshot which consists of your transaction record, account name and account number."><i class="fa fa-info-circle"></i></span>
+            </label>
             <div class="file-upload-wrapper" :data-text="topup.fileName">
                 <input name="transaction_snap" id="transaction_snap" type="file" :validations="$v.topup.transaction_snap" ref="transaction_snap" accept='image/*' class="file-upload-field" value="" @change="updateFileName">
-            </div> 
+            </div>
             <label for="file-upload-wrapper" class="error" v-if="!snap_url">Allowed image type 'image/jpeg', 'image/png' less than 60kb</label>
             <div id="preview" class="form-group mt-3">
                 <img v-if="snap_url" :src="snap_url" style="width:230px;" />

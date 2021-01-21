@@ -105,32 +105,43 @@ class TopUpController extends Controller
     public function top_up_list( Request $request ) {
 
         $query = DB::table('top_ups as tu')
-                    ->Join('users as u', 'u.id', '=', 'tu.user_id')   
-                    ->leftJoin('cards as c', 'c.id', '=', 'tu.card_id')                     
-                    ->select('tu.*','u.first_name', 'u.last_name', 'c.card_no');
-                   
-                    if ($request->has('status') && $request->status) {
-                        $query->where('tu.status', '=', $request->status);
-                    }
-                    if ($request->has('sort') && $request->sort) {
-                        $sorting = json_decode($request->sort);
-                        $query->orderBy('created_at', $sorting[0]->type);
-                    }else{
-                        $query->orderBy('created_at', 'desc');
-                    }
-                    
+            ->Join('users as u', 'u.id', '=', 'tu.user_id')   
+            ->leftJoin('cards as c', 'c.id', '=', 'tu.card_id')
+            ->leftJoin('media as m', function($join){
+                $join->on('m.model_id', '=', 'tu.user_id');
+                $join->where('m.model_type', '=', 'App\User');
+            })
+            ->select('tu.*','u.first_name', 'u.last_name', 'c.card_no','m.id as mid', 'm.file_name');
+            
+            if ($request->has('status') && $request->status) {
+                $query->where('tu.status', '=', $request->status);
+            }
+            if ($request->has('sort') && $request->sort) {
+                $sorting = json_decode($request->sort);
+                $query->orderBy('created_at', $sorting[0]->type);
+            }else{
+                $query->orderBy('created_at', 'desc');
+            }
         
         $topups = $query->paginate($request->perPage);       
         // Total Records 
         $countRecords = $topups->total();    
 
         $data =   (object) array();        
-
+        $mids = [];
         foreach($topups as $key=>$value){
             $data->$key = $value;
             $data->$key->payment_method = ucfirst($value->payment_method);
             $data->$key->currency = strtoupper($value->currency);
             $data->$key->request_date = Date("Y-m-d",strtotime($value->created_at));
+            if(!in_array($value->mid, $mids)){
+                $mids[] = $value->mid;
+                $data->$key->transaction_snap = url('/storage/'.$value->mid.'/'.$value->file_name);
+            }
+            else{
+                $data->$key->transaction_snap = '';
+            }
+
             $data->$key->action = ''; 
         }
 

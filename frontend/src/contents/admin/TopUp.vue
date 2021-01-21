@@ -44,6 +44,9 @@
                                     <span v-else-if="row.column.field == 'status' && row.row.status == 'failed'" class="badge badge-danger">     
                                         Failed
                                     </span>             
+                                    <span v-else-if="row.column.field == 'transaction_snap' && row.row.transaction_snap != ''">
+                                        <a target="_blank" :href="row.row.transaction_snap" class="badge badge-info">Download</a>
+                                    </span>
                                     <span v-else-if="row.column.field == 'action' && row.row.status != 'success'">
                                         <select
                                         :key="row.index"
@@ -108,130 +111,135 @@
         extends: app,
         components: {contentBody,VueGoodTable},
 
-       data(){
-    return {
-        updateStatus:'',
-        fullPage: false,
-        filter: {
-                columnFilters: {
+        data(){
+            return {
+                updateStatus:'',
+                fullPage: false,
+                filter: {
+                        columnFilters: {
+                        },
+                        sort: [
+                                {
+                                field: '', // example: 'name'
+                                type: '' // 'asc' or 'desc'
+                                }
+                            ],
+                        page: 1, // what page I want to show
+                        perPage: 5 // how many items I'm showing per page
                 },
-                sort: [
-                        {
-                        field: '', // example: 'name'
-                        type: '' // 'asc' or 'desc'
-                        }
-                    ],
-                page: 1, // what page I want to show
-                perPage: 5 // how many items I'm showing per page
+                offset: 4,
+                totalRecords: 0,
+                columns: [
+                    {
+                        label: 'First Name',
+                        field: 'first_name',
+                        sortable: false,            
+                    },
+                    {
+                    label: 'Last Name',
+                    field: 'last_name',
+                    sortable: false,
+                    },
+                    {
+                        label: 'Card No.',
+                        field: 'card_no',
+                        sortable: false,
+                    },
+                    {
+                        label: 'Top Up',
+                        field: 'amount',
+                        type: 'number',
+                        sortable: false,
+                    },
+                    {
+                        label: 'Payment Method',
+                        field: 'payment_method',
+                        type: 'text',
+                        sortable: false,
+                    },
+                    {
+                        label: 'Currency',
+                        field: 'currency',
+                        type: 'text',
+                        sortable: false,
+                    },
+                    {
+                        label: 'Request Date',
+                        field: 'request_date',
+                        type: 'date',
+                        dateInputFormat: 'yyyy-MM-dd',
+                        dateOutputFormat: 'MMM do, yy',
+                        sortable: true,
+                        firstSortType: 'desc',
+                    },
+                    {
+                        label: 'Status',
+                        field: 'status',
+                        html: false,
+                        filterOptions: {
+                            enabled: true, // enable filter for this column
+                            placeholder: 'Filter by Status', // placeholder for filter input
+                            filterValue: '', // initial populated value for this filter
+                            filterDropdownItems: [], // dropdown (with selected values) instead of text input
+                            filterFn: this.columnFilterFn, //custom filter function that
+                            trigger: '', //only trigger on enter not on keyup ,
+                            filterDropdownItems: [  
+                                { value: 'submitted', text: 'Submitted' },
+                                { value: 'inprogress', text: 'In Progress' },
+                                { value: 'success', text: 'Success' },  
+                                { value: 'failed', text: 'Failed' } 
+                            ],
+                        },
+                        sortable: false,
+                    },
+                    {
+                        label: 'Transaction Snap',
+                        field: 'transaction_snap',
+                        // type: 'text',
+                        sortable: false,
+                    },
+                    {
+                        label: 'Action',
+                        field: 'action',
+                        html: true,
+                        sortable: false,
+                    }
+                ],
+                rows: [],      
+            };
         },
-        offset: 4,
-        totalRecords: 0,
-        columns: [
-            {
-                label: 'First Name',
-                field: 'first_name',
-                sortable: false,            
-            },
-            {
-            label: 'Last Name',
-            field: 'last_name',
-            sortable: false,
-            },
-            {
-                label: 'Card No.',
-                field: 'card_no',
-                sortable: false,
-            },
-            {
-                label: 'Top Up',
-                field: 'amount',
-                type: 'number',
-                sortable: false,
-            },
-            {
-                label: 'Payment Method',
-                field: 'payment_method',
-                type: 'text',
-                sortable: false,
-            },
-            {
-                label: 'Currency',
-                field: 'currency',
-                type: 'text',
-                sortable: false,
-            },
-            {
-            label: 'Request Date',
-            field: 'request_date',
-            type: 'date',
-            dateInputFormat: 'yyyy-MM-dd',
-            dateOutputFormat: 'MMM do, yy',
-            sortable: true,
-            firstSortType: 'desc',
-            },
-            {
-                label: 'Status',
-                field: 'status',
-                html: false,
-                filterOptions: {
-                    enabled: true, // enable filter for this column
-                    placeholder: 'Filter by Status', // placeholder for filter input
-                    filterValue: '', // initial populated value for this filter
-                    filterDropdownItems: [], // dropdown (with selected values) instead of text input
-                    filterFn: this.columnFilterFn, //custom filter function that
-                    trigger: '', //only trigger on enter not on keyup ,
-                    filterDropdownItems: [  
-                            { value: 'submitted', text: 'Submitted' },
-                             { value: 'inprogress', text: 'In Progress' },
-                            { value: 'success', text: 'Success' },  
-                            { value: 'failed', text: 'Failed' } 
-                        ],
-                },
-                sortable: false,
-            },
-            
-            {
-                label: 'Action',
-                field: 'action',
-                html: true,
-                sortable: false,
+        validations: {
+            updateStatus:{}
+        },
+        computed: {
+            axiosParams() {
+                this.filter.columnFilters.status= (this.filter.columnFilters.status) ? this.filter.columnFilters.status : 'submitted';
+                const params = new URLSearchParams();
+                params.append('status', this.filter.columnFilters.status);
+                params.append('sort', JSON.stringify(this.filter.sort));
+                params.append('perPage', this.filter.perPage);
+                params.append('page', this.filter.page);
+                return params;
             }
-        ],
-      rows: [],      
-    };
-  },
-  validations: {
-        updateStatus:{}
         },
-  computed: {
-        axiosParams() {
-            this.filter.columnFilters.status= (this.filter.columnFilters.status) ? this.filter.columnFilters.status : 'submitted';
-            const params = new URLSearchParams();
-            params.append('status', this.filter.columnFilters.status);
-            params.append('sort', JSON.stringify(this.filter.sort));
-            params.append('perPage', this.filter.perPage);
-            params.append('page', this.filter.page);
-            return params;
-        }
-    },
-  mounted() {
+        mounted() {
             this.filter.columnFilters.status='submitted'; 
             this.getRecords();
         },
-  methods:{
+        methods:{
 
-         getRecords() { 
-                    let loader = this.$loading.show({
-                        // Optional parameters
-                        container: this.fullPage ? null : this.$refs.formContainer,
-                        canCancel: false,
-                        onCancel: this.onCancel,
-                         color: '#342C58',
-                        });
+            getRecords() { 
+                let loader = this.$loading.show({
+                    // Optional parameters
+                    container: this.fullPage ? null : this.$refs.formContainer,
+                    canCancel: false,
+                    onCancel: this.onCancel,
+                    color: '#342C58',
+                });
                 let headers = {
-                            Authorization: 'Bearer '+this.$session.get('authtoken'),
-                            Accept: 'application/json',
-                        }
+                    Authorization: 'Bearer '+this.$session.get('authtoken'),
+                    Accept: 'application/json',
+                }
                 console.log(JSON.stringify(this.filter.sort));
                 let sorting = JSON.stringify(this.filter.sort);
                 return axios.get(API_BASE_URL + '/get/top-up/list?'+this.axiosParams,
@@ -242,8 +250,8 @@
                 }).catch((error) => {
 
                 }).finally((error) => {
-                        loader.hide();
-                    }) 
+                    loader.hide();
+                }) 
             },
             onColumnFilter: function (params) {
                 this.updateParams(params);
@@ -297,8 +305,8 @@
                     }).finally((error) => {
                     })
             }
-      },
-};
+        },
+    };
 </script>
 
 <style>
