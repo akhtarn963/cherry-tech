@@ -39,10 +39,10 @@
                                         In Progress
                                     </span>  
                                      <span v-else-if="row.column.field == 'status' && row.row.status == 'success'" class="badge badge-success">     
-                                        Success
+                                        Approved
                                   </span>  
                                     <span v-else-if="row.column.field == 'status' && row.row.status == 'failed'" class="badge badge-danger">     
-                                        Failed
+                                        Rejected
                                     </span>             
                                     <span v-else-if="row.column.field == 'transaction_snap' && row.row.transaction_snap != ''">
                                         <a target="_blank" :href="row.row.transaction_snap" class="badge badge-info">Download</a>
@@ -53,12 +53,12 @@
                                         id="status"
                                         class="form-control"
                                         name="updateStatus"
-                                       @change="changeStatus(row.row.id,$event)"
+                                       @change="changeStatus(row.row.id,$event,row.row)"
                                     >
-                                        <option value="submitted">Submitted</option>
-                                        <option value="inprogress">In Progress</option>
-                                        <option value="success">Success</option>
-                                        <option value="failed">Failed</option>
+                                        <option value="submitted" :selected="row.row.status=='submitted'">Submitted</option>
+                                        <option value="inprogress" :selected="row.row.status=='inprogress'">In Progress</option>
+                                        <option value="success" :selected="row.row.status=='success'">Approved</option>
+                                        <option value="failed" :selected="row.row.status=='failed'">Rejected</option>
                                     </select>
                                     </span>
                                     <span v-else>
@@ -186,8 +186,8 @@
                             filterDropdownItems: [  
                                 { value: 'submitted', text: 'Submitted' },
                                 { value: 'inprogress', text: 'In Progress' },
-                                { value: 'success', text: 'Success' },  
-                                { value: 'failed', text: 'Failed' } 
+                                { value: 'success', text: 'Approved' },  
+                                { value: 'failed', text: 'Rejected' } 
                             ],
                         },
                         sortable: false,
@@ -286,8 +286,17 @@
                 this.filter = Object.assign({}, this.filter, newProps);
                 console.log(this.filter);
             },
-            changeStatus(id,event) {
-             console.log(id+' '+event.target.value)
+            changeStatus(id,event,row) {
+                let loader = this.$loading.show({
+                    // Optional parameters
+                    container: this.fullPage ? null : this.$refs.formContainer,
+                    canCancel: false,
+                    onCancel: this.onCancel,
+                    color: '#342C58',
+                });
+                console.log(row);
+                row.status = event.target.value;
+             //console.log(event.target.value); return false;
               this.$v.$touch();
                 let ID = id;
                  let headers = {
@@ -296,13 +305,14 @@
                             }                                
                     axios.post(API_BASE_URL + '/top-up-update/'+ID, {status:event.target.value},{headers})
                     .then((res) => {
-                        event.target.value = 'submitted';
+                        //event.target.value = 'submitted';
                         toast.success(res.data.message);
                         this.getRecords();
                     })
                     .catch((error) => {   
                         toast.error(error.response.data.error);                              
                     }).finally((error) => {
+                        loader.hide();
                     })
             }
         },
