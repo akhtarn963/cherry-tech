@@ -13,6 +13,8 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Spatie\Activitylog\Models\Activity;
 use Spatie\MediaLibrary\Models\Media;
+use Mail;
+use App\Mail\CherryMailer;
 
 class TopUpController extends Controller
 {
@@ -73,7 +75,7 @@ class TopUpController extends Controller
 
         TopUp::where('id',$id)->update($input);  
         $user_id = TopUp::where('id',$id)->get()->first()->user_id;  
-        $user = User::where('id',$user_id);
+        $user = User::where('id',$user_id)->get()->first();
         if($request['status']=='success'){
             Mail::to($user->email)
         ->send(new CherryMailer($user, 18));
@@ -83,7 +85,7 @@ class TopUpController extends Controller
         ->send(new CherryMailer($user, 19));
         }
         
-        return response()->json(['success'=>1,'message'=>"Top Up updated successfully!",'response'=>"Top Up updated successfully!",], $this-> successStatus); 
+        return response()->json(['success'=>1,'message'=>"Top Up updated successfully!",'response'=>$user], $this-> successStatus); 
     } 
     public function get_top_ups() 
     { 
