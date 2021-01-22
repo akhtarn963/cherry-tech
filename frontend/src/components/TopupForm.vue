@@ -50,6 +50,7 @@
                     id="card_id"
                     class="form-control"
                     name="card_id"
+                    @change="hasMedia(topup.card_id)"
                 >
                     <option value="">Select</option>
                     <option v-for = "card in cards" :value="card.id">{{card.card_no}}</option>
@@ -126,7 +127,7 @@
                     transaction_snap:null
                 },
                 snap_url:null,
-                has_media:true,
+                has_media:1,
             }
         },
 
@@ -151,8 +152,6 @@
         },
          mounted() {
             this.getCards();
-            this.hasMedia();
-            console.log("===>", this);
         },
         methods: {
             updateFileName($e) {
@@ -183,7 +182,12 @@
                 }).finally((error) => {
                 }) 
             },
-            hasMedia() {
+            hasMedia(card_id) {
+                if(card_id == ""){
+                    this.has_media = 1;
+                    return;
+                }
+
                 let loader = this.$loading.show({
                     // Optional parameters
                     container: this.fullPage ? null : this.$refs.formContainer,
@@ -196,7 +200,7 @@
                     Accept: 'application/json',
                 }
                 //console.log(headers);
-                return axios.get(API_BASE_URL + '/topups/has-trans-media',
+                return axios.get(API_BASE_URL + '/topups/has-trans-media/'+ card_id,
                 {headers}).then((res) => {
                     this.has_media = res.data.success;
                 }).catch((error) => {

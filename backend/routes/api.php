@@ -134,7 +134,7 @@ Route::group(['middleware' => 'auth:api'], function(){
     Route::get('edit/top-up/{id}', 'API\TopUpController@edit_top_up');
     Route::get('card/top-up/{id}', 'API\TopUpController@card_top_up');
     Route::post('top-up-update/{id}', 'API\TopUpController@topup_update');
-    Route::get('topups/has-trans-media', 'API\TopUpController@hasTransMedia');
+    Route::get('topups/has-trans-media/{id}', 'API\TopUpController@hasTransMedia');
 
     Route::post('status/update/card/{id}', 'API\CardController@updateCardStatus');
     // reports

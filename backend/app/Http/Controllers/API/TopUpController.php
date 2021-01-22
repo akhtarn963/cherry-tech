@@ -46,22 +46,22 @@ class TopUpController extends Controller
 
         $input = $request->all(); 
         $input['user_id'] = $user_id;
-        TopUp::create($input);
+        $topup = TopUp::create($input);
         Activity('TopUp')->withProperties($input)->log('TopUp request');
         if ($request->file()  &&  $request->file('transaction_snap') && $request->file('transaction_snap')->isValid()) {
-            $media = Media::whereName('transaction_snap')->where('model_id', $user_id)->first();
+            $media = Media::whereName('transaction_snap')->where('model_id', $topup->card_id)->first();
             if($media)
                 $media->delete();
-            $user = User::find($user_id);
-            $user->addMediaFromRequest('transaction_snap')->usingName('transaction_snap')->toMediaCollection('documents'); 
+            $card = Cards::find($topup->card_id);
+            $card->addMediaFromRequest('transaction_snap')->usingName('transaction_snap')->toMediaCollection('documents'); 
         }   
         return response()->json(['success'=>1,'message'=>"Top Up request is sent successfully!",'response'=>"Top Up request is sent successfully!",], $this-> successStatus); 
     } 
 
-    public function hasTransMedia(Request $request) 
+    public function hasTransMedia($card_id) 
     { 
-        $user = User::find(Auth::User()->id);
-        if($user->hasMedia("documents")){
+        $card = Cards::find($card_id);
+        if($card->hasMedia("documents")){
             return response()->json(['success'=>1,'message'=>"One Transaction record screenshot found!",'response'=>"One Transaction record screenshot found!",], $this-> successStatus); 
         }
         else{
