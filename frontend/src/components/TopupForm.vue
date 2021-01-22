@@ -164,6 +164,7 @@
                     this.snap_url = URL.createObjectURL(file);
                 }
                 else{
+                    toast.error("Allowed image type 'image/jpeg', 'image/png' less than 60kb for transaction snap");
                     this.topup.transaction_snap = null;
                 }
             },
@@ -206,6 +207,9 @@
             },
             submit() {
                 this.$v.topup.$touch();
+                if (this.snap_url == null && !this.has_media) {
+                    toast.error("Allowed image type 'image/jpeg', 'image/png' less than 60kb for transaction snap");
+                }
 
                 if (!this.$v.topup.$invalid) {
                     let headers = {
