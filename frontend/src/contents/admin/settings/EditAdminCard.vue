@@ -10,7 +10,7 @@
                         <div class="form-row">
                             <div class="form-group col-xl-6">
                                 <label class="mr-sm-2">Card Number</label> 
-                                <input-mask id="card_no" type="text" name="card_no" v-model="form.card_no" placeholder="16 digitMmaster Card" mask="9999 9999 9999 9999" class="form-control" required></input-mask>
+                                <input-mask id="card_no" type="text" name="card_no" v-model="form.card_no" placeholder="16 digit card number" mask="9999 9999 9999 9999" class="form-control" required></input-mask>
                             </div> 
                             <!--<validate-field title="Card Number" field="card_no" :validations.sync="$v.form.card_no" type="number" class="col-xl-6" placeholder="16 digitMmaster Card"/> 
                             <validate-field title="CVV Number" field="cvv_no" :validations.sync="$v.form.cvv_no" type="number" class="col-xl-6" placeholder="4 digit number"/> -->
