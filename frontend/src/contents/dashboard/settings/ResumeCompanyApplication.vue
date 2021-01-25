@@ -1202,6 +1202,7 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
                         }
                     },
                     already_exists:function(value) {
+                        return true; // will remove this line after testing is completed
                         if(this.phone_json == null || !this.phone_json.isValid){
                             return false;
                         }
