@@ -145,6 +145,13 @@ public function __construct(Service $verify)
         } 
     }
 
+    public function logout(){          
+        //Auth::user()->AauthAcessToken()->revoke();
+        Auth::user()->token()->revoke();
+        return response()->json(['success'=>1,'status'=>1,'message'=>"User logout successfully",'response' => ''], $this-> successStatus);
+        
+    }
+
     public function resend_code(Request $request){
         $user = User::where('id',$request->user_id)->get()->first(); 
         $messages =   $this->sendCode($request,$user);

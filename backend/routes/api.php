@@ -19,6 +19,7 @@ use Illuminate\Http\Request;
 }); */
 Route::post('admin/login', 'API\UserController@admin_login');
 Route::post('login', 'API\UserController@login');
+//Route::post('logout', 'API\UserController@logout');
 Route::post('resend-code', 'API\UserController@resend_code');
 Route::post('verify-code', 'API\UserController@code_verification');
 //Route::post('register/super-admin', 'API\UserController@super_admin');
@@ -35,7 +36,7 @@ Route::post('email_already_exists', 'API\UserController@email_already_exists');
 Route::post('phone_already_exists', 'API\UserController@phone_already_exists');
 
 Route::group(['middleware' => 'auth:api'], function(){
-
+    Route::post('logout', 'API\UserController@logout');
     // Users/company data apis
     Route::post('details', 'API\UserController@details');
     Route::get('get/users/list', 'API\UserController@getRecords');

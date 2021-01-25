@@ -57,6 +57,8 @@
 </template>
 
 <script>
+import { API_BASE_URL } from './../../config';
+ import axios from 'axios';
     export default {
         data() {
             return {
@@ -70,8 +72,21 @@
         },
         methods: {
             logout: function () {
-            this.$session.destroy()
-            this.$router.push('/')
+            let headers = {
+                        Authorization: 'Bearer '+this.$session.get('authtoken'),
+                        Accept: 'application/json',
+                    }
+                    //console.log(headers);
+                    let API_URL = API_BASE_URL + '/logout';
+                    return axios.post(API_URL, this.form_individual,{headers})
+                    .then((res) => {
+                        this.$session.destroy();
+                        this.$router.push('/');
+                    }).catch((error) => {
+                        // toast.error(error.response.data.error);
+                    }).finally((error) => {
+                        
+                    })
             }
         }
     }
