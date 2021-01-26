@@ -1024,15 +1024,11 @@
                                         <input name="employment_letter" id="employment_letter" type="file" ref="employment_letter" accept='image/*'
                                                 class="file-upload-field" value="" @change="updateFileName3">
                                     </div> 
-                                     <div id="preview" class="form-group mt-3">
-                                       <!-- <a v-if="url_3" href="javascript:void(0);" v-on:click="isEmployee = !isEmployee">Click to Preview</a> -->
-                                        <img v-if="url_3" :src="url_3" style="width:230px;"  />
-                                    </div>
+                                     
                                 </div>
                                 <div class="form-group col-xl-6 ml-5 box-arround">
-                                    <label class="mr-sm-2">Sample</label>
-                                   <div>
-                                        <img src="/images/id.png" style="width:80%;" />
+                                    <div id="preview" class="form-group mt-3">
+                                        <img v-if="url_3" :src="url_3" style="width:230px;"  />
                                     </div>
                                 </div>
                             </div>                   
