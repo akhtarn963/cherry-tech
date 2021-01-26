@@ -1456,7 +1456,7 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
                 }
                 if(this.saveApplication(formData)){
                     toast.success("Application submitted successfully!");
-                    this.$router.push('/dashboard/card-success');
+                    this.$router.push('/dashboard/verification-success');
                 }
                 else{
                     return false;

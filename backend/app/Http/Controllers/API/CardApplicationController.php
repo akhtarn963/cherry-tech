@@ -387,20 +387,20 @@ class CardApplicationController extends Controller
             $user->meeting_time = Date("h:i A",strtotime($timeSlot->time_from)).' - '.Date("h:i A",strtotime($timeSlot->time_to));
             }
             // send email
-            if($request->status=='inprogress'){
+            if($request->status=='inprogress' && $application->status=!'inprogress'){
                Mail::to($user->email)
             ->send(new CherryMailer($user, 3));
             }
-            if($request->status=='success'){
+            if($request->status=='success' && $application->status=!'success'){
                 Mail::to($user->email)
              ->send(new CherryMailer($user, 12));
              }
-             if($request->status=='reject'){
+             if($request->status=='reject' && $application->status=!'reject'){
                 Mail::to($user->email)
              ->send(new CherryMailer($user, 13));
              }
             
-            if($request->meeting_status=='confirm'){
+            if($request->meeting_status=='confirm' && $application->meeting_status=!'confirm'){
                 Mail::to($user->email)
                 ->send(new CherryMailer($user, 11));
             }

@@ -51,6 +51,7 @@ import AddCompanyStaff from '@app/contents/dashboard/settings/AddCompanyStaff.vu
 import EditCompanyStaff from '@app/contents/dashboard/settings/EditCompanyStaff.vue';
 import CompanyVerfication from '@app/contents/dashboard/settings/CompanyVerfication.vue';
 import CardSuccessMsg from '@app/contents/dashboard/settings/CardSuccessMsg.vue';
+import VerificationSuccessMsg from '@app/contents/dashboard/settings/VerificationSuccessMsg.vue';
 import MyApplications from '@app/contents/dashboard/settings/MyApplications.vue';
 import ResumeApplication from '@app/contents/dashboard/settings/ResumeApplication.vue';
 import ResumeCompanyApplication from '@app/contents/dashboard/settings/ResumeCompanyApplication.vue';
@@ -145,6 +146,7 @@ export default [
         { path: 'verify-step-5', meta: {title: 'Recommendation'}, component: verifyStep5 },
         { path: 'verify-step-6', meta: {title: 'Success'}, component: verifyStep6 },
         { path: 'card-success', meta: {title: 'Company Card Application'}, component: CardSuccessMsg },
+        { path: 'verification-success', meta: {title: 'Company Verification Application'}, component: VerificationSuccessMsg },
         { path: 'user-guide', meta: {title: 'Company Card Application'}, component: UserGuide },
         { path: 'reports', meta: {title: 'Reports'}, components: {default: Reports, dashboardPageTitle} },
         { path: 'company-account', meta: {title: 'Company Account'}, components: {default: CompanyAccount, dashboardPageTitle} },
