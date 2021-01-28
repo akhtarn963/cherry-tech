@@ -32,13 +32,13 @@ class AssignedCardsController extends Controller
             'card_id' =>'required' 
         ]);
         if ($validator->fails()) { 
-                    return response()->json(['success'=>0,'message'=>$validator->errors(),'error'=>$validator->errors()], 401);            
+                    return response()->json(['success'=>0,'message'=>$validator->errors(),'error'=>$validator->errors()], $this-> successStatus);            
                 } 
                 $count = count($request->card_id);
                //$user_type = User::where('id', $request->user_id)->get()->first()->user_type;
                //$application_id = $request->user_id['application_id'];
                /* if($user_type=='individual' && $count >1){
-                return response()->json(['success'=>0,'message'=>"You cannot assign more than 1 card to individual user!",'error'=>'You cannot assign more than 1 card to individual user!'], 401);  
+                return response()->json(['success'=>0,'message'=>"You cannot assign more than 1 card to individual user!",'error'=>'You cannot assign more than 1 card to individual user!'], $this-> successStatus);  
                } */
                if($request->user_id['user_type']=='individual' || $request->user_id['user_type']=='staff'){
                     $input = array();
@@ -175,7 +175,7 @@ class AssignedCardsController extends Controller
         if($cards){
             return response()->json(['success'=>1,'message'=>"",'response' => $cards,'aplication_count'=>$aplications,'assigned_cards'=>$assigned_cards], $this-> successStatus); 
         }else{
-            return response()->json(['success'=>0,'message'=>"No card assigned.",'error'=>'No card assigned.'], 401); 
+            return response()->json(['success'=>0,'message'=>"No card assigned.",'error'=>'No card assigned.'], $this-> successStatus); 
         }
         
     } 

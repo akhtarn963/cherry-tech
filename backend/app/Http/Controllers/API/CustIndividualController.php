@@ -57,7 +57,7 @@ class CustIndividualController extends Controller
         if($user){
             return response()->json(['success'=>1,'message'=>"",'response' => $user,'cards'=>$cards,'logs'=>$logs], $this-> successStatus); 
         }else{
-            return response()->json(['success'=>0,'message'=>"User not found.",'error'=>'User not found.'], 401); 
+            return response()->json(['success'=>0,'message'=>"User not found.",'error'=>'User not found.'], $this-> successStatus); 
         }
         
     } 
@@ -97,7 +97,7 @@ class CustIndividualController extends Controller
         }elseif($update==0){
             return response()->json(['success'=>1,'message'=>"Nothing changed",'response' => $requested_data], $this-> successStatus); 
         }else{
-            return response()->json(['success'=>0,'message'=>"Something went wrong",'error'=>'Something went wrong.'], 401); 
+            return response()->json(['success'=>0,'message'=>"Something went wrong",'error'=>'Something went wrong.'], $this-> successStatus); 
         }
         
     }

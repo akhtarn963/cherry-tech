@@ -34,7 +34,7 @@ class TopUpController extends Controller
         if($cards){
             return response()->json(['success'=>1,'message'=>"",'response' => $cards], $this-> successStatus); 
         }else{
-            return response()->json(['success'=>0,'message'=>"No Card found.",'error'=>'No card found.'], 401); 
+            return response()->json(['success'=>0,'message'=>"No Card found.",'error'=>'No card found.'], $this-> successStatus); 
         }
         
     } 
@@ -100,7 +100,7 @@ class TopUpController extends Controller
         if($cards){
             return response()->json(['success'=>1,'message'=>"",'response' => $cards], $this-> successStatus); 
         }else{
-            return response()->json(['success'=>0,'message'=>"No Top Up found.",'error'=>'No top up found.'], 401); 
+            return response()->json(['success'=>0,'message'=>"No Top Up found.",'error'=>'No top up found.'], $this-> successStatus); 
         }        
     } 
 
@@ -170,7 +170,7 @@ class TopUpController extends Controller
         if($cards){
             return response()->json(['success'=>1,'message'=>"",'response' => $cards], $this-> successStatus); 
         }else{
-            return response()->json(['success'=>0,'message'=>"No Top Up found.",'error'=>'No Top Up found.'], 401); 
+            return response()->json(['success'=>0,'message'=>"No Top Up found.",'error'=>'No Top Up found.'], $this-> successStatus); 
         }        
     }
 
@@ -183,7 +183,7 @@ class TopUpController extends Controller
         if($cards){
             return response()->json(['success'=>1,'message'=>"",'response' => $cards], $this-> successStatus); 
         }else{
-            return response()->json(['success'=>0,'message'=>"No Top Up found.",'error'=>'No Top Up found.'], 401); 
+            return response()->json(['success'=>0,'message'=>"No Top Up found.",'error'=>'No Top Up found.'], $this-> successStatus); 
         }        
     }
 }

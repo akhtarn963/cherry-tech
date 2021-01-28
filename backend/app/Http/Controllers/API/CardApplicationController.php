@@ -112,7 +112,7 @@ class CardApplicationController extends Controller
                 }
                 catch(Exception $e) {
                     echo 'Message: ' .$e->getMessage();
-                    return response()->json(['success'=>0,'message'=>$e->getMessage(),'error'=>$e->getMessage()], 401);            
+                    return response()->json(['success'=>0,'message'=>$e->getMessage(),'error'=>$e->getMessage()], $this-> successStatus);            
                 }
             }
         }else{
@@ -138,7 +138,7 @@ class CardApplicationController extends Controller
             'no_of_cards' => 'required',  
         ]);
         if ($validator->fails()) { 
-                    return response()->json(['success'=>1,'message'=>$validator->errors(),'error'=>$validator->errors()], 401);            
+                    return response()->json(['success'=>1,'message'=>$validator->errors(),'error'=>$validator->errors()], $this-> successStatus);            
                 }   
         $data = array(
             'user_id' => Auth::User()->id,
@@ -188,7 +188,7 @@ class CardApplicationController extends Controller
         if($applications){
             return response()->json(['success'=>1,'message'=>"",'response' => $applications], $this-> successStatus); 
         }else{
-            return response()->json(['success'=>0,'message'=>"User not found.",'error'=>'User not found.'], 401); 
+            return response()->json(['success'=>0,'message'=>"User not found.",'error'=>'User not found.'], $this-> successStatus); 
         }
         
     } 
@@ -409,7 +409,7 @@ class CardApplicationController extends Controller
         }elseif($update==0){
             return response()->json(['success'=>1,'message'=>"Nothing changed.",'response' => "Nothing changed."], $this-> successStatus); 
         }else{
-            return response()->json(['success'=>0,'message'=>"Something went wrong.",'error'=>'Something went wrong.'], 401); 
+            return response()->json(['success'=>0,'message'=>"Something went wrong.",'error'=>'Something went wrong.'], $this-> successStatus); 
         }
         
     }
@@ -481,7 +481,7 @@ class CardApplicationController extends Controller
                 ->send(new CherryMailer($userAdmin, 15)); // second param is the template id, 3rd param is status
             }
             else{
-                return response()->json(['success'=>0,'message'=>"This meeting slot is full. Please choose another.",'error'=>'This meeting slot is full. Please choose another.'], 401); 
+                return response()->json(['success'=>0,'message'=>"This meeting slot is full. Please choose another.",'error'=>'This meeting slot is full. Please choose another.'], $this-> successStatus); 
             }         
         }  
         return response()->json(['success'=>1,'message'=>"Application submitted successfully",'response' => $input], $this-> successStatus);      
@@ -652,7 +652,7 @@ class CardApplicationController extends Controller
         }
         catch(Exception $e) {
             echo 'Message: ' .$e->getMessage();
-            return response()->json(['success'=>0,'message'=>$e->getMessage(),'error'=>$e->getMessage()], 401);            
+            return response()->json(['success'=>0,'message'=>$e->getMessage(),'error'=>$e->getMessage()], $this-> successStatus);            
         }
         return response()->json(['success'=>1,'message'=>"Application zip is generated successfully!",'response'=>"Application zip is generated successfully!", "zip_url" => url('/storage/zips/'.$application->ref_no.'.zip')], $this->successStatus); 
     }

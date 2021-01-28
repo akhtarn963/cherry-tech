@@ -33,7 +33,7 @@ class CardController extends Controller
             'expiry_date' => 'required', 
         ]);
         if ($validator->fails()) { 
-                    return response()->json(['success'=>0,'message'=>$validator->errors(),'error'=>$validator->errors()], 401);            
+                    return response()->json(['success'=>0,'message'=>$validator->errors(),'error'=>$validator->errors()], $this-> successStatus);            
                 }                
                 $input = $request->all(); 
                 $input['status'] = 'active';
@@ -80,7 +80,7 @@ class CardController extends Controller
         if($card){
             return response()->json(['success'=>1,'message'=>"",'response' => $card], $this-> successStatus); 
         }else{
-            return response()->json(['success'=>0,'message'=>"Card not found.",'error'=>'Card not found.'], 401); 
+            return response()->json(['success'=>0,'message'=>"Card not found.",'error'=>'Card not found.'], $this-> successStatus); 
         }
         
     } 
@@ -111,7 +111,7 @@ class CardController extends Controller
         }elseif($update==0){
             return response()->json(['success'=>1,'message'=>"Nothing changed.",'response' => $data], $this-> successStatus); 
         }else{
-            return response()->json(['success'=>0,'message'=>"Something went wrong.",'error'=>'Something went wrong.'], 401); 
+            return response()->json(['success'=>0,'message'=>"Something went wrong.",'error'=>'Something went wrong.'], $this-> successStatus); 
         }        
     }
 
@@ -122,7 +122,7 @@ class CardController extends Controller
         if($delete){
             return response()->json(['success'=>1,'message'=>"Card deleted successfull",'response' => "Card deleted successfully"], $this-> successStatus); 
         }else{
-            return response()->json(['success'=>0,'message'=>"Something went wrong",'error'=>'Something went wrong.'], 401); 
+            return response()->json(['success'=>0,'message'=>"Something went wrong",'error'=>'Something went wrong.'], $this-> successStatus); 
         }
         
     }
@@ -141,7 +141,7 @@ class CardController extends Controller
         }
         catch (\Maatwebsite\Excel\Validators\ValidationException $failures)
         {
-            return response()->json(['success'=>0,'message'=>"Failes",'error' =>$failures ], 401); 
+            return response()->json(['success'=>0,'message'=>"Failes",'error' =>$failures ], $this-> successStatus); 
         }
     }
 
@@ -168,7 +168,7 @@ class CardController extends Controller
         }elseif($update==0){
             return response()->json(['success'=>1,'message'=>"Nothing changed.",'response' => $data], $this-> successStatus); 
         }else{
-            return response()->json(['success'=>0,'message'=>"Something went wrong.",'error'=>'Something went wrong.'], 401); 
+            return response()->json(['success'=>0,'message'=>"Something went wrong.",'error'=>'Something went wrong.'], $this-> successStatus); 
         }        
     }
 

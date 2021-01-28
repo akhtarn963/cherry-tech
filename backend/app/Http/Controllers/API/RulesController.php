@@ -26,7 +26,7 @@ class RulesController extends Controller
             'value' =>'required' 
         ]);
         if ($validator->fails()) { 
-                    return response()->json(['success'=>0,'message'=>$validator->errors(),'error'=>$validator->errors()], 401);            
+                    return response()->json(['success'=>0,'message'=>$validator->errors(),'error'=>$validator->errors()], $this-> successStatus);            
                 }                 
                 $input = $request->all(); 
               
@@ -42,7 +42,7 @@ class RulesController extends Controller
         if($rule){
             return response()->json(['success'=>1,'message'=>"",'response' => $rule], $this-> successStatus); 
         }else{
-            return response()->json(['success'=>0,'message'=>"Invalid rule id",'error'=>'Invalid rule id.'], 401); 
+            return response()->json(['success'=>0,'message'=>"Invalid rule id",'error'=>'Invalid rule id.'], $this-> successStatus); 
         }
         
     } 
@@ -55,7 +55,7 @@ class RulesController extends Controller
             'value' =>'required' 
         ]);
         if ($validator->fails()) { 
-                    return response()->json(['success'=>0,'message'=>$validator->errors(),'error'=>$validator->errors()], 401);            
+                    return response()->json(['success'=>0,'message'=>$validator->errors(),'error'=>$validator->errors()], $this-> successStatus);            
                 }                 
                 $input = $request->all(); 
               

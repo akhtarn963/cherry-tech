@@ -24,7 +24,7 @@ class TimeSlotController extends Controller
             'time_to' => 'required',
         ]);
         if ($validator->fails()) { 
-                    return response()->json(['success'=>0,'message'=>$validator->errors(),'error'=>$validator->errors()], 401);            
+                    return response()->json(['success'=>0,'message'=>$validator->errors(),'error'=>$validator->errors()], $this-> successStatus);            
                 }                
                 $input = $request->all(); 
                 TimeSlot::create($input); 
@@ -68,7 +68,7 @@ class TimeSlotController extends Controller
         if($timeslot){
             return response()->json(['success'=>1,'message'=>"",'response' => $timeslot], $this-> successStatus); 
         }else{
-            return response()->json(['success'=>0,'message'=>"Timeslot not found.",'error'=>'Timeslot not found.'], 401); 
+            return response()->json(['success'=>0,'message'=>"Timeslot not found.",'error'=>'Timeslot not found.'], $this-> successStatus); 
         }
         
     } 
@@ -82,7 +82,7 @@ class TimeSlotController extends Controller
         }elseif($update==0){
             return response()->json(['success'=>1,'message'=>"Nothing changed.",'response' => "Nothing changed."], $this-> successStatus); 
         }else{
-            return response()->json(['success'=>0,'message'=>"Something went wrong.",'error'=>'Something went wrong.'], 401); 
+            return response()->json(['success'=>0,'message'=>"Something went wrong.",'error'=>'Something went wrong.'], $this-> successStatus); 
         }
         
     }
@@ -94,7 +94,7 @@ class TimeSlotController extends Controller
         if($delete){
             return response()->json(['success'=>1,'message'=>"Time Slot deleted successfully",'response' => "Time Slot deleted successfully"], $this-> successStatus); 
         }else{
-            return response()->json(['success'=>0,'message'=>"Something went wrong.",'error'=>'Something went wrong.'], 401); 
+            return response()->json(['success'=>0,'message'=>"Something went wrong.",'error'=>'Something went wrong.'], $this-> successStatus); 
         }
         
     }

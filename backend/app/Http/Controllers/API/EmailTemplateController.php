@@ -25,7 +25,7 @@ class EmailTemplateController extends Controller
             'template_body' => 'required',
         ]);
         if ($validator->fails()) { 
-                    return response()->json(['success'=>0,'message'=>$validator->errors(),'error'=>$validator->errors()], 401);            
+                    return response()->json(['success'=>0,'message'=>$validator->errors(),'error'=>$validator->errors()], $this-> successStatus);            
                 }                
                 $input = $request->all(); 
                 EmailTemplate::create($input); 
@@ -66,7 +66,7 @@ class EmailTemplateController extends Controller
         if($EmailTemplate){
             return response()->json(['success'=>1,'message'=>"",'response' => $EmailTemplate], $this-> successStatus); 
         }else{
-            return response()->json(['success'=>0,'message'=>"Email Template not found.",'error'=>'Email Template not found.'], 401); 
+            return response()->json(['success'=>0,'message'=>"Email Template not found.",'error'=>'Email Template not found.'], $this-> successStatus); 
         }
         
     } 
@@ -80,7 +80,7 @@ class EmailTemplateController extends Controller
         }elseif($update==0){
             return response()->json(['success'=>1,'message'=>"Nothing changed.",'response' => "Nothing changed."], $this-> successStatus); 
         }else{
-            return response()->json(['success'=>0,'message'=>"Something went wrong.",'error'=>'Something went wrong.'], 401); 
+            return response()->json(['success'=>0,'message'=>"Something went wrong.",'error'=>'Something went wrong.'], $this-> successStatus); 
         }
         
     }
@@ -92,7 +92,7 @@ class EmailTemplateController extends Controller
         if($delete){
             return response()->json(['success'=>1,'message'=>"Email Template deleted successfully",'response' => "Email Template deleted successfully"], $this-> successStatus); 
         }else{
-            return response()->json(['success'=>0,'message'=>"Something went wrong.",'error'=>'Something went wrong.'], 401); 
+            return response()->json(['success'=>0,'message'=>"Something went wrong.",'error'=>'Something went wrong.'], $this-> successStatus); 
         }
         
     }

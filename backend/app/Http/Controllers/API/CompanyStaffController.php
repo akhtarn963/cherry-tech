@@ -88,7 +88,7 @@ class CompanyStaffController extends Controller
         }elseif($update==0){
             return response()->json(['success'=>1,'message'=>"Nothing changed.",'response' => "Nothing changed."], $this-> successStatus); 
         }else{
-            return response()->json(['success'=>0,'message'=>"Something went wrong.",'error'=>'Something went wrong.'], 401); 
+            return response()->json(['success'=>0,'message'=>"Something went wrong.",'error'=>'Something went wrong.'], $this-> successStatus); 
         }
         
     }
@@ -103,7 +103,7 @@ class CompanyStaffController extends Controller
             'email' => 'required|email|unique:users|email', 
         ]);
         if ($validator->fails()) { 
-            return response()->json(['success'=>0,'message'=>'','error'=>$validator->errors()], 401);            
+            return response()->json(['success'=>0,'message'=>'','error'=>$validator->errors()], $this-> successStatus);            
         }
 
         try{
@@ -146,11 +146,11 @@ class CompanyStaffController extends Controller
             }elseif($update==0){
                 return response()->json(['success'=>1,'message'=>"Nothing changed.",'response' => "Nothing changed."], $this-> successStatus); 
             }else{
-                return response()->json(['success'=>0,'message'=>"Something went wrong.",'error'=>'Something went wrong.'], 401); 
+                return response()->json(['success'=>0,'message'=>"Something went wrong.",'error'=>'Something went wrong.'], $this-> successStatus); 
             }
         }
         catch(\Illuminate\Database\QueryException $e){
-            return response()->json(['success'=>0,'message'=> $e->getMessage(),'error'=> $e->getMessage()], 401); 
+            return response()->json(['success'=>0,'message'=> $e->getMessage(),'error'=> $e->getMessage()], $this-> successStatus); 
         }
         
     }

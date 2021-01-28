@@ -46,7 +46,7 @@ class CompanyAssignedCardsController extends Controller
             'card_id' =>'required' 
         ]);
         if ($validator->fails()) { 
-                    return response()->json(['success'=>0,'message'=>$validator->errors(),'error'=>$validator->errors()], 401);            
+                    return response()->json(['success'=>0,'message'=>$validator->errors(),'error'=>$validator->errors()], $this-> successStatus);            
                 } 
                     $input = array();
                     $input['user_id'] =$request->user_id;
