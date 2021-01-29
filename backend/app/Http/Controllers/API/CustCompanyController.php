@@ -39,8 +39,12 @@ class CustCompanyController extends Controller
         }else{
             $message = "This is not verified company. Please fill the verification form.";
         }
+        if($message){
+            return response()->json(['success'=>2,'message'=>$message,'response' => $data], $this-> successStatus); 
+        }else{
+            return response()->json(['success'=>1,'message'=>$message,'response' => $data], $this-> successStatus); 
+        }
         
-        return response()->json(['success'=>1,'message'=>$message,'response' => $data], $this-> successStatus); 
         
     }
     public function editProfile() 

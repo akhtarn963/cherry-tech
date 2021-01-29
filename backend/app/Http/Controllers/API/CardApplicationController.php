@@ -154,7 +154,7 @@ class CardApplicationController extends Controller
         Mail::to($user->email)
             ->send(new CherryMailer($user, 14)); // second param is the template id, 3rd param is status
         Activity('Card Request')->withProperties($data)->log('Number of cards required');
-        return response()->json(['success'=>1,'message'=>"Your Card request has been submiited. Please knidly wait for our Admin to contact you shortly!",'response'=>$request->all()], $this-> successStatus); 
+        return response()->json(['success'=>1,'message'=>"Your Card request has been submitted. Please knidly wait for our Admin to contact you shortly!",'response'=>$request->all()], $this-> successStatus); 
     }
     public function get_user_applications() 
     { 
@@ -248,8 +248,7 @@ class CardApplicationController extends Controller
         return response()->json(
             [
                 'success'=>1,
-                'message'=>"",
-                
+                'message'=>"",                
                 'response' => $data,
                 'countRecords'=>$countRecords,
             ],             
@@ -306,8 +305,7 @@ class CardApplicationController extends Controller
         return response()->json(
             [
                 'success'=>1,
-                'message'=>"",
-                
+                'message'=>"",                
                 'response' => $application,
                 'media' => $media_link,
             ],             
@@ -350,8 +348,7 @@ class CardApplicationController extends Controller
         return response()->json(
             [
                 'success'=>1,
-                'message'=>"",
-                
+                'message'=>"",                
                 'response' => $application,
                 'media' => $media_link,
             ],             

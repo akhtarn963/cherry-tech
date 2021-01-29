@@ -49,7 +49,7 @@ public function __construct(Service $verify)
             return response()->json(['success'=>1,'message'=>'','response' => $success], $this-> successStatus); 
         } 
         else{ 
-            return response()->json(['success'=>0,'message'=>'Username or password is invalid.','error'=>'Username or password is invalid.'], $this-> successStatus); 
+            return response()->json(['success'=>2,'message'=>'Username or password is invalid.','error'=>'Username or password is invalid.'], $this-> successStatus); 
         } 
     }
 
@@ -127,35 +127,35 @@ public function __construct(Service $verify)
                     $template_id = ($user->user_type=='company') ? 6 : 1;
                     Mail::to($user->email)
                     ->send(new CherryMailer($user, $template_id));
-                    return response()->json(['success'=>1,'status'=>0,'message'=>'This is not a verified account. We have resent email verification link to this email, Please confirm.','response' => $success], $this-> successStatus);
+                    return response()->json(['success'=>2,'message'=>'This is not a verified account. We have resent email verification link to this email, Please confirm.','response' => $success], $this-> successStatus);
                 }
-                return response()->json(['success'=>1,'status'=>0,'message'=>'This is not a verified account.','response' => $success], $this-> successStatus);
+                return response()->json(['success'=>2,'message'=>'This is not a verified account.','response' => $success], $this-> successStatus);
             }elseif($user->status=='inactive' && $user->is_verified==1){
                 $success['data'] ='';
-                return response()->json(['success'=>1,'status'=>0,'message'=>"This account is deactivated.",'response' => $success], $this-> successStatus);
+                return response()->json(['success'=>2,'message'=>"This account is deactivated.",'response' => $success], $this-> successStatus);
             }elseif($user->status=='blocked' && $user->is_verified==1){
                 $success['data'] ='';
-                return response()->json(['success'=>1,'status'=>0,'message'=>"This account is blocked.",'response' => $success], $this-> successStatus);
+                return response()->json(['success'=>2,'message'=>"This account is blocked.",'response' => $success], $this-> successStatus);
             }else{
                 return response()->json(['success'=>1,'status'=>1,'message'=>$messages,'response' => $success], $this-> successStatus);
             }  
         } 
         else{ 
-            return response()->json(['success'=>0,'message'=>'Email or password is invalid','error'=>'Email or password is invalid'], $this-> successStatus); 
+            return response()->json(['success'=>2,'message'=>'Email or password is invalid','error'=>'Email or password is invalid'], $this-> successStatus); 
         } 
     }
 
     public function logout(){          
         //Auth::user()->AauthAcessToken()->revoke();
         Auth::user()->token()->revoke();
-        return response()->json(['success'=>1,'status'=>1,'message'=>"User logout successfully",'response' => ''], $this-> successStatus);
+        return response()->json(['success'=>1,'message'=>"User logout successfully",'response' => ''], $this-> successStatus);
         
     }
 
     public function resend_code(Request $request){
         $user = User::where('id',$request->user_id)->get()->first(); 
         $messages =   $this->sendCode($request,$user);
-        return response()->json(['success'=>1,'message'=>'Your code had been resend to your registered mobile number.','response' => $user], $this-> successStatus); 
+        return response()->json(['success'=>2,'message'=>'Your code had been resend to your registered mobile number.','response' => $user], $this-> successStatus); 
     }
 
     public function code_verification(Request $request){ 
@@ -171,7 +171,7 @@ public function __construct(Service $verify)
             }
 
             //return view('auth.register')->withErrors($errors);
-            return response()->json(['success'=>0,'message'=>'','error'=>$error], $this-> successStatus); 
+            return response()->json(['success'=>2,'message'=>$error,'error'=>$error], $this-> successStatus); 
         }
         $user = User::where('id',$request->user_id)->first();
 
@@ -212,7 +212,7 @@ public function __construct(Service $verify)
                 return response()->json(['success'=>1,'message'=>'Email is verified suucessfully!','response' => 'Email verification is susscesfull.'], $this-> successStatus);  
 
             } else{
-                return response()->json(['success'=>0,'message'=>'verfication link is invalid','error'=>'Verification link is invalid.'], $this-> successStatus); 
+                return response()->json(['success'=>2,'message'=>'verfication link is invalid','error'=>'Verification link is invalid.'], $this-> successStatus); 
             }            
     }
 
@@ -225,17 +225,17 @@ public function __construct(Service $verify)
             try{
                 Mail::to($user->email)
                 ->send(new CherryMailer($user, 2)); // second param is the template id
-                return response()->json(['success'=>1,'message'=>'Reset password link is sent to email.','response' => $user], $this-> successStatus);
+                return response()->json(['success'=>2,'message'=>'Reset password link is sent to email.','response' => $user], $this-> successStatus);
             }
             catch(Exception $e){
                 return response()->json(['success'=>0,'message'=>'Error while sending link','error'=>'Error while sending link'], $this-> successStatus);
             }  
         } elseif($request->reset_link == 2) {      
             $messages =   $this->sendCode($request,$user);
-            return response()->json(['success'=>1,'message'=>'Reset password code is sent to phone.','response' => $user], $this-> successStatus);  
+            return response()->json(['success'=>2,'message'=>'Reset password code is sent to phone.','response' => $user], $this-> successStatus);  
         } 
     }else{
-            return response()->json(['success'=>0,'message'=>'This '.$input. ' is not registered','error'=>'This '.$input. ' is not registered'], $this-> successStatus); 
+            return response()->json(['success'=>2,'message'=>'This '.$input. ' is not registered','error'=>'This '.$input. ' is not registered'], $this-> successStatus); 
         }
     }
 
@@ -252,7 +252,7 @@ public function __construct(Service $verify)
             }
 
             //return view('auth.register')->withErrors($errors);
-            return response()->json(['success'=>0,'message'=>'Code is invalid','error'=>$error], $this-> successStatus); 
+            return response()->json(['success'=>2,'message'=>'Code is invalid','error'=>$error], $this-> successStatus); 
         }
         $verify_link = Crypt::encryptString($request->email);
         return response()->json(['success'=>1,'message'=>'','response' => $verify_link], $this-> successStatus); 
@@ -269,7 +269,7 @@ public function __construct(Service $verify)
                 $update =  User::where('email',$user_email)->update($data);  
                 return response()->json(['success'=>1,'message'=>'Password has been updated','response' => 'Password has been updated.'], $this-> successStatus);  
             } else{
-                return response()->json(['success'=>0,'message'=>'User not found.','error'=>'User not found.'], $this-> successStatus); 
+                return response()->json(['success'=>2,'message'=>'User not found.','error'=>'User not found.'], $this-> successStatus); 
             }            
     }
     public function test_mail(){ 
@@ -295,7 +295,25 @@ public function __construct(Service $verify)
             'c_password' => 'required|same:password', 
         ]);
         if ($validator->fails()) { 
-            return response()->json(['success'=>0,'message'=>$validator->errors(),'error'=>$validator->errors()], $this-> successStatus);            
+            $errors = json_decode($validator->errors());
+            //echo $errors['birth_date'] ;exit;
+            $mssg = '';
+            if(isset($errors->first_name)){
+                $mssg = $errors->first_name;
+            }elseif(isset($errors->last_name)){
+                $mssg = $errors->last_name;
+            }elseif(isset($errors->birth_date)){
+                $mssg = $errors->birth_date;
+            }elseif(isset($errors->phone)){
+                $mssg = $errors->phone;
+            }elseif(isset($errors->email)){
+                $mssg = $errors->email;
+            }elseif(isset($errors->password)){
+                $mssg = $errors->password;
+            }elseif(isset($errors->c_password)){
+                $mssg = $errors->c_password;
+            }
+            return response()->json(['success'=>0,'message'=>$mssg,'error'=>$validator->errors()], $this-> successStatus);            
         }
 
         try {
@@ -319,7 +337,7 @@ public function __construct(Service $verify)
         catch(\Illuminate\Database\QueryException $e){
             return response()->json(['success'=>0,'message'=> $e->getMessage(),'error'=> $e->getMessage()], $this-> successStatus); 
         }
-        return response()->json(['success'=>1,'status'=>0,'message'=>'Confirmation mail is sent to your email, Please check your email.','response'=>$success], $this-> successStatus); 
+        return response()->json(['success'=>2,'message'=>'Confirmation mail is sent to your email, Please check your email.','response'=>$success], $this-> successStatus); 
     }
 
     public function register_company(Request $request) 
@@ -335,7 +353,25 @@ public function __construct(Service $verify)
             'confirm_password' => 'required|same:password', 
         ]);
         if ($validator->fails()) { 
-            return response()->json(['success'=>0,'message'=>$validator->errors(),'error'=>$validator->errors()], $this-> successStatus);            
+            $errors = json_decode($validator->errors());
+            //echo $errors['birth_date'] ;exit;
+            $mssg = '';
+            if(isset($errors->first_name)){
+                $mssg = $errors->first_name;
+            }elseif(isset($errors->last_name)){
+                $mssg = $errors->last_name;
+            }elseif(isset($errors->company_name)){
+                $mssg = $errors->company_name;
+            }elseif(isset($errors->phone)){
+                $mssg = $errors->phone;
+            }elseif(isset($errors->email)){
+                $mssg = $errors->email;
+            }elseif(isset($errors->password)){
+                $mssg = $errors->password;
+            }elseif(isset($errors->confirm_password)){
+                $mssg = $errors->confirm_password;
+            }
+            return response()->json(['success'=>0,'message'=>$mssg,'error'=>$validator->errors()], $this-> successStatus);            
         }
         
         try {
@@ -359,7 +395,7 @@ public function __construct(Service $verify)
         catch(\Illuminate\Database\QueryException $e){
             return response()->json(['success'=>0,'message'=> $e->getMessage(),'error'=> $e->getMessage()], $this-> successStatus); 
         }
-        return response()->json(['success'=>1,'status'=>0,'message'=>'Confirmation mail is sent to your email, Please check your email.','response'=>$success], $this-> successStatus); 
+        return response()->json(['success'=>2,'message'=>'Confirmation mail is sent to your email, Please check your email.','response'=>$success], $this-> successStatus); 
     }
 
     public function super_admin(Request $request) 
@@ -598,7 +634,7 @@ public function __construct(Service $verify)
         if($user){
             return response()->json(['success'=>1,'message'=>'','response' => $user,'cards'=>$cards,'other_info'=>$other_info], $this-> successStatus); 
         }else{
-            return response()->json(['success'=>0,'message'=>'User not found','error'=>'User not found.'], $this-> successStatus); 
+            return response()->json(['success'=>2,'message'=>'User not found','error'=>'User not found.'], $this-> successStatus); 
         }
         
     } 
@@ -623,7 +659,7 @@ public function __construct(Service $verify)
         }elseif($update==0){
             return response()->json(['success'=>1,'message'=>'Nothing changed','response' => $data], $this-> successStatus); 
         }else{
-            return response()->json(['success'=>0,'message'=>'Something went wrong','error'=>'Something went wrong.'], $this-> successStatus); 
+            return response()->json(['success'=>2,'message'=>'Something went wrong','error'=>'Something went wrong.'], $this-> successStatus); 
         }
         
     }
@@ -640,7 +676,7 @@ public function __construct(Service $verify)
             ->send(new CherryMailer($user, 4)); // second param is the template id, 3rd param is status
             return response()->json(['success'=>1,'message'=>'User blocked successfully','response' => "User blocked successfully"], $this-> successStatus); 
         }else{
-            return response()->json(['success'=>0,'message'=>'Something went wrong','error'=>'Something went wrong.'], $this-> successStatus); 
+            return response()->json(['success'=>2,'message'=>'Something went wrong','error'=>'Something went wrong.'], $this-> successStatus); 
         }
         
     }
@@ -704,8 +740,7 @@ public function __construct(Service $verify)
         return response()->json(
             [
                 'success'=>1,
-                'message'=>"",
-                
+                'message'=>"",                
                 'response' => $data,
                 'countRecords'=>$countRecords,
             ],             
@@ -728,7 +763,7 @@ public function __construct(Service $verify)
         );
         $update =  User::where('id',Auth::user()->id)->update($data);  
         if($update==1){
-            return response()->json(['success'=>1,'message'=>"Email updated successfully. Please check your email for verification!",'response' => $request->all()], $this-> successStatus); 
+            return response()->json(['success'=>2,'message'=>"Email updated successfully. Please check your email for verification!",'response' => $request->all()], $this-> successStatus); 
         }elseif($update==0){
             return response()->json(['success'=>1,'message'=>"Nothing changed",'response' => $request->all()], $this-> successStatus); 
         }else{
@@ -747,7 +782,7 @@ public function __construct(Service $verify)
             $user = User::where('email',$user_email)->get()->first(); 
         }
         if($user) {
-            return response()->json(['success'=>1,'message'=>'Email is already exists, use another!','response'=>'Email verification is susscesfull'], $this->successStatus); 
+            return response()->json(['success'=>2,'message'=>'Email is already exists, use another!','response'=>'Email verification is susscesfull'], $this->successStatus); 
         } else{
             return response()->json(['success'=>0,'message'=>'Email does no exist','error' => 'Email does no exist.'], $this->successStatus);  
         }  
@@ -765,9 +800,9 @@ public function __construct(Service $verify)
             $user = User::where('phone',$phone)->get()->first(); 
         }
         if($user) {
-            return response()->json(['success'=>0,'message'=>'Phone number already exists, use another!','response'=>'Phone number already exists, use another'], $this-> successStatus); 
+            return response()->json(['success'=>2,'message'=>'Phone number already exists, use another!','response'=>'Phone number already exists, use another'], $this-> successStatus); 
         } else{
-            return response()->json(['success'=>1,'message'=>'Phone number does no exist','error' => 'Phone number does no exist.'], $this->successStatus);  
+            return response()->json(['success'=>0,'message'=>'Phone number does no exist','error' => 'Phone number does no exist.'], $this->successStatus);  
         }
     }
 
@@ -778,8 +813,14 @@ public function __construct(Service $verify)
         $validator = Validator::make($request->all(), [            
             'phone' => 'required' 
         ]);
-        if ($validator->fails()) { 
-            return response()->json(['error'=>$validator->errors()], $this-> successStatus);            
+        if ($validator->fails()) {  
+            $errors = json_decode($validator->errors());
+            //echo $errors['birth_date'] ;exit;
+            $mssg = '';
+            if(isset($errors->phone)){
+                $mssg = $errors->phone;
+            }
+            return response()->json(['success'=>0,'message'=>$mssg,'error'=>$validator->errors()], $this-> successStatus);                     
         }   
         $phone = str_replace(' ','',$request->phone);
         $data = array(
@@ -827,8 +868,18 @@ public function __construct(Service $verify)
             'confirm_password' => 'required|same:password', 
         ]);
         if ($validator->fails()) { 
-                    return response()->json(['error'=>$validator->errors()], $this-> successStatus);            
-                }
+            $errors = json_decode($validator->errors());
+            //echo $errors['birth_date'] ;exit;
+            $mssg = '';
+            if(isset($errors->old_password)){
+                $mssg = $errors->old_password;
+            }elseif(isset($errors->password)){
+                $mssg = $errors->password;
+            }elseif(isset($errors->confirm_password)){
+                $mssg = $errors->confirm_password;
+            }
+            return response()->json(['success'=>0,'message'=>$mssg,'error'=>$validator->errors()], $this-> successStatus);     
+            }
         if (Hash::check($request->old_password, Auth::user()->password)) { 
             $password = Hash::make($request->password);
             $data = array(
@@ -843,7 +894,7 @@ public function __construct(Service $verify)
                 return response()->json(['success'=>0,'message'=>"Something went wrong",'error'=>'Something went wrong.'], $this-> successStatus); 
             }        
         } else {
-            return response()->json(['success'=>0,'message'=>"Old password does not match.",'error'=>'Old password does not match.'], $this-> successStatus); 
+            return response()->json(['success'=>2,'message'=>"Old password does not match.",'error'=>'Old password does not match.'], $this-> successStatus); 
         }
        
     }
