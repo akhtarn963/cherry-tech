@@ -299,19 +299,19 @@ public function __construct(Service $verify)
             //echo $errors['birth_date'] ;exit;
             $mssg = '';
             if(isset($errors->first_name)){
-                $mssg = $errors->first_name;
+                $mssg = $errors->first_name[0];
             }elseif(isset($errors->last_name)){
-                $mssg = $errors->last_name;
+                $mssg = $errors->last_name[0];
             }elseif(isset($errors->birth_date)){
-                $mssg = $errors->birth_date;
+                $mssg = $errors->birth_date[0];
             }elseif(isset($errors->phone)){
-                $mssg = $errors->phone;
+                $mssg = $errors->phone[0];
             }elseif(isset($errors->email)){
-                $mssg = $errors->email;
+                $mssg = $errors->email[0];
             }elseif(isset($errors->password)){
-                $mssg = $errors->password;
+                $mssg = $errors->password[0];
             }elseif(isset($errors->c_password)){
-                $mssg = $errors->c_password;
+                $mssg = $errors->c_password[0];
             }
             return response()->json(['success'=>0,'message'=>$mssg,'error'=>$validator->errors()], $this-> successStatus);            
         }
@@ -357,19 +357,19 @@ public function __construct(Service $verify)
             //echo $errors['birth_date'] ;exit;
             $mssg = '';
             if(isset($errors->first_name)){
-                $mssg = $errors->first_name;
+                $mssg = $errors->first_name[0];
             }elseif(isset($errors->last_name)){
-                $mssg = $errors->last_name;
+                $mssg = $errors->last_name[0];
             }elseif(isset($errors->company_name)){
-                $mssg = $errors->company_name;
+                $mssg = $errors->company_name[0];
             }elseif(isset($errors->phone)){
-                $mssg = $errors->phone;
+                $mssg = $errors->phone[0];
             }elseif(isset($errors->email)){
-                $mssg = $errors->email;
+                $mssg = $errors->email[0];
             }elseif(isset($errors->password)){
-                $mssg = $errors->password;
+                $mssg = $errors->password[0];
             }elseif(isset($errors->confirm_password)){
-                $mssg = $errors->confirm_password;
+                $mssg = $errors->confirm_password[0];
             }
             return response()->json(['success'=>0,'message'=>$mssg,'error'=>$validator->errors()], $this-> successStatus);            
         }
@@ -818,7 +818,7 @@ public function __construct(Service $verify)
             //echo $errors['birth_date'] ;exit;
             $mssg = '';
             if(isset($errors->phone)){
-                $mssg = $errors->phone;
+                $mssg = $errors->phone[0];
             }
             return response()->json(['success'=>0,'message'=>$mssg,'error'=>$validator->errors()], $this-> successStatus);                     
         }   
@@ -872,11 +872,11 @@ public function __construct(Service $verify)
             //echo $errors['birth_date'] ;exit;
             $mssg = '';
             if(isset($errors->old_password)){
-                $mssg = $errors->old_password;
+                $mssg = $errors->old_password[0];
             }elseif(isset($errors->password)){
-                $mssg = $errors->password;
+                $mssg = $errors->password[0];
             }elseif(isset($errors->confirm_password)){
-                $mssg = $errors->confirm_password;
+                $mssg = $errors->confirm_password[0];
             }
             return response()->json(['success'=>0,'message'=>$mssg,'error'=>$validator->errors()], $this-> successStatus);     
             }
