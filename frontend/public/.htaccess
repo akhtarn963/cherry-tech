@@ -1,5 +1,7 @@
-Options -MultiViews
 RewriteEngine On
+RewriteBase /public
+RewriteRule ^index\.html$ - [L]
+RewriteCond %{HTTP:X-Forwarded-Proto} !https
 RewriteCond %{REQUEST_FILENAME} !-f
-RewriteRule ^ index.html [QSA,L]
-RewriteRule ^(.*)$ https://cherrypay.cherrytech.sg/$1 [R,L]
+RewriteRule ^(.*)$ https://%{SERVER_NAME}/$1 [R,L]
+RewriteRule . /index.html [L]

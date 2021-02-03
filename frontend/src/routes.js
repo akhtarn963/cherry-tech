@@ -151,7 +151,7 @@ export default [
         { path: 'reports', meta: {title: 'Reports'}, components: {default: Reports, dashboardPageTitle} },
         { path: 'company-account', meta: {title: 'Company Account'}, components: {default: CompanyAccount, dashboardPageTitle} },
 
-        { path: 'settings', components: {default: settings, dashboardPageTitle}, children: [
+        { path: '/dashboard/settings', components: {default: settings, dashboardPageTitle}, children: [
             { path: '', meta: {title: 'Edit Profile'}, component: profile },
             { path: 'preferences', meta: {title: 'Preferences'}, component: preferences },
             { path: 'account-setting', meta: {title: 'Account Settings'}, component: AccountSetting },
