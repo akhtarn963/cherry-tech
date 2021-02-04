@@ -464,6 +464,9 @@ class CardApplicationController extends Controller
                         "mime_type" => "video/mp4",
                         "disk" => "public",
                         "size" => $request->file('selfie_video')->getSize(),
+                        "manipulations" => "[]",
+                        "custom_properties" => "[]",
+                        "responsive_images" => "[]",
                         "order_column" => Media::max('order_column') + 1,
                     );
                     $media = Media::create($media_data);
