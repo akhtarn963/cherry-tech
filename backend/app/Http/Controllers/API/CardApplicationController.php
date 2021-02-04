@@ -23,6 +23,8 @@ use App\Mail\CherryMailer;
 use PDF;
 use File;
 use Chumper\Zipper\Zipper;
+use FFMpeg\FFMpeg;
+use FFMpeg\Format\Video\X264;
 
 class CardApplicationController extends Controller
 {
@@ -442,9 +444,49 @@ class CardApplicationController extends Controller
             if ($request->file()  && $request->file('selfie_video') && $request->file('selfie_video')->isValid()) {
                 $media = Media::whereName('selfie_video')->where('model_id',$id)->first();
                 if($media)
-                $media->delete();
-                $CardApplications->addMediaFromRequest('selfie_video')->usingName('selfie_video')->toMediaCollection('documents'); 
-                $input['selfie_video'] = $request->file('selfie_video')->getClientOriginalName();
+                    $media->delete();
+                
+                if ($request->file('selfie_video')->getClientMimeType() == 'video/mp4') {
+                    $CardApplications->addMediaFromRequest('selfie_video')->usingName('selfie_video')->toMediaCollection('documents'); 
+                    $input['selfie_video'] = $request->file('selfie_video')->getClientOriginalName();
+                }
+                else{
+                    $file_name = $request->file('selfie_video')->getClientOriginalName();
+                    [$file_name,$ext] = explode('.',$file_name);
+                    $file_name .= ".mp4";
+
+                    $media_data = array(
+                        "model_type" => "App\CardApplications",
+                        "model_id" => $id,
+                        "collection_name" => "documents",
+                        "name" => "selfie_video",
+                        "file_name" => $file_name,
+                        "mime_type" => "video/mp4",
+                        "disk" => "public",
+                        "size" => $request->file('selfie_video')->getSize(),
+                        "order_column" => Media::max('order_column') + 1,
+                    );
+                    $media = Media::create($media_data);
+                    
+                    $path = storage_path('app/public/'.$media->id);
+                    if(!File::exists($path)) {
+                        File::makeDirectory($path, 0777, true, true);
+                    }
+
+                    $ffmpeg = FFMpeg::create([
+                        // 'ffmpeg.binaries'  => 'C:/Program Files/ffmpeg/bin/ffmpeg.exe',
+                        'ffmpeg.threads'  => 12,
+                        // 'ffprobe.binaries' => 'C:/Program Files/ffmpeg/bin/ffprobe.exe',
+                        'timeout' => 3600,
+                    ]);
+                    
+                    $format = new X264('libmp3lame', 'libx264');
+                    $output_path = storage_path('app/public/').$media->id."/".$file_name;
+                    
+                    $video = $ffmpeg->open($request->file('selfie_video'));
+                    $video->save($format, $output_path);
+                    $input['selfie_video'] = $file_name;
+                }
             }    
         }
         if($request->step_id == 3){
