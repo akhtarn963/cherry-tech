@@ -415,6 +415,8 @@ class CardApplicationController extends Controller
 
     public function update_application($id, Request $request){
         $CardApplications = CardApplications::find($id);
+        $validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
+
         $input = $request->all();
         if($request->step_id == 1){
             $id = Auth::User()->id;
@@ -428,19 +430,47 @@ class CardApplicationController extends Controller
         }
         if($request->step_id == 2){
             if ($request->file()  &&  $request->file('passport_id_img') && $request->file('passport_id_img')->isValid()) {
-                $media = Media::whereName('passport_id_img')->where('model_id',$id)->first();
-                if($media)
-                $media->delete();
-                $CardApplications->addMediaFromRequest('passport_id_img')->usingName('passport_id_img')->toMediaCollection('documents'); 
-                $input['passport_id_img'] = $request->file('passport_id_img')->getClientOriginalName();
+                if (!in_array($request->file('passport_id_img')->getClientMimeType(), $validImageTypes)) {
+                    $message = "Please upload file types 'image/jpeg', 'image/png' for passport / personal ID";
+                    return response()->json(['success'=>0,'message'=>$message, 'error'=> ''], $this->successStatus); 
+                }
+                else if ($request->file('passport_id_img')->getSize() > 61440) {
+                    $message = "Please upload image with size less than 60kb for passport / personal ID";
+                    return response()->json(['success'=>0,'message'=>$message, 'error'=> ''], $this->successStatus); 
+                }
+                else{
+                    $media = Media::whereName('passport_id_img')->where('model_id',$id)->first();
+                    if($media)
+                    $media->delete();
+                    $CardApplications->addMediaFromRequest('passport_id_img')->usingName('passport_id_img')->toMediaCollection('documents'); 
+                    $input['passport_id_img'] = $request->file('passport_id_img')->getClientOriginalName();
+                }
+            }
+            else{
+                $message = "Passport / personal ID image is required";
+                return response()->json(['success'=>0,'message'=>$message, 'error'=> ''], $this->successStatus); 
             }  
             if ($request->file()  &&  $request->file('passport_holding_img') && $request->file('passport_holding_img')->isValid()) {
-                $media = Media::whereName('passport_holding_img')->where('model_id',$id)->first();
-                if($media)
-                $media->delete();
-                $CardApplications->addMediaFromRequest('passport_holding_img')->usingName('passport_holding_img')->toMediaCollection('documents'); 
-                $input['passport_holding_img'] = $request->file('passport_holding_img')->getClientOriginalName();
-            }     
+                if (!in_array($request->file('passport_holding_img')->getClientMimeType(), $validImageTypes)) {
+                    $message = "Please upload file types 'image/jpeg', 'image/png' for passport holding image";
+                    return response()->json(['success'=>0,'message'=>$message, 'error'=> ''], $this->successStatus); 
+                }
+                else if ($request->file('passport_holding_img')->getSize() > 61440) {
+                    $message = "Please upload image with size less than 60kb for passport holding image";
+                    return response()->json(['success'=>0,'message'=>$message, 'error'=> ''], $this->successStatus); 
+                }
+                else{
+                    $media = Media::whereName('passport_holding_img')->where('model_id',$id)->first();
+                    if($media)
+                    $media->delete();
+                    $CardApplications->addMediaFromRequest('passport_holding_img')->usingName('passport_holding_img')->toMediaCollection('documents'); 
+                    $input['passport_holding_img'] = $request->file('passport_holding_img')->getClientOriginalName();
+                }
+            }
+            else{
+                $message = "Passport holding image is required";
+                return response()->json(['success'=>0,'message'=>$message, 'error'=> ''], $this->successStatus); 
+            }
             if ($request->file()  && $request->file('selfie_video') && $request->file('selfie_video')->isValid()) {
                 $media = Media::whereName('selfie_video')->where('model_id',$id)->first();
                 if($media)
@@ -477,9 +507,9 @@ class CardApplicationController extends Controller
                     }
 
                     $ffmpeg = FFMpeg::create([
-                        // 'ffmpeg.binaries'  => 'C:/Program Files/ffmpeg/bin/ffmpeg.exe',
+                        'ffmpeg.binaries'  => 'C:/Program Files/ffmpeg/bin/ffmpeg.exe',
                         'ffmpeg.threads'  => 12,
-                        // 'ffprobe.binaries' => 'C:/Program Files/ffmpeg/bin/ffprobe.exe',
+                        'ffprobe.binaries' => 'C:/Program Files/ffmpeg/bin/ffprobe.exe',
                         'timeout' => 3600,
                     ]);
                     
@@ -490,16 +520,34 @@ class CardApplicationController extends Controller
                     $video->save($format, $output_path);
                     $input['selfie_video'] = $file_name;
                 }
-            }    
+            }
+            else{
+                $message = "Selfie video is required";
+                return response()->json(['success'=>0,'message'=>$message, 'error'=> ''], $this->successStatus); 
+            }
         }
         if($request->step_id == 3){
             if ($request->file()  &&  $request->file('address_verification') && $request->file('address_verification')->isValid()) {
-                $media = Media::whereName('address_verification')->where('model_id',$id)->first();
-                if($media)
-                $media->delete();
-                $CardApplications->addMediaFromRequest('address_verification')->usingName('address_verification')->toMediaCollection('documents'); 
-                $input['address_verification'] = $request->file('address_verification')->getClientOriginalName();
-            }              
+                if (!in_array($request->file('address_verification')->getClientMimeType(), $validImageTypes)) {
+                    $message = "Please upload file types 'image/jpeg', 'image/png' for Address verification";
+                    return response()->json(['success'=>0,'message'=>$message, 'error'=> ''], $this->successStatus); 
+                }
+                else if ($request->file('address_verification')->getSize() > 61440) {
+                    $message = "Please upload image with size less than 60kb for Address verification";
+                    return response()->json(['success'=>0,'message'=>$message, 'error'=> ''], $this->successStatus); 
+                }
+                else{
+                    $media = Media::whereName('address_verification')->where('model_id',$id)->first();
+                    if($media)
+                    $media->delete();
+                    $CardApplications->addMediaFromRequest('address_verification')->usingName('address_verification')->toMediaCollection('documents'); 
+                    $input['address_verification'] = $request->file('address_verification')->getClientOriginalName();
+                }
+            }
+            else{
+                $message = "Address verification file is required";
+                return response()->json(['success'=>0,'message'=>$message, 'error'=> ''], $this->successStatus); 
+            }
         }
         if($request->step_id == 4){
             $CardApplications->meeting_time_from = date("Y-m-d H:i:s",strtotime($request->meeting_time_from));
@@ -530,24 +578,54 @@ class CardApplicationController extends Controller
     }
     public function company_verification($id, Request $request){
         $CardApplications = CardApplications::find($id);
+        $validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
+
         $input = $request->all();
         if($request->step_id == 1){
             if ($request->file()  &&  $request->file('company_verification') && $request->file('company_verification')->isValid()) {
-                $media = Media::whereName('company_verification')->where('model_id',$id)->first();
-                if($media)
-                $media->delete();
-                $CardApplications->addMediaFromRequest('company_verification')->usingName('company_verification')->toMediaCollection('documents'); 
-                $input['company_verification'] = $request->file('company_verification')->getClientOriginalName();
-            }            
+                if ($request->file('company_verification')->getClientMimeType() != "application/pdf") {
+                    $message = "Please upload file type PDF for Company verification";
+                    return response()->json(['success'=>0,'message'=>$message, 'error'=> ''], $this->successStatus); 
+                }
+                else if ($request->file('company_verification')->getSize() > 52428800) {
+                    $message = "Please upload pdf file with maximum size 50mb for Company verification";
+                    return response()->json(['success'=>0,'message'=>$message, 'error'=> ''], $this->successStatus); 
+                }
+                else{
+                    $media = Media::whereName('company_verification')->where('model_id',$id)->first();
+                    if($media)
+                    $media->delete();
+                    $CardApplications->addMediaFromRequest('company_verification')->usingName('company_verification')->toMediaCollection('documents'); 
+                    $input['company_verification'] = $request->file('company_verification')->getClientOriginalName();
+                }
+            }
+            else{
+                $message = "Company verification file is required";
+                return response()->json(['success'=>0,'message'=>$message, 'error'=> ''], $this->successStatus); 
+            }
         }
         if($request->step_id == 2){
             if ($request->file()  &&  $request->file('address_verification') && $request->file('address_verification')->isValid()) {
-                $media = Media::whereName('address_verification')->where('model_id',$id)->first();
-                if($media)
-                $media->delete();
-                $CardApplications->addMediaFromRequest('address_verification')->usingName('address_verification')->toMediaCollection('documents'); 
-                $input['address_verification'] = $request->file('address_verification')->getClientOriginalName();
-            }              
+                if (!in_array($request->file('address_verification')->getClientMimeType(), $validImageTypes)) {
+                    $message = "Please upload file types 'image/jpeg', 'image/png' for Address verification";
+                    return response()->json(['success'=>0,'message'=>$message, 'error'=> ''], $this->successStatus); 
+                }
+                else if ($request->file('address_verification')->getSize() > 61440) {
+                    $message = "Please upload image with size less than 60kb for Address verification";
+                    return response()->json(['success'=>0,'message'=>$message, 'error'=> ''], $this->successStatus); 
+                }
+                else{
+                    $media = Media::whereName('address_verification')->where('model_id',$id)->first();
+                    if($media)
+                    $media->delete();
+                    $CardApplications->addMediaFromRequest('address_verification')->usingName('address_verification')->toMediaCollection('documents'); 
+                    $input['address_verification'] = $request->file('address_verification')->getClientOriginalName();
+                }
+            }
+            else{
+                $message = "Address verification file is required";
+                return response()->json(['success'=>0,'message'=>$message, 'error'=> ''], $this->successStatus); 
+            }
         }
         if($request->step_id == 3){
             $password = Str::lower($request->first_name).'_123';
@@ -575,12 +653,26 @@ class CardApplicationController extends Controller
         }
         if($request->step_id == 4){
             if ($request->file()  &&  $request->file('employment_letter')  && $request->file('employment_letter')->isValid()) {
-                $media = Media::whereName('employment_letter')->where('model_id',$id)->first();
-                if($media)
-                $media->delete();
-                $CardApplications->addMediaFromRequest('employment_letter')->usingName('employment_letter')->toMediaCollection('documents'); 
-                $input['employment_letter'] = $request->file('employment_letter')->getClientOriginalName();
-            }  
+                if (!in_array($request->file('employment_letter')->getClientMimeType(), $validImageTypes)) {
+                    $message = "Please upload file types 'image/jpeg', 'image/png' for Employment proof";
+                    return response()->json(['success'=>0,'message'=>$message, 'error'=> ''], $this->successStatus); 
+                }
+                else if ($request->file('employment_letter')->getSize() > 61440) {
+                    $message = "Please upload image with size less than 60kb for Employment proof";
+                    return response()->json(['success'=>0,'message'=>$message, 'error'=> ''], $this->successStatus); 
+                }
+                else{
+                    $media = Media::whereName('employment_letter')->where('model_id',$id)->first();
+                    if($media)
+                        $media->delete();
+                    $CardApplications->addMediaFromRequest('employment_letter')->usingName('employment_letter')->toMediaCollection('documents'); 
+                    $input['employment_letter'] = $request->file('employment_letter')->getClientOriginalName();
+                }
+            }
+            else{
+                $message = "Employment letter file is required";
+                return response()->json(['success'=>0,'message'=>$message, 'error'=> ''], $this->successStatus); 
+            }
             $CardApplications->is_completed = 1;
             $CardApplications->completion_date = date("Y-m-d"); 
             // notify admin
