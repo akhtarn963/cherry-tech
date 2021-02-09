@@ -506,16 +506,10 @@ class CardApplicationController extends Controller
                         File::makeDirectory($path, 0777, true, true);
                     }
 
-                    /* $ffmpeg = FFMpeg::create([
-                        'ffmpeg.binaries'  => 'C:/Program Files/ffmpeg/bin/ffmpeg.exe',
-                        'ffmpeg.threads'  => 12,
-                        'ffprobe.binaries' => 'C:/Program Files/ffmpeg/bin/ffprobe.exe',
-                        'timeout' => 3600,
-                    ]); */
                     $ffmpeg = FFMpeg::create([
-                        'ffmpeg.binaries'  => '/usr/bin/ffmpeg',
+                        'ffmpeg.binaries'  => config('app.ffmpeg.ffmpeg'),
                         'ffmpeg.threads'  => 12,
-                        'ffprobe.binaries' => '/usr/bin/ffprobe',
+                        'ffprobe.binaries' => config('app.ffmpeg.ffprobe'),
                         'timeout' => 3600,
                     ]);
                     

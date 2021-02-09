@@ -245,5 +245,9 @@ return [
         'auth_token' => env('TWILIO_AUTH_TOKEN'),
         'verification_sid' => env('TWILIO_VERIFICATION_SID'),
     ],
+    'ffmpeg' => [
+        'ffmpeg' => env('FFMPEG'),
+        'ffprobe' => env('FFPROBE'),
+    ],
 
 ];
