@@ -800,9 +800,9 @@ public function __construct(Service $verify)
             $user = User::where('phone',$phone)->get()->first(); 
         }
         if($user) {
-            return response()->json(['success'=>0,'message'=>'Phone number already exists, use another!','response'=>'Phone number already exists, use another'], $this-> successStatus); 
+            return response()->json(['success'=>0,'message'=>'Phone number already exists, use another!','error'=>'Phone number already exists, use another!'], $this-> successStatus); 
         } else{
-            return response()->json(['success'=>0,'message'=>'Phone number does no exist','error' => 'Phone number does no exist.'], $this->successStatus);  
+            return response()->json(['success'=>1,'message'=>'Phone number does no exist','response' => 'Phone number does no exist.'], $this->successStatus);  
         }
     }
 
