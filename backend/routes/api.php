@@ -111,6 +111,7 @@ Route::group(['middleware' => 'auth:api'], function(){
     Route::get('view/company/card/application/{id}', 'API\CardApplicationController@view_company_application');
     Route::post('update/card/application/status/{id}', 'API\CardApplicationController@update_application_status');
     Route::post('update/card/application/{id}', 'API\CardApplicationController@update_application');   
+    Route::get('resume/application/{id}', 'API\CardApplicationController@resume_application');
     // get user and cards to assign card
     Route::get('get/cards/users/list', 'API\AssignedCardsController@users_cards_list');
     Route::post('assign/card', 'API\AssignedCardsController@assign_card');    

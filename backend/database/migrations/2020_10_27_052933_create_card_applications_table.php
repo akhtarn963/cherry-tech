@@ -28,8 +28,9 @@ class CreateCardApplicationsTable extends Migration
             $table->enum('status', ['submitted','inprogress', 'success','reject']);
             $table->string('remarks')->nullable();;
             $table->string('notes')->nullable();;
+            $table->tinyInteger('step_id')->default('0');
             $table->tinyInteger('is_completed')->default('0');
-             $table->date('completion_date')->nullable();
+            $table->date('completion_date')->nullable();
             $table->timestamps();
         });
     }

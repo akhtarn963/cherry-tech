@@ -110,7 +110,7 @@ class CardApplicationController extends Controller
                     $application =  CardApplications::create($input);
                     $data = ($application) ? $application : 0;
                     $data->is_completed = 0;
-                    return response()->json(['success'=>1,'message'=>"This is not verified company. Please fill the verification form.",'response'=>$data], $this->successStatus);
+                    return response()->json(['success'=>1,'message'=>"",'response'=>$data], $this->successStatus);
                 }
                 catch(Exception $e) {
                     echo 'Message: ' .$e->getMessage();
@@ -118,6 +118,8 @@ class CardApplicationController extends Controller
                 }
             }
         }else{
+            $aplication_count =   CardApplications::where('user_id',Auth::User()->id)->where('application_type','individual')->where('status','!=','reject')->count(); 
+            if($aplication_count <2){
             $ref_no_q =   CardApplications::latest()->take(1)->first();   
                     if($ref_no_q){
                         $ref_no = $ref_no_q->ref_no;
@@ -132,7 +134,10 @@ class CardApplicationController extends Controller
                     $input['application_type'] = 'individual';
                     $input['application_date'] = date("Y-m-d");
                     $application =  CardApplications::create($input);
-                    return response()->json(['success'=>1,'message'=>"This is not verified company. Please fill the verification form.",'response'=>$application], $this->successStatus);
+                    return response()->json(['success'=>1,'message'=>"",'response'=>$application], $this->successStatus);
+                }else{
+                    return response()->json(['success'=>0,'message'=>"You can not apply for more than 2 cards.",'response'=>''], $this->successStatus);
+                }
         }
     }
     public function company_card_request(Request $request){
@@ -314,7 +319,6 @@ class CardApplicationController extends Controller
             $this-> successStatus
         ); 
      }
-
      public function view_company_application( $id ) {
 
         $application = DB::table('card_applications as ca')
@@ -416,9 +420,8 @@ class CardApplicationController extends Controller
     public function update_application($id, Request $request){
         $CardApplications = CardApplications::find($id);
         $validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
-
-        $input = $request->all();
-        if($request->step_id == 1){
+        $input = $request->all(); 
+        if($request->step_id == '1'){
             $id = Auth::User()->id;
             $data = array(
                 'gender'=>$request->gender,
@@ -426,7 +429,9 @@ class CardApplicationController extends Controller
                 'present_country'=>$request->present_country,
                 'perm_country'=>$request->perm_country
             );   
-            CustIndividual::where('user_id',$id)->update($data);    
+            CustIndividual::where('user_id',$id)->update($data);  
+            $CardApplications->step_id = 1; 
+            $CardApplications->save();              
         }
         if($request->step_id == 2){
             if ($request->file()  &&  $request->file('passport_id_img') && $request->file('passport_id_img')->isValid()) {
@@ -518,8 +523,10 @@ class CardApplicationController extends Controller
                     
                     $video = $ffmpeg->open($request->file('selfie_video'));
                     $video->save($format, $output_path);
-                    $input['selfie_video'] = $file_name;
+                    $input['selfie_video'] = $file_name;                    
                 }
+                $CardApplications->step_id = 2; 
+                $CardApplications->save();
             }
             else{
                 $message = "Selfie video is required";
@@ -542,6 +549,8 @@ class CardApplicationController extends Controller
                     $media->delete();
                     $CardApplications->addMediaFromRequest('address_verification')->usingName('address_verification')->toMediaCollection('documents'); 
                     $input['address_verification'] = $request->file('address_verification')->getClientOriginalName();
+                    $CardApplications->step_id = 3; 
+                    $CardApplications->save();
                 }
             }
             else{
@@ -557,6 +566,7 @@ class CardApplicationController extends Controller
                 $CardApplications->is_completed = 1;
                 $CardApplications->completion_date = date("Y-m-d"); 
                 $CardApplications->status = 'submitted'; 
+                $CardApplications->step_id = 4; 
                 $CardApplications->save();
                 $input = $request->all();                
             
@@ -597,6 +607,8 @@ class CardApplicationController extends Controller
                     $media->delete();
                     $CardApplications->addMediaFromRequest('company_verification')->usingName('company_verification')->toMediaCollection('documents'); 
                     $input['company_verification'] = $request->file('company_verification')->getClientOriginalName();
+                    $CardApplications->step_id = 1; 
+                    $CardApplications->save();   
                 }
             }
             else{
@@ -620,6 +632,8 @@ class CardApplicationController extends Controller
                     $media->delete();
                     $CardApplications->addMediaFromRequest('address_verification')->usingName('address_verification')->toMediaCollection('documents'); 
                     $input['address_verification'] = $request->file('address_verification')->getClientOriginalName();
+                    $CardApplications->step_id = 2; 
+                    $CardApplications->save();   
                 }
             }
             else{
@@ -649,6 +663,8 @@ class CardApplicationController extends Controller
                 'perm_country'=>$request->perm_country,
             );
             $staff =   CompanyStaff::where(["user_id" => $request->user_id, "company_id" => Auth::User()->id])->update($data);  
+            $CardApplications->step_id = 3; 
+            $CardApplications->save();   
  
         }
         if($request->step_id == 4){
@@ -667,6 +683,8 @@ class CardApplicationController extends Controller
                         $media->delete();
                     $CardApplications->addMediaFromRequest('employment_letter')->usingName('employment_letter')->toMediaCollection('documents'); 
                     $input['employment_letter'] = $request->file('employment_letter')->getClientOriginalName();
+                    $CardApplications->step_id = 4; 
+                    $CardApplications->save();   
                 }
             }
             else{
@@ -799,6 +817,175 @@ class CardApplicationController extends Controller
         }
         $zipper->make(storage_path('app/public/zips/'.$ref_no.'.zip'))->add($files);
         $zipper->close();
+    }
+
+    public function resume_application( $id ) {
+        $user_id = CardApplications::where("id",$id)->first()->user_id;
+       //$user_type = User::where("id",$user_id)->first()->user_type;
+       $user_type = Auth::User()->user_type;
+       if($user_type=='individual'){
+           $application = DB::table('card_applications as ca')
+            ->leftJoin('time_slots as ts', 'ca.time_slot_id', '=', 'ts.id')
+            ->leftJoin('users as u', 'u.id', '=', 'ca.user_id') 
+            ->leftJoin('cust_individuals as cust', 'cust.user_id', '=', 'ca.user_id') 
+            ->select('ca.*','u.first_name', 'u.last_name', 'u.email','u.phone','cust.birth_date','cust.gender','cust.present_address','cust.present_country','cust.perm_country','ts.time_from','ts.time_to')
+            ->where('ca.id',$id)
+            ->groupBy('ca.id')
+            ->get()->first();
+       }elseif($user_type=='staff'){
+           $application = DB::table('card_applications as ca')
+            ->leftJoin('time_slots as ts', 'ca.time_slot_id', '=', 'ts.id')
+            ->leftJoin('users as u', 'u.id', '=', 'ca.user_id') 
+            ->leftJoin('company_staffs as cust', 'cust.user_id', '=', 'ca.user_id') 
+            ->select('ca.*','u.first_name', 'u.last_name', 'u.email','u.phone','cust.birth_date','cust.gender','cust.present_address','cust.present_country','cust.perm_country','ts.time_from','ts.time_to')
+            ->where('ca.id',$id)
+            ->groupBy('ca.id')
+            ->get()->first();
+       }else{
+        $application = DB::table('card_applications as ca')
+        ->leftJoin('time_slots as ts', 'ca.time_slot_id', '=', 'ts.id')
+        ->leftJoin('users as u', 'u.id', '=', 'ca.user_id')                        
+        ->leftJoin('company_staffs as staff', 'staff.user_id', '=', 'u.id') 
+        ->leftJoin('cust_companies as com', 'com.user_id', '=', 'staff.company_id') 
+        ->leftJoin('users as comu', 'comu.id', '=', 'staff.company_id')
+        ->select('ca.*','u.first_name', 'u.last_name', 'u.email','u.phone','staff.designation','staff.birth_date','staff.gender','staff.present_address','staff.present_city','staff.present_post_code','staff.present_country','staff.perm_address','staff.perm_city','staff.perm_post_code','staff.perm_country','com.company_name','com.reg_no','com.company_phone','com.address','com.post_code' ,'com.country','ts.time_from','ts.time_to',DB::raw("comu.email as company_email"))
+        ->where('ca.id',$id)
+        ->groupBy('ca.id')
+        ->get()->first();
+       }
+       
+        if($user_type!='company'){  
+            $data =   array();      
+            $step_1 = (object) array();  
+            $step_2 = (object) array();  
+            $step_3 = (object) array();  
+            $step_4 = (object) array();  
+            $CardApplications = CardApplications::find($id);
+            $media = $CardApplications->getMedia('documents');
+            ## Step 1
+            $step_1->first_name = $application->first_name;
+            $step_1->last_name = $application->last_name;
+            $step_1->birth_date = $application->birth_date;
+            $step_1->gender = $application->gender;
+            $step_1->perm_country = $application->perm_country;
+            $step_1->present_country = $application->present_country;
+            $step_1->present_address = $application->present_address;
+            $step_1->phone = $application->phone;
+            $step_1->email = $application->email;    
+            $step_1->step_id = 1;     
+            $step_1->saved_step = ($application->step_id ==1) ? 1 : 0;       
+            ## Push step 1  
+            $data[] = $step_1;   
+            ## Step 2
+            if($media){
+                foreach($media as $key=>$value){
+                    if($value->name=='passport_id_img'){
+                        $step_2->passport_id_img = $value->getFullUrl();
+                    }
+                    if($value->name=='passport_holding_img'){
+                        $step_2->passport_holding_img = $value->getFullUrl();
+                    }
+                    if($value->name=='selfie_video'){
+                        $step_2->selfie_video = $value->getFullUrl();
+                    }
+                }
+            } 
+            $step_2->step_id = 2; 
+            $step_2->saved_step = ($application->step_id ==2) ? 1 : 0; 
+            ## Push step 2 
+            $data[] = $step_2;  
+
+            ## Step 3
+            if($media){
+                foreach($media as $key=>$value){
+                    if($value->name=='address_verification'){
+                        $step_3->address_verification = $value->getFullUrl();
+                    }                    
+                }
+            } 
+            $step_3->step_id = 3;   
+            $step_3->saved_step = ($application->step_id ==3) ? 1 : 0;  
+            ## Push step 3
+            $data[] = $step_3; 
+
+            ## Step 4
+            $step_4->meeting_time_from = $application->meeting_time_from;
+            $step_4->time_slot_id = $application->time_slot_id; 
+            $step_4->step_id = 4;    
+            $step_4->saved_step = ($application->step_id ==4) ? 1 : 0;                         
+            ## Push step 4
+            $data[] = $step_4;         
+        }elseif($user_type=='company'){  
+            $data =   array();      
+            $step_1 = (object) array();  
+            $step_2 = (object) array();  
+            $step_3 = (object) array();  
+            $step_4 = (object) array();  
+            $CardApplications = CardApplications::find($id);
+            $media = $CardApplications->getMedia('documents');
+            ## Step 1
+            if($media){
+                foreach($media as $key=>$value){
+                    if($value->name=='company_verification'){
+                        $step_1->company_verification = $value->getFullUrl();
+                    }                
+                }
+            }     
+            $step_1->step_id = 1;     
+            $step_1->saved_step = ($application->step_id ==1) ? 1 : 0;     
+            ## Push step 1  
+            $data[] = $step_1;   
+            ## Step 2
+            if($media){
+                foreach($media as $key=>$value){
+                    if($value->name=='address_verification'){
+                        $step_2->address_verification = $value->getFullUrl();
+                    }                
+                }
+            }    
+            $step_2->step_id = 2; 
+            $step_2->saved_step = ($application->step_id ==2) ? 1 : 0; 
+            ## Push step 2 
+            $data[] = $step_2;  
+
+            ## Step 3
+            $step_3->first_name = $application->first_name;
+            $step_3->last_name = $application->last_name; 
+            $step_3->designation = $application->designation;
+            $step_3->birth_date = $application->birth_date;
+            $step_3->gender = $application->gender;
+            $step_3->perm_country = $application->perm_country;
+            $step_3->present_country = $application->present_country;
+            $step_3->present_address = $application->present_address;
+            $step_3->phone = $application->phone;
+            $step_3->email = $application->email;
+            $step_3->step_id = 3;   
+            $step_3->saved_step = ($application->step_id ==3) ? 1 : 0;  
+            ## Push step 3
+            $data[] = $step_3; 
+
+            ## Step 4
+            if($media){
+                foreach($media as $key=>$value){
+                    if($value->name=='employment_letter'){
+                        $step_4->employment_letter = $value->getFullUrl();
+                    }                
+                }
+            }    
+            $step_4->step_id = 4;    
+            $step_4->saved_step = ($application->step_id ==4) ? 1 : 0;                         
+            ## Push step 4
+            $data[] = $step_4;         
+        }
+       return response()->json(
+           [
+               'success'=>1,
+               'message'=>'',                
+               'response' => $data,
+               //'media' => $media_link,
+           ],             
+           $this-> successStatus
+       ); 
     }
 
 }

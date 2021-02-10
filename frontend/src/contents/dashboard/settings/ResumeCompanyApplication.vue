@@ -1227,7 +1227,7 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
 
                         return axios.post(API_BASE_URL + '/email_already_exists', {email : value, user_id : this.form.user_id })
                         .then((res) => {
-                            return !res.data.success;
+                            return res.data.success;
                         })
                         .catch((error) => {
                         }).finally((error) => {
