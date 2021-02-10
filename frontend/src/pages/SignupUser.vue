@@ -212,7 +212,7 @@
 
                     return axios.post(API_BASE_URL + '/email_already_exists', {email : value})
                     .then((res) => {
-                        return !res.data.success;
+                        return res.data.success;
                     })
                     .catch((error) => {
                     }).finally((error) => {
@@ -259,8 +259,13 @@
                     }
                     axios.post(API_BASE_URL + '/register', formData)
                     .then((res) => {
-                        toast.success('User Registered Successfully, Please check you email.');
-                        this.$router.push('sign-up-msg');
+                        if(res.data.success== 1){
+                            toast.success('User Registered Successfully, Please check you email..');
+                            this.$router.push('sign-up-msg');
+                        }
+                        else{
+                            toast.error(res.data.message);
+                        }                        
                     })
                     .catch((error) => {
                         if(error.response.data.error['c_password']){

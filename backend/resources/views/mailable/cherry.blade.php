@@ -78,7 +78,7 @@
           <!-- <table width="70" align="left" border="0" cellpadding="0" cellspacing="0">  
             <tr>
               <td height="70" style="padding: 0 20px 20px 0;">
-                <img class="fix" src="https://cherrytech.tswtech.sg/images/w_logo.png" width="70" height="70" border="0" alt="" />
+                <img class="fix" src="https://cherrypay.cherrytech.sg/images/w_logo.png" width="70" height="70" border="0" alt="" />
               </td>
             </tr>
           </table> -->
@@ -90,7 +90,7 @@
           <table class="col425" align="left" border="0" cellpadding="0" cellspacing="0" style="max-width: 425px;">  
             <tr>
             <td height="70" style="padding: 0 20px 20px 0;">
-                <img class="fix" src="https://cherrytech.tswtech.sg/images/w_logo.png" width="70" height="70" border="0" alt="" />
+                <img class="fix" src="https://cherrypay.cherrytech.sg/images/w_logo.png" width="70" height="70" border="0" alt="" />
               </td>
               <td height="70">
                 <table width="100%" border="0" cellspacing="0" cellpadding="0">
