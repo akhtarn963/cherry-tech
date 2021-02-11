@@ -855,7 +855,7 @@ class CardApplicationController extends Controller
        }
        
         if($user_type!='company'){  
-            $data =   array();      
+            $data =   (object) array();     
             $step_1 = (object) array();  
             $step_2 = (object) array();  
             $step_3 = (object) array();  
@@ -863,60 +863,68 @@ class CardApplicationController extends Controller
             $CardApplications = CardApplications::find($id);
             $media = $CardApplications->getMedia('documents');
             ## Step 1
-            $step_1->first_name = $application->first_name;
-            $step_1->last_name = $application->last_name;
-            $step_1->birth_date = $application->birth_date;
-            $step_1->gender = $application->gender;
-            $step_1->perm_country = $application->perm_country;
-            $step_1->present_country = $application->present_country;
-            $step_1->present_address = $application->present_address;
-            $step_1->phone = $application->phone;
-            $step_1->email = $application->email;    
-            $step_1->step_id = 1;     
-            $step_1->saved_step = ($application->step_id ==1) ? 1 : 0;       
+            if($application->step_id >=1){
+                $step_1->first_name = $application->first_name;
+                $step_1->last_name = $application->last_name;
+                $step_1->birth_date = $application->birth_date;
+                $step_1->gender = $application->gender;
+                $step_1->perm_country = $application->perm_country;
+                $step_1->present_country = $application->present_country;
+                $step_1->present_address = $application->present_address;
+                $step_1->phone = $application->phone;
+                $step_1->email = $application->email;    
+                $step_1->step_id = 1;     
+                //$step_1->saved_step = ($application->step_id ==1) ? 1 : 0;    
+            }   
             ## Push step 1  
-            $data[] = $step_1;   
+            $data->step1 = $step_1;   
             ## Step 2
-            if($media){
-                foreach($media as $key=>$value){
-                    if($value->name=='passport_id_img'){
-                        $step_2->passport_id_img = $value->getFullUrl();
+            if($application->step_id >=2){
+                if($media){
+                    foreach($media as $key=>$value){
+                        if($value->name=='passport_id_img'){
+                            $step_2->passport_id_img = $value->getFullUrl();
+                        }
+                        if($value->name=='passport_holding_img'){
+                            $step_2->passport_holding_img = $value->getFullUrl();
+                        }
+                        if($value->name=='selfie_video'){
+                            $step_2->selfie_video = $value->getFullUrl();
+                        }
                     }
-                    if($value->name=='passport_holding_img'){
-                        $step_2->passport_holding_img = $value->getFullUrl();
-                    }
-                    if($value->name=='selfie_video'){
-                        $step_2->selfie_video = $value->getFullUrl();
-                    }
-                }
-            } 
-            $step_2->step_id = 2; 
-            $step_2->saved_step = ($application->step_id ==2) ? 1 : 0; 
+                } 
+                $step_2->step_id = 2; 
+                //$step_2->saved_step = ($application->step_id ==2) ? 1 : 0; 
+            }
             ## Push step 2 
-            $data[] = $step_2;  
+            $data->step2 = $step_2;  
 
             ## Step 3
-            if($media){
-                foreach($media as $key=>$value){
-                    if($value->name=='address_verification'){
-                        $step_3->address_verification = $value->getFullUrl();
-                    }                    
-                }
-            } 
-            $step_3->step_id = 3;   
-            $step_3->saved_step = ($application->step_id ==3) ? 1 : 0;  
+            if($application->step_id >=3){
+                if($media){
+                    foreach($media as $key=>$value){
+                        if($value->name=='address_verification'){
+                            $step_3->address_verification = $value->getFullUrl();
+                        }                    
+                    }
+                } 
+                $step_3->step_id = 3;   
+            // $step_3->saved_step = ($application->step_id ==3) ? 1 : 0;  
+            }
             ## Push step 3
-            $data[] = $step_3; 
+            $data->step3 = $step_3; 
 
             ## Step 4
-            $step_4->meeting_time_from = $application->meeting_time_from;
-            $step_4->time_slot_id = $application->time_slot_id; 
-            $step_4->step_id = 4;    
-            $step_4->saved_step = ($application->step_id ==4) ? 1 : 0;                         
+            if($application->step_id >=4){
+                $step_4->meeting_time_from = $application->meeting_time_from;
+                $step_4->time_slot_id = $application->time_slot_id; 
+                $step_4->step_id = 4;    
+                //$step_4->saved_step = ($application->step_id ==4) ? 1 : 0;     
+            }                    
             ## Push step 4
-            $data[] = $step_4;         
+            $data->step4 = $step_4;         
         }elseif($user_type=='company'){  
-            $data =   array();      
+            $data =   (object) array();      
             $step_1 = (object) array();  
             $step_2 = (object) array();  
             $step_3 = (object) array();  
@@ -924,58 +932,67 @@ class CardApplicationController extends Controller
             $CardApplications = CardApplications::find($id);
             $media = $CardApplications->getMedia('documents');
             ## Step 1
-            if($media){
-                foreach($media as $key=>$value){
-                    if($value->name=='company_verification'){
-                        $step_1->company_verification = $value->getFullUrl();
-                    }                
-                }
-            }     
-            $step_1->step_id = 1;     
-            $step_1->saved_step = ($application->step_id ==1) ? 1 : 0;     
+            if($application->step_id >=1){
+                if($media){
+                    foreach($media as $key=>$value){
+                        if($value->name=='company_verification'){
+                            $step_1->company_verification = $value->getFullUrl();
+                        }                
+                    }
+                }     
+                $step_1->step_id = 1;     
+                //$step_1->saved_step = ($application->step_id ==1) ? 1 : 0;   
+            }  
             ## Push step 1  
-            $data[] = $step_1;   
+            $data->step1 = $step_1;   
+
             ## Step 2
-            if($media){
-                foreach($media as $key=>$value){
-                    if($value->name=='address_verification'){
-                        $step_2->address_verification = $value->getFullUrl();
-                    }                
-                }
-            }    
-            $step_2->step_id = 2; 
-            $step_2->saved_step = ($application->step_id ==2) ? 1 : 0; 
+            if($application->step_id >=2){
+                if($media){
+                    foreach($media as $key=>$value){
+                        if($value->name=='address_verification'){
+                            $step_2->address_verification = $value->getFullUrl();
+                        }                
+                    }
+                }    
+                $step_2->step_id = 2; 
+                //$step_2->saved_step = ($application->step_id ==2) ? 1 : 0; 
+            }
             ## Push step 2 
-            $data[] = $step_2;  
+            $data->step2 = $step_2;  
 
             ## Step 3
-            $step_3->first_name = $application->first_name;
-            $step_3->last_name = $application->last_name; 
-            $step_3->designation = $application->designation;
-            $step_3->birth_date = $application->birth_date;
-            $step_3->gender = $application->gender;
-            $step_3->perm_country = $application->perm_country;
-            $step_3->present_country = $application->present_country;
-            $step_3->present_address = $application->present_address;
-            $step_3->phone = $application->phone;
-            $step_3->email = $application->email;
-            $step_3->step_id = 3;   
-            $step_3->saved_step = ($application->step_id ==3) ? 1 : 0;  
+            if($application->step_id >=3){
+                $step_3->first_name = $application->first_name;
+                $step_3->last_name = $application->last_name; 
+                $step_3->designation = $application->designation;
+                $step_3->birth_date = $application->birth_date;
+                $step_3->gender = $application->gender;
+                $step_3->perm_country = $application->perm_country;
+                $step_3->present_country = $application->present_country;
+                $step_3->present_address = $application->present_address;
+                $step_3->phone = $application->phone;
+                $step_3->email = $application->email;
+                $step_3->step_id = 3;   
+                //$step_3->saved_step = ($application->step_id ==3) ? 1 : 0;  
+            }
             ## Push step 3
-            $data[] = $step_3; 
+            $data->step3 = $step_3; 
 
             ## Step 4
-            if($media){
-                foreach($media as $key=>$value){
-                    if($value->name=='employment_letter'){
-                        $step_4->employment_letter = $value->getFullUrl();
-                    }                
-                }
-            }    
-            $step_4->step_id = 4;    
-            $step_4->saved_step = ($application->step_id ==4) ? 1 : 0;                         
+            if($application->step_id >=4){
+                if($media){
+                    foreach($media as $key=>$value){
+                        if($value->name=='employment_letter'){
+                            $step_4->employment_letter = $value->getFullUrl();
+                        }                
+                    }
+                }    
+                $step_4->step_id = 4;    
+                //$step_4->saved_step = ($application->step_id ==4) ? 1 : 0;  
+            }                       
             ## Push step 4
-            $data[] = $step_4;         
+            $data->step4 = $step_4;         
         }
        return response()->json(
            [
