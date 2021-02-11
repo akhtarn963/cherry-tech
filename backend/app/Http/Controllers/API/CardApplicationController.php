@@ -439,16 +439,13 @@ class CardApplicationController extends Controller
                     $message = "Please upload file types 'image/jpeg', 'image/png' for passport / personal ID";
                     return response()->json(['success'=>0,'message'=>$message, 'error'=> ''], $this->successStatus); 
                 }
-                else if ($request->file('passport_id_img')->getSize() > 61440) {
-                    $message = "Please upload image with size less than 60kb for passport / personal ID";
-                    return response()->json(['success'=>0,'message'=>$message, 'error'=> ''], $this->successStatus); 
-                }
                 else{
                     $media = Media::whereName('passport_id_img')->where('model_id',$id)->first();
                     if($media)
                     $media->delete();
-                    $CardApplications->addMediaFromRequest('passport_id_img')->usingName('passport_id_img')->toMediaCollection('documents'); 
+                    $CardApplications->addMediaFromRequest('passport_id_img')->usingName('passport_id_img')->toMediaCollection('documents');
                     $input['passport_id_img'] = $request->file('passport_id_img')->getClientOriginalName();
+                    $this->compress_image($CardApplications->getMedia("documents"), "passport_id_img");
                 }
             }
             else{
@@ -460,16 +457,13 @@ class CardApplicationController extends Controller
                     $message = "Please upload file types 'image/jpeg', 'image/png' for passport holding image";
                     return response()->json(['success'=>0,'message'=>$message, 'error'=> ''], $this->successStatus); 
                 }
-                else if ($request->file('passport_holding_img')->getSize() > 61440) {
-                    $message = "Please upload image with size less than 60kb for passport holding image";
-                    return response()->json(['success'=>0,'message'=>$message, 'error'=> ''], $this->successStatus); 
-                }
                 else{
                     $media = Media::whereName('passport_holding_img')->where('model_id',$id)->first();
                     if($media)
                     $media->delete();
                     $CardApplications->addMediaFromRequest('passport_holding_img')->usingName('passport_holding_img')->toMediaCollection('documents'); 
                     $input['passport_holding_img'] = $request->file('passport_holding_img')->getClientOriginalName();
+                    $this->compress_image($CardApplications->getMedia("documents"), "passport_holding_img");
                 }
             }
             else{
@@ -539,10 +533,6 @@ class CardApplicationController extends Controller
                     $message = "Please upload file types 'image/jpeg', 'image/png' for Address verification";
                     return response()->json(['success'=>0,'message'=>$message, 'error'=> ''], $this->successStatus); 
                 }
-                else if ($request->file('address_verification')->getSize() > 61440) {
-                    $message = "Please upload image with size less than 60kb for Address verification";
-                    return response()->json(['success'=>0,'message'=>$message, 'error'=> ''], $this->successStatus); 
-                }
                 else{
                     $media = Media::whereName('address_verification')->where('model_id',$id)->first();
                     if($media)
@@ -551,6 +541,7 @@ class CardApplicationController extends Controller
                     $input['address_verification'] = $request->file('address_verification')->getClientOriginalName();
                     $CardApplications->step_id = 3; 
                     $CardApplications->save();
+                    $this->compress_image($CardApplications->getMedia("documents"), "address_verification");
                 }
             }
             else{
@@ -586,6 +577,27 @@ class CardApplicationController extends Controller
         }  
         return response()->json(['success'=>1,'message'=>"Application submitted successfully",'response' => $input], $this-> successStatus);      
     }
+
+    public function compress_image($media, $info_type){
+        if($media){
+            foreach($media as $key=>$value){
+                $filename = $value->file_name;
+                if(strstr($value->mime_type, "image") && $value->name == $info_type && $value->size > 61440){
+                    $image_path = storage_path('app/public/').$value->id."/".$filename;
+
+                    if ($value->mime_type == 'image/jpeg') $image = imagecreatefromjpeg($image_path);
+                    elseif ($value->mime_type == 'image/jpg') $image = imagecreatefromjpeg($image_path);
+                    elseif ($value->mime_type == 'image/gif') $image = imagecreatefromgif($image_path);
+                    elseif ($value->mime_type == 'image/png') $image = imagecreatefrompng($image_path);
+                    $percent = (61440 / $value->size) * 100;
+                    imagejpeg($image, $image_path, $percent); //compress image here
+                    $image_size = File::size($image_path); //after compressing image
+                    Media::find($value->id)->update(["size" => $image_size]);
+                }
+            }
+        }
+    }
+
     public function company_verification($id, Request $request){
         $CardApplications = CardApplications::find($id);
         $validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
@@ -622,10 +634,6 @@ class CardApplicationController extends Controller
                     $message = "Please upload file types 'image/jpeg', 'image/png' for Address verification";
                     return response()->json(['success'=>0,'message'=>$message, 'error'=> ''], $this->successStatus); 
                 }
-                else if ($request->file('address_verification')->getSize() > 61440) {
-                    $message = "Please upload image with size less than 60kb for Address verification";
-                    return response()->json(['success'=>0,'message'=>$message, 'error'=> ''], $this->successStatus); 
-                }
                 else{
                     $media = Media::whereName('address_verification')->where('model_id',$id)->first();
                     if($media)
@@ -633,7 +641,8 @@ class CardApplicationController extends Controller
                     $CardApplications->addMediaFromRequest('address_verification')->usingName('address_verification')->toMediaCollection('documents'); 
                     $input['address_verification'] = $request->file('address_verification')->getClientOriginalName();
                     $CardApplications->step_id = 2; 
-                    $CardApplications->save();   
+                    $CardApplications->save();
+                    $this->compress_image($CardApplications->getMedia("documents"), "address_verification");
                 }
             }
             else{
@@ -673,10 +682,6 @@ class CardApplicationController extends Controller
                     $message = "Please upload file types 'image/jpeg', 'image/png' for Employment proof";
                     return response()->json(['success'=>0,'message'=>$message, 'error'=> ''], $this->successStatus); 
                 }
-                else if ($request->file('employment_letter')->getSize() > 61440) {
-                    $message = "Please upload image with size less than 60kb for Employment proof";
-                    return response()->json(['success'=>0,'message'=>$message, 'error'=> ''], $this->successStatus); 
-                }
                 else{
                     $media = Media::whereName('employment_letter')->where('model_id',$id)->first();
                     if($media)
@@ -685,6 +690,7 @@ class CardApplicationController extends Controller
                     $input['employment_letter'] = $request->file('employment_letter')->getClientOriginalName();
                     $CardApplications->step_id = 4; 
                     $CardApplications->save();   
+                    $this->compress_image($CardApplications->getMedia("documents"), "employment_letter");
                 }
             }
             else{
