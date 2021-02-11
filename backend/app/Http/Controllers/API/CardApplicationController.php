@@ -445,7 +445,6 @@ class CardApplicationController extends Controller
                     $media->delete();
                     $CardApplications->addMediaFromRequest('passport_id_img')->usingName('passport_id_img')->toMediaCollection('documents');
                     $input['passport_id_img'] = $request->file('passport_id_img')->getClientOriginalName();
-                    $this->compress_image($CardApplications->getMedia("documents"), "passport_id_img");
                 }
             }
             else{
@@ -463,7 +462,6 @@ class CardApplicationController extends Controller
                     $media->delete();
                     $CardApplications->addMediaFromRequest('passport_holding_img')->usingName('passport_holding_img')->toMediaCollection('documents'); 
                     $input['passport_holding_img'] = $request->file('passport_holding_img')->getClientOriginalName();
-                    $this->compress_image($CardApplications->getMedia("documents"), "passport_holding_img");
                 }
             }
             else{
@@ -521,6 +519,8 @@ class CardApplicationController extends Controller
                 }
                 $CardApplications->step_id = 2; 
                 $CardApplications->save();
+                $this->compress_image($CardApplications->getMedia("documents"), "passport_holding_img");
+                $this->compress_image($CardApplications->getMedia("documents"), "passport_id_img");
             }
             else{
                 $message = "Selfie video is required";
