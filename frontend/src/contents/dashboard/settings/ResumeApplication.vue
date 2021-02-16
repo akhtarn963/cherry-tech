@@ -1143,7 +1143,7 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
                     return false;
                 }
                 console.log(valid);
-                if(passport_id_img && passport_holding_img && selfie_video){
+                if(passport_id_img || passport_holding_img || selfie_video){
                     let formData = new FormData();
                     formData.append('passport_id_img', passport_id_img);
                     formData.append('passport_holding_img', passport_holding_img);

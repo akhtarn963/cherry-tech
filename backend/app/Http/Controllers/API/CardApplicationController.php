@@ -435,34 +435,34 @@ class CardApplicationController extends Controller
         }
         if($request->step_id == 2){
             if ($request->file()  &&  $request->file('passport_id_img') && $request->file('passport_id_img')->isValid()) {
-                if (!in_array($request->file('passport_id_img')->getClientMimeType(), $validImageTypes)) {
+               /*  if (!in_array($request->file('passport_id_img')->getClientMimeType(), $validImageTypes)) {
                     $message = "Please upload file types 'image/jpeg', 'image/png' for passport / personal ID";
                     return response()->json(['success'=>0,'message'=>$message, 'error'=> ''], $this->successStatus); 
                 }
-                else{
+                else{ */
                     $media = Media::whereName('passport_id_img')->where('model_id',$id)->first();
                     if($media)
                     $media->delete();
                     $CardApplications->addMediaFromRequest('passport_id_img')->usingName('passport_id_img')->toMediaCollection('documents');
                     $input['passport_id_img'] = $request->file('passport_id_img')->getClientOriginalName();
-                }
+                //}
             }
             else{
                 $message = "Passport / personal ID image is required";
                 return response()->json(['success'=>0,'message'=>$message, 'error'=> ''], $this->successStatus); 
             }  
             if ($request->file()  &&  $request->file('passport_holding_img') && $request->file('passport_holding_img')->isValid()) {
-                if (!in_array($request->file('passport_holding_img')->getClientMimeType(), $validImageTypes)) {
+                /* if (!in_array($request->file('passport_holding_img')->getClientMimeType(), $validImageTypes)) {
                     $message = "Please upload file types 'image/jpeg', 'image/png' for passport holding image";
                     return response()->json(['success'=>0,'message'=>$message, 'error'=> ''], $this->successStatus); 
                 }
-                else{
+                else{ */
                     $media = Media::whereName('passport_holding_img')->where('model_id',$id)->first();
                     if($media)
                     $media->delete();
                     $CardApplications->addMediaFromRequest('passport_holding_img')->usingName('passport_holding_img')->toMediaCollection('documents'); 
                     $input['passport_holding_img'] = $request->file('passport_holding_img')->getClientOriginalName();
-                }
+                //}
             }
             else{
                 $message = "Passport holding image is required";
@@ -529,11 +529,11 @@ class CardApplicationController extends Controller
         }
         if($request->step_id == 3){
             if ($request->file()  &&  $request->file('address_verification') && $request->file('address_verification')->isValid()) {
-                if (!in_array($request->file('address_verification')->getClientMimeType(), $validImageTypes)) {
+               /*  if (!in_array($request->file('address_verification')->getClientMimeType(), $validImageTypes)) {
                     $message = "Please upload file types 'image/jpeg', 'image/png' for Address verification";
                     return response()->json(['success'=>0,'message'=>$message, 'error'=> ''], $this->successStatus); 
                 }
-                else{
+                else{ */
                     $media = Media::whereName('address_verification')->where('model_id',$id)->first();
                     if($media)
                     $media->delete();
@@ -542,7 +542,7 @@ class CardApplicationController extends Controller
                     $CardApplications->step_id = 3; 
                     $CardApplications->save();
                     $this->compress_image($CardApplications->getMedia("documents"), "address_verification");
-                }
+                //}
             }
             else{
                 $message = "Address verification file is required";
@@ -592,7 +592,7 @@ class CardApplicationController extends Controller
                     $percent = (61440 / $value->size) * 100;
                     imagejpeg($image, $image_path, $percent); //compress image here
                     $image_size = File::size($image_path); //after compressing image
-                    Media::find($value->id)->update(["size" => $image_size]);
+                    Media::find($value->id)->update(["size" => $image_size, "mime_type"=>$value->mime_type]);
                 }
             }
         }
@@ -869,7 +869,7 @@ class CardApplicationController extends Controller
             $CardApplications = CardApplications::find($id);
             $media = $CardApplications->getMedia('documents');
             ## Step 1
-            if($application->step_id >=1){
+            if($application->step_id >=1 || ($application->gender && $application->perm_country && $application->present_country && $application->present_address)){
                 $step_1->first_name = $application->first_name;
                 $step_1->last_name = $application->last_name;
                 $step_1->birth_date = $application->birth_date;
@@ -885,43 +885,49 @@ class CardApplicationController extends Controller
             ## Push step 1  
             $data->step1 = $step_1;   
             ## Step 2
-            if($application->step_id >=2){
-                if($media){
-                    foreach($media as $key=>$value){
-                        if($value->name=='passport_id_img'){
-                            $step_2->passport_id_img = $value->getFullUrl();
-                        }
-                        if($value->name=='passport_holding_img'){
-                            $step_2->passport_holding_img = $value->getFullUrl();
-                        }
-                        if($value->name=='selfie_video'){
-                            $step_2->selfie_video = $value->getFullUrl();
-                        }
+            if($media){
+                foreach($media as $key=>$value){
+                    if($value->name=='passport_id_img'){
+                        $step_2->passport_id_img = $value->getFullUrl();
                     }
-                } 
-                $step_2->step_id = 2; 
-                //$step_2->saved_step = ($application->step_id ==2) ? 1 : 0; 
+                    if($value->name=='passport_holding_img'){
+                        $step_2->passport_holding_img = $value->getFullUrl();
+                    }
+                    if($value->name=='selfie_video'){
+                        $step_2->selfie_video = $value->getFullUrl();
+                    }
+                }
             }
-            ## Push step 2 
-            $data->step2 = $step_2;  
+            if($application->step_id >=2 || (isset($step_2->passport_id_img) && isset($step_2->passport_holding_img) && isset($step_2->selfie_video))){                 
+                $step_2->step_id = 2; 
+                $data->step2 = $step_2;
+                //$step_2->saved_step = ($application->step_id ==2) ? 1 : 0; 
+            }else{
+                ## Push step 2 
+                $data->step2 = (object) array();  
+            }            
 
             ## Step 3
-            if($application->step_id >=3){
-                if($media){
-                    foreach($media as $key=>$value){
-                        if($value->name=='address_verification'){
-                            $step_3->address_verification = $value->getFullUrl();
-                        }                    
-                    }
-                } 
-                $step_3->step_id = 3;   
-            // $step_3->saved_step = ($application->step_id ==3) ? 1 : 0;  
-            }
-            ## Push step 3
-            $data->step3 = $step_3; 
+            if($media){
+                foreach($media as $key=>$value){
+                    if($value->name=='address_verification'){
+                        $step_3->address_verification = $value->getFullUrl();
+                    }                    
+                }
+                if($application->step_id >=3 || isset($step_3->address_verification)){                
+                    $step_3->step_id = 3;   
+                // $step_3->saved_step = ($application->step_id ==3) ? 1 : 0;  
+                ## Push step 3
+                $data->step3 = $step_3; 
+                }else{
+                    ## Push step 3
+                    $data->step3 = (object) array();  
+                }    
+            } 
+                    
 
             ## Step 4
-            if($application->step_id >=4){
+            if($application->step_id >=4 || ($application->meeting_time_from!='' && $application->time_slot_id!='')){
                 $step_4->meeting_time_from = $application->meeting_time_from;
                 $step_4->time_slot_id = $application->time_slot_id; 
                 $step_4->step_id = 4;    
@@ -938,37 +944,39 @@ class CardApplicationController extends Controller
             $CardApplications = CardApplications::find($id);
             $media = $CardApplications->getMedia('documents');
             ## Step 1
-            if($application->step_id >=1){
-                if($media){
-                    foreach($media as $key=>$value){
-                        if($value->name=='company_verification'){
-                            $step_1->company_verification = $value->getFullUrl();
-                        }                
-                    }
-                }     
+            if($media){
+                foreach($media as $key=>$value){
+                    if($value->name=='company_verification'){
+                        $step_1->company_verification = $value->getFullUrl();
+                    }                
+                }
+            }     
+            if($application->step_id >=1 || isset($step_1->company_verification)){                
                 $step_1->step_id = 1;     
                 //$step_1->saved_step = ($application->step_id ==1) ? 1 : 0;   
-            }  
-            ## Push step 1  
-            $data->step1 = $step_1;   
+                $data->step1 = $step_1;   
+            }else{
+                $data->step1 = (object) array();  
+            }             
 
             ## Step 2
-            if($application->step_id >=2){
-                if($media){
-                    foreach($media as $key=>$value){
-                        if($value->name=='address_verification'){
-                            $step_2->address_verification = $value->getFullUrl();
-                        }                
-                    }
-                }    
+            if($media){
+                foreach($media as $key=>$value){
+                    if($value->name=='address_verification'){
+                        $step_2->address_verification = $value->getFullUrl();
+                    }                
+                }
+            }  
+            if($application->step_id >=2 || isset($step_2->address_verification)){                 
                 $step_2->step_id = 2; 
                 //$step_2->saved_step = ($application->step_id ==2) ? 1 : 0; 
-            }
-            ## Push step 2 
-            $data->step2 = $step_2;  
+                $data->step2 = $step_2;  
+            }else{
+                $data->step2 = (object) array();    
+            }           
 
             ## Step 3
-            if($application->step_id >=3){
+            if($application->step_id >=3 || ($application->designation!='' && $application->email !='')){
                 $step_3->first_name = $application->first_name;
                 $step_3->last_name = $application->last_name; 
                 $step_3->designation = $application->designation;
@@ -986,19 +994,21 @@ class CardApplicationController extends Controller
             $data->step3 = $step_3; 
 
             ## Step 4
-            if($application->step_id >=4){
-                if($media){
-                    foreach($media as $key=>$value){
-                        if($value->name=='employment_letter'){
-                            $step_4->employment_letter = $value->getFullUrl();
-                        }                
-                    }
-                }    
+            if($media){
+                foreach($media as $key=>$value){
+                    if($value->name=='employment_letter'){
+                        $step_4->employment_letter = $value->getFullUrl();
+                    }                
+                }
+            }
+            if($application->step_id >=4 || isset($step_4->employment_letter)){                    
                 $step_4->step_id = 4;    
                 //$step_4->saved_step = ($application->step_id ==4) ? 1 : 0;  
-            }                       
-            ## Push step 4
-            $data->step4 = $step_4;         
+                $data->step4 = $step_4; 
+            }else{
+                $data->step4 = (object) array(); 
+            }
+                    
         }
        return response()->json(
            [
