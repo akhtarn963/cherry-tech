@@ -421,6 +421,7 @@ class CardApplicationController extends Controller
         $CardApplications = CardApplications::find($id);
         $validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
         $input = $request->all(); 
+        $time = time();
         if($request->step_id == '1'){
             $id = Auth::User()->id;
             $data = array(
@@ -473,54 +474,15 @@ class CardApplicationController extends Controller
                 if($media)
                     $media->delete();
                 
-                if ($request->file('selfie_video')->getClientMimeType() == 'video/mp4') {
-                    $CardApplications->addMediaFromRequest('selfie_video')->usingName('selfie_video')->toMediaCollection('documents'); 
-                    $input['selfie_video'] = $request->file('selfie_video')->getClientOriginalName();
-                }
-                else{
-                    $file_name = $request->file('selfie_video')->getClientOriginalName();
-                    [$file_name,$ext] = explode('.',$file_name);
-                    $file_name .= ".mp4";
-
-                    $media_data = array(
-                        "model_type" => "App\CardApplications",
-                        "model_id" => $id,
-                        "collection_name" => "documents",
-                        "name" => "selfie_video",
-                        "file_name" => $file_name,
-                        "mime_type" => "video/mp4",
-                        "disk" => "public",
-                        "size" => $request->file('selfie_video')->getSize(),
-                        "manipulations" => "[]",
-                        "custom_properties" => "[]",
-                        "responsive_images" => "[]",
-                        "order_column" => Media::max('order_column') + 1,
-                    );
-                    $media = Media::create($media_data);
-                    
-                    $path = storage_path('app/public/'.$media->id);
-                    if(!File::exists($path)) {
-                        File::makeDirectory($path, 0777, true, true);
-                    }
-
-                    $ffmpeg = FFMpeg::create([
-                        'ffmpeg.binaries'  => config('app.ffmpeg.ffmpeg'),
-                        'ffmpeg.threads'  => 12,
-                        'ffprobe.binaries' => config('app.ffmpeg.ffprobe'),
-                        'timeout' => 3600,
-                    ]);
-                    
-                    $format = new X264('libmp3lame', 'libx264');
-                    $output_path = storage_path('app/public/').$media->id."/".$file_name;
-                    
-                    $video = $ffmpeg->open($request->file('selfie_video'));
-                    $video->save($format, $output_path);
-                    $input['selfie_video'] = $file_name;                    
-                }
+                $CardApplications->addMediaFromRequest('selfie_video')->usingName('selfie_video')->toMediaCollection('documents'); 
+                $input['selfie_video'] = $request->file('selfie_video')->getClientOriginalName();
                 $CardApplications->step_id = 2; 
                 $CardApplications->save();
-                $this->compress_image($CardApplications->getMedia("documents"), "passport_holding_img");
-                $this->compress_image($CardApplications->getMedia("documents"), "passport_id_img");
+                
+                $media = $CardApplications->getMedia("documents");
+                $this->process_media($media, "passport_id_img");
+                $this->process_media($media, "passport_holding_img");
+                $this->process_media($media, "selfie_video");
             }
             else{
                 $message = "Selfie video is required";
@@ -541,7 +503,7 @@ class CardApplicationController extends Controller
                     $input['address_verification'] = $request->file('address_verification')->getClientOriginalName();
                     $CardApplications->step_id = 3; 
                     $CardApplications->save();
-                    $this->compress_image($CardApplications->getMedia("documents"), "address_verification");
+                    $this->process_media($CardApplications->getMedia("documents"), "address_verification");
                 //}
             }
             else{
@@ -574,8 +536,8 @@ class CardApplicationController extends Controller
             else{
                 return response()->json(['success'=>0,'message'=>"This meeting slot is full. Please choose another.",'error'=>'This meeting slot is full. Please choose another.'], $this-> successStatus); 
             }         
-        }  
-        return response()->json(['success'=>1,'message'=>"Application submitted successfully",'response' => $input], $this-> successStatus);      
+        } 
+        return response()->json(['success'=>1,'message'=>"Application submitted successfully",'response' => $input, "time" => (time() - $time)], $this-> successStatus);      
     }
 
     public function compress_image($media, $info_type){
@@ -593,6 +555,21 @@ class CardApplicationController extends Controller
                     imagejpeg($image, $image_path, $percent); //compress image here
                     $image_size = File::size($image_path); //after compressing image
                     Media::find($value->id)->update(["size" => $image_size, "mime_type"=>$value->mime_type]);
+                }
+            }
+        }
+    }
+
+    public function process_media($media, $info_type){
+        if($media){
+            foreach($media as $key=>$value){
+                if(strstr($value->mime_type, "image") && $value->name == $info_type && $value->size > 61440){
+                    Media::find($value->id)->update(["size" => 61440]);
+                }
+                elseif(strstr($value->mime_type, "video") && !strstr($value->mime_type, "mp4") ){
+                    [$output_file_name,$ext] = explode('.',$value->file_name);
+                    $output_file_name .= ".mp4";
+                    Media::find($value->id)->update(["file_name" => $output_file_name]);
                 }
             }
         }
@@ -642,7 +619,7 @@ class CardApplicationController extends Controller
                     $input['address_verification'] = $request->file('address_verification')->getClientOriginalName();
                     $CardApplications->step_id = 2; 
                     $CardApplications->save();
-                    $this->compress_image($CardApplications->getMedia("documents"), "address_verification");
+                    $this->process_media($CardApplications->getMedia("documents"), "address_verification");
                 }
             }
             else{
@@ -690,7 +667,7 @@ class CardApplicationController extends Controller
                     $input['employment_letter'] = $request->file('employment_letter')->getClientOriginalName();
                     $CardApplications->step_id = 4; 
                     $CardApplications->save();   
-                    $this->compress_image($CardApplications->getMedia("documents"), "employment_letter");
+                    $this->process_media($CardApplications->getMedia("documents"), "employment_letter");
                 }
             }
             else{
