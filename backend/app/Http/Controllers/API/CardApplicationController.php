@@ -20,11 +20,13 @@ use Spatie\MediaLibrary\Models\Media;
 use Spatie\Activitylog\Models\Activity;
 use Mail;
 use App\Mail\CherryMailer;
+use App\Jobs\ProcessMedia;
 use PDF;
 use File;
 use Chumper\Zipper\Zipper;
 use FFMpeg\FFMpeg;
 use FFMpeg\Format\Video\X264;
+use Carbon\Carbon;
 
 class CardApplicationController extends Controller
 {
@@ -478,11 +480,15 @@ class CardApplicationController extends Controller
                 $input['selfie_video'] = $request->file('selfie_video')->getClientOriginalName();
                 $CardApplications->step_id = 2; 
                 $CardApplications->save();
-                
+
                 $media = $CardApplications->getMedia("documents");
-                $this->process_media($media, "passport_id_img");
-                $this->process_media($media, "passport_holding_img");
-                $this->process_media($media, "selfie_video");
+                
+                $job = (new ProcessMedia($media, "passport_id_img"))->delay(Carbon::now()->addSeconds(1));
+                dispatch($job);
+                $job = (new ProcessMedia($media, "passport_holding_img"))->delay(Carbon::now()->addSeconds(1));
+                dispatch($job);
+                $job = (new ProcessMedia($media, "selfie_video"))->delay(Carbon::now()->addSeconds(1));
+                dispatch($job);
             }
             else{
                 $message = "Selfie video is required";
@@ -503,7 +509,8 @@ class CardApplicationController extends Controller
                     $input['address_verification'] = $request->file('address_verification')->getClientOriginalName();
                     $CardApplications->step_id = 3; 
                     $CardApplications->save();
-                    $this->process_media($CardApplications->getMedia("documents"), "address_verification");
+                    $job = (new ProcessMedia($CardApplications->getMedia("documents"), "address_verification"))->delay(Carbon::now()->addSeconds(1));
+                    dispatch($job);
                 //}
             }
             else{
@@ -560,21 +567,6 @@ class CardApplicationController extends Controller
         }
     }
 
-    public function process_media($media, $info_type){
-        if($media){
-            foreach($media as $key=>$value){
-                if(strstr($value->mime_type, "image") && $value->name == $info_type && $value->size > 61440){
-                    Media::find($value->id)->update(["size" => 61440]);
-                }
-                elseif(strstr($value->mime_type, "video") && !strstr($value->mime_type, "mp4") ){
-                    [$output_file_name,$ext] = explode('.',$value->file_name);
-                    $output_file_name .= ".mp4";
-                    Media::find($value->id)->update(["file_name" => $output_file_name]);
-                }
-            }
-        }
-    }
-
     public function company_verification($id, Request $request){
         $CardApplications = CardApplications::find($id);
         $validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
@@ -619,7 +611,8 @@ class CardApplicationController extends Controller
                     $input['address_verification'] = $request->file('address_verification')->getClientOriginalName();
                     $CardApplications->step_id = 2; 
                     $CardApplications->save();
-                    $this->process_media($CardApplications->getMedia("documents"), "address_verification");
+                    $job = (new ProcessMedia($CardApplications->getMedia("documents"), "address_verification"))->delay(Carbon::now()->addSeconds(1));
+                    dispatch($job);
                 }
             }
             else{
@@ -667,7 +660,8 @@ class CardApplicationController extends Controller
                     $input['employment_letter'] = $request->file('employment_letter')->getClientOriginalName();
                     $CardApplications->step_id = 4; 
                     $CardApplications->save();   
-                    $this->process_media($CardApplications->getMedia("documents"), "employment_letter");
+                    $job = (new ProcessMedia($CardApplications->getMedia("documents"), "employment_letter"))->delay(Carbon::now()->addSeconds(1));
+                    dispatch($job);
                 }
             }
             else{
