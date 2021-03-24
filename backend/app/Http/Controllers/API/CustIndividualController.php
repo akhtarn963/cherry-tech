@@ -55,6 +55,7 @@ class CustIndividualController extends Controller
         }
        
         if($user){
+            $user->image = '';
             return response()->json(['success'=>1,'message'=>"",'response' => $user,'cards'=>$cards,'logs'=>$logs], $this-> successStatus); 
         }else{
             return response()->json(['success'=>0,'message'=>"User not found.",'error'=>'User not found.'], $this-> successStatus); 

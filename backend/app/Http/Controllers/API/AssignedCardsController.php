@@ -156,15 +156,25 @@ class AssignedCardsController extends Controller
             ->leftjoin('cards as c', 'ac.card_id', '=', 'c.id')        
             //->leftjoin('company_staffs as cs', 'ac.user_id', '=', 'cs.user_id')
             //->leftjoin('company_assigned_cards as cac', 'cac.card_id', '=', 'ac.card_id')
+            ->leftJoin('top_ups as t', function($join)
+              {                           
+                  $join->on('t.card_id', '=', 'ac.card_id')->where('t.status', 'success');
+              })
             ->leftjoin('users as u', 'u.id', '=', 'ac.user_id')
-            ->select('c.id','c.card_no', 'c.status', 'c.expiry_date',DB::raw("IF(ac.user_id,CONCAT(u.first_name,' ',u.last_name),'Not Assigned') as assigned_to"),'ac.user_id')
+            ->select('c.id','c.card_no', 'c.status', 'c.expiry_date',DB::raw("IF(t.amount,sum(t.amount),0) as balance"),DB::raw("IF(ac.user_id,CONCAT(u.first_name,' ',u.last_name),'Not Assigned') as assigned_to"),'ac.user_id')
             ->where('ac.company_id',$user_id)
+            ->groupby('ac.card_id')
             ->get();
         }else{
             $cards = DB::table('assigned_cards as ac')
             ->join('cards as c', 'ac.card_id', '=', 'c.id')
-            ->select('ac.*','c.card_no', 'c.status', 'c.expiry_date')
+            ->leftJoin('top_ups as t', function($join)
+              {                           
+                  $join->on('t.card_id', '=', 'ac.card_id')->where('t.status', 'success');
+              })
+            ->select('ac.*','c.card_no', 'c.status', 'c.expiry_date',DB::raw("IF(t.amount,sum(t.amount),0) as balance"))
             ->where('ac.user_id',$user_id)
+            ->groupby('ac.card_id')
             ->get();
         }
         

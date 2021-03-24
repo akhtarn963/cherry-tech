@@ -144,6 +144,9 @@ Route::group(['middleware' => 'auth:api'], function(){
 
     //graphs data
     Route::get('get/graph/data/{filter}', 'API\ReportController@get_graphs_data');
+
+    // 33 financial APis calling
+    Route::post('get/card/transaction', 'API\FinancialApis@get_card_transactions');
     
 
 });

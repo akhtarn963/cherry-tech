@@ -281,8 +281,9 @@
 
             submit() {
                 this.$v.$touch();
-                
-                if (!this.$v.$invalid) {
+                console.log("update email");
+                console.log(this.$v.email.$invalid);
+                if (!this.$v.email.$invalid) {
                      let userID = this.$session.get('ref_model_id');
                     let loader = this.$loading.show({
                         // Optional parameters
