@@ -421,6 +421,9 @@ class CardApplicationController extends Controller
 
     public function update_application($id, Request $request){
         $CardApplications = CardApplications::find($id);
+        if(!$CardApplications){
+            return response()->json(['success'=>0,'message'=>'Application does not exist.','error'=>''], $this-> successStatus); 
+        }
         $validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
         $input = $request->all(); 
         $time = time();
