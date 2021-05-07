@@ -27,6 +27,8 @@ use Chumper\Zipper\Zipper;
 use FFMpeg\FFMpeg;
 use FFMpeg\Format\Video\X264;
 use Carbon\Carbon;
+use App\occupationIndustry; 
+use App\occupationPosition; 
 
 class CardApplicationController extends Controller
 {
@@ -265,7 +267,8 @@ class CardApplicationController extends Controller
         ); 
      }
 
-     public function view_application( $id ) {
+     public function view_application( $id , Request $request) {
+       // return $header = $request->header('Authorization');exit;
          $user_id = CardApplications::where("id",$id)->first()->user_id;
         $user_type = User::where("id",$user_id)->first()->user_type;
         if($user_type=='individual'){
@@ -273,7 +276,7 @@ class CardApplicationController extends Controller
                          ->leftJoin('time_slots as ts', 'ca.time_slot_id', '=', 'ts.id')
                         ->leftJoin('users as u', 'u.id', '=', 'ca.user_id') 
                         ->leftJoin('cust_individuals as cust', 'cust.user_id', '=', 'ca.user_id') 
-                        ->select('ca.*','u.first_name', 'u.last_name', 'u.email','u.phone','cust.birth_date','cust.gender','cust.present_address','cust.present_country','cust.perm_country','ts.time_from','ts.time_to')
+                        ->select('ca.*','u.first_name', 'u.last_name', 'u.email','u.phone','cust.birth_date','cust.gender','cust.present_address','cust.present_country','cust.perm_country','ts.time_from','ts.time_to','cust.chinese_name','cust.id_passport','cust.expiry_date','cust.fund_source','cust.occupation_industry','cust.occupation_position')
                         ->where('ca.id',$id)
                         ->groupBy('ca.id')
                         ->get()->first();
@@ -308,7 +311,8 @@ class CardApplicationController extends Controller
                             $url = $value->getFullUrl();
                             $filename = $value->file_name;
                             $title = ucfirst(str_replace('_',' ',$value->name));
-                            $media_link[] = ['name'=>$name,'url'=>$url,'filename'=>$filename,'title'=>$title];
+                            $file_type = $value->mime_type;
+                            $media_link[] = ['name'=>$name,'url'=>$url,'filename'=>$filename,'title'=>$title,'file_type'=>$file_type];
                         }
                     }
         return response()->json(
@@ -424,7 +428,7 @@ class CardApplicationController extends Controller
         if(!$CardApplications){
             return response()->json(['success'=>0,'message'=>'Application does not exist.','error'=>''], $this-> successStatus); 
         }
-        $validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
+        $validImageTypes = ['image/gif', 'image/jpeg', 'image/png','application/pdf'];
         $input = $request->all(); 
         $time = time();
         if($request->step_id == '1'){
@@ -433,7 +437,13 @@ class CardApplicationController extends Controller
                 'gender'=>$request->gender,
                 'present_address'=>$request->present_address,
                 'present_country'=>$request->present_country,
-                'perm_country'=>$request->perm_country
+                'perm_country'=>$request->perm_country,
+                'chinese_name'=>$request->chinese_name,
+                'id_passport'=>$request->id_passport,
+                'expiry_date'=>date("Y-m-d",strtotime($request->expiry_date)),
+                'fund_source'=>$request->fund_source,
+                'occupation_industry'=>$request->occupation_industry,
+                'occupation_position'=>$request->occupation_position
             );   
             CustIndividual::where('user_id',$id)->update($data);  
             $CardApplications->step_id = 1; 
@@ -441,8 +451,8 @@ class CardApplicationController extends Controller
         }
         if($request->step_id == 2){
             if ($request->file()  &&  $request->file('passport_id_img') && $request->file('passport_id_img')->isValid()) {
-               /*  if (!in_array($request->file('passport_id_img')->getClientMimeType(), $validImageTypes)) {
-                    $message = "Please upload file types 'image/jpeg', 'image/png' for passport / personal ID";
+                /* if (!in_array($request->file('passport_id_img')->getClientMimeType(), $validImageTypes)) {
+                    $message = "Please upload file types 'image/jpeg', 'image/png','application/pdf' for passport / personal ID";
                     return response()->json(['success'=>0,'message'=>$message, 'error'=> ''], $this->successStatus); 
                 }
                 else{ */
@@ -459,7 +469,7 @@ class CardApplicationController extends Controller
             }  
             if ($request->file()  &&  $request->file('passport_holding_img') && $request->file('passport_holding_img')->isValid()) {
                 /* if (!in_array($request->file('passport_holding_img')->getClientMimeType(), $validImageTypes)) {
-                    $message = "Please upload file types 'image/jpeg', 'image/png' for passport holding image";
+                    $message = "Please upload file types 'image/jpeg', 'image/png','application/pdf' for passport holding image";
                     return response()->json(['success'=>0,'message'=>$message, 'error'=> ''], $this->successStatus); 
                 }
                 else{ */
@@ -500,8 +510,8 @@ class CardApplicationController extends Controller
         }
         if($request->step_id == 3){
             if ($request->file()  &&  $request->file('address_verification') && $request->file('address_verification')->isValid()) {
-               /*  if (!in_array($request->file('address_verification')->getClientMimeType(), $validImageTypes)) {
-                    $message = "Please upload file types 'image/jpeg', 'image/png' for Address verification";
+                /* if (!in_array($request->file('address_verification')->getClientMimeType(), $validImageTypes)) {
+                    $message = "Please upload file types 'image/jpeg', 'image/png','application/pdf' for Address verification";
                     return response()->json(['success'=>0,'message'=>$message, 'error'=> ''], $this->successStatus); 
                 }
                 else{ */
@@ -554,14 +564,14 @@ class CardApplicationController extends Controller
         if($media){
             foreach($media as $key=>$value){
                 $filename = $value->file_name;
-                if(strstr($value->mime_type, "image") && $value->name == $info_type && $value->size > 61440){
+                if(strstr($value->mime_type, "image") && $value->name == $info_type && $value->size > 102400){
                     $image_path = storage_path('app/public/').$value->id."/".$filename;
 
                     if ($value->mime_type == 'image/jpeg') $image = imagecreatefromjpeg($image_path);
                     elseif ($value->mime_type == 'image/jpg') $image = imagecreatefromjpeg($image_path);
                     elseif ($value->mime_type == 'image/gif') $image = imagecreatefromgif($image_path);
                     elseif ($value->mime_type == 'image/png') $image = imagecreatefrompng($image_path);
-                    $percent = (61440 / $value->size) * 100;
+                    $percent = (102400 / $value->size) * 100;
                     imagejpeg($image, $image_path, $percent); //compress image here
                     $image_size = File::size($image_path); //after compressing image
                     Media::find($value->id)->update(["size" => $image_size, "mime_type"=>$value->mime_type]);
@@ -572,20 +582,20 @@ class CardApplicationController extends Controller
 
     public function company_verification($id, Request $request){
         $CardApplications = CardApplications::find($id);
-        $validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
+        $validImageTypes = ['image/gif', 'image/jpeg', 'image/png','application/pdf'];
 
         $input = $request->all();
         if($request->step_id == 1){
             if ($request->file()  &&  $request->file('company_verification') && $request->file('company_verification')->isValid()) {
-                if ($request->file('company_verification')->getClientMimeType() != "application/pdf") {
+                /* if ($request->file('company_verification')->getClientMimeType() != "application/pdf") {
                     $message = "Please upload file type PDF for Company verification";
                     return response()->json(['success'=>0,'message'=>$message, 'error'=> ''], $this->successStatus); 
                 }
                 else if ($request->file('company_verification')->getSize() > 52428800) {
-                    $message = "Please upload pdf file with maximum size 50mb for Company verification";
+                    $message = "Please upload pdf file with maximum size 80mb for Company verification";
                     return response()->json(['success'=>0,'message'=>$message, 'error'=> ''], $this->successStatus); 
                 }
-                else{
+                else{ */
                     $media = Media::whereName('company_verification')->where('model_id',$id)->first();
                     if($media)
                     $media->delete();
@@ -593,7 +603,7 @@ class CardApplicationController extends Controller
                     $input['company_verification'] = $request->file('company_verification')->getClientOriginalName();
                     $CardApplications->step_id = 1; 
                     $CardApplications->save();   
-                }
+                //}
             }
             else{
                 $message = "Company verification file is required";
@@ -602,11 +612,11 @@ class CardApplicationController extends Controller
         }
         if($request->step_id == 2){
             if ($request->file()  &&  $request->file('address_verification') && $request->file('address_verification')->isValid()) {
-                if (!in_array($request->file('address_verification')->getClientMimeType(), $validImageTypes)) {
-                    $message = "Please upload file types 'image/jpeg', 'image/png' for Address verification";
+                /* if (!in_array($request->file('address_verification')->getClientMimeType(), $validImageTypes)) {
+                    $message = "Please upload file types 'image/jpeg', 'image/png','application/pdf' for Address verification";
                     return response()->json(['success'=>0,'message'=>$message, 'error'=> ''], $this->successStatus); 
                 }
-                else{
+                else{ */
                     $media = Media::whereName('address_verification')->where('model_id',$id)->first();
                     if($media)
                     $media->delete();
@@ -616,7 +626,7 @@ class CardApplicationController extends Controller
                     $CardApplications->save();
                     $job = (new ProcessMedia($CardApplications->getMedia("documents"), "address_verification"))->delay(Carbon::now()->addSeconds(1));
                     dispatch($job);
-                }
+                //}
             }
             else{
                 $message = "Address verification file is required";
@@ -624,6 +634,19 @@ class CardApplicationController extends Controller
             }
         }
         if($request->step_id == 3){
+            //echo $request->email;exit;
+           $duplicate =  $this->email_duplication_check($request->email,$request->user_id);
+           //echo $duplicate;exit;
+           if($duplicate){
+            return response()->json(['success'=>0,'message'=>'Email is already exists, use another!','error'=>'Email is already exists, use another!'], $this->successStatus);  exit;
+           }
+
+           $checkUser = $this->valid_user_check($request->user_id,Auth::User()->id);
+           //echo $checkUser;exit;
+           if($checkUser){
+            return response()->json(['success'=>0,'message'=>'Invalid User id!','error'=>'The User_id is not valid!'], $this->successStatus);  exit;
+           } 
+
             $password = Str::lower($request->first_name).'_123';
             $userdata = array(
                 'first_name'=>$request->first_name,
@@ -651,11 +674,11 @@ class CardApplicationController extends Controller
         }
         if($request->step_id == 4){
             if ($request->file()  &&  $request->file('employment_letter')  && $request->file('employment_letter')->isValid()) {
-                if (!in_array($request->file('employment_letter')->getClientMimeType(), $validImageTypes)) {
-                    $message = "Please upload file types 'image/jpeg', 'image/png' for Employment proof";
+                /* if (!in_array($request->file('employment_letter')->getClientMimeType(), $validImageTypes)) {
+                    $message = "Please upload file types 'image/jpeg', 'image/png','application/pdf' for Employment proof";
                     return response()->json(['success'=>0,'message'=>$message, 'error'=> ''], $this->successStatus); 
                 }
-                else{
+                else{ */
                     $media = Media::whereName('employment_letter')->where('model_id',$id)->first();
                     if($media)
                         $media->delete();
@@ -665,7 +688,7 @@ class CardApplicationController extends Controller
                     $CardApplications->save();   
                     $job = (new ProcessMedia($CardApplications->getMedia("documents"), "employment_letter"))->delay(Carbon::now()->addSeconds(1));
                     dispatch($job);
-                }
+                //}
             }
             else{
                 $message = "Employment letter file is required";
@@ -692,6 +715,42 @@ class CardApplicationController extends Controller
         return response()->json(['success'=>1,'message'=>"Application submitted successfully",'response' => $input], $this-> successStatus);
     }
 
+    public function email_duplication_check($user_email, $user_id) 
+    { 
+        //echo $user_id.$user_email;exit;
+        if(isset($user_id)){
+            //echo '1';
+            $user = User::where('email',$user_email)->where('id', '<>', $user_id)->get()->first();
+        }
+        else{
+            $user = User::where('email',$user_email)->get()->first(); 
+        }
+        //echo $user;exit;
+        if($user) {
+            return true;
+        }else{
+            return false;
+        } 
+    }
+
+    public function valid_user_check($user_id,$company_id) 
+    { 
+        //echo $user_id.'_'.$company_id;
+        $user = DB::table('users  as u')
+        ->leftJoin('company_staffs as cs', 'cs.user_id', '=', 'u.id') 
+            ->select("u.email")
+            ->where('cs.company_id',$company_id)
+            ->where('u.id',$user_id)
+            ->get()->first();
+    //print_r($user->email);exit;
+        if(!$user) {
+            return true;
+        }else{
+            return false;
+        } 
+    }
+
+
     public function get_time_slots($date="") 
     { 
         //$id = Auth::User()->id;
@@ -709,6 +768,49 @@ class CardApplicationController extends Controller
         
     }
 
+    public function get_available_time_slots(Request $request) 
+    { 
+        $date = $request->date;
+        $timezone = $request->time_zone;
+        date_default_timezone_set($timezone);//Asia/Karachi     
+        $current_time = date("H:i:s");
+
+        $slots = DB::table('time_slots as ts')
+            ->leftJoin('card_applications as ca', function($join) use ($date){
+                $join->on('ca.time_slot_id', '=', 'ts.id');
+                if(!empty($date)){
+                    $join->on(DB::raw('DATE(meeting_time_from)'), '=', DB::raw("'".$date."'"));
+                }
+            })
+            ->select("ts.id",DB::raw("TIME_FORMAT(ts.time_from, '%h:%i %p') as time_from"),DB::raw("TIME_FORMAT(ts.time_to, '%h:%i %p') as time_to"),DB::raw("count(ca.time_slot_id) as count"),DB::raw("ts.time_from as org_time_from"),DB::raw("ts.time_to as org_time_to"))
+            ->groupBy('ts.id')
+            ->havingRaw('count < ?',[3])
+            ->get();
+            $data =   (object) array();   
+            $current_date = date("Y-m-d");
+            $i=0;
+            foreach($slots as $key=>$value){                
+                if($date == $current_date){
+                    if($value->org_time_from > $current_time){
+                        $data->$i = $value;
+                        unset($data->$i->count);
+                        unset($data->$i->org_time_from);
+                        unset($data->$i->org_time_to);
+                        $i++;
+                    }                    
+                }else{
+                    $data->$i = $value;
+                        unset($data->$i->count);
+                        unset($data->$i->org_time_from);
+                        unset($data->$i->org_time_to);
+                        $i++;
+                }       
+                
+            }
+            return response()->json(['success'=>1,'message'=>"",'response' => $data], $this-> successStatus); 
+        
+    }
+
     public function generatefiles($id){ 
         try{
             $application = CardApplications::find($id); 
@@ -717,6 +819,7 @@ class CardApplicationController extends Controller
                 $video_path = "";
                 $verification_pdf = "";
                 $media_link = [];
+                $pdf_docs = [];
                 foreach($media as $key=>$value){
                     // print_r($value);
                     // exit;
@@ -729,6 +832,7 @@ class CardApplicationController extends Controller
                     }
                     else if(strstr($value->mime_type, "pdf")){
                         $verification_pdf = storage_path('app/public/').$value->id."/".$filename;
+                        $pdf_docs[] = storage_path('app/public/').$value->id."/".$filename;
                     }
                     else{
                         $media_link[] = ['name'=>$name,'url'=>$url,'filename'=>$filename,'title'=>$title];
@@ -774,12 +878,18 @@ class CardApplicationController extends Controller
 
             $files = [];
             array_push($files, $pdf_file_path);
-            if(!empty($verification_pdf)){
-                array_push($files, $verification_pdf);
+            if(count($pdf_docs)>0){
+            foreach($pdf_docs as $k=>$v){
+                array_push($files, $v);
             }
+        }
+            /* if(!empty($verification_pdf)){
+                array_push($files, $verification_pdf);
+            } */
             if(!empty($video_path)){
                 array_push($files, $video_path);
             }
+            //return json_encode($files);exit;
             $this->zipping($files, $application->ref_no);
         }
         catch(Exception $e) {
@@ -862,13 +972,13 @@ class CardApplicationController extends Controller
             if($media){
                 foreach($media as $key=>$value){
                     if($value->name=='passport_id_img'){
-                        $step_2->passport_id_img = $value->getFullUrl();
+                        $step_2->passport_id_img = $value->getFullUrl();                        
                     }
                     if($value->name=='passport_holding_img'){
-                        $step_2->passport_holding_img = $value->getFullUrl();
+                        $step_2->passport_holding_img = $value->getFullUrl();                        
                     }
                     if($value->name=='selfie_video'){
-                        $step_2->selfie_video = $value->getFullUrl();
+                        $step_2->selfie_video = $value->getFullUrl();                        
                     }
                 }
             }
@@ -879,13 +989,15 @@ class CardApplicationController extends Controller
             }else{
                 ## Push step 2 
                 $data->step2 = (object) array();  
-            }            
-
+            }     
+            $data->step2->passport_id_img_desc = 'Upload your passport image (jpg, png,pdf) or your personal ID image for the verification as shown in the sample image. Max file size should be 100kb. Note: Required to submit scanned passport with all borders (Camera taken passport will not be accepted.)';       
+            $data->step2->passport_holding_img_desc = 'Upload your selfie holding your passport (jpg, png,pdf) for the verification as shown in the sample image. Max file size should be 100kb. Note: Passport selfie is required to show till neck border at minimal.';
+            $data->step2->selfie_video_desc = 'Upload your selfie video (mp4) for the verification as shown in the sample image. Max file size should be 4mb';
             ## Step 3
             if($media){
                 foreach($media as $key=>$value){
                     if($value->name=='address_verification'){
-                        $step_3->address_verification = $value->getFullUrl();
+                        $step_3->address_verification = $value->getFullUrl();                        
                     }                    
                 }
                 if($application->step_id >=3 || isset($step_3->address_verification)){                
@@ -896,7 +1008,8 @@ class CardApplicationController extends Controller
                 }else{
                     ## Push step 3
                     $data->step3 = (object) array();  
-                }    
+                } 
+                $data->step3->address_verification_desc = 'Upload your utility bill or bank statement or phone bills (jpg, png,pdf) so that we can verify your address. Max file size should be 100kb.';   
             } 
                     
 
@@ -931,7 +1044,8 @@ class CardApplicationController extends Controller
                 $data->step1 = $step_1;   
             }else{
                 $data->step1 = (object) array();  
-            }             
+            }     
+            $data->step1->company_verification_desc = 'PDF file to be uploaded only, maximum size of 80mb';        
 
             ## Step 2
             if($media){
@@ -948,6 +1062,7 @@ class CardApplicationController extends Controller
             }else{
                 $data->step2 = (object) array();    
             }           
+            $data->step2->address_verification_desc = 'Upload your utility bill or bank statement or phone bills (Image type jpg, png,pdf) so that we can verify your address. Max file size should be 100kb';    
 
             ## Step 3
             if($application->step_id >=3 || ($application->designation!='' && $application->email !='')){
@@ -982,6 +1097,7 @@ class CardApplicationController extends Controller
             }else{
                 $data->step4 = (object) array(); 
             }
+            $data->step4->employment_letter_desc = 'Upload your employment letter (Image type jpg, png,pdf) as a proof that you are a employee of this company. Max file size should be 100kb';    
                     
         }
        return response()->json(

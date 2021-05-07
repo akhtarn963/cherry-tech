@@ -15,7 +15,15 @@
                         <div class="card-body">
                             <div class="form-row">
                                 <validate-field title="First Name" ref="first_name" field="first_name" :validations.sync="$v.user_data.first_name" class="col-xl-6" placeholder="First name" disable_validate="1" />
-                                <validate-field title="last Name" ref="last_name" field="last_name" :validations.sync="$v.user_data.last_name" class="col-xl-6" placeholder="Last name" disable_validate="1" />
+                                <validate-field title="Last Name" ref="last_name" field="last_name" :validations.sync="$v.user_data.last_name" class="col-xl-6" placeholder="Last name" disable_validate="1" />
+                                <validate-field title="Name in Chinese" ref="chinese_name" field="chinese_name" :validations.sync="$v.user_data.chinese_name" class="col-xl-6" placeholder="Name in Chinese" />
+                                <validate-field title="Gender" ref="gender" field="gender" :validations.sync="$v.user_data.gender" class="col-xl-6">
+                                    <select v-model="$v.user_data.gender.$model" id="gender" class="form-control" name="gender">
+                                        <option value="">Select</option>
+                                        <option value="male">Male</option>
+                                        <option value="female">Female</option>
+                                    </select>
+                                </validate-field>
                                 <div class="form-group col-xl-6">
                                     <label class="mr-sm-2">Date of Birth</label>
                                      <datepicker 
@@ -27,13 +35,21 @@
                                         >
                                     </datepicker>
                                 </div>
-                                <validate-field title="Gender" ref="gender" field="gender" :validations.sync="$v.user_data.gender" class="col-xl-6">
-                                    <select v-model="$v.user_data.gender.$model" id="gender" class="form-control" name="gender">
-                                        <option value="">Select</option>
-                                        <option value="male">Male</option>
-                                        <option value="female">Female</option>
-                                    </select>
-                                </validate-field>
+                                <validate-field title="ID / Passport Number" ref="id_passport" field="id_passport" :validations.sync="$v.user_data.id_passport" :custom-errors="customErrors.id_passport" class="col-xl-6" placeholder="ID / Passport Number" />
+                                <validate-field
+                                    title="Expiry Date"
+                                    field="expiry_date"
+                                    :validations.sync="$v.user_data.expiry_date"
+                                    class="col-xl-6"
+                                >
+                                <datepicker 
+                                    v-model="$v.user_data.expiry_date.$model" 
+                                    name="expiry_date"
+                                    input-class="form-control" 
+                                    placeholder="Expiry Date"
+                                    >
+                                </datepicker>
+                                 </validate-field>
                                 <validate-field title="Country" ref="perm_country" field="perm_country" :validations.sync="$v.user_data.perm_country" class="col-xl-6">
                                     <select v-model="$v.user_data.perm_country.$model" id="perm_country" class="form-control" name="perm_country">
                                         <option value="">Select</option>
@@ -599,6 +615,69 @@
                                     </select>
                                 </validate-field>
                                 <validate-field title="Present Address" ref="present_address" field="present_address" :validations.sync="$v.user_data.present_address" class="col-xl-6" />
+                                <validate-field
+                                    title="Source of Funds"
+                                    field="fund_source"
+                                    :validations.sync="$v.user_data.fund_source"
+                                    class="col-xl-6"
+                                >
+                                (<span style="font-size:12px;">For others, please type in the field and press enter.</span>)
+                                <multiselect 
+                                        v-model="$v.user_data.fund_source.$model"
+                                        :options="source_fund" 
+                                        :multiple="true" 
+                                        :close-on-select="false" 
+                                        :clear-on-select="false" 
+                                        :preserve-search="false" 
+                                        placeholder="Source of Funds" 
+                                        label="title" 
+                                        track-by="title" 
+                                        :preselect-first="false"
+                                        :taggable="true"
+                                        @tag="addSource"
+                                        >
+                                        <!--<template 
+                                        slot="selection" 
+                                        slot-scope="{ values, search, isOpen }">
+                                        <span class="multiselect__single" 
+                                        v-if="values.length &amp;&amp; !isOpen"
+                                        >{{ values.length }} options selected</span>
+                                        </template>-->
+                                    </multiselect>
+                                </validate-field>
+                               <validate-field
+                                    title="Occupation Industry"
+                                    field="fund_source"
+                                    :validations.sync="$v.user_data.occupation_industry"
+                                    class="col-xl-6"
+                                >
+                                (<span style="font-size:12px;">For others, please type in the field and press enter.</span>)
+                                <v-select
+                                    v-model="$v.user_data.occupation_industry.$model"
+                                    label="title"
+                                    :options="industries"
+                                     :taggable="true" 
+                                     @input="addIndustry"
+                                    class="form-control"
+                                    ></v-select>
+                                 </validate-field>
+
+                                <validate-field
+                                    title="Occupation Position"
+                                    field="fund_source"
+                                    :validations.sync="$v.user_data.occupation_position"
+                                    class="col-xl-6"
+                                >
+                                (<span style="font-size:12px;">For others, please type in the field and press enter.</span>)
+                                <v-select
+                                    v-model="$v.user_data.occupation_position.$model"
+                                    label="title"
+                                    :options="positions"
+                                    :taggable="true" 
+                                     @input="addPosition"
+                                    class="form-control"
+                                    ></v-select>
+                                </validate-field>
                                 <validate-field title="Phone" ref="phone" field="phone" :validations.sync="$v.user_data.phone" class="col-xl-6" disable_validate="1"/>                                 
                                 <validate-field title="Email" ref="email" field="email" :validations.sync="$v.user_data.email" class="col-xl-6" disable_validate="1" />
                             </div>
@@ -615,15 +694,15 @@
                                     <label class="mr-sm-2">Passport / Personal ID</label>
                                     <div class="media align-items-center mb-3">
                                         <div class="media-body">
-                                            <p class="mb-0">Upload your passport image <b>(jpg, png)</b> or your personal ID image for the verification as shown in the sample image.
+                                            <p class="mb-0">Upload your passport image <b>(jpg, png,pdf)</b> or your personal ID image for the verification as shown in the sample image.
                                             </p>
-                                            <p class="mb-0">Max file size should be 60kb
+                                            <p class="mb-0">Max file size should be 100kb
                                             </p>
                                             <p><strong>Note:</strong> Required to submit scanned passport with all borders (Camera taken passport will not be accepted.)</p>
                                         </div>
                                     </div>
                                     <div class="file-upload-wrapper" :data-text="user_data.fileName1">
-                                        <input name="passport_id_img" id="passport_id_img" type="file" ref="passport_id_img" accept='image/*' class="file-upload-field" value="" @change="updateFileName1">
+                                        <input name="passport_id_img" id="passport_id_img" type="file" ref="passport_id_img" accept='image/jpeg,image/png,application/pdf' class="file-upload-field" value="" @change="updateFileName1">
                                     </div>
                                     <div id="preview" class="form-group mt-3">
                                         <!-- <a v-if="url_1" href="javascript:void(0);" v-on:click="isPassport = !isPassport">Click to Preview</a> -->
@@ -642,15 +721,15 @@
                                     <label class="mr-sm-2">Passport Holding Selfie</label>
                                     <div class="media align-items-center mb-3">
                                         <div class="media-body">
-                                            <p class="mb-0">Upload your selfie holding your passport <b>(jpg, png)</b> for the verification as shown in the sample image.
+                                            <p class="mb-0">Upload your selfie holding your passport <b>(jpg, png,pdf)</b> for the verification as shown in the sample image.
                                             </p>
-                                            <p class="mb-0">Max file size should be 60kb
+                                            <p class="mb-0">Max file size should be 100kb
                                             </p>
                                             <p><strong>Note:</strong> Passport selfie is required to show till neck border at minimal.</p>
                                         </div>
                                     </div>
                                     <div class="file-upload-wrapper" :data-text="user_data.fileName2">
-                                        <input name="passport_holding_img" id="passport_holding_img" type="file" ref="passport_holding_img" accept='image/*' class="file-upload-field" value="" @change="updateFileName2">
+                                        <input name="passport_holding_img" id="passport_holding_img" type="file" ref="passport_holding_img" accept='image/jpeg,image/png,application/pdf' class="file-upload-field" value="" @change="updateFileName2">
                                         <!-- <label v-if="$v.passport_holding_img" class="error" for="passport_holding_img">{{ firstError }}</label> -->
                                     </div>
                                     <div id="preview" class="form-group mt-3">
@@ -671,7 +750,7 @@
                                     <div class="media align-items-center mb-3">
                                         <div class="media-body">
                                             <p class="mb-0">Upload your selfie video <b>(mp4)</b> for the verification as shown in the sample image.</p>
-                                            <p class="mb-0">Max file size should be 3mb</p>
+                                            <p class="mb-0">Max file size should be 4mb</p>
                                         </div>
                                     </div>
                                     <div class="file-upload-wrapper" :data-text="user_data.fileName4">
@@ -706,14 +785,14 @@
                                     <label class="mr-sm-2">Utility bills/Bank Statement/Phone bills</label>
                                     <div class="media align-items-center mb-3">
                                         <div class="media-body">
-                                            <p class="mb-0">Upload your utility bill or bank statment or phone bills <b>(jpg, png)</b> so that we can verify your address.
+                                            <p class="mb-0">Upload your utility bill or bank statement or phone bills <b>(jpg, png,pdf)</b> so that we can verify your address.
                                             </p>
-                                            <p class="mb-0">Max file size should be 60kb
+                                            <p class="mb-0">Max file size should be 100kb
                                             </p>
                                         </div>
                                     </div>
                                     <div class="file-upload-wrapper" :data-text="user_data.fileName3">
-                                        <input name="address_verification" id="address_verification" type="file" ref="address_verification" accept='image/*' class="file-upload-field" value="" @change="updateFileName3">
+                                        <input name="address_verification" id="address_verification" type="file" ref="address_verification" accept='image/jpeg,image/png,application/pdf' class="file-upload-field" value="" @change="updateFileName3">
                                     </div>
                                 </div>
                                 <div class="form-group col-xl-4 ml-5 box-arround">
@@ -848,7 +927,7 @@ const validateEmail = email => {
   return { valid: true, error: null };
 };
 
-const validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
+const validImageTypes = ['image/gif', 'image/jpeg', 'image/png','application/pdf'];
 
     export default {
         extends: app,
@@ -861,22 +940,37 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
                 loadingWizard: false,
                 errorMsg: '',
                 errors: {},
-                user_data:{first_name: '',
+                user_data:{
+                    first_name: '',
                     last_name: '',
+                    chinese_name:'',
                     birth_date: '',
+                    id_passport:'',
+                    expiry_date: '',
                     gender: '',
                     perm_country: '',
                     present_country: '',
                     present_address: '',
+                    fund_source:[],
+                    occupation_industry:[],
+                    occupation_position:[],
                     phone: '',
                     email: ''
-                    },                     
+                    },  
+                customErrors: {
+                    id_passport: {
+                        valid_Passport: 'Please enter a valid ID / Passport number'
+                    },
+                },                   
                 form:{},
                 url_1:null,
                 url_2:null,
                 url_3:null,
                 url_4:null,
                 slots:{},
+                source_fund:[],
+                industries:[],
+                positions:[],
                 slot_id:0,
                 currentTime:'',
                 CurrentDate:'',
@@ -904,11 +998,29 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
             user_data: {
             first_name: {required},
             last_name: {required},
+            chinese_name: {},
+            id_passport: {
+                required, 
+                valid_Passport:function(value) {
+                    if(!value){
+                        console.log(value);
+                        return false;
+                    }
+                     if (!value.match(/^\s*([0-9a-zA-Z]+)\s*$/)) {
+                        return false;
+                    }
+                    return true;
+                }
+            },
+            expiry_date: {required},
             birth_date: {required},
             gender: {required},
             perm_country: {required},
             present_country: {required},
             present_address: {required},
+            fund_source:{required},
+            occupation_industry:{required},
+            occupation_position:{required},
             phone: {required},
             email: {required, email},   
         },
@@ -922,6 +1034,7 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
             console.log(this.currentTime);
             this.AppID = this.$route.params.id;
             this.ApplicationData();
+            this.getSourceIndustryOccupation();
         },
         methods: {    
             dateSelected(){
@@ -965,6 +1078,9 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
                 return axios.get(API_BASE_URL + '/view/card/application/'+this.AppID, {headers})
                 .then((res) => {
                     this.user_data = res.data.response;
+                    this.user_data.fund_source = (res.data.response.fund_source!= null) ? JSON.parse(res.data.response.fund_source):'';
+                    this.user_data.occupation_industry = (res.data.response.occupation_industry!= null) ? JSON.parse(res.data.response.occupation_industry):'';
+                    this.user_data.occupation_position = (res.data.response.occupation_position!= null) ? JSON.parse(res.data.response.occupation_position):'';
                     var media = res.data.media;
                     this.form_last.meeting_time_from = moment(res.data.response.meeting_time_from).format('YYYY-MM-DD');
                     this.CurrentDate = moment(new Date()).format('YYYY-MM-DD');
@@ -974,26 +1090,35 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
                     this.user_data.fileName3 = '';
                     this.user_data.fileName4 = '';
                     this.slot_id = this.user_data.time_slot_id;
-
+                    console.log('Date: ',this.selectedDate);
                     var application_date = moment(res.data.response.application_date).format('YYYY-MM-DD');
-                    this.disabledDates.to = new Date(new Date().setDate(new Date().getDate()-1))
-                    if(application_date == this.CurrentDate){
+                    this.disabledDates.to = new Date(new Date().setDate(new Date().getDate()-1));
+                    console.log(this.disabledDates.to);
+                    console.log('application_date',application_date);
+                    console.log('CurrentDate',this.CurrentDate);
+                    if(application_date == this.CurrentDate || application_date < this.CurrentDate){
                         this.disabledDates.to = new Date(new Date().setDate(new Date().getDate()+1))
                     }
-                    console.log(media);
+                    
                     this.getSlots(this.selectedDate);
                     if(media){
                         media.forEach((value, index) => {
                             if(value.name=='passport_id_img'){
-                                this.url_1 = value.url;
+                                if(value.file_type!='application/pdf'){
+                                    this.url_1 = value.url;
+                                }                                
                                 this.user_data.fileName1 = value.filename;
                             }
                             if(value.name=='passport_holding_img'){
-                                this.url_2 = value.url;
+                                 if(value.file_type!='application/pdf'){
+                                    this.url_2 = value.url;
+                                 }
                                 this.user_data.fileName2 = value.filename;
                             }
                             if(value.name=='address_verification'){
-                                this.url_3 = value.url;
+                                 if(value.file_type!='application/pdf'){
+                                    this.url_3 = value.url;
+                                 }
                                 this.user_data.fileName3 = value.filename;
                             }
                             if(value.name=='selfie_video'){
@@ -1016,19 +1141,12 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
             },
             getSlots(dt) {
                 
-                /*let loader = this.$loading.show({
-                    // Optional parameters
-                    container: this.fullPage ? null : this.$refs.formContainer,
-                    canCancel: false,
-                    onCancel: this.onCancel,
-                    color: '#342C58',
-                }); */
                 let headers = {
                     Authorization: 'Bearer ' + this.$session.get('authtoken'),
                     Accept: 'application/json',
                 }
 
-                return axios.get(API_BASE_URL + '/get/time/slots/'+dt, {
+                return axios.get(API_BASE_URL + '/get/time/slots/'+dt,{
                     headers
                 }).then((res) => {
                     this.slots = res.data.response;
@@ -1037,7 +1155,86 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
                 }).catch((error) => {
                     //toast.error(error.response.data.error);
                 })
-            },            
+            }, 
+            getSourceIndustryOccupation() {                
+                let headers = {
+                    Authorization: 'Bearer ' + this.$session.get('authtoken'),
+                    Accept: 'application/json',
+                }
+
+                return axios.get(API_BASE_URL + '/get/data/source/industry/position',{
+                    headers
+                }).then((res) => {
+                    this.source_fund = res.data.response.source_fund;
+                    this.industries = res.data.response.industries;
+                    this.positions = res.data.response.positions;
+                    console.log(this.source_fund); console.log(this.industries); console.log(this.positions);
+                    //loader.hide();
+                }).catch((error) => {
+                    //toast.error(error.response.data.error);
+                })
+            },   
+            addSource(newTag) {
+                let formData = new FormData();
+                formData.append('title', newTag);
+                let headers = {
+                        Authorization: 'Bearer ' + this.$session.get('authtoken'),
+                        Accept: 'application/json',
+                    }
+
+                    return axios.post(API_BASE_URL + '/add/item/fund/source',formData,{
+                        headers
+                    }).then((res) => {
+                        if(res.data.success==1){
+                        (this.source_fund).push(res.data.response);
+                        }else{
+                            toast.error(res.data.message);
+                        }
+                    }).catch((error) => {
+                        //toast.error(error.response.data.error);
+                    })
+                //(this.options).push({id: this.last_card_id, card_no: newTag, new: 1});          
+            },
+            addIndustry(newTag) {
+                console.log(newTag.title);
+                let formData = new FormData();
+                formData.append('title', newTag.title);
+                let headers = {
+                        Authorization: 'Bearer ' + this.$session.get('authtoken'),
+                        Accept: 'application/json',
+                    }
+
+                    return axios.post(API_BASE_URL + '/add/item/occupation/industry',formData,{
+                        headers
+                    }).then((res) => {
+                        if(res.data.success==1){
+                        (this.industries).push(res.data.response);
+                        }
+                    }).catch((error) => {
+                        //toast.error(error.response.data.error);
+                    })
+                //(this.options).push({id: this.last_card_id, card_no: newTag, new: 1});          
+            },
+            addPosition(newTag) {
+                console.log(newTag.title);
+                let formData = new FormData();
+                formData.append('title', newTag.title);
+                let headers = {
+                        Authorization: 'Bearer ' + this.$session.get('authtoken'),
+                        Accept: 'application/json',
+                    }
+
+                    return axios.post(API_BASE_URL + '/add/item/occupation/position',formData,{
+                        headers
+                    }).then((res) => {
+                        if(res.data.success==1){
+                            (this.positions).push(res.data.response);
+                        }                        
+                    }).catch((error) => {
+                        //toast.error(error.response.data.error);
+                    })
+                //(this.options).push({id: this.last_card_id, card_no: newTag, new: 1});          
+            },         
             onComplete: function(){
                 this.$refs.submit.click();  
             },
@@ -1045,44 +1242,58 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
                 this.user_data.fileName1 = $e.target.value.replace(/.*(\/|\\)/, '');
                 const file = $e.target.files[0];
                 this.url_1 = "";
-                if (file && validImageTypes.includes(file.type) && file.size < 61440) {
-                    this.url_1 = URL.createObjectURL(file);
+                console.log(file.type);
+                if (file && validImageTypes.includes(file.type) && file.size < 102400) {
+                    if(file.type!='application/pdf'){
+                        this.url_1 = URL.createObjectURL(file);
+                    }else{
+                        this.url_1 = null;
+                    }
+                    
                 }
                 else{
-                    toast.error( "Please upload file types 'image/jpeg', 'image/png' less than 60kb passport / personal ID");
+                    toast.error( "Please upload file types 'image/jpeg', 'image/png','application/pdf' less than 100kb passport / personal ID");
                 }
             },
             updateFileName2($e) {
                 this.user_data.fileName2 = $e.target.value.replace(/.*(\/|\\)/, '');
                 const file = $e.target.files[0];
                 this.url_2 = "";
-                if (file && validImageTypes.includes(file.type) && file.size < 61440) {
-                    this.url_2 = URL.createObjectURL(file);
+                if (file && validImageTypes.includes(file.type) && file.size < 102400) {
+                    if(file.type!='application/pdf'){
+                        this.url_2 = URL.createObjectURL(file);
+                    }else{
+                        this.url_2 = null;
+                    }
                 }
                 else{
-                    toast.error("Please upload file type 'image/jpeg', 'image/png' less than 60kb for passport holding selfie");
+                    toast.error("Please upload file type 'image/jpeg', 'image/png','application/pdf' less than 100kb for passport holding selfie");
                 }
             },
             updateFileName3($e) {
                 this.user_data.fileName3 = $e.target.value.replace(/.*(\/|\\)/, '');
                 const file = $e.target.files[0];
                 this.url_3 = "";
-                if (file && validImageTypes.includes(file.type) && file.size < 61440) {
-                    this.url_3 = URL.createObjectURL(file);
+                if (file && validImageTypes.includes(file.type) && file.size < 102400) {
+                    if(file.type!='application/pdf'){
+                        this.url_3 = URL.createObjectURL(file);
+                    }else{
+                        this.url_3 = null;
+                    }
                 }
                 else{
-                    toast.error("Please upload file type 'image/jpeg', 'image/png' less than 60kb for utility /phone bill");
+                    toast.error("Please upload file type 'image/jpeg', 'image/png','application/pdf' less than 100kb for utility /phone bill");
                 }
             },
             updateFileName4($e) {
                 this.user_data.fileName4 = $e.target.value.replace(/.*(\/|\\)/, '');
                 const file = $e.target.files[0];
                 this.url_4 = "";
-                if(file && file.type == 'video/mp4' && file.size < 3145728){
+                if(file && file.type == 'video/mp4' && file.size < 4194304){
                     this.url_4 = URL.createObjectURL(file);
                 }
                 else{
-                    toast.error("Please upload video type 'video/mp4' less than 3mb for selfie video");
+                    toast.error("Please upload video type 'video/mp4' less than 4mb for selfie video");
                 }
             },
             validateFirstTab: function () {
@@ -1090,7 +1301,17 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
                 console.log(this.$v.user_data);
                 if(!this.$v.user_data.$invalid){
                     let formData = new FormData();
+                    var event = new Date(this.user_data.expiry_date);
+                    let date = JSON.stringify(event);
+                    date = date.slice(1,11);
+                    console.log(this.user_data.fund_source);
                     formData.append('gender', this.user_data.gender);
+                    formData.append('chinese_name', this.user_data.chinese_name);
+                    formData.append('id_passport', this.user_data.id_passport);
+                    formData.append('expiry_date', date);
+                    formData.append('fund_source', JSON.stringify(this.user_data.fund_source));
+                    formData.append('occupation_industry', JSON.stringify(this.user_data.occupation_industry));
+                    formData.append('occupation_position', JSON.stringify(this.user_data.occupation_position));
                     formData.append('present_address', this.user_data.present_address);
                     formData.append('present_country', this.user_data.present_country);
                     formData.append('perm_country', this.user_data.perm_country);
@@ -1111,9 +1332,9 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
                     toast.error('Please upload passport / personal ID');
                     return false;
                 }
-                if(passport_id_img && (!validImageTypes.includes(passport_id_img.type) || passport_id_img.size > 61440)){
-                    this.errors.passport_id_img = "Please upload file types 'image/jpeg', 'image/png' less than 60kb for passport / personal ID";
-                    toast.error( "Please upload file types 'image/jpeg', 'image/png' less than 60kb passport / personal ID");
+                if(passport_id_img && (!validImageTypes.includes(passport_id_img.type) || passport_id_img.size > 102400)){
+                    this.errors.passport_id_img = "Please upload file types 'image/jpeg', 'image/png' less than 100kb for passport / personal ID";
+                    toast.error( "Please upload file types 'image/jpeg', 'image/png' less than 100kb passport / personal ID");
                     return false;
                 }
 
@@ -1124,9 +1345,9 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
                     toast.error('Please upload passport holding selfie');
                     return false;
                 }
-                if(passport_holding_img && (!validImageTypes.includes(passport_holding_img.type) || passport_holding_img.size > 61440)){
-                    this.errors.passport_holding_img = "Please upload file type 'image/jpeg', 'image/png' less than 60kb for passport holding selfie";
-                    toast.error("Please upload file type 'image/jpeg', 'image/png' less than 60kb for passport holding selfie");
+                if(passport_holding_img && (!validImageTypes.includes(passport_holding_img.type) || passport_holding_img.size > 102400)){
+                    this.errors.passport_holding_img = "Please upload file type 'image/jpeg', 'image/png' less than 100kb for passport holding selfie";
+                    toast.error("Please upload file type 'image/jpeg', 'image/png' less than 100kb for passport holding selfie");
                     return false;
                 }
 
@@ -1137,9 +1358,9 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
                     toast.error("Please upload a selfie video ('type .mp4')");
                     return false;
                 }
-                if(selfie_video && (selfie_video.type !== 'video/mp4' || selfie_video.size > 3145728)){
-                    this.errors.selfie_video = "Please upload video type 'video/mp4' less than 3mb for selfie video";
-                    toast.error("Please upload video type 'video/mp4' less than 3mb for selfie video");
+                if(selfie_video && (selfie_video.type !== 'video/mp4' || selfie_video.size > 4194304)){
+                    this.errors.selfie_video = "Please upload video type 'video/mp4' less than 4mb for selfie video";
+                    toast.error("Please upload video type 'video/mp4' less than 4mb for selfie video");
                     return false;
                 }
                 console.log(valid);
@@ -1166,9 +1387,9 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
                     toast.error("Please upload utility /phone bill");
                     return false;
                 }
-                if(address_verification && (!validImageTypes.includes(address_verification.type)|| address_verification.size > 61440)){
-                    this.errors.address_verification = "Please upload file type 'image/jpeg', 'image/png' less than 60kb for utility /phone bill";
-                    toast.error("Please upload file type 'image/jpeg', 'image/png' less than 60kb for utility /phone bill");
+                if(address_verification && (!validImageTypes.includes(address_verification.type)|| address_verification.size > 102400)){
+                    this.errors.address_verification = "Please upload file type 'image/jpeg', 'image/png' less than 100kb for utility /phone bill";
+                    toast.error("Please upload file type 'image/jpeg', 'image/png' less than 100kb for utility /phone bill");
                     return false;
                 }
                 if(address_verification){
@@ -1240,4 +1461,68 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png'];
         }
     }
 </script>
+<style src="vue-multiselect/dist/vue-multiselect.min.css"></style>
+<style>
+.multiselect__tags {
+  border-radius: 15px;
+  min-height: 50px;
+  border: 1px solid #423a6f;
+  padding: 0px 22px;
+  font-size: 16px;
+  font-weight: 500;
+  color: #fff;
+  transition: all 0.3s ease-in-out;
+  background: #423a6f;
+}
+.multiselect__tag {
+    position: relative;
+    display: inline-block;
+    padding: 4px 26px 4px 10px;
+    border-radius: 5px;
+    margin-right: 10px;
+    color: #fff;
+    line-height: 1;
+    background: #342c58;
+    margin-bottom: 5px;
+    white-space: nowrap;
+    overflow: hidden;
+    max-width: 100%;
+    text-overflow: ellipsis;
+}
+.multiselect__tag-icon {
+    cursor: pointer;
+    margin-left: 7px;
+    position: absolute;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    font-weight: 700;
+    font-style: normal;
+    width: 22px;
+    text-align: center;
+    line-height: 22px;
+    transition: all .2s ease;
+    border-radius: 5px;
+}
 
+.multiselect__tag-icon:after {
+    content: "\D7";
+    color: #7b6fff;
+    font-size: 22px;
+}
+.vs__open-indicator,
+.vs__clear {
+  fill: rgb(255 255 255) !important;
+}
+.vs__clear{
+  fill:#fff !important;
+}
+.vs__selected {
+  color: #fff !important;
+}
+.multiselect__input{
+    /*background: #423a6f !important;
+    color:#FFF !important;*/
+    padding:8px;
+}
+</style>

@@ -106,6 +106,9 @@ Route::group(['middleware' => 'auth:api'], function(){
 
     // applications list fo admin
     Route::get('get/time/slots/{date}', 'API\CardApplicationController@get_time_slots');
+    // for app only
+    Route::post('get/available/time/slots', 'API\CardApplicationController@get_available_time_slots');
+    //
     Route::get('get/card/applications/list', 'API\CardApplicationController@card_applications_list');
     Route::get('view/card/application/{id}', 'API\CardApplicationController@view_application');
     Route::get('view/company/card/application/{id}', 'API\CardApplicationController@view_company_application');
@@ -147,6 +150,12 @@ Route::group(['middleware' => 'auth:api'], function(){
 
     // 33 financial APis calling
     Route::post('get/card/transaction', 'API\FinancialApis@get_card_transactions');
+
+    // source fund, idustries and positions api
+    Route::get('get/data/source/industry/position', 'API\SourceIndustryOccupationController@get_all_data');
+    Route::post('add/item/fund/source', 'API\SourceIndustryOccupationController@add_source_fund');
+    Route::post('add/item/occupation/industry', 'API\SourceIndustryOccupationController@add_industry');
+    Route::post('add/item/occupation/position', 'API\SourceIndustryOccupationController@add_position');
     
 
 });

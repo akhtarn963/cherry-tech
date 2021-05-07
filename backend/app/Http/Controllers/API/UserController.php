@@ -335,9 +335,9 @@ public function __construct(Service $verify)
                 ->send(new CherryMailer($user, 1)); // second param is the template id
         }
         catch(\Illuminate\Database\QueryException $e){
-            return response()->json(['success'=>0,'message'=> $e->getMessage(),'error'=> $e->getMessage()], $this-> successStatus); 
+            return response()->json(['success'=>0,'status'=>0,'message'=> $e->getMessage(),'error'=> $e->getMessage()], $this-> successStatus); 
         }
-        return response()->json(['success'=>0,'message'=>'Confirmation mail is sent to your email, Please check your email.','response'=>$success], $this-> successStatus); 
+        return response()->json(['success'=>0,'status'=>1,'message'=>'Confirmation mail is sent to your email, Please check your email.','response'=>$success], $this-> successStatus); 
     }
 
     public function register_company(Request $request) 
@@ -393,9 +393,9 @@ public function __construct(Service $verify)
                 ->send(new CherryMailer($user, 6)); // second param is the template id
         }
         catch(\Illuminate\Database\QueryException $e){
-            return response()->json(['success'=>0,'message'=> $e->getMessage(),'error'=> $e->getMessage()], $this-> successStatus); 
+            return response()->json(['success'=>0,'status'=>0,'message'=> $e->getMessage(),'error'=> $e->getMessage()], $this-> successStatus); 
         }
-        return response()->json(['success'=>0,'message'=>'Confirmation mail is sent to your email, Please check your email.','response'=>$success], $this-> successStatus); 
+        return response()->json(['success'=>0,'status'=>1,'message'=>'Confirmation mail is sent to your email, Please check your email.','response'=>$success], $this-> successStatus); 
     }
 
     public function super_admin(Request $request) 

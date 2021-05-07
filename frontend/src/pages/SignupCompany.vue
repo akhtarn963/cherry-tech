@@ -244,7 +244,7 @@
                     }
                     axios.post(API_BASE_URL + '/register/company', formData)
                     .then((res) => {
-                        if(res.data.success== 1){
+                        if(res.data.status== 1){
                             toast.success('Company Registered Successfully, Please check you email.');
                             this.$router.push('sign-up-msg');
                         }
