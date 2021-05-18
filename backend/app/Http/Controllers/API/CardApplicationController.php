@@ -954,9 +954,7 @@ class CardApplicationController extends Controller
             $media = $CardApplications->getMedia('documents');
             ## Step 1
             if($application->step_id >=1 || ($application->gender && $application->perm_country && $application->present_country && $application->present_address)){
-                $step_1->first_name = $application->first_name;
-                $step_1->last_name = $application->last_name;
-                $step_1->birth_date = $application->birth_date;
+                
                 $step_1->chinese_name = $application->chinese_name;
                 $step_1->id_passport = $application->id_passport;
                 $step_1->expiry_date = $application->expiry_date;
@@ -972,6 +970,9 @@ class CardApplicationController extends Controller
                 $step_1->step_id = 1;     
                 //$step_1->saved_step = ($application->step_id ==1) ? 1 : 0;    
             }   
+            $step_1->first_name = $application->first_name;
+            $step_1->last_name = $application->last_name;
+            $step_1->birth_date = $application->birth_date;
             ## Push step 1  
             $data->step1 = $step_1;   
             ## Step 2

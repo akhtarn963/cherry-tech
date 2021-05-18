@@ -1162,7 +1162,7 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png','application/pdf
                     Accept: 'application/json',
                 }
 
-                return axios.get(API_BASE_URL + '/get/data/source/industry/position',{
+                return axios.get(API_BASE_URL + '/get/web/source/industry/position',{
                     headers
                 }).then((res) => {
                     this.source_fund = res.data.response.source_fund;

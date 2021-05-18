@@ -153,6 +153,7 @@ Route::group(['middleware' => 'auth:api'], function(){
 
     // source fund, idustries and positions api
     Route::get('get/data/source/industry/position', 'API\SourceIndustryOccupationController@get_all_data');
+    Route::get('get/web/source/industry/position', 'API\SourceIndustryOccupationController@get_all_data_web');
     Route::post('add/item/fund/source', 'API\SourceIndustryOccupationController@add_source_fund');
     Route::post('add/item/occupation/industry', 'API\SourceIndustryOccupationController@add_industry');
     Route::post('add/item/occupation/position', 'API\SourceIndustryOccupationController@add_position');
