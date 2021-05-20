@@ -27,8 +27,9 @@ use Chumper\Zipper\Zipper;
 use FFMpeg\FFMpeg;
 use FFMpeg\Format\Video\X264;
 use Carbon\Carbon;
+use App\sourceFund; 
 use App\occupationIndustry; 
-use App\occupationPosition; 
+use App\occupationPosition;  
 
 class CardApplicationController extends Controller
 {
@@ -433,6 +434,54 @@ class CardApplicationController extends Controller
         $time = time();
         if($request->step_id == '1'){
             $id = Auth::User()->id;
+            $fund_source = json_decode($request->fund_source,true);
+            // check if other selected for source of funds
+            $key1 = array_search('-1', array_column($fund_source, 'id'));
+            if($key1){
+                $title_1 = $fund_source[$key1]['title'];
+                $post = array(
+                    'title' =>$title_1
+                );
+                $result = sourceFund::where('title', $title_1)->first();
+                if(!$result){
+                    $sourceFund =  sourceFund::create($post); 
+                    $fund_source[$key1]['id'] = $sourceFund['id'];
+                }else{
+                    return response()->json(['success'=>0,'message'=>"Source Fund already exist.",'response'=>''], $this-> successStatus);
+                } 
+            }
+            // check if other selected for industry
+            $occupation_industry = json_decode($request->occupation_industry,true);
+            $key2 = array_search('-1', $occupation_industry);
+            //echo $key2;exit;
+            if($key2){
+                $title_2 = $occupation_industry['title'];
+                $data = array(
+                    'title' =>$title_2
+                );
+                $result = occupationIndustry::where('title', $title_2)->first();
+                if(!$result){
+                    $occupationIndustry =  occupationIndustry::create($data); 
+                    $occupation_industry['id'] = $occupationIndustry['id'];
+                    }else{
+                    return response()->json(['success'=>0,'message'=>"Occupation Industry already exist.",'response'=>''], $this-> successStatus);
+                }
+            }
+            $occupation_position = json_decode($request->occupation_position,true);
+            $key3 = array_search('-1', $occupation_position);
+            if($key3){
+                $title_3 = $occupation_position['title'];
+                $data = array(
+                    'title' =>$title_3
+                );
+                $result = occupationPosition::where('title', $title_3)->first();
+                if(!$result){
+                    $occupationPosition =  occupationPosition::create($data);
+                    $occupation_position['id'] = $occupationPosition['id'];
+                }else{
+                    return response()->json(['success'=>0,'message'=>"Occupation Position already exist.",'response'=>''], $this-> successStatus);
+                } 
+            }
             $data = array(
                 'gender'=>$request->gender,
                 'present_address'=>$request->present_address,
@@ -441,9 +490,9 @@ class CardApplicationController extends Controller
                 'chinese_name'=>$request->chinese_name,
                 'id_passport'=>$request->id_passport,
                 'expiry_date'=>date("Y-m-d",strtotime($request->expiry_date)),
-                'fund_source'=>$request->fund_source,
-                'occupation_industry'=>$request->occupation_industry,
-                'occupation_position'=>$request->occupation_position
+                'fund_source'=>json_encode($fund_source),
+                'occupation_industry'=>json_encode($occupation_industry),
+                'occupation_position'=>json_encode($occupation_position)
             );   
             CustIndividual::where('user_id',$id)->update($data);  
             $CardApplications->step_id = 1; 
