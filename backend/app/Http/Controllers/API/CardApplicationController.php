@@ -918,7 +918,7 @@ class CardApplicationController extends Controller
             ->leftJoin('time_slots as ts', 'ca.time_slot_id', '=', 'ts.id')
             ->leftJoin('users as u', 'u.id', '=', 'ca.user_id') 
             ->leftJoin('cust_individuals as cust', 'cust.user_id', '=', 'ca.user_id') 
-            ->select('ca.*','u.first_name', 'u.last_name', 'u.email','u.phone','cust.birth_date','cust.gender','cust.present_address','cust.present_country','cust.perm_country','ts.time_from','ts.time_to')
+            ->select('ca.*','u.first_name', 'u.last_name', 'u.email','u.phone','cust.birth_date','cust.gender','cust.present_address','cust.present_country','cust.perm_country','ts.time_from','ts.time_to','cust.chinese_name','cust.id_passport','cust.expiry_date','cust.fund_source','cust.occupation_industry','cust.occupation_position')
             ->where('ca.id',$id)
             ->groupBy('ca.id')
             ->get()->first();
@@ -929,7 +929,7 @@ class CardApplicationController extends Controller
             ->leftJoin('company_staffs as cust', 'cust.user_id', '=', 'ca.user_id') 
             ->select('ca.*','u.first_name', 'u.last_name', 'u.email','u.phone','cust.birth_date','cust.gender','cust.present_address','cust.present_country','cust.perm_country','ts.time_from','ts.time_to')
             ->where('ca.id',$id)
-            ->groupBy('ca.id')
+            ->groupBy('ca.id') 
             ->get()->first();
        }else{
         $application = DB::table('card_applications as ca')
@@ -954,9 +954,13 @@ class CardApplicationController extends Controller
             $media = $CardApplications->getMedia('documents');
             ## Step 1
             if($application->step_id >=1 || ($application->gender && $application->perm_country && $application->present_country && $application->present_address)){
-                $step_1->first_name = $application->first_name;
-                $step_1->last_name = $application->last_name;
-                $step_1->birth_date = $application->birth_date;
+                
+                $step_1->chinese_name = $application->chinese_name;
+                $step_1->id_passport = $application->id_passport;
+                $step_1->expiry_date = $application->expiry_date;
+                $step_1->fund_source = $application->fund_source;
+                $step_1->occupation_industry = $application->occupation_industry;
+                $step_1->occupation_position = $application->occupation_position;
                 $step_1->gender = $application->gender;
                 $step_1->perm_country = $application->perm_country;
                 $step_1->present_country = $application->present_country;
@@ -966,6 +970,9 @@ class CardApplicationController extends Controller
                 $step_1->step_id = 1;     
                 //$step_1->saved_step = ($application->step_id ==1) ? 1 : 0;    
             }   
+            $step_1->first_name = $application->first_name;
+            $step_1->last_name = $application->last_name;
+            $step_1->birth_date = $application->birth_date;
             ## Push step 1  
             $data->step1 = $step_1;   
             ## Step 2

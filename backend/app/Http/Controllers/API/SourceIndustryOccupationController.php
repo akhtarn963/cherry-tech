@@ -15,6 +15,27 @@ class SourceIndustryOccupationController extends Controller
     public $successStatus = 200;
 
     public function get_all_data() {
+        $others = (object) array();  
+        $others->id = '';
+        $others->title = 'Others';
+        $sourceFund = sourceFund::select('id','title')->get();
+        $occupationIndustry = occupationIndustry::select('id','title')->get();
+        $occupationPosition = occupationPosition::select('id','title')->get();
+        $sourceFund->push($others); 
+        $occupationIndustry->push($others); 
+        $occupationPosition->push($others); 
+        $all_data = ['source_fund'=>$sourceFund,'industries'=>$occupationIndustry,'positions'=>$occupationPosition];
+       return response()->json(
+           [
+               'success'=>1,
+               'message'=>"",                
+               'response' => $all_data
+           ],             
+           $this-> successStatus
+       ); 
+    }
+
+    public function get_all_data_web() {
         $sourceFund = sourceFund::select('id','title')->get();
         $occupationIndustry = occupationIndustry::select('id','title')->get();
         $occupationPosition = occupationPosition::select('id','title')->get();
