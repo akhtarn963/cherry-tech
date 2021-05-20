@@ -362,7 +362,7 @@
                                 <div class="form-group col-xl-4 box-arround">
                                     <label class="mr-sm-2">Utility bills/Bank Statement/Phone bills</label>
                                     <div class="media align-items-center mb-3">
-                                        <div class="media-body">                                            
+                                        <div class="media-body descrip">                                            
                                             <p class="mb-0">Upload your utility bill or bank statement or phone bills (Image type jpg, png,pdf) so that we can verify your address.
                                                 </p>
                                                 <p class="mb-0">Max file size should be 100kb
