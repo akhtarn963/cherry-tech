@@ -66,4 +66,15 @@
     .fade-enter, .fade-leave-to {
         opacity: 0;
     }
+    .nav-link{
+        color: beige;
+    }
+    .media-body.descrip {
+        color: #F0FFF0;
+    }
+
+    .p.descrip {
+        color: #F0FFF0;
+    }
+
 </style>

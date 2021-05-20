@@ -35,7 +35,7 @@
                                         >
                                     </datepicker>
                                 </div>
-                                <validate-field title="ID / Passport Number" ref="id_passport" field="id_passport" :validations.sync="$v.user_data.id_passport" :custom-errors="customErrors.id_passport" class="col-xl-6" placeholder="ID / Passport Number" />
+                                <validate-field title="Passport Number" ref="id_passport" field="id_passport" :validations.sync="$v.user_data.id_passport" :custom-errors="customErrors.id_passport" class="col-xl-6" placeholder="Passport Number" />
                                 <validate-field
                                     title="Expiry Date"
                                     field="expiry_date"
@@ -621,7 +621,7 @@
                                     :validations.sync="$v.user_data.fund_source"
                                     class="col-xl-6"
                                 >
-                                (<span style="font-size:12px;">For others, please type in the field and press enter.</span>)
+                                <span style="font-size: 12px;color: beige;">(For others, please type in the field and press enter.)</span>
                                 <multiselect 
                                         v-model="$v.user_data.fund_source.$model"
                                         :options="source_fund" 
@@ -651,7 +651,7 @@
                                     :validations.sync="$v.user_data.occupation_industry"
                                     class="col-xl-6"
                                 >
-                                (<span style="font-size:12px;">For others, please type in the field and press enter.</span>)
+                                <span style="font-size: 12px;color: beige;">(For others, please type in the field and press enter.)</span>
                                 <v-select
                                     v-model="$v.user_data.occupation_industry.$model"
                                     label="title"
@@ -668,7 +668,7 @@
                                     :validations.sync="$v.user_data.occupation_position"
                                     class="col-xl-6"
                                 >
-                                (<span style="font-size:12px;">For others, please type in the field and press enter.</span>)
+                                <span style="font-size: 12px;color: beige;">(For others, please type in the field and press enter.)</span>
                                 <v-select
                                     v-model="$v.user_data.occupation_position.$model"
                                     label="title"
@@ -693,7 +693,7 @@
                                 <div class="form-group col-xl-4 box-arround">
                                     <label class="mr-sm-2">Passport / Personal ID</label>
                                     <div class="media align-items-center mb-3">
-                                        <div class="media-body">
+                                        <div class="media-body descrip">
                                             <p class="mb-0">Upload your passport image <b>(jpg, png,pdf)</b> or your personal ID image for the verification as shown in the sample image.
                                             </p>
                                             <p class="mb-0">Max file size should be 100kb
@@ -720,7 +720,7 @@
                                 <div class="form-group col-xl-4 box-arround">
                                     <label class="mr-sm-2">Passport Holding Selfie</label>
                                     <div class="media align-items-center mb-3">
-                                        <div class="media-body">
+                                        <div class="media-body descrip">
                                             <p class="mb-0">Upload your selfie holding your passport <b>(jpg, png,pdf)</b> for the verification as shown in the sample image.
                                             </p>
                                             <p class="mb-0">Max file size should be 100kb
@@ -748,7 +748,7 @@
                                 <div class="form-group col-xl-4 box-arround">
                                     <label class="mr-sm-2">Selfie Video</label>
                                     <div class="media align-items-center mb-3">
-                                        <div class="media-body">
+                                        <div class="media-body descrip">
                                             <p class="mb-0">Upload your selfie video <b>(mp4)</b> for the verification as shown in the sample image.</p>
                                             <p class="mb-0">Max file size should be 4mb</p>
                                         </div>
@@ -784,7 +784,7 @@
                                 <div class="form-group col-xl-4 box-arround">
                                     <label class="mr-sm-2">Utility bills/Bank Statement/Phone bills</label>
                                     <div class="media align-items-center mb-3">
-                                        <div class="media-body">
+                                        <div class="media-body descrip">
                                             <p class="mb-0">Upload your utility bill or bank statement or phone bills <b>(jpg, png,pdf)</b> so that we can verify your address.
                                             </p>
                                             <p class="mb-0">Max file size should be 100kb
@@ -959,7 +959,7 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png','application/pdf
                     },  
                 customErrors: {
                     id_passport: {
-                        valid_Passport: 'Please enter a valid ID / Passport number'
+                        valid_Passport: 'Please enter a valid Passport number'
                     },
                 },                   
                 form:{},

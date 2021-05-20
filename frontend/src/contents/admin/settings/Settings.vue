@@ -8,7 +8,7 @@
                             <h4 class="card-title">Settings</h4>
                         </div>
                         <div class="card-body">
-                            <ul>
+                            <ul class="side">
                                 <li class="nav-item">
                                     <router-link to="/admin/settings" class="nav-link">
                                         <i class="la la-users"></i>

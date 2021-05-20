@@ -607,7 +607,7 @@
                                 <div class="form-group col-xl-4 box-arround">
                                     <label class="mr-sm-2">Passport / Personal ID</label>
                                     <div class="media align-items-center mb-3">
-                                        <div class="media-body">
+                                        <div class="media-body descrip">
                                             <p class="mb-0">Upload your passport image <b>(jpg, png)</b> or your personal ID image for the verification as shown in the sample image.
                                             </p>
                                             <p class="mb-0">Max file size should be 60kb
@@ -634,7 +634,7 @@
                                 <div class="form-group col-xl-4 box-arround">
                                     <label class="mr-sm-2">Passport Holding Selfie</label>
                                     <div class="media align-items-center mb-3">
-                                        <div class="media-body">
+                                        <div class="media-body descrip">
                                             <p class="mb-0">Upload your selfie holding your passport <b>(jpg, png)</b> for the verification as shown in the sample image.
                                             </p>
                                             <p class="mb-0">Max file size should be 60kb
@@ -662,7 +662,7 @@
                                 <div class="form-group col-xl-4 box-arround">
                                     <label class="mr-sm-2">Selfie Video</label>
                                     <div class="media align-items-center mb-3">
-                                        <div class="media-body">
+                                        <div class="media-body descrip">
                                             <p class="mb-0">Upload your selfie video <b>(mp4)</b> for the verification as shown in the sample image.</p>
                                             <p class="mb-0">Max file size should be 3mb</p>
                                         </div>
@@ -698,7 +698,7 @@
                                 <div class="form-group col-xl-4 box-arround">
                                     <label class="mr-sm-2">Utility bills/Bank Statement/Phone bills</label>
                                     <div class="media align-items-center mb-3">
-                                        <div class="media-body">
+                                        <div class="media-body descrip">
                                             <p class="mb-0">Upload your utility bill or bank statment or phone bills <b>(jpg, png)</b> so that we can verify your address.
                                             </p>
                                             <p class="mb-0">Max file size should be 60kb
