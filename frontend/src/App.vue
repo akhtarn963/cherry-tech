@@ -66,7 +66,7 @@
     .fade-enter, .fade-leave-to {
         opacity: 0;
     }
-    .nav-link{
+    a.nav-link.side {
         color: beige;
     }
     .media-body.descrip {
