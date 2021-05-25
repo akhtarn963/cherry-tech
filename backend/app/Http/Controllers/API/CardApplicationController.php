@@ -431,6 +431,9 @@ class CardApplicationController extends Controller
         }
         $validImageTypes = ['image/gif', 'image/jpeg', 'image/png','application/pdf'];
         $input = $request->all(); 
+        $input['fund_source'] = json_decode($request->fund_source);
+        $input['occupation_industry'] = json_decode($request->occupation_industry);
+        $input['occupation_position'] = json_decode($request->occupation_position);
         $time = time();
         if($request->step_id == '1'){
             $id = Auth::User()->id;
@@ -1007,9 +1010,9 @@ class CardApplicationController extends Controller
                 $step_1->chinese_name = $application->chinese_name;
                 $step_1->id_passport = $application->id_passport;
                 $step_1->expiry_date = $application->expiry_date;
-                $step_1->fund_source = $application->fund_source;
-                $step_1->occupation_industry = $application->occupation_industry;
-                $step_1->occupation_position = $application->occupation_position;
+                $step_1->fund_source = json_decode($application->fund_source);
+                $step_1->occupation_industry = json_decode($application->occupation_industry);
+                $step_1->occupation_position = json_decode($application->occupation_position);
                 $step_1->gender = $application->gender;
                 $step_1->perm_country = $application->perm_country;
                 $step_1->present_country = $application->present_country;

@@ -150,6 +150,10 @@ Route::group(['middleware' => 'auth:api'], function(){
 
     // 33 financial APis calling
     Route::post('get/card/transaction', 'API\FinancialApis@get_card_transactions');
+    Route::post('get/card/single/transaction', 'API\FinancialApis@get_card_single_transactions');
+    Route::post('get/card/balance', 'API\FinancialApis@cardBalance');
+    Route::post('modify/card/pin', 'API\FinancialApis@modifyPinCode');
+
 
     // source fund, idustries and positions api
     Route::get('get/data/source/industry/position', 'API\SourceIndustryOccupationController@get_all_data');
