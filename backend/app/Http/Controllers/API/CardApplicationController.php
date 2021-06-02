@@ -1005,6 +1005,9 @@ class CardApplicationController extends Controller
             $CardApplications = CardApplications::find($id);
             $media = $CardApplications->getMedia('documents');
             ## Step 1
+            if(!$application->birth_date || $application->birth_date=='0000-00-00' || $application->birth_date==''){
+                return response()->json(['success'=>0,'message'=>'Please enter the dob from profile settings first.','error'=>'Please enter the dob from profile settings first.'], $this-> successStatus); 
+            }
             if($application->step_id >=1 || ($application->gender && $application->perm_country && $application->present_country && $application->present_address)){
                 
                 $step_1->chinese_name = $application->chinese_name;

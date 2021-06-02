@@ -288,7 +288,7 @@ public function __construct(Service $verify)
         $validator = Validator::make($request->all(), [  
             'first_name' => 'required', 
             'last_name' => 'required', 
-            'birth_date' => 'required', 
+           // 'birth_date' => 'required', 
             'phone' => 'required', 
             'email' => 'required|email|unique:users|email', 
             'password' => 'required', 
@@ -302,9 +302,9 @@ public function __construct(Service $verify)
                 $mssg = $errors->first_name[0];
             }elseif(isset($errors->last_name)){
                 $mssg = $errors->last_name[0];
-            }elseif(isset($errors->birth_date)){
+            }/* elseif(isset($errors->birth_date)){
                 $mssg = $errors->birth_date[0];
-            }elseif(isset($errors->phone)){
+            } */elseif(isset($errors->phone)){
                 $mssg = $errors->phone[0];
             }elseif(isset($errors->email)){
                 $mssg = $errors->email[0];
