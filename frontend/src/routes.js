@@ -17,6 +17,7 @@ import accounts from '@app/contents/dashboard/Accounts.vue';
 import history from '@app/contents/dashboard/History.vue';
 import termCondition from '@app/contents/landing/TermCondition.vue';
 import privacyPolicy from '@app/contents/landing/PrivacyPolicy.vue';
+import cardapplySteps from '@app/contents/landing/CardApplySteps.vue';
 import landingIntro from '@app/contents/landing/Intro.vue';
 import market from '@app/contents/landing/Market.vue';
 import features from '@app/contents/landing/Features.vue';
@@ -110,6 +111,7 @@ export default [
         { path: 'about', meta: {title: 'About Us'}, components: { pageTitle: landingPageTitle, about }},
         { path: 'terms-of-service', meta: {title: 'Terms & Condition'}, components: { pageTitle: landingPageTitle, termCondition }},
         { path: 'privacy-policy', meta: {title: 'Privacy Policy'}, components: { pageTitle: landingPageTitle, privacyPolicy }},
+        { path: 'cardapply-steps', meta: {title: 'Card Apply Steps'}, components: { pageTitle: landingPageTitle, cardapplySteps }},
     ]},
 
    /* { path: '/demo', component: demo, children: [

@@ -27,15 +27,16 @@
                                 <li class="nav-item">
                                     <a class="nav-link" href="#testimonial" data-scroll-nav="3">Testimonial</a>
                                 </li>
-                                <li class="nav-item">
+                                <!--<li class="nav-item">
                                     <a class="nav-link" href="#contact" data-scroll-nav="4">Contact</a>
-                                </li>
+                                </li>-->
                             </ul>
                         </div>
                         <div class="dashboard_log">
                             <div class="d-flex align-items-center">
                                 <div class="header_auth">
-                                    <router-link to="sign-in" class="btn btn-primary">Sign In</router-link>
+                                    <router-link to="cardapply-steps" class="btn btn-outline-primary">Card Application</router-link>
+                                    <router-link to="sign-in" class="btn btn-outline-primary">Sign In</router-link>
                                     <router-link to="sign-up" class="btn btn-outline-primary">Sign Up</router-link>
                                     <router-link to="/admin/sign-in" class="btn btn-outline-primary">Admin Panel</router-link>
                                 </div>

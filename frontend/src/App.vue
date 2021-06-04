@@ -72,9 +72,19 @@
     .media-body.descrip {
         color: #F0FFF0;
     }
-
     .p.descrip {
         color: #F0FFF0;
+    }
+    .header_auth .btn {
+        margin-left: 3px;
+    }
+    
+    .terms_condition-text h3 {
+        color: beige;
+    }
+    .terms_condition-text p {
+        color: white;
+        text-align: justify;
     }
 
 </style>
