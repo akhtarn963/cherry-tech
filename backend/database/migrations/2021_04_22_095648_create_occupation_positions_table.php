@@ -16,6 +16,7 @@ class CreateOccupationPositionsTable extends Migration
         Schema::create('occupation_positions', function (Blueprint $table) {
             $table->increments('id');
             $table->string('title');
+            $table->integer('user_id')->default('0');
             $table->timestamps();
         });
     }

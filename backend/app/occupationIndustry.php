@@ -7,6 +7,6 @@ use Illuminate\Database\Eloquent\Model;
 class occupationIndustry extends Model
 {
     protected $fillable = [
-        'title'
+        'title','user_id'
         ];
 }

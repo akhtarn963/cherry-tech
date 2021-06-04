@@ -491,6 +491,7 @@ class CardApplicationController extends Controller
                 'present_country'=>$request->present_country,
                 'perm_country'=>$request->perm_country,
                 'chinese_name'=>$request->chinese_name,
+                'birth_date'=>date("Y-m-d",strtotime($request->birth_date)),
                 'id_passport'=>$request->id_passport,
                 'expiry_date'=>date("Y-m-d",strtotime($request->expiry_date)),
                 'fund_source'=>json_encode($fund_source),
@@ -1005,29 +1006,33 @@ class CardApplicationController extends Controller
             $CardApplications = CardApplications::find($id);
             $media = $CardApplications->getMedia('documents');
             ## Step 1
-            if(!$application->birth_date || $application->birth_date=='0000-00-00' || $application->birth_date==''){
+           /*  if(!$application->birth_date || $application->birth_date=='0000-00-00' || $application->birth_date==''){
                 return response()->json(['success'=>0,'message'=>'Please enter the dob from profile settings first.','error'=>'Please enter the dob from profile settings first.'], $this-> successStatus); 
-            }
+            } */
             if($application->step_id >=1 || ($application->gender && $application->perm_country && $application->present_country && $application->present_address)){
                 
                 $step_1->chinese_name = $application->chinese_name;
                 $step_1->id_passport = $application->id_passport;
                 $step_1->expiry_date = $application->expiry_date;
                 $step_1->fund_source = json_decode($application->fund_source);
-                $step_1->occupation_industry = json_decode($application->occupation_industry);
-                $step_1->occupation_position = json_decode($application->occupation_position);
+                $step_1->occupation_industry = ($application->occupation_industry);
+                $step_1->occupation_position = ($application->occupation_position);
                 $step_1->gender = $application->gender;
                 $step_1->perm_country = $application->perm_country;
                 $step_1->present_country = $application->present_country;
-                $step_1->present_address = $application->present_address;
-                $step_1->phone = $application->phone;
-                $step_1->email = $application->email;    
+                $step_1->present_address = $application->present_address;                    
                 $step_1->step_id = 1;     
                 //$step_1->saved_step = ($application->step_id ==1) ? 1 : 0;    
             }   
             $step_1->first_name = $application->first_name;
             $step_1->last_name = $application->last_name;
-            $step_1->birth_date = $application->birth_date;
+            if(!$application->birth_date || $application->birth_date=='0000-00-00' || $application->birth_date==''){
+                $step_1->birth_date = '';
+            }else{
+                $step_1->birth_date = $application->birth_date;
+            }
+            $step_1->phone = $application->phone;
+            $step_1->email = $application->email;
             ## Push step 1  
             $data->step1 = $step_1;   
             ## Step 2

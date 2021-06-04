@@ -636,47 +636,68 @@
                                         :taggable="true"
                                         @tag="addSource"
                                         >
-                                        <!--<template 
-                                        slot="selection" 
-                                        slot-scope="{ values, search, isOpen }">
-                                        <span class="multiselect__single" 
-                                        v-if="values.length &amp;&amp; !isOpen"
-                                        >{{ values.length }} options selected</span>
-                                        </template>-->
+                                        <template slot="option" slot-scope="props">
+                                            <span style="float:left; width:50%;">{{ props.option.title }}</span>
+                                            <span v-if="props.option.user_id!='0' && !(props.option.isTag)" @click="deleteTag(props,'sf')"><i class="las la-trash"></i></span>
+                                        </template>
                                     </multiselect>
                                 </validate-field>
                                <validate-field
                                     title="Occupation Industry"
-                                    field="fund_source"
+                                    field="occupation_industry"
                                     :validations.sync="$v.user_data.occupation_industry"
                                     class="col-xl-6"
                                 >
                                 <span style="font-size: 12px;color: beige;">(For others, please type in the field and press enter.)</span>
-                                <v-select
-                                    v-model="$v.user_data.occupation_industry.$model"
-                                    label="title"
-                                    :options="industries"
-                                     :taggable="true" 
-                                     @input="addIndustry"
-                                    class="form-control"
-                                    ></v-select>
+                                <multiselect 
+                                        v-model="$v.user_data.occupation_industry.$model"
+                                        :options="industries" 
+                                        :multiple="true" 
+                                        :close-on-select="false" 
+                                        :clear-on-select="false" 
+                                        :preserve-search="false" 
+                                        placeholder="Occupation Industry" 
+                                        label="title" 
+                                        track-by="title" 
+                                        :preselect-first="false"
+                                        :taggable="true"
+                                        :max="1"
+                                        @tag="addIndustry"
+                                        >
+                                        <template slot="option" slot-scope="props">
+                                            <span style="float:left; width:50%;">{{ props.option.title }}</span>
+                                            <span v-if="props.option.user_id!='0' && !(props.option.isTag)" @click="deleteTag(props,'ind')"><i class="las la-trash"></i></span>
+                                        </template>
+                                    </multiselect>
                                  </validate-field>
 
                                 <validate-field
                                     title="Occupation Position"
-                                    field="fund_source"
+                                    field="occ_position"
                                     :validations.sync="$v.user_data.occupation_position"
                                     class="col-xl-6"
                                 >
                                 <span style="font-size: 12px;color: beige;">(For others, please type in the field and press enter.)</span>
-                                <v-select
-                                    v-model="$v.user_data.occupation_position.$model"
-                                    label="title"
-                                    :options="positions"
-                                    :taggable="true" 
-                                     @input="addPosition"
-                                    class="form-control"
-                                    ></v-select>
+                                <multiselect 
+                                        v-model="$v.user_data.occupation_position.$model"
+                                        :options="positions" 
+                                        :multiple="true" 
+                                        :close-on-select="false" 
+                                        :clear-on-select="false" 
+                                        :preserve-search="false" 
+                                        placeholder="Occupation Position" 
+                                        label="title" 
+                                        track-by="title" 
+                                        :preselect-first="false"
+                                        :taggable="true"
+                                        :max="1"
+                                        @tag="addPosition"
+                                        >
+                                        <template slot="option" slot-scope="props">
+                                            <span style="float:left; width:50%;">{{ props.option.title }}</span>
+                                            <span v-if="props.option.user_id!='0' && !(props.option.isTag)" @click="deleteTag(props,'pos')"><i class="las la-trash"></i></span>
+                                        </template>
+                                    </multiselect>
                                 </validate-field>
                                 <validate-field title="Phone" ref="phone" field="phone" :validations.sync="$v.user_data.phone" class="col-xl-6" disable_validate="1"/>                                 
                                 <validate-field title="Email" ref="email" field="email" :validations.sync="$v.user_data.email" class="col-xl-6" disable_validate="1" />
@@ -1196,9 +1217,9 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png','application/pdf
                 //(this.options).push({id: this.last_card_id, card_no: newTag, new: 1});          
             },
             addIndustry(newTag) {
-                console.log(newTag.title);
+                console.log(newTag);
                 let formData = new FormData();
-                formData.append('title', newTag.title);
+                formData.append('title', newTag);
                 let headers = {
                         Authorization: 'Bearer ' + this.$session.get('authtoken'),
                         Accept: 'application/json',
@@ -1218,7 +1239,7 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png','application/pdf
             addPosition(newTag) {
                 console.log(newTag.title);
                 let formData = new FormData();
-                formData.append('title', newTag.title);
+                formData.append('title', newTag);
                 let headers = {
                         Authorization: 'Bearer ' + this.$session.get('authtoken'),
                         Accept: 'application/json',
@@ -1234,7 +1255,100 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png','application/pdf
                         //toast.error(error.response.data.error);
                     })
                 //(this.options).push({id: this.last_card_id, card_no: newTag, new: 1});          
-            },         
+            }, 
+            editTag(data,type){   
+                 for(var i = 0; i < this.user_data.fund_source.length; i++) {
+                if(this.user_data.fund_source[i].id == data.option.id) {
+                    //this.user_data.fund_source.splice(i, 1);             
+                    break;
+                }          
+                }
+                /*for(var i = 0; i < this.options.length; i++) {
+                if(this.options[i].id == data.option.id) {
+                    this.options.splice(i, 1);             
+                    break;
+                }          
+                } */                      
+            },
+            deleteTag(data,type){   
+                if(type=='sf'){ 
+                    for(var i = 0; i < this.source_fund.length; i++) {
+                        if(this.source_fund[i].id == data.option.id) {
+                            this.source_fund.splice(i, 1);             
+                            break;
+                        }          
+                    }      
+                }
+                if(type=='ind'){ 
+                    for(var i = 0; i < this.industries.length; i++) {
+                        if(this.industries[i].id == data.option.id) {
+                            this.industries.splice(i, 1);             
+                            break;
+                        }          
+                    }      
+                }
+                if(type=='pos'){ 
+                    for(var i = 0; i < this.positions.length; i++) {
+                        if(this.positions[i].id == data.option.id) {
+                            this.positions.splice(i, 1);             
+                            break;
+                        }          
+                    }      
+                }
+                //console.log(data,type); 
+                var that = this;
+                setTimeout(function() {  
+                    console.log(that.user_data.occupation_industry);
+                    that.updateSelected(data,type); 
+                    }, 50);
+                let formData = new FormData();
+                formData.append('id', data.option.id);
+                formData.append('type', type);
+                let headers = {
+                        Authorization: 'Bearer ' + this.$session.get('authtoken'),
+                        Accept: 'application/json',
+                    }
+
+                    return axios.post(API_BASE_URL + '/remove/item/source/industry/position',formData,{
+                        headers
+                    }).then((res) => {
+                        if(res.data.success==1){
+                        //(this.source_fund).push(res.data.response);
+                        }else{
+                            toast.error(res.data.message);
+                        }
+                    }).catch((error) => {
+                        //toast.error(error.response.data.error);
+                    })
+                return true;
+                
+            },  
+            updateSelected(data,type){
+                 if(type=='sf'){ 
+                    for(var i = 0; i < this.user_data.fund_source.length; i++) {
+                        if(this.user_data.fund_source[i].id == data.option.id) {
+                            this.user_data.fund_source.splice(i, 1);             
+                            break;
+                        }          
+                    }
+                 }
+                 if(type=='ind'){ 
+                   for(var i = 0; i < this.user_data.occupation_industry.length; i++) {
+                        if(this.user_data.occupation_industry[i].id == data.option.id) {
+                            this.user_data.occupation_industry.splice(i, 1);             
+                            break;
+                        }          
+                    }  
+                }
+                if(type=='pos'){ 
+                   for(var i = 0; i < this.user_data.occupation_position.length; i++) {
+                        if(this.user_data.occupation_position[i].id == data.option.id) {
+                            this.user_data.occupation_position.splice(i, 1);             
+                            break;
+                        }          
+                    }  
+                }
+            } ,     
             onComplete: function(){
                 this.$refs.submit.click();  
             },
@@ -1306,6 +1420,7 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png','application/pdf
                     date = date.slice(1,11);
                     console.log(this.user_data.fund_source);
                     formData.append('gender', this.user_data.gender);
+                    formData.append('birth_date', this.user_data.birth_date);
                     formData.append('chinese_name', this.user_data.chinese_name);
                     formData.append('id_passport', this.user_data.id_passport);
                     formData.append('expiry_date', date);
@@ -1524,5 +1639,8 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png','application/pdf
     /*background: #423a6f !important;
     color:#FFF !important;*/
     padding:8px;
+}
+.multiselect__content-wrapper{
+    max-height: 250px !important;
 }
 </style>

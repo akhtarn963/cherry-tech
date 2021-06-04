@@ -70,7 +70,8 @@ a {
     &.router-link-exact-active {
         text-decoration: none;
         outline: none;
-        color: $primary;
+        color: $primary !important; 
+        /* color: green !important;  */
     }
 }
 

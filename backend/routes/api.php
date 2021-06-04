@@ -161,6 +161,7 @@ Route::group(['middleware' => 'auth:api'], function(){
     Route::post('add/item/fund/source', 'API\SourceIndustryOccupationController@add_source_fund');
     Route::post('add/item/occupation/industry', 'API\SourceIndustryOccupationController@add_industry');
     Route::post('add/item/occupation/position', 'API\SourceIndustryOccupationController@add_position');
+    Route::post('remove/item/source/industry/position', 'API\SourceIndustryOccupationController@remove_data');
     
 
 });
