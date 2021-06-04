@@ -39,6 +39,7 @@
         <router-view name="about"/>
         <router-view name="termCondition"/>
         <router-view name="privacyPolicy"/>
+        <router-view name="cardapplySteps"/> 
 
         <landing-footer/>
     </main-wrapper>
