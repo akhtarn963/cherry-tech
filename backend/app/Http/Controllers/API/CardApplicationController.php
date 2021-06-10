@@ -1009,7 +1009,7 @@ class CardApplicationController extends Controller
            /*  if(!$application->birth_date || $application->birth_date=='0000-00-00' || $application->birth_date==''){
                 return response()->json(['success'=>0,'message'=>'Please enter the dob from profile settings first.','error'=>'Please enter the dob from profile settings first.'], $this-> successStatus); 
             } */
-            if($application->step_id >=1 || ($application->gender && $application->perm_country && $application->present_country && $application->present_address)){
+            //if($application->step_id >=1 || ($application->gender && $application->perm_country && $application->present_country && $application->present_address)){
                 
                 $step_1->chinese_name = $application->chinese_name;
                 $step_1->id_passport = $application->id_passport;
@@ -1023,7 +1023,7 @@ class CardApplicationController extends Controller
                 $step_1->present_address = $application->present_address;                    
                 $step_1->step_id = 1;     
                 //$step_1->saved_step = ($application->step_id ==1) ? 1 : 0;    
-            }   
+            //}   
             $step_1->first_name = $application->first_name;
             $step_1->last_name = $application->last_name;
             if(!$application->birth_date || $application->birth_date=='0000-00-00' || $application->birth_date==''){

@@ -41,7 +41,6 @@ public function __construct(Service $verify)
             //they sent their username instead 
             Auth::attempt(['user_name' => $username, 'password' => $password,'user_type'=>'super-admin']);
         }
-
         if(Auth::check()){             
             $user = Auth::user();             
             $success['token'] =  $user->createToken('Cherry-Tech')-> accessToken; 
@@ -57,25 +56,22 @@ public function __construct(Service $verify)
     {
         $verification = $this->verify->startVerification($user->phone, 'sms');
         if (!$verification->isValid()) {
-
             $errors = new MessageBag();
             foreach($verification->getErrors() as $error) {
                 $errors->add('verification', $error);
             }
-
             //return view('auth.register')->withErrors($errors);
             return response()->json(['success'=>0,'message'=>'','error'=>$error], $this-> successStatus); 
         }
-
-        $messages = new MessageBag();
-        $messages->add('verification', "Code sent to {$user->phone}");
+        $messageBag = new MessageBag();
+        //$messages->add('verification', "Code sent to {$user->phone}");
+        $messageBag->add('verification', "We just sent you a verification code by text message to your registered mobile number. Enter the OTP you received below:");
+        $messages = $messageBag->getMessages();
         return $messages;
-
         //return redirect('/verify')->with('messages', $messages);
     }
 
-    public function login(){ 
-        
+    public function login(){         
         $email = request('email'); 
         $password = request('password');
         if(filter_var($email, FILTER_VALIDATE_EMAIL)) {
@@ -94,33 +90,28 @@ public function __construct(Service $verify)
                 //$user['is_otp'] = $CustCompany->is_otp;
                 $user['company_phone'] = $CustCompany->company_phone;
                 $user['country_code'] = $CustCompany->country_code;
-                //$user['is_verified'] = $CustCompany->is_verified;
-                //$user['is_otp'] = CustCompany::where('user_id',$user->id)->first()->is_otp;  
                 if($user['is_otp'] == 1 && $user->status=='active'){
-                    $messages =   $this->sendCode(request(),$user);
+                    //$messages =   $this->sendCode(request(),$user);
+                    $sendCode =   $this->sendCode(request(),$user);
+                    $messages =   $sendCode['verification'][0];
                 }
                 $logCount = Activity::select(DB::raw("COUNT(*) as total_log"))->where('log_name' , 'Login')->where('causer_id',$user->id)->get()->first()->total_log;
-                if($user->status=='active'){
-                    Activity('Login')->log('Company Login');
-                }
-                }  else {
-              //$user['is_phone_verified'] = CustIndividual::where('user_id',$user->id)->first()->is_phone_verified;    
-              //$user['is_otp'] = CustIndividual::where('user_id',$user->id)->first()->is_otp;  
-                /* $CustIndividual = CustIndividual::select('is_phone_verified','is_otp','is_verified')->where('user_id',$user->id)->first();
-                $user['is_phone_verified'] = $CustIndividual->is_phone_verified;
-                $user['is_otp'] = $CustIndividual->is_otp; 
-                $user['is_verified'] = $CustIndividual->is_verified; */    
-              if($user['is_otp'] == 1 && $user->status=='active'){
-                $messages =   $this->sendCode(request(),$user);
-              }
-              $logCount = Activity::select(DB::raw("COUNT(*) as total_log"))->where('log_name' , 'Login')->where('causer_id',$user->id)->get()->first()->total_log; 
-              if($user->status=='active'){
-                  Activity('Login')->log($user->user_type.' Login');
-              }
-              
-            }
+                    if($user->status=='active'){
+                        Activity('Login')->log('Company Login');
+                    }
+                }else{   
+                        if($user['is_otp'] == 1 && $user->status=='active'){
+                            $sendCode =   $this->sendCode(request(),$user);
+                            $messages =   $sendCode['verification'][0];
+                        }
+                        $logCount = Activity::select(DB::raw("COUNT(*) as total_log"))->where('log_name' , 'Login')->where('causer_id',$user->id)->get()->first()->total_log; 
+                        if($user->status=='active'){
+                            Activity('Login')->log($user->user_type.' Login');
+                        }              
+            }            
             $success['token'] =  $user->createToken('Cherry-Tech')-> accessToken; 
             $success['data'] =  $user; 
+            $success['data']['hint_text'] =  'Please go to “My Applications”, click on the “+” icon on the top right for new application. Click on “Resume”.';
             if($user->status=='inactive' && $user->is_verified==0){
                 $success['data']='';
                 if($logCount==0){
@@ -148,8 +139,7 @@ public function __construct(Service $verify)
     public function logout(){          
         //Auth::user()->AauthAcessToken()->revoke();
         Auth::user()->token()->revoke();
-        return response()->json(['success'=>1,'message'=>"User logout successfully",'response' => ''], $this-> successStatus);
-        
+        return response()->json(['success'=>1,'message'=>"User logout successfully",'response' => ''], $this-> successStatus);        
     }
 
     public function resend_code(Request $request){
@@ -158,31 +148,26 @@ public function __construct(Service $verify)
         return response()->json(['success'=>0,'message'=>'Your code had been resend to your registered mobile number.','response' => $user], $this-> successStatus); 
     }
 
-    public function code_verification(Request $request){ 
-        
+    public function code_verification(Request $request){         
         $code = $request->code; 
         $phone = $request->phone;
         $verification = $this->verify->checkVerification($phone, $code);
         if (!$verification->isValid()) {
-
             $errors = new MessageBag();
             foreach($verification->getErrors() as $error) {
                 $errors->add('verification', $error);
             }
-
             //return view('auth.register')->withErrors($errors);
             return response()->json(['success'=>0,'message'=>$error,'error'=>$error], $this-> successStatus); 
         }
         $user = User::where('id',$request->user_id)->first();
-
         if($user->user_type=='individual'){
             $data  =  array('is_phone_verified'=>1);
             CustIndividual::where('user_id',$request->user_id)->update($data);    
         }else{
             $data  =  array('is_phone_verified'=>1);
             CustCompany::where('user_id',$request->user_id)->update($data);    
-        }
-        
+        }        
         return response()->json(['success'=>1,'message'=>'Code verified','response' =>$user], $this-> successStatus); 
     }
 
@@ -198,7 +183,6 @@ public function __construct(Service $verify)
                     'verified_date'=>date('Y-m-d')
                 );
                 $update =  User::where('email',$user_email)->update($data);  
-
                 $data_2 = array(
                     'is_verified'=>1,
                     'verified_date'=>date('Y-m-d')
@@ -207,10 +191,8 @@ public function __construct(Service $verify)
                     CustCompany::where('user_id',$user->id)->update($data_2);  
                 }else{
                    CustIndividual::where('user_id',$user->id)->update($data_2);   
-                }
-                
+                }                
                 return response()->json(['success'=>1,'message'=>'Email is verified suucessfully!','response' => 'Email verification is susscesfull.'], $this-> successStatus);  
-
             } else{
                 return response()->json(['success'=>0,'message'=>'verfication link is invalid','error'=>'Verification link is invalid.'], $this-> successStatus); 
             }            
@@ -239,18 +221,15 @@ public function __construct(Service $verify)
         }
     }
 
-    public function resetpassword_code_verification(Request $request){ 
-        
+    public function resetpassword_code_verification(Request $request){         
         $code = $request->code; 
         $phone = $request->phone;
         $verification = $this->verify->checkVerification($phone, $code);
         if (!$verification->isValid()) {
-
             $errors = new MessageBag();
             foreach($verification->getErrors() as $error) {
                 $errors->add('verification', $error);
             }
-
             //return view('auth.register')->withErrors($errors);
             return response()->json(['success'=>0,'message'=>'Code is invalid','error'=>$error], $this-> successStatus); 
         }
@@ -261,16 +240,15 @@ public function __construct(Service $verify)
     public function reset_password(Request $request){ 
         //$user_email = Crypt::decryptString($request->link);
         $link = explode("|",base64_decode($request->link));
-        $user_email = $link[0];
-           
-            $user = User::where('email',$user_email)->get()->first();  
-            if($user) {
-                $data = array('password'=>bcrypt($request->password));
-                $update =  User::where('email',$user_email)->update($data);  
-                return response()->json(['success'=>1,'message'=>'Password has been updated','response' => 'Password has been updated.'], $this-> successStatus);  
-            } else{
-                return response()->json(['success'=>0,'message'=>'User not found.','error'=>'User not found.'], $this-> successStatus); 
-            }            
+        $user_email = $link[0];           
+        $user = User::where('email',$user_email)->get()->first();  
+        if($user) {
+            $data = array('password'=>bcrypt($request->password));
+            $update =  User::where('email',$user_email)->update($data);  
+            return response()->json(['success'=>1,'message'=>'Password has been updated','response' => 'Password has been updated.'], $this-> successStatus);  
+        } else{
+            return response()->json(['success'=>0,'message'=>'User not found.','error'=>'User not found.'], $this-> successStatus); 
+        }            
     }
     public function test_mail(){ 
             $user = User::find(5);
@@ -315,11 +293,9 @@ public function __construct(Service $verify)
             }
             return response()->json(['success'=>0,'message'=>$mssg,'error'=>$validator->errors()], $this-> successStatus);            
         }
-
         try {
                 // Transaction
-                $input = $request->all();                
-                
+                $input = $request->all();             
                 $input['password'] = bcrypt($input['password']);
                 $input['user_type'] = 'individual';
                 $input['status'] = 'inactive';
@@ -329,7 +305,6 @@ public function __construct(Service $verify)
                 $CustIndividual = CustIndividual::create($input);           
                 $success['token'] =  $user->createToken('Cherry-Tech')-> accessToken; 
                 //$success['name'] =  $user->first_name;
-
                 // send email
                 Mail::to($user->email)
                 ->send(new CherryMailer($user, 1)); // second param is the template id
@@ -387,7 +362,6 @@ public function __construct(Service $verify)
             // print_r($user);exit;
                 $success['token'] =  $user->createToken('Cherry-Tech')-> accessToken; 
                 //$success['name'] =  $user->first_name;
-
                 // send email
                 Mail::to($user->email)
                 ->send(new CherryMailer($user, 6)); // second param is the template id
@@ -410,7 +384,6 @@ public function __construct(Service $verify)
         if ($validator->fails()) { 
             return response()->json(['error'=>$validator->errors()], $this-> successStatus);            
         }
-
         try{      
                 $input = $request->all(); 
                 $input['ref_model_id'] = 0;
@@ -424,8 +397,7 @@ public function __construct(Service $verify)
         }
         catch(\Illuminate\Database\QueryException $e){
             return response()->json(['success'=>0,'message'=> $e->getMessage(),'error'=> $e->getMessage()], $this-> successStatus); 
-        }
-        
+        }        
         return response()->json(['success'=>1,'message'=>'','response'=>$success,], $this-> successStatus); 
     }
 /** 
@@ -438,9 +410,7 @@ public function __construct(Service $verify)
         $user = Auth::user(); 
         return response()->json(['response' => $user], $this-> successStatus); 
     } 
-
     public function getRecords( Request $request ) {
-
         if($request->user_type!='staff'){
             //$query = User::whereIn('user_type', ['individual','company']);
             $query = DB::table('users as u')
