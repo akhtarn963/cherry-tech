@@ -50,6 +50,9 @@ Route::group(['middleware' => 'auth:api'], function(){
     Route::post('reset/customer/password', 'API\UserController@resetPassword');
     Route::post('reset/user/otp', 'API\UserController@update_otp');
 
+    //admin panel 
+    Route::get('get/admin/data', 'API\AdminController@get_admin_data');
+
     // sub-admin user data apis
     Route::post('add/sub-admin/user', 'API\UserController@addSubAdminUser');
     Route::get('get/sub-admin/users/list', 'API\UserController@getSubAdminUsers');
@@ -91,6 +94,7 @@ Route::group(['middleware' => 'auth:api'], function(){
     * company customer data apis
     */
     // company data apis
+    Route::get('get/company/user/data', 'API\CustCompanyController@get_company_user_data');
     Route::get('check/company/docs', 'API\CustCompanyController@checkVerifiedCompanyDocs');
     Route::get('get/company/customer/profile', 'API\CustCompanyController@editProfile');
     Route::post('update/company/customer/profile', 'API\CustCompanyController@updateProfile');

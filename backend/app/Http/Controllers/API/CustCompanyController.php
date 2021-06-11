@@ -43,9 +43,49 @@ class CustCompanyController extends Controller
             return response()->json(['success'=>0,'message'=>$message,'response' => $data], $this-> successStatus); 
         }else{
             return response()->json(['success'=>1,'message'=>$message,'response' => $data], $this-> successStatus); 
+        }      
+    }
+    public function get_company_user_data(){
+
+        $query = DB::table('users as u')
+            ->leftJoin('company_staffs as cs', 'cs.user_id', '=', 'u.id')
+            ->select('u.id',DB::raw("CONCAT(u.first_name,' ',u.last_name) as user_name"),"cs.company_id")
+            ->where('u.user_type', 'staff')
+            ->where('cs.company_id', Auth::user()->id);
+
+        $users = $query->orderBy('u.id', 'ASC')->get();
+        $countRecords = count($users);
+
+        $topUps = DB::table('top_ups as t')
+        ->leftjoin('users as u', 'u.id', '=', 't.user_id')        
+        ->leftJoin('assigned_cards as ac', function($join)
+            {                           
+                $join->on('t.card_id', '=', 'ac.card_id');
+            })
+        ->leftjoin('cards as c', 'ac.card_id', '=', 'c.id')
+        ->select('u.id',DB::raw("CONCAT(u.first_name,' ',u.last_name) as user_name"),'c.card_no','t.amount','t.created_at')
+        //->where('ac.user_id',$id)
+        ->where('ac.company_id',Auth::user()->id)
+        ->orderby('u.id')
+        ->get();
+
+        $topUpData =   (object) array();      
+        foreach($topUps as $key=>$value){
+            $topUpData->$key = $value;
+            $topUpData->$key->hkd_amount = $value->amount * 6.76; 
+            $topUpData->$key->topup_date = date("d M Y",strtotime($value->created_at)); 
         }
         
-        
+        return response()->json(
+            [
+                'success'=>1,
+                'message'=>'',                
+                'response' => $users,
+                'topUps' => $topUps,
+                'countRecords'=>$countRecords,
+            ],             
+            $this-> successStatus
+        ); 
     }
     public function editProfile() 
     { 
@@ -70,8 +110,7 @@ class CustCompanyController extends Controller
             return response()->json(['success'=>1,'message'=>"",'response' => $user,'cards'=>'','logs'=>$logs], $this-> successStatus); 
         }else{
             return response()->json(['success'=>0,'message'=>"User not found.",'error'=>''], $this-> successStatus); 
-        }
-        
+        }        
     } 
 
     public function updateProfile(Request $request) 

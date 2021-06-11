@@ -1,0 +1,110 @@
+<?php
+
+namespace App\Http\Controllers\API;
+
+use Illuminate\Http\Request;
+use App\Http\Controllers\Controller;
+use App\User; 
+use App\CompanyStaff; 
+use App\CompanyCard; 
+use App\CustCompany; 
+use App\CustIndividual; 
+use Illuminate\Support\Facades\Auth; 
+use Validator;
+use Illuminate\Support\Facades\DB;
+use Spatie\Activitylog\Models\Activity;
+
+class AdminController extends Controller
+{
+    public $successStatus = 200;
+
+    
+    public function get_admin_data(){
+
+        
+        $query1 = DB::table('users as u')
+            ->select(DB::raw("count(*) as total"),'u.user_type')
+            ->whereIn('u.user_type', ['individual','company'])
+            ->groupby('u.user_type')
+            ->get();
+        $users =   array();      
+        foreach($query1 as $key=>$value){
+            $users[ucfirst($value->user_type).' User'] = $value->total;
+        }
+
+        $query2 = DB::table('card_applications')
+            ->select(DB::raw("count(*) as total"),'status')
+            ->where('status','!=', 'reject')
+            ->where('application_type','individual')
+            ->groupby('status')
+            ->get();
+        $cardApplication =   array(); 
+        $total = 0;     
+        foreach($query2 as $key=>$value){            
+            if($value->status=='success'){
+                $cardApplication['Completed [Approved]'] = $value->total;
+            }else{
+                $total =  $total + $value->total;
+            }
+            $cardApplication['Pending [Submitted + In progress]'] = $total;            
+        }
+
+        $query3 = DB::table('card_applications')
+            ->select(DB::raw("count(*) as total"),'status')
+            ->where('status','!=', 'reject')
+            ->where('application_type','company')
+            ->groupby('status')
+            ->get();
+        $companyVerification =   array(); 
+        $total = 0;     
+        foreach($query3 as $key=>$value){            
+            if($value->status=='success'){
+                $companyVerification['Completed [Approved]'] = $value->total;
+            }else{
+                $total =  $total + $value->total;
+            }
+
+            $companyVerification['Pending [Submitted + In progress]'] = $total;
+            
+        }
+
+        $query4 = DB::table('top_ups')
+            ->select(DB::raw("count(*) as total"),'status')
+            ->where('status','!=', 'failed')
+            ->groupby('status')
+            ->get();
+        $topUps =   array(); 
+        $total = 0;     
+        foreach($query4 as $key=>$value){            
+            if($value->status=='success'){
+                $topUps['Completed [Approved]'] = $value->total;
+            }else{
+                $total =  $total + $value->total;
+            }
+            $topUps['Pending [Submitted + In progress]'] = $total;            
+        }
+
+        $query5 = DB::select("select count(*) as total,t.title FROM (select IF(ac.card_id,1,0) as card_id,IF(ac.card_id,'Assigned','Not Assigned') as title from cards as c
+        left join assigned_cards as ac ON c.id=ac.card_id) as t group by t.card_id order by t.title");
+        
+        $cards =   array(); 
+        $total = 0;     
+        foreach($query5 as $key=>$value){            
+            $cards[$value->title] = $value->total;           
+        }
+        return response()->json(
+            [
+                'success'=>1,
+                'message'=>'',                
+                'response' => '',
+                'cardApplication' => $cardApplication,
+                'companyVerification' => $companyVerification,
+                'topUps' => $topUps,
+                'users' => $users,
+                'cards'=>$cards,
+            ],             
+            $this-> successStatus
+        ); 
+    }
+    
+}

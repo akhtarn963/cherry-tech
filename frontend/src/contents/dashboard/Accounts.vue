@@ -53,8 +53,8 @@
                             <h4 class="card-title">Prepaid Card - {{card.card_no}}</h4>
                         </div>
                         <div class="card-body">
-                            <span>Available USD</span>
-                            <h3>{{card.top_up}} USD</h3>
+                            <span>Balance</span>
+                            <h3>{{card.top_up}} USD [ {{card.top_up}} HKD ]</h3>
 
                             <div class="d-flex justify-content-between my-4">
                                 <div>
