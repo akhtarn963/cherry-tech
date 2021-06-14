@@ -32,11 +32,13 @@ class AdminController extends Controller
             $users[ucfirst($value->user_type).' User'] = $value->total;
         }
 
-        $query2 = DB::table('card_applications')
-            ->select(DB::raw("count(*) as total"),'status')
-            ->where('status','!=', 'reject')
-            ->where('application_type','individual')
-            ->groupby('status')
+        $query2 = DB::table('card_applications as ca')
+            ->Join('users as u', 'u.id', '=', 'ca.user_id')
+            ->select(DB::raw("count(*) as total"),'ca.status')
+            ->where('ca.status','!=', 'reject')
+            ->where('ca.application_type','individual')
+            ->where('ca.is_completed',1)
+            ->groupby('ca.status')
             ->get();
         $cardApplication =   array(); 
         $total = 0;     
@@ -49,11 +51,13 @@ class AdminController extends Controller
             $cardApplication['Pending [Submitted + In progress]'] = $total;            
         }
 
-        $query3 = DB::table('card_applications')
-            ->select(DB::raw("count(*) as total"),'status')
-            ->where('status','!=', 'reject')
-            ->where('application_type','company')
-            ->groupby('status')
+        $query3 = DB::table('card_applications as ca')
+            ->Join('users as u', 'u.id', '=', 'ca.user_id')
+            ->select(DB::raw("count(*) as total"),'ca.status')
+            ->where('ca.status','!=', 'reject')
+            ->where('ca.application_type','company')
+            ->where('ca.is_completed',1)
+            ->groupby('ca.status')
             ->get();
         $companyVerification =   array(); 
         $total = 0;     

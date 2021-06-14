@@ -56,11 +56,11 @@
                             <div class="d-flex justify-content-between my-4">
                                 <div>
                                     <p class="mb-1">TopUp this month</p>
-                                    <h4>{{card.top_up_month}} USD</h4>
+                                    <h4>{{card.top_up_month}} USD  [ {{card.top_up_month}} HKD ]</h4>
                                 </div>
                                 <div>
                                     <p class="mb-1">Transfer this month</p>
-                                    <h4>{{card.transfer_month}} USD</h4>
+                                    <h4>{{card.transfer_month}} USD  [ {{card.transfer_month}} HKD ]</h4>
                                 </div>
                             </div>
 
