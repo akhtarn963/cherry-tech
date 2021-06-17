@@ -34,10 +34,13 @@
                                     <option value="female">Female</option>
                                 </select>
                             </validate-field>
-                            <validate-field title="Present Address" field="present-address" :validations="$v.form_individual.present_address" class="col-xl-6"/>                           
-                            <validate-field title="Present City" field="present_city" :validations="$v.form_individual.present_city" class="col-xl-6"/>
-                            <validate-field title="Present Postal Code" field="present_post_code" :validations="$v.form_individual.present_post_code" class="col-xl-6"/>
-                            <validate-field title="Present Country" field="present_country" :validations="$v.form_individual.present_country" class="col-xl-6">
+                            <div class="form-group col-xl-12" style="margin-bottom:5px;border-bottom: 1px solid #423a6f;"> 
+                                <label class="mr-sm-2" style="font-size: 20px;">Address</label>
+                            </div>
+                            <validate-field title="Street Address" field="present-address" :validations="$v.form_individual.present_address" class="col-xl-6"/>                           
+                            <validate-field title="City" field="present_city" :validations="$v.form_individual.present_city" class="col-xl-6"/>
+                            <validate-field title="Postal / ZipCode" field="present_post_code" :validations="$v.form_individual.present_post_code" class="col-xl-6"/>
+                            <validate-field title="Country" field="present_country" :validations="$v.form_individual.present_country" class="col-xl-6">
                                 <select
                                     v-model="$v.form_individual.present_country.$model"
                                     id="present_country"
@@ -324,10 +327,14 @@
                                     <option value="Zimbabwe">Zimbabwe</option>
                                 </select>
                             </validate-field>
-                            <validate-field title="Permanent Address" field="perm_address" :validations="$v.form_individual.perm_address" class="col-xl-6"/>                           
-                            <validate-field title="Permanent City" field="perm_city" :validations="$v.form_individual.perm_city" class="col-xl-6"/>
-                            <validate-field title="Permanent Postal Code" field="perm_post_code" :validations="$v.form_individual.perm_post_code" class="col-xl-6"/>
-                            <validate-field title="Permanent Country" field="perm_country" :validations="$v.form_individual.perm_country" class="col-xl-6">
+                            <div class="form-group col-xl-12" style="margin-bottom:5px;border-bottom: 1px solid #423a6f;"> 
+                                <label class="mr-sm-2" style="font-size: 20px;display:block;">Mailing Address</label>
+                                <input v-on:change="same_add()" type="checkbox" name="same_as_add" id="same_as_add" v-model="same_as_add" value="1"> <label class="otp_label" for="is_otp"> Same as Address</label>     
+                            </div>
+                            <validate-field title="Street Address" field="perm_address" :validations="$v.form_individual.perm_address" class="col-xl-6"/>                           
+                            <validate-field title="City" field="perm_city" :validations="$v.form_individual.perm_city" class="col-xl-6"/>
+                            <validate-field title="Postal / ZipCode" field="perm_post_code" :validations="$v.form_individual.perm_post_code" class="col-xl-6"/>
+                            <validate-field title="Country" field="perm_country" :validations="$v.form_individual.perm_country" class="col-xl-6">
                                 <select
                                     v-model="$v.form_individual.perm_country.$model"
                                     id="perm_country"
@@ -616,7 +623,8 @@
                             </validate-field>
 
                             <div class="form-group col-12">
-                                <button class="btn btn-success pl-5 pr-5">Save</button>
+                                <button class="float-left btn btn-success pl-5 pr-5">Save</button>
+                                <p class="float-left" style="margin-left: 20px;margin-top: 10px;color: #e46868;">If you wish to apply for a card, please proceed to "My Card(s)".</p>
                             </div>
                         </div>
                          <!-- for company -->
@@ -929,8 +937,8 @@
                             </validate-field>                            
 
                             <div class="form-group col-12">
-                                <button class="btn btn-success pl-5 pr-5">Save</button>
-                            </div>
+                                <button class="float-left btn btn-success pl-5 pr-5">Save</button>
+                                </div>
                         </div>
                     </form>
                 </div>
@@ -1009,7 +1017,8 @@
                 disabledDates: {
                     //to: new Date(new Date().setDate(new Date().getDate()-1)),
                     from: new Date(new Date().setFullYear(new Date().getFullYear()-18)),
-                }
+                },
+                same_as_add:0,
             }
         },
 
@@ -1047,6 +1056,20 @@
             this.EditRecord()
         },
         methods: {
+            same_add(){
+               // let same_add = (this.same_as_add) ? 1 : 0;
+               if(this.same_as_add){
+                   this.form_individual.perm_address = this.form_individual.present_address;
+                   this.form_individual.perm_city = this.form_individual.present_city;
+                   this.form_individual.perm_post_code = this.form_individual.present_post_code;
+                   this.form_individual.perm_country = this.form_individual.present_country;
+               }else{
+                   this.form_individual.perm_address = '';
+                   this.form_individual.perm_city = '';
+                   this.form_individual.perm_post_code = '';
+                   this.form_individual.perm_country = '';
+               }
+            },
             submit() {
                 this.$v.form_individual.$touch();
                 if (!this.$v.form_individual.$invalid) {
@@ -1163,5 +1186,9 @@
 }
 .day:hover{
      border: 1px solid #342c58 !important;
+}
+#same_as_add{
+    width: 20px;
+    min-height: 20px;
 }
 </style>

@@ -717,7 +717,7 @@
                                         <div class="media-body descrip">
                                             <p class="mb-0">Upload your passport image <b>(jpg, png,pdf)</b> or your personal ID image for the verification as shown in the sample image.
                                             </p>
-                                            <p class="mb-0">Max file size should be 100kb
+                                            <p class="mb-0">Max file size should be 1MB
                                             </p>
                                             <p><strong>Note:</strong> Required to submit scanned passport with all borders (Camera taken passport will not be accepted.)</p>
                                         </div>
@@ -744,7 +744,7 @@
                                         <div class="media-body descrip">
                                             <p class="mb-0">Upload your selfie holding your passport <b>(jpg, png,pdf)</b> for the verification as shown in the sample image.
                                             </p>
-                                            <p class="mb-0">Max file size should be 100kb
+                                            <p class="mb-0">Max file size should be 1MB
                                             </p>
                                             <p><strong>Note:</strong> Passport selfie is required to show till neck border at minimal.</p>
                                         </div>
@@ -765,7 +765,7 @@
                                     </div>
                                 </div>
                             </div>
-                            <div class="form-row">
+                            <!--<div class="form-row">
                                 <div class="form-group col-xl-4 box-arround">
                                     <label class="mr-sm-2">Selfie Video</label>
                                     <div class="media align-items-center mb-3">
@@ -778,8 +778,6 @@
                                         <input name="selfie_video" id="selfie_video" type="file" accept='video/mp4' ref="selfie_video" class="file-upload-field" value="" @change="updateFileName4">
                                     </div>
                                     <div id="preview" class="form-group mt-3">
-                                        <!-- <a v-if="url_4" href="javascript:void(0);" v-on:click="isSelfieVideo = !isSelfieVideo">Click to Preview</a> -->
-
                                         <video style="width:100%;" controls v-if="url_4">
                                             <source v-if="url_4" :src="url_4" type="video/mp4">
                                             Your browser does not support the video tag.
@@ -792,7 +790,7 @@
                                         <img src="/images/sample_selfie.png" style="width:75%;" />
                                     </div>
                                 </div>
-                            </div>
+                            </div> -->
                         </div>
                     </div>
                 </div>
@@ -808,7 +806,7 @@
                                         <div class="media-body descrip">
                                             <p class="mb-0">Upload your utility bill or bank statement or phone bills <b>(jpg, png,pdf)</b> so that we can verify your address.
                                             </p>
-                                            <p class="mb-0">Max file size should be 100kb
+                                            <p class="mb-0">Max file size should be 1MB
                                             </p>
                                         </div>
                                     </div>
@@ -1357,7 +1355,7 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png','application/pdf
                 const file = $e.target.files[0];
                 this.url_1 = "";
                 console.log(file.type);
-                if (file && validImageTypes.includes(file.type) && file.size < 102400) {
+                if (file && validImageTypes.includes(file.type) && file.size < 1048576) {
                     if(file.type!='application/pdf'){
                         this.url_1 = URL.createObjectURL(file);
                     }else{
@@ -1366,14 +1364,14 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png','application/pdf
                     
                 }
                 else{
-                    toast.error( "Please upload file types 'image/jpeg', 'image/png','application/pdf' less than 100kb passport / personal ID");
+                    toast.error( "Please upload file types 'image/jpeg', 'image/png','application/pdf' less than 1MB passport / personal ID");
                 }
             },
             updateFileName2($e) {
                 this.user_data.fileName2 = $e.target.value.replace(/.*(\/|\\)/, '');
                 const file = $e.target.files[0];
                 this.url_2 = "";
-                if (file && validImageTypes.includes(file.type) && file.size < 102400) {
+                if (file && validImageTypes.includes(file.type) && file.size < 1048576) {
                     if(file.type!='application/pdf'){
                         this.url_2 = URL.createObjectURL(file);
                     }else{
@@ -1381,14 +1379,14 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png','application/pdf
                     }
                 }
                 else{
-                    toast.error("Please upload file type 'image/jpeg', 'image/png','application/pdf' less than 100kb for passport holding selfie");
+                    toast.error("Please upload file type 'image/jpeg', 'image/png','application/pdf' less than 1MB for passport holding selfie");
                 }
             },
             updateFileName3($e) {
                 this.user_data.fileName3 = $e.target.value.replace(/.*(\/|\\)/, '');
                 const file = $e.target.files[0];
                 this.url_3 = "";
-                if (file && validImageTypes.includes(file.type) && file.size < 102400) {
+                if (file && validImageTypes.includes(file.type) && file.size < 1048576) {
                     if(file.type!='application/pdf'){
                         this.url_3 = URL.createObjectURL(file);
                     }else{
@@ -1396,7 +1394,7 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png','application/pdf
                     }
                 }
                 else{
-                    toast.error("Please upload file type 'image/jpeg', 'image/png','application/pdf' less than 100kb for utility /phone bill");
+                    toast.error("Please upload file type 'image/jpeg', 'image/png','application/pdf' less than 1MB for utility /phone bill");
                 }
             },
             updateFileName4($e) {
@@ -1447,9 +1445,9 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png','application/pdf
                     toast.error('Please upload passport / personal ID');
                     return false;
                 }
-                if(passport_id_img && (!validImageTypes.includes(passport_id_img.type) || passport_id_img.size > 102400)){
-                    this.errors.passport_id_img = "Please upload file types 'image/jpeg', 'image/png' less than 100kb for passport / personal ID";
-                    toast.error( "Please upload file types 'image/jpeg', 'image/png' less than 100kb passport / personal ID");
+                if(passport_id_img && (!validImageTypes.includes(passport_id_img.type) || passport_id_img.size > 1048576)){
+                    this.errors.passport_id_img = "Please upload file types 'image/jpeg', 'image/png' less than 1MB for passport / personal ID";
+                    toast.error( "Please upload file types 'image/jpeg', 'image/png' less than 1MB passport / personal ID");
                     return false;
                 }
 
@@ -1460,13 +1458,13 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png','application/pdf
                     toast.error('Please upload passport holding selfie');
                     return false;
                 }
-                if(passport_holding_img && (!validImageTypes.includes(passport_holding_img.type) || passport_holding_img.size > 102400)){
-                    this.errors.passport_holding_img = "Please upload file type 'image/jpeg', 'image/png' less than 100kb for passport holding selfie";
-                    toast.error("Please upload file type 'image/jpeg', 'image/png' less than 100kb for passport holding selfie");
+                if(passport_holding_img && (!validImageTypes.includes(passport_holding_img.type) || passport_holding_img.size > 1048576)){
+                    this.errors.passport_holding_img = "Please upload file type 'image/jpeg', 'image/png' less than 1MB for passport holding selfie";
+                    toast.error("Please upload file type 'image/jpeg', 'image/png' less than 1MB for passport holding selfie");
                     return false;
                 }
 
-                const selfie_video = this.$refs.selfie_video.files[0];
+                /*const selfie_video = this.$refs.selfie_video.files[0];
                 console.log(selfie_video);
                 if (!selfie_video && this.user_data.fileName4 == "") {
                     this.errors.selfie_video = "Please upload a selfie video ('type .mp4')";
@@ -1477,13 +1475,13 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png','application/pdf
                     this.errors.selfie_video = "Please upload video type 'video/mp4' less than 4mb for selfie video";
                     toast.error("Please upload video type 'video/mp4' less than 4mb for selfie video");
                     return false;
-                }
+                } */
                 console.log(valid);
-                if(passport_id_img || passport_holding_img || selfie_video){
+                if(passport_id_img || passport_holding_img ){ //|| selfie_video
                     let formData = new FormData();
                     formData.append('passport_id_img', passport_id_img);
                     formData.append('passport_holding_img', passport_holding_img);
-                    formData.append('selfie_video', selfie_video);
+                    //formData.append('selfie_video', selfie_video);
                     formData.append('application_id', this.$route.params.id);
                     formData.append('step_id', 2);
                     return this.saveApplication(formData);
@@ -1502,9 +1500,9 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png','application/pdf
                     toast.error("Please upload utility /phone bill");
                     return false;
                 }
-                if(address_verification && (!validImageTypes.includes(address_verification.type)|| address_verification.size > 102400)){
-                    this.errors.address_verification = "Please upload file type 'image/jpeg', 'image/png' less than 100kb for utility /phone bill";
-                    toast.error("Please upload file type 'image/jpeg', 'image/png' less than 100kb for utility /phone bill");
+                if(address_verification && (!validImageTypes.includes(address_verification.type)|| address_verification.size > 1048576)){
+                    this.errors.address_verification = "Please upload file type 'image/jpeg', 'image/png' less than 1MB for utility /phone bill";
+                    toast.error("Please upload file type 'image/jpeg', 'image/png' less than 1MB for utility /phone bill");
                     return false;
                 }
                 if(address_verification){

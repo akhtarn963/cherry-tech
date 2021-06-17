@@ -1057,8 +1057,8 @@ class CardApplicationController extends Controller
                 ## Push step 2 
                 $data->step2 = (object) array();  
             }     
-            $data->step2->passport_id_img_desc = 'Upload your passport image (jpg, png,pdf) or your personal ID image for the verification as shown in the sample image. Max file size should be 100kb. Note: Required to submit scanned passport with all borders (Camera taken passport will not be accepted.)';       
-            $data->step2->passport_holding_img_desc = 'Upload your selfie holding your passport (jpg, png,pdf) for the verification as shown in the sample image. Max file size should be 100kb. Note: Passport selfie is required to show till neck border at minimal.';
+            $data->step2->passport_id_img_desc = 'Upload your passport image (jpg, png,pdf) or your personal ID image for the verification as shown in the sample image. Max file size should be 1MB. Note: Required to submit scanned passport with all borders (Camera taken passport will not be accepted.)';       
+            $data->step2->passport_holding_img_desc = 'Upload your selfie holding your passport (jpg, png,pdf) for the verification as shown in the sample image. Max file size should be 1MB. Note: Passport selfie is required to show till neck border at minimal.';
             $data->step2->selfie_video_desc = 'Upload your selfie video (mp4) for the verification as shown in the sample image. Max file size should be 4mb';
             ## Step 3
             if($media){
@@ -1076,7 +1076,7 @@ class CardApplicationController extends Controller
                     ## Push step 3
                     $data->step3 = (object) array();  
                 } 
-                $data->step3->address_verification_desc = 'Upload your utility bill or bank statement or phone bills (jpg, png,pdf) so that we can verify your address. Max file size should be 100kb.';   
+                $data->step3->address_verification_desc = 'Upload your utility bill or bank statement or phone bills (jpg, png,pdf) so that we can verify your address. Max file size should be 1MB.';   
             } 
                     
 
@@ -1112,7 +1112,7 @@ class CardApplicationController extends Controller
             }else{
                 $data->step1 = (object) array();  
             }     
-            $data->step1->company_verification_desc = 'PDF file to be uploaded only, maximum size of 80mb';        
+            $data->step1->company_verification_desc = 'PDF file to be uploaded only, maximum size of 100mb';        
 
             ## Step 2
             if($media){
@@ -1129,7 +1129,7 @@ class CardApplicationController extends Controller
             }else{
                 $data->step2 = (object) array();    
             }           
-            $data->step2->address_verification_desc = 'Upload your utility bill or bank statement or phone bills (Image type jpg, png,pdf) so that we can verify your address. Max file size should be 100kb';    
+            $data->step2->address_verification_desc = 'Upload your utility bill or bank statement or phone bills (Image type jpg, png,pdf) so that we can verify your address. Max file size should be 1MB';    
 
             ## Step 3
             if($application->step_id >=3 || ($application->designation!='' && $application->email !='')){
@@ -1164,7 +1164,7 @@ class CardApplicationController extends Controller
             }else{
                 $data->step4 = (object) array(); 
             }
-            $data->step4->employment_letter_desc = 'Upload your employment letter (Image type jpg, png,pdf) as a proof that you are a employee of this company. Max file size should be 100kb';    
+            $data->step4->employment_letter_desc = 'Upload your employment letter (Image type jpg, png,pdf) as a proof that you are a employee of this company. Max file size should be 1MB';    
                     
         }
        return response()->json(
