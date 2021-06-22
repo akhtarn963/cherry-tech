@@ -5,7 +5,7 @@
                 <div class="col-xl-7">
                     <div class="section_heading">
                         <span>Explore</span>
-                        <h3>CherryPay Pages</h3>
+                        <h3>CherryPayroll Pages</h3>
                     </div>
                 </div>
             </div>

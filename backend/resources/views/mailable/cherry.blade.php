@@ -3,7 +3,7 @@
  
 <head>
   <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-  <title>Cherry Pay Email</title>
+  <title>Cherry Payroll Email</title>
   <style type="text/css">
   body {
     font-family: "Biko";
@@ -101,7 +101,7 @@
                   </tr>
                   <tr>
                     <td class="h1" style="padding: 5px 0 0 0;font-size: 33px; line-height: 38px; font-weight: bold; color:#FFF;">
-                      PAY
+                      PAYROLL
                     </td>
                   </tr>
                 </table>
