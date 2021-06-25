@@ -537,7 +537,7 @@ class CardApplicationController extends Controller
                 $message = "Passport holding image is required";
                 return response()->json(['success'=>0,'message'=>$message, 'error'=> ''], $this->successStatus); 
             }
-            if ($request->file()  && $request->file('selfie_video') && $request->file('selfie_video')->isValid()) {
+            /* if ($request->file()  && $request->file('selfie_video') && $request->file('selfie_video')->isValid()) {
                 $media = Media::whereName('selfie_video')->where('model_id',$id)->first();
                 if($media)
                     $media->delete();
@@ -559,7 +559,7 @@ class CardApplicationController extends Controller
             else{
                 $message = "Selfie video is required";
                 return response()->json(['success'=>0,'message'=>$message, 'error'=> ''], $this->successStatus); 
-            }
+            } */
         }
         if($request->step_id == 3){
             if ($request->file()  &&  $request->file('address_verification') && $request->file('address_verification')->isValid()) {

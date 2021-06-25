@@ -148,6 +148,7 @@ Route::group(['middleware' => 'auth:api'], function(){
     Route::post('status/update/card/{id}', 'API\CardController@updateCardStatus');
     // reports
     Route::post('get-reports', 'API\ReportController@get_reports');
+    Route::post('export/excel/report', 'API\ReportController@export_excel');
 
     //graphs data
     Route::get('get/graph/data/{filter}', 'API\ReportController@get_graphs_data');
