@@ -96,8 +96,8 @@
                         <div class="card-body pt-0">
                             <div class="transaction-table">
                             <div class="table-responsive">
-                            <!--<button v-if="reports.length > 0" @click="export_data()" class="btn btn-success px-4 float-right mt-4"><i class="fa fa-search"></i></button>-->
-                            <validate-field v-if="reports.length > 0" title="" field="search" :validations.sync="$v.data.search" placeholder="Search" class="col-xl-4 float-right"></validate-field>
+                            <button v-if="reports.length > 0 || data.search" @click="submit()" class="btn btn-success px-4 float-right mt-4"><i class="fa fa-search"></i></button>
+                            <validate-field v-if="reports.length > 0 || data.search" title="" field="search" :validations.sync="$v.data.search" placeholder="Search" class="col-xl-4 float-right"></validate-field>
                             <button v-if="reports.length > 0" @click="exportData('pdf')" class="btn btn-secondary px-4 float-right mt-4"><i class="fa fa-file-pdf-o"></i> PDF</button>
                             <button v-if="reports.length > 0" @click="exportData('excel')" class="btn btn-secondary px-4 float-right mt-4 mr-2"><i class="fa fa-file-excel-o"></i> Excel</button>                            
                             <!-- For top up -->
@@ -162,14 +162,14 @@
                                             <td colspan="4" class="text-center">No Data found!</td>
                                         </tr>                                    
                                     </tbody>
-                                    <tfoot>
+                                    <!--<tfoot>
                                         <tr v-if="reports.length > 0">
                                             <td></td>
                                             <td class="text-success">Total Amount:</td>
                                             <td class="text-success">{{ totalTopUp }}</td>
                                             <td class="text-danger">{{ totalTopUp }}</td>                                      
                                         </tr>
-                                    </tfoot>
+                                    </tfoot>-->
                                 </table>
                             </div>
                         </div>
