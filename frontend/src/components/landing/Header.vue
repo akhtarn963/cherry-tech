@@ -5,7 +5,7 @@
                 <div class="col-xl-12">
                     <nav class="navbar navbar-expand-lg navbar-light px-0">
                         <router-link to="/" class="navbar-brand"><img src="/images/w_logo.png" alt="">
-                            <span>CherryPay</span>
+                            <span>CherryPayroll</span>
                         </router-link>
                         <button class="navbar-toggler" type="button" data-toggle="collapse"
                                 data-target="#navbarSupportedContent" aria-controls="navbarSupportedContent"
@@ -62,5 +62,15 @@
 .container{
     padding-right:0px !important;
     padding-left:0px !important;
+    max-width: 1190px;
+}
+.btn-outline-primary:hover{
+    color:#fff !important;
+}
+.buy-sell-widget .nav-tabs .nav-item .nav-link.active{
+    color:#fff !important;
+}
+.profile_chart.card .card-header .duration-option a:hover, .profile_chart.card .card-header .duration-option a:focus, .profile_chart.card .card-header .duration-option a.active{
+    color:#fff !important;
 }
 </style>

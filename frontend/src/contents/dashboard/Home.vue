@@ -1,5 +1,5 @@
 <template>
-    <content-body>
+    <content-body v-if="this.$session.get('user_type')!='company'">
         <div class="row">
             <div class="col-xl-3 col-lg-4 col-xxl-4">
                 <div class="card balance-widget">
@@ -63,132 +63,16 @@
                         </div>
                     </div>
                     <div class="card-body">
-                        <div id="timeline-chart"></div>
-                        <div class="chart-content text-center">
-                            <div class="row">
-                                <div class="col-xl-3 col-sm-6 col-6">
-                                    <div class="chart-stat">
-                                        <p class="mb-1">Payment Service</p>
-                                        <h5>Info</h5>
-                                    </div>
-                                </div>
-                                <div class="col-xl-3 col-sm-6 col-6">
-                                    <div class="chart-stat">
-                                        <p class="mb-1">Withdraw to Bank</p>
-                                        <h5>Info</h5>
-                                    </div>
-                                </div>
-                                <div class="col-xl-3 col-sm-6 col-6">
-                                    <div class="chart-stat">
-                                        <p class="mb-1">View Transactions</p>
-                                        <h5>Info</h5>
-                                    </div>
-                                </div>
-                                <div class="col-xl-3 col-sm-6 col-6">
-                                    <div class="chart-stat">
-                                        <p class="mb-1">Payment History</p>
-                                        <h5>Info</h5>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
+                        <div id="timeline-chart"></div>                        
                     </div>
                 </div>
             </div>
-<!--             
-            <div class="col-xl-3 col-lg-12 col-xxl-12">
-                <div class="card">
-                    <div class="card-header border-0 py-0">
-                        <h4 class="card-title">Follow</h4>
-                    </div>
-                    <div class="card-body">
-                        <div class="row">
-                            <div class="col-xl-12 col-lg-6 col-xxl-6">
-                                <div class="widget-card">
-                                    <div class="d-flex justify-content-between align-items-center">
-                                        <div class="widget-stat">
-                                            <div class="coin-title">
-                                                <span><i class="cc BTC-alt"></i></span>
-                                                <h5 class="d-inline-block ml-2 mb-3">Bitcoin <span>(24h)</span>
-                                                </h5>
-                                            </div>
-                                            <h4>USD 1254.36 <span class="badge badge-success ml-2">+ 06%</span>
-                                            </h4>
-                                        </div>
-                                        <div id="btcChart"></div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="col-xl-12 col-lg-6 col-xxl-6">
-                                <div class="widget-card">
-                                    <div class="d-flex justify-content-between align-items-center">
-                                        <div class="widget-stat">
-                                            <div class="coin-title">
-                                                <span><i class="cc ETH-alt"></i></span>
-                                                <h5 class="d-inline-block ml-2 mb-3">Ethereum <span>(24h)</span>
-                                                </h5>
-                                            </div>
-                                            <h4>USD 1254.36 <span class="badge badge-danger ml-2">- 06%</span>
-                                            </h4>
-                                        </div>
-                                        <div id="ltcChart"></div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="col-xl-12 col-lg-6 col-xxl-6">
-                                <div class="widget-card">
-                                    <div class="d-flex justify-content-between align-items-center">
-                                        <div class="widget-stat">
-                                            <div class="coin-title">
-                                                <span><i class="cc LTC-alt"></i></span>
-                                                <h5 class="d-inline-block ml-2 mb-3">Litecoin <span>(24h)</span>
-                                                </h5>
-                                            </div>
-                                            <h4>USD 1254.36 <span class="badge badge-primary ml-2"> 06%</span>
-                                            </h4>
-                                        </div>
-                                        <div id="xrpChart"></div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="col-xl-12 col-lg-6 col-xxl-6">
-                                <div class="widget-card">
-                                    <div class="d-flex justify-content-between align-items-center">
-                                        <div class="widget-stat">
-                                            <div class="coin-title">
-                                                <span><i class="cc XRP-alt"></i></span>
-                                                <h5 class="d-inline-block ml-2 mb-3">Ripple <span>(24h)</span>
-                                                </h5>
-                                            </div>
-                                            <h4>USD 1254.36 <span class="badge badge-danger ml-2">- 06%</span>
-                                            </h4>
-                                        </div>
-                                        <div id="dashChart"></div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div> -->
         </div>
         <div class="row">
-            <!--<div class="col-xl-3 col-lg-4 col-xxl-4">
-                <div class="card">
-                    <div class="card-header border-0 py-0">
-                        <h4 class="card-title">Withdraw</h4>
-                    </div>
-                    <div class="card-body">
-                        <div class="buy-sell-widget">
-                            <currency-form/>
-                        </div>
-                    </div>
-                </div>
-            </div>-->
             <div class="col-xl-12 col-lg-11 col-xxl-11">
                 <div class="card">
                     <div class="card-header border-0 py-0">
-                        <h4 class="card-title">Recent Activities</h4>
+                        <h4 class="card-title">Transactions History</h4>
                         <a href="#">View More </a>
                     </div>
                     <div class="card-body">
@@ -209,8 +93,8 @@
                                         <td>
                                             Using - Bank *******5264
                                         </td>
-                                        <td class="text-danger">-20.5 USD</td>
-                                        <td>-20.5 USD</td>
+                                        <td class="text-danger">-10 USD</td>
+                                        <td>-77.58 HKD</td>
                                     </tr>
                                     <tr>
                                         <td><span class="buy-thumb"><i class="la la-arrow-up"></i></span>
@@ -225,7 +109,7 @@
                                             Using - Card *******8475
                                         </td>
                                         <td class="text-success">50 USD</td>
-                                        <td>-0.125 USD</td>
+                                        <td>387.98 HKD</td>
                                     </tr>
                                     <tr>
                                         <td><span class="sold-thumb"><i class="la la-arrow-down"></i></span>
@@ -241,7 +125,7 @@
                                             Using - Bank *******5264
                                         </td>
                                         <td class="text-danger">-20.5 USD</td>
-                                        <td>-20.5 USD</td>
+                                        <td>-159.07 HKD</td>
                                     </tr>
                                     <tr>
                                         <td><span class="buy-thumb"><i class="la la-arrow-up"></i></span>
@@ -256,9 +140,109 @@
                                             Using - Card *******8475
                                         </td>
                                         <td class="text-success">50 USD</td>
-                                        <td>-0.125 USD</td>
+                                        <td>387.98 HKD</td>
                                     </tr>
                                     
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        
+                    </div>
+                </div>
+            </div>
+        </div>
+    </content-body>
+    <content-body v-else-if="this.$session.get('user_type')=='company'">
+        <div class="row">
+            <div class="col-xl-3 col-lg-4 col-xxl-4">
+                <div class="card balance-widget">
+                    <div class="card-body pt-0">
+                        <div class="balance-widget">
+                            <div class="round-box round-box-green">
+                                <h3 class="mb-1">Total Users</h3>
+                                <div class="media-body" style="float: left;">
+                                    <h4 class="m-0">Individual</h4>
+                                </div>
+                                <div class="text-right">
+                                    <h4>{{total_user}}</h4>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-xl-12 col-lg-11 col-xxl-11">
+                <div class="card">
+                    <div class="card-header border-0 py-0">
+                        <h4 class="card-title">Balance</h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="transaction-table">
+                            <div class="table-responsive">
+                                <table class="table mb-0 table-responsive-sm">
+                                    <tbody>
+                                        <tr>
+                                            <td>Banana Ben</td>
+                                            <td class="text-success">100 USD</td>
+                                            <td class="text-danger">775.88 HKD</td>
+                                        </tr>
+                                        <tr>                                            
+                                            <td>Carrot Chan</td>
+                                            <td class="text-success">80 USD</td>
+                                            <td class="text-danger">620.70 HKD</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Dorry Don</td>
+                                            <td class="text-success">120 USD</td>
+                                            <td class="text-danger">931.06 HKD</td>
+                                        </tr>                                    
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-xl-12 col-lg-11 col-xxl-11">
+                <div class="card">
+                    <div class="card-header border-0 py-0">
+                        <h4 class="card-title">Top Up</h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="transaction-table">
+                            <div class="table-responsive">
+                                <table class="table mb-0 table-responsive-sm">
+                                    <tbody>
+                                        <tr v-if="topups.length >0" v-for = "tp in topups">
+                                            <td>{{tp.user_name}}</td>
+                                            <td>{{tp.topup_date}}</td>
+                                            <td class="text-success">{{tp.amount}} USD</td>
+                                            <td class="text-danger">{{tp.hkd_amount}} HKD</td>
+                                        </tr>
+                                        <!--<tr>                                            
+                                            <td>SG Corporate load</td>
+                                            <td>10 June 2021</td>
+                                            <td class="text-success">50 USD</td>
+                                            <td>387.98 HKD</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Payment at McDonalds</td>
+                                            <td>10 June 2021</td>
+                                            <td class="text-danger">-20.5 USD</td>
+                                            <td>-159.07 HKD</td>
+                                        </tr>
+                                        <tr>
+                                            <td>SG Corporate load</td>
+                                            <td>10 June 2021</td>
+                                            <td class="text-success">50 USD</td>
+                                            <td>387.98 HKD</td>
+                                        </tr>  -->                                  
                                     </tbody>
                                 </table>
                             </div>
@@ -320,21 +304,55 @@
                 user_data:{},
                 cards:{},
                 topups:{},
+                balances:{},
                 topUp_month:0,
                 spending_month:0,
                 transfer_month:0,
                 total_balance:0,
                 values:[],
-                start_date:''
+                start_date:'',
+                total_user:0,
             }
         },
 
         mounted() {
-            this.getSeriesData();            
-            this.userData();
+             if(this.$session.get('user_type')!='company'){
+                this.getSeriesData();            
+                this.userData();
+             }
+             if(this.$session.get('user_type')=='company'){          
+                this.companyUserData();
+             }
         },
 
         methods: {
+            companyUserData(){
+                let userID = this.$session.get('ref_model_id');
+                let loader = this.$loading.show({
+                        // Optional parameters
+                        container: this.fullPage ? null : this.$refs.formContainer,
+                        canCancel: false,
+                        onCancel: this.onCancel,
+                         color: '#342C58',
+                        });
+                let headers = {
+                            Authorization: 'Bearer '+this.$session.get('authtoken'),
+                            Accept: 'application/json',
+                        }
+                let API_URL = '';
+                    API_URL = API_BASE_URL + '/get/company/user/data';
+                    return axios.get(API_URL,{headers})
+                        .then((res) => {
+                            this.user_data = res.data.response;
+                            this.topups = res.data.topUps;
+                            this.total_user = res.data.countRecords;
+                            
+                        }).catch((error) => {
+                                //toast.error(error.response.data.error);
+                        }).finally((error) => {
+                                loader.hide();
+                        }) 
+            },
             userData(){
                 let userID = this.$session.get('ref_model_id');
                 let loader = this.$loading.show({
@@ -371,7 +389,7 @@
                        this.topUp_month = parseInt(this.topUp_month) + parseInt(value.top_up_month);
                        this.spending_month = parseInt(this.spending_month) + parseInt(value.spending_month);
                        this.transfer_month = parseInt(this.transfer_month) + parseInt(value.transfer_month);
-                       this.total_balance = parseInt(this.topUp_month) - parseInt(this.spending_month) - parseInt(this.transfer_month);
+                       this.total_balance = parseInt(this.total_balance) + parseInt(parseInt(this.topUp_month) - parseInt(this.spending_month) - parseInt(this.transfer_month));
                 });
             },
             selectDurationOption(index) {
@@ -536,3 +554,25 @@
         }
     }
 </script>
+
+<style scoped>
+.round-box {
+    border-radius: 15px;
+    padding: 15px 15px;
+    margin-bottom: 15px;
+}
+.round-box h3 {
+    color: black;
+    border-bottom: 1px dashed black;
+    padding-bottom: 5px;
+}
+.round-box h4 {
+    color: black;
+    padding-bottom: 5px;
+}
+.round-box-green {
+    background: #70AD47;
+    border: 10px solid #507E32;
+}
+
+</style>

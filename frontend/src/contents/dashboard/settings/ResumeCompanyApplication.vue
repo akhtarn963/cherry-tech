@@ -327,7 +327,7 @@
                                     <label class="mr-sm-2">Company Registration / Official Statement</label>
                                     <div class="media align-items-center mb-3">
                                         <div class="media-body">
-                                            <p class="mb-0">PDF file to be uploaded only, maximum size of 80mb</p>                                            
+                                            <p class="mb-0">PDF file to be uploaded only, maximum size of 100mb</p>                                            
                                         </div>
                                     </div>
                                     <div class="file-upload-wrapper" :data-text="form.fileName1">
@@ -365,7 +365,7 @@
                                         <div class="media-body descrip">                                            
                                             <p class="mb-0">Upload your utility bill or bank statement or phone bills (Image type jpg, png,pdf) so that we can verify your address.
                                                 </p>
-                                                <p class="mb-0">Max file size should be 100kb
+                                                <p class="mb-0">Max file size should be 1MB
                                                 </p>
                                         </div>
                                     </div>
@@ -1016,7 +1016,7 @@
                                         <div class="media-body">                                            
                                              <p class="mb-0">Upload your employment letter (Image type jpg, png,pdf) as a proof that you are a employee of this company.
                                                 </p>
-                                                <p class="mb-0">Max file size should be 100kb
+                                                <p class="mb-0">Max file size should be 1MB
                                                 </p>
                                         </div>
                                     </div>
@@ -1324,33 +1324,33 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png','application/pdf
                 this.form.fileName1 = $e.target.value.replace(/.*(\/|\\)/, '');
                 const file = $e.target.files[0];
                 this.url_1 = "";
-                if (file && file.type == "application/pdf" && file.size < 83886080) {
+                if (file && file.type == "application/pdf" && file.size < 104857600) {
                     this.url_1 = URL.createObjectURL(file);
                 }
                 else{
-                    toast.error("Please upload a PDF file less than 80mb for Company Registration / Official Statement");
+                    toast.error("Please upload a PDF file less than 100mb for Company Registration / Official Statement");
                 }
             },
             updateFileName2($e) {
                 this.form.fileName2 = $e.target.value.replace(/.*(\/|\\)/, '');
                 const file = $e.target.files[0];
                 this.url_2 = "";
-                if (file && validImageTypes.includes(file.type) && file.size < 102400) {
+                if (file && validImageTypes.includes(file.type) && file.size < 1048576) {
                     this.url_2 = URL.createObjectURL(file);
                 }
                 else{
-                    toast.error("Please upload file type 'image/jpeg', 'image/png','application/pdf' less than 100kb for Utility bills");
+                    toast.error("Please upload file type 'image/jpeg', 'image/png','application/pdf' less than 1MB for Utility bills");
                 }
             },
             updateFileName3($e) {
                 this.form.fileName3 = $e.target.value.replace(/.*(\/|\\)/, '');
                 const file = $e.target.files[0];
                 this.url_3 = "";
-                if (file && validImageTypes.includes(file.type) && file.size < 102400) {
+                if (file && validImageTypes.includes(file.type) && file.size < 1048576) {
                     this.url_3 = URL.createObjectURL(file);
                 }
                 else{
-                    toast.error("Please upload file type 'image/jpeg', 'image/png','application/pdf' less than 100kb for Employment proof");
+                    toast.error("Please upload file type 'image/jpeg', 'image/png','application/pdf' less than 1MB for Employment proof");
                 }
             },
             companyVerificationTab: function(){
@@ -1386,9 +1386,9 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png','application/pdf
                     toast.error('Please upload Utility bills for address verification');
                     return false;
                 }
-                if(address_verification && (!validImageTypes.includes(address_verification.type) || address_verification.size > 102400)){
-                    this.errors.address_verification = "Please upload file type 'image/jpeg', 'image/png','application/pdf' less than 100kb for Utility bills";
-                    toast.error("Please upload file type 'image/jpeg', 'image/png','application/pdf' less than 100kb for Utility bills");
+                if(address_verification && (!validImageTypes.includes(address_verification.type) || address_verification.size > 1048576)){
+                    this.errors.address_verification = "Please upload file type 'image/jpeg', 'image/png','application/pdf' less than 1MB for Utility bills";
+                    toast.error("Please upload file type 'image/jpeg', 'image/png','application/pdf' less than 1MB for Utility bills");
                     return false;
                 }
 
@@ -1443,9 +1443,9 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png','application/pdf
                     toast.error('Please upload Employment proof');
                     return false;
                 }
-                if(employment_letter && (!validImageTypes.includes(employment_letter.type) || employment_letter.size > 102400)){
-                    this.errors.employment_letter = "Please upload file type 'image/jpeg', 'image/png','application/pdf' less than 100kb for Employment proof";
-                    toast.error("Please upload file type 'image/jpeg', 'image/png','application/pdf' less than 100kb for Employment proof");
+                if(employment_letter && (!validImageTypes.includes(employment_letter.type) || employment_letter.size > 1048576)){
+                    this.errors.employment_letter = "Please upload file type 'image/jpeg', 'image/png','application/pdf' less than 1MB for Employment proof";
+                    toast.error("Please upload file type 'image/jpeg', 'image/png','application/pdf' less than 1MB for Employment proof");
                     return false;
                 }
                 let formData = new FormData();

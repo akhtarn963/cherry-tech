@@ -50,17 +50,17 @@
                             <h4 class="card-title">Card No. - {{card.card_no}}</h4>
                         </div>
                         <div class="card-body">
-                            <span>Available USD</span>
-                            <h3>{{card.top_up}} USD</h3>
+                            <span>Balance</span>
+                            <h3>{{card.top_up}} USD [{{card.top_up}} HKD]</h3>
 
                             <div class="d-flex justify-content-between my-4">
                                 <div>
                                     <p class="mb-1">TopUp this month</p>
-                                    <h4>{{card.top_up_month}} USD</h4>
+                                    <h4>{{card.top_up_month}} USD  [ {{card.top_up_month}} HKD ]</h4>
                                 </div>
                                 <div>
                                     <p class="mb-1">Transfer this month</p>
-                                    <h4>{{card.transfer_month}} USD</h4>
+                                    <h4>{{card.transfer_month}} USD  [ {{card.transfer_month}} HKD ]</h4>
                                 </div>
                             </div>
 

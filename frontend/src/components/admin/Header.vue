@@ -5,7 +5,7 @@
                 <div class="col-xl-12">
                     <nav class="navbar navbar-expand-lg navbar-light px-0 justify-content-between">
                         <router-link  to="/admin" class="navbar-brand"><img src="/images/w_logo.png" alt="">
-                            <span>CherryPay</span></router-link>
+                            <span>CherryPayroll</span></router-link>
                         <div class="admin_log my-2">
                             <div class="d-flex align-items-center">
                                 <div class="account_money">

@@ -84,10 +84,10 @@
                                         class="form-control"
                                         name="report_type"
                                     >
-                                        <option value="topup">Top Up Report</option>
-                                        <option value="transfer">Transfer Report</option>
-                                        <option value="all">All Transaction Report</option>
-                                        <option value="crypto">Crypto TopUp Reports</option>
+                                        <option value="topup">Top Up Transactions</option>
+                                        <option value="spending">Spending Transactions</option>
+                                        <option value="transfer">Transfer Transactions</option>
+                                        <option value="all">All Transactions</option>
                                     </select>
                                 </validate-field>
                                 <validate-field title="Cards" ref="card_id" field="card_id" :validations.sync="$v.data.card_id" class="col-xl-3">
@@ -131,7 +131,7 @@
                 <div class="col-xl-12">
                     <div class="card">
                         <div class="card-header border-0">
-                            <h4 class="card-title">{{data.report_type.charAt(0).toUpperCase() + data.report_type.slice(1)}} Report Data</h4>
+                            <h4 class="card-title">{{data.report_type.charAt(0).toUpperCase() + data.report_type.slice(1)}} Transaction Data</h4>
                         </div>
                         <div class="card-body pt-0">
                             <div class="transaction-table">

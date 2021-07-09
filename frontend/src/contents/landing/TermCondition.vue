@@ -81,7 +81,7 @@
 
                         <div class="terms_condition-text">
                             <h3>No warranties : </h3>
-                            <p>CherryPay is provided “as is” without any representations or warranties. CherryPay.com makes no representations or warranties in relation to this website or the information and materials provided on this website.</p>
+                            <p>CherryPayroll is provided “as is” without any representations or warranties. CherryPay.com makes no representations or warranties in relation to this website or the information and materials provided on this website.</p>
                             <p>CherryPay.com does not warrant that:</p>
 
                             <ul>

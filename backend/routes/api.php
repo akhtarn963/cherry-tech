@@ -50,6 +50,9 @@ Route::group(['middleware' => 'auth:api'], function(){
     Route::post('reset/customer/password', 'API\UserController@resetPassword');
     Route::post('reset/user/otp', 'API\UserController@update_otp');
 
+    //admin panel 
+    Route::get('get/admin/data', 'API\AdminController@get_admin_data');
+
     // sub-admin user data apis
     Route::post('add/sub-admin/user', 'API\UserController@addSubAdminUser');
     Route::get('get/sub-admin/users/list', 'API\UserController@getSubAdminUsers');
@@ -91,6 +94,7 @@ Route::group(['middleware' => 'auth:api'], function(){
     * company customer data apis
     */
     // company data apis
+    Route::get('get/company/user/data', 'API\CustCompanyController@get_company_user_data');
     Route::get('check/company/docs', 'API\CustCompanyController@checkVerifiedCompanyDocs');
     Route::get('get/company/customer/profile', 'API\CustCompanyController@editProfile');
     Route::post('update/company/customer/profile', 'API\CustCompanyController@updateProfile');
@@ -144,12 +148,17 @@ Route::group(['middleware' => 'auth:api'], function(){
     Route::post('status/update/card/{id}', 'API\CardController@updateCardStatus');
     // reports
     Route::post('get-reports', 'API\ReportController@get_reports');
+    Route::post('export/excel/report', 'API\ReportController@export_excel');
 
     //graphs data
     Route::get('get/graph/data/{filter}', 'API\ReportController@get_graphs_data');
 
     // 33 financial APis calling
     Route::post('get/card/transaction', 'API\FinancialApis@get_card_transactions');
+    Route::post('get/card/single/transaction', 'API\FinancialApis@get_card_single_transactions');
+    Route::post('get/card/balance', 'API\FinancialApis@cardBalance');
+    Route::post('modify/card/pin', 'API\FinancialApis@modifyPinCode');
+
 
     // source fund, idustries and positions api
     Route::get('get/data/source/industry/position', 'API\SourceIndustryOccupationController@get_all_data');
@@ -157,6 +166,7 @@ Route::group(['middleware' => 'auth:api'], function(){
     Route::post('add/item/fund/source', 'API\SourceIndustryOccupationController@add_source_fund');
     Route::post('add/item/occupation/industry', 'API\SourceIndustryOccupationController@add_industry');
     Route::post('add/item/occupation/position', 'API\SourceIndustryOccupationController@add_position');
+    Route::post('remove/item/source/industry/position', 'API\SourceIndustryOccupationController@remove_data');
     
 
 });

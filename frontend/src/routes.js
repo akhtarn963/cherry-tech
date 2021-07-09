@@ -96,6 +96,7 @@ import EmailTemplates from '@app/contents/admin/settings/EmailTemplates.vue';
 import AddEmailTemplate from '@app/contents/admin/settings/AddEmailTemplate.vue';
 import EditEmailTemplate from '@app/contents/admin/settings/EditEmailTemplate.vue';
 import Rules from '@app/contents/admin/settings/Rules.vue';
+import Currency from '@app/contents/admin/settings/Currency.vue';
 import GetRule from '@app/contents/admin/settings/EditRule.vue';
 import Company_verification from '@app/contents/admin/Company_verification.vue';
 import ViewVerification from '@app/contents/admin/ViewVerification.vue';
@@ -211,6 +212,7 @@ export default [
             { path: 'edit-template/:id', meta: {title: 'Email Templates'}, component: EditEmailTemplate },
             { path: 'rules', meta: {title: 'Rules'}, component: Rules },
             { path: 'edit-rule/:id', meta: {title: 'Edit Rule'}, component: GetRule },
+            { path: 'currency', meta: {title: 'Currency Exchange Rate'}, component: Currency },
             
         ]},
         

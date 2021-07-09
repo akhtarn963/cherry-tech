@@ -16,6 +16,7 @@ class CreateOccupationIndustriesTable extends Migration
         Schema::create('occupation_industries', function (Blueprint $table) {
             $table->increments('id');
             $table->string('title');
+            $table->integer('user_id')->default('0');
             $table->timestamps();
         });
     }

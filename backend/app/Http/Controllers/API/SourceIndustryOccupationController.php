@@ -9,6 +9,8 @@ use App\occupationIndustry;
 use App\occupationPosition; 
 use Illuminate\Support\Facades\DB;
 use Validator;
+use Illuminate\Support\Facades\Auth; 
+use App\User; 
 
 class SourceIndustryOccupationController extends Controller
 {
@@ -18,9 +20,9 @@ class SourceIndustryOccupationController extends Controller
         $others = (object) array();  
         $others->id = '';
         $others->title = 'Others';
-        $sourceFund = sourceFund::select('id','title')->get();
-        $occupationIndustry = occupationIndustry::select('id','title')->get();
-        $occupationPosition = occupationPosition::select('id','title')->get();
+        $sourceFund = sourceFund::select('id','title','user_id')->get();
+        $occupationIndustry = occupationIndustry::select('id','title','user_id')->get();
+        $occupationPosition = occupationPosition::select('id','title','user_id')->get();
         $sourceFund->push($others); 
         $occupationIndustry->push($others); 
         $occupationPosition->push($others); 
@@ -36,9 +38,9 @@ class SourceIndustryOccupationController extends Controller
     }
 
     public function get_all_data_web() {
-        $sourceFund = sourceFund::select('id','title')->get();
-        $occupationIndustry = occupationIndustry::select('id','title')->get();
-        $occupationPosition = occupationPosition::select('id','title')->get();
+        $sourceFund = sourceFund::select('id','title','user_id')->where('user_id',0)->orwhere('user_id',Auth::User()->id)->get();
+        $occupationIndustry = occupationIndustry::select('id','title','user_id')->where('user_id',0)->orwhere('user_id',Auth::User()->id)->get();
+        $occupationPosition = occupationPosition::select('id','title','user_id')->where('user_id',0)->orwhere('user_id',Auth::User()->id)->get();
         $all_data = ['source_fund'=>$sourceFund,'industries'=>$occupationIndustry,'positions'=>$occupationPosition];
        return response()->json(
            [
@@ -59,7 +61,8 @@ class SourceIndustryOccupationController extends Controller
                     return response()->json(['success'=>1,'message'=>$errors->title[0],'error'=>$validator->errors()], $this-> successStatus);            
                 }   
         $post = array(
-            'title' =>$request->title
+            'title' =>$request->title,
+            'user_id' =>Auth::User()->id
         );
         $result = sourceFund::where('title', $request->title)->first();
         if(!$result){
@@ -74,14 +77,15 @@ class SourceIndustryOccupationController extends Controller
 
     public function add_industry(Request $request){
         $validator = Validator::make($request->all(), [  
-            'title' => 'required',  
+            'title' => 'required',
         ]);
         if ($validator->fails()) { 
             $errors = json_decode($validator->errors());
                     return response()->json(['success'=>1,'message'=>$errors->title[0],'error'=>$validator->errors()], $this-> successStatus);            
                 }   
         $data = array(
-            'title' =>$request->title
+            'title' =>$request->title,
+            'user_id' =>Auth::User()->id
         );
         $result = occupationIndustry::where('title', $request->title)->first();
         if(!$result){
@@ -103,7 +107,8 @@ class SourceIndustryOccupationController extends Controller
                     return response()->json(['success'=>1,'message'=>$errors->title[0],'error'=>$validator->errors()], $this-> successStatus);            
                 }  
         $data = array(
-            'title' =>$request->title
+            'title' =>$request->title,
+            'user_id' =>Auth::User()->id
         );
         $result = occupationPosition::where('title', $request->title)->first();
         if(!$result){
@@ -114,6 +119,20 @@ class SourceIndustryOccupationController extends Controller
         }else{
             return response()->json(['success'=>0,'message'=>"Record already exist.",'response'=>''], $this-> successStatus);
         } 
+    }
+
+    public function remove_data(Request $request){
+        if($request->type='sf'){
+            $result = sourceFund::where('id', $request->id)->where('user_id',Auth::User()->id)->delete(); 
+        }
+        if($request->type='ind'){
+            $result = occupationIndustry::where('id', $request->id)->where('user_id',Auth::User()->id)->delete(); 
+        }
+        if($request->type='pos'){
+           $result = occupationPosition::where('id', $request->id)->where('user_id',Auth::User()->id)->delete(); 
+        }
+        return response()->json(['success'=>1,'message'=>"item removed successfully.",'response'=>$result], $this-> successStatus); 
+        
     }
 
 }

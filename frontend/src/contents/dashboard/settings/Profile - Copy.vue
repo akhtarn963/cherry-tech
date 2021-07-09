@@ -617,13 +617,14 @@
 
                             <div class="form-group col-12">
                                 <button class="btn btn-success pl-5 pr-5">Save</button>
+                                <p class="float-left" style="margin-left: 20px;margin-top: 10px;color: #e46868;">If you wish to apply for a card, please proceed to "My Card(s)".</p>
                             </div>
                         </div>
                          <!-- for company -->
                         <div class="form-row" v-if="this.$session.get('user_type')=='company'">
                             <validate-field title="Company Name" field="company_name" :validations="$v.form_company.company_name" class="col-xl-6" disable_validate="1"/> 
                             <validate-field title="Registration No." field="reg_no" :validations="$v.form_company.reg_no" class="col-xl-6" :disable_validate="validate_Reg"/>                            
-                            <validate-field title="Company Phone" field="company_phone" :validations="$v.form_company.company_phone" :custom-errors="customErrors.company_phone" class="col-xl-6">
+                            <!--<validate-field title="Company Phone" field="company_phone" :validations="$v.form_company.company_phone" :custom-errors="customErrors.company_phone" class="col-xl-6">
                                 <vue-phone-number-input 
                                     v-model="$v.form_company.company_phone.$model"
                                     name="company_phone" 
@@ -635,7 +636,8 @@
                                     :border-radius="15"
                                     @update="phone_json = $event"
                                 />
-                            </validate-field>                          
+                            </validate-field>-->
+                            <validate-field title="Company Phone" ref="company_phone" field="company_phone" :validations.sync="$v.form_company.company_phone" class="col-xl-6" disable_validate="1"/>                          
                             <validate-field title="Address" field="address" :validations="$v.form_company.address" class="col-xl-6"/>
                             <validate-field title="City" field="city" :validations="$v.form_company.city" class="col-xl-6"/>
                             <validate-field title="Post Code" field="post_code" :validations="$v.form_company.post_code" class="col-xl-6"/>
@@ -928,8 +930,8 @@
                             </validate-field>                            
 
                             <div class="form-group col-12">
-                                <button class="btn btn-success pl-5 pr-5">Save</button>
-                            </div>
+                                <button class="float-left btn btn-success pl-5 pr-5">Save</button>
+                                </div>
                         </div>
                     </form>
                 </div>
@@ -1030,17 +1032,7 @@
             form_company:{
                 company_name: {},
                 reg_no: {},
-                company_phone: {
-                    required,
-                    valid_phone:function(model) {
-                        if(this.phone_json){
-                            return this.phone_json.isValid
-                        }
-                        else{
-                            return false;
-                        }
-                    }
-                },
+                company_phone: {},
                 address: {required},
                 city: {},
                 post_code: {required},
@@ -1097,8 +1089,8 @@
                         Authorization: 'Bearer '+this.$session.get('authtoken'),
                         Accept: 'application/json',
                     }
-                    this.form_company.company_phone = this.phone_json.formattedNumber;
-                    this.form_company.country_code = this.phone_json.countryCode;
+                    //this.form_company.company_phone = this.phone_json.formattedNumber;
+                    //this.form_company.country_code = this.phone_json.countryCode;
                     this.validate_Reg =   (this.form_company.reg_no !='' && this.form_company.reg_no !=null) ? true : false; 
                     let API_URL = API_BASE_URL + '/update/company/customer/profile';
                     

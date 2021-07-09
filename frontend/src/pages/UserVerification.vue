@@ -9,12 +9,12 @@
             <div class="identity-content" v-if="verification_message">
                 <span class="icon"><i class="fa fa-check"></i></span>
                 <h4>Verification</h4>
-                <p><b>Congrats! Your email is verified.</b></p>                
+                <p style="color: beige;"><b>Congrats!</b> Your email is verified. Please proceed back to our application and login to your account.</p>                
             </div>
 
-            <div class="text-center mb-4" v-if="verification_message">
+            <!--<div class="text-center mb-4" v-if="verification_message">
                 <button type="submit" class="btn btn-success pl-5 pr-5">Continue</button>
-            </div>
+            </div> -->
         </form>
     </verification-body>
 </template>

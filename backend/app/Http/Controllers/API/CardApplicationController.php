@@ -431,6 +431,9 @@ class CardApplicationController extends Controller
         }
         $validImageTypes = ['image/gif', 'image/jpeg', 'image/png','application/pdf'];
         $input = $request->all(); 
+        $input['fund_source'] = json_decode($request->fund_source);
+        $input['occupation_industry'] = json_decode($request->occupation_industry);
+        $input['occupation_position'] = json_decode($request->occupation_position);
         $time = time();
         if($request->step_id == '1'){
             $id = Auth::User()->id;
@@ -488,6 +491,7 @@ class CardApplicationController extends Controller
                 'present_country'=>$request->present_country,
                 'perm_country'=>$request->perm_country,
                 'chinese_name'=>$request->chinese_name,
+                'birth_date'=>date("Y-m-d",strtotime($request->birth_date)),
                 'id_passport'=>$request->id_passport,
                 'expiry_date'=>date("Y-m-d",strtotime($request->expiry_date)),
                 'fund_source'=>json_encode($fund_source),
@@ -533,7 +537,7 @@ class CardApplicationController extends Controller
                 $message = "Passport holding image is required";
                 return response()->json(['success'=>0,'message'=>$message, 'error'=> ''], $this->successStatus); 
             }
-            if ($request->file()  && $request->file('selfie_video') && $request->file('selfie_video')->isValid()) {
+            /* if ($request->file()  && $request->file('selfie_video') && $request->file('selfie_video')->isValid()) {
                 $media = Media::whereName('selfie_video')->where('model_id',$id)->first();
                 if($media)
                     $media->delete();
@@ -555,7 +559,7 @@ class CardApplicationController extends Controller
             else{
                 $message = "Selfie video is required";
                 return response()->json(['success'=>0,'message'=>$message, 'error'=> ''], $this->successStatus); 
-            }
+            } */
         }
         if($request->step_id == 3){
             if ($request->file()  &&  $request->file('address_verification') && $request->file('address_verification')->isValid()) {
@@ -1002,26 +1006,33 @@ class CardApplicationController extends Controller
             $CardApplications = CardApplications::find($id);
             $media = $CardApplications->getMedia('documents');
             ## Step 1
-            if($application->step_id >=1 || ($application->gender && $application->perm_country && $application->present_country && $application->present_address)){
+           /*  if(!$application->birth_date || $application->birth_date=='0000-00-00' || $application->birth_date==''){
+                return response()->json(['success'=>0,'message'=>'Please enter the dob from profile settings first.','error'=>'Please enter the dob from profile settings first.'], $this-> successStatus); 
+            } */
+            //if($application->step_id >=1 || ($application->gender && $application->perm_country && $application->present_country && $application->present_address)){
                 
                 $step_1->chinese_name = $application->chinese_name;
                 $step_1->id_passport = $application->id_passport;
                 $step_1->expiry_date = $application->expiry_date;
-                $step_1->fund_source = $application->fund_source;
-                $step_1->occupation_industry = $application->occupation_industry;
-                $step_1->occupation_position = $application->occupation_position;
+                $step_1->fund_source = json_decode($application->fund_source);
+                $step_1->occupation_industry = ($application->occupation_industry);
+                $step_1->occupation_position = ($application->occupation_position);
                 $step_1->gender = $application->gender;
                 $step_1->perm_country = $application->perm_country;
                 $step_1->present_country = $application->present_country;
-                $step_1->present_address = $application->present_address;
-                $step_1->phone = $application->phone;
-                $step_1->email = $application->email;    
+                $step_1->present_address = $application->present_address;                    
                 $step_1->step_id = 1;     
                 //$step_1->saved_step = ($application->step_id ==1) ? 1 : 0;    
-            }   
+            //}   
             $step_1->first_name = $application->first_name;
             $step_1->last_name = $application->last_name;
-            $step_1->birth_date = $application->birth_date;
+            if(!$application->birth_date || $application->birth_date=='0000-00-00' || $application->birth_date==''){
+                $step_1->birth_date = '';
+            }else{
+                $step_1->birth_date = $application->birth_date;
+            }
+            $step_1->phone = $application->phone;
+            $step_1->email = $application->email;
             ## Push step 1  
             $data->step1 = $step_1;   
             ## Step 2
@@ -1046,8 +1057,8 @@ class CardApplicationController extends Controller
                 ## Push step 2 
                 $data->step2 = (object) array();  
             }     
-            $data->step2->passport_id_img_desc = 'Upload your passport image (jpg, png,pdf) or your personal ID image for the verification as shown in the sample image. Max file size should be 100kb. Note: Required to submit scanned passport with all borders (Camera taken passport will not be accepted.)';       
-            $data->step2->passport_holding_img_desc = 'Upload your selfie holding your passport (jpg, png,pdf) for the verification as shown in the sample image. Max file size should be 100kb. Note: Passport selfie is required to show till neck border at minimal.';
+            $data->step2->passport_id_img_desc = 'Upload your passport image (jpg, png,pdf) or your personal ID image for the verification as shown in the sample image. Max file size should be 1MB. Note: Required to submit scanned passport with all borders (Camera taken passport will not be accepted.)';       
+            $data->step2->passport_holding_img_desc = 'Upload your selfie holding your passport (jpg, png,pdf) for the verification as shown in the sample image. Max file size should be 1MB. Note: Passport selfie is required to show till neck border at minimal.';
             $data->step2->selfie_video_desc = 'Upload your selfie video (mp4) for the verification as shown in the sample image. Max file size should be 4mb';
             ## Step 3
             if($media){
@@ -1065,7 +1076,7 @@ class CardApplicationController extends Controller
                     ## Push step 3
                     $data->step3 = (object) array();  
                 } 
-                $data->step3->address_verification_desc = 'Upload your utility bill or bank statement or phone bills (jpg, png,pdf) so that we can verify your address. Max file size should be 100kb.';   
+                $data->step3->address_verification_desc = 'Upload your utility bill or bank statement or phone bills (jpg, png,pdf) so that we can verify your address. Max file size should be 1MB.';   
             } 
                     
 
@@ -1101,7 +1112,7 @@ class CardApplicationController extends Controller
             }else{
                 $data->step1 = (object) array();  
             }     
-            $data->step1->company_verification_desc = 'PDF file to be uploaded only, maximum size of 80mb';        
+            $data->step1->company_verification_desc = 'PDF file to be uploaded only, maximum size of 100mb';        
 
             ## Step 2
             if($media){
@@ -1118,7 +1129,7 @@ class CardApplicationController extends Controller
             }else{
                 $data->step2 = (object) array();    
             }           
-            $data->step2->address_verification_desc = 'Upload your utility bill or bank statement or phone bills (Image type jpg, png,pdf) so that we can verify your address. Max file size should be 100kb';    
+            $data->step2->address_verification_desc = 'Upload your utility bill or bank statement or phone bills (Image type jpg, png,pdf) so that we can verify your address. Max file size should be 1MB';    
 
             ## Step 3
             if($application->step_id >=3 || ($application->designation!='' && $application->email !='')){
@@ -1153,7 +1164,7 @@ class CardApplicationController extends Controller
             }else{
                 $data->step4 = (object) array(); 
             }
-            $data->step4->employment_letter_desc = 'Upload your employment letter (Image type jpg, png,pdf) as a proof that you are a employee of this company. Max file size should be 100kb';    
+            $data->step4->employment_letter_desc = 'Upload your employment letter (Image type jpg, png,pdf) as a proof that you are a employee of this company. Max file size should be 1MB';    
                     
         }
        return response()->json(

@@ -16,6 +16,7 @@ class CreateSourceFundsTable extends Migration
         Schema::create('source_funds', function (Blueprint $table) {
             $table->increments('id');
             $table->string('title');
+            $table->integer('user_id')->default('0');
             $table->timestamps();
         });
     }

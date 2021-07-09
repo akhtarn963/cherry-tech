@@ -9,15 +9,15 @@
                             <ul>
                                 <li>
                                     <i class="fa fa-arrow-right"></i>
-                                    <p>Click on the “Sign Up” button to create an account with CherryPay.</p>
+                                    <p>Click on the “Sign Up” button to create an account with CherryPayroll.</p>
                                 </li>
                                 <li>
                                     <i class="fa fa-arrow-right"></i>
-                                    <p>Upon successful sign up, you will need to verify your email address first before able to use CherryPay.</p>
+                                    <p>Upon successful sign up, you will need to verify your email address first before able to use CherryPayroll.</p>
                                 </li>
                                 <li>
                                     <i class="fa fa-arrow-right"></i>
-                                    <p>Click on the “Sign In” button to login to CherryPay.</p>
+                                    <p>Click on the “Sign In” button to login to CherryPayroll.</p>
                                 </li>
                                 <li>
                                     <i class="fa fa-arrow-right"></i>
