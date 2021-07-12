@@ -149,6 +149,8 @@ Route::group(['middleware' => 'auth:api'], function(){
     // reports
     Route::post('get-reports', 'API\ReportController@get_reports');
     Route::post('export/excel/report', 'API\ReportController@export_excel');
+    Route::post('export/topup/report', 'API\ReportController@export_topUp');
+    Route::post('get/individual/transaction/history', 'API\ReportController@get_all_transaction_report');
 
     //graphs data
     Route::get('get/graph/data/{filter}', 'API\ReportController@get_graphs_data');

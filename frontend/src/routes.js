@@ -101,6 +101,7 @@ import GetRule from '@app/contents/admin/settings/EditRule.vue';
 import Company_verification from '@app/contents/admin/Company_verification.vue';
 import ViewVerification from '@app/contents/admin/ViewVerification.vue';
 import EditVerification from '@app/contents/admin/EditVerification.vue';
+//import CurrencyRate from '@app/contents/admin/settings/CurrencyRate.vue';
 
 
 
@@ -212,7 +213,11 @@ export default [
             { path: 'edit-template/:id', meta: {title: 'Email Templates'}, component: EditEmailTemplate },
             { path: 'rules', meta: {title: 'Rules'}, component: Rules },
             { path: 'edit-rule/:id', meta: {title: 'Edit Rule'}, component: GetRule },
+<<<<<<< Updated upstream
             { path: 'currency', meta: {title: 'Currency Exchange Rate'}, component: Currency },
+=======
+            //{ path: 'exchange-rate', meta: {title: 'Currency Exchange Rate'}, component: CurrencyRate },
+>>>>>>> Stashed changes
             
         ]},
         

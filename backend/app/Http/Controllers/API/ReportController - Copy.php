@@ -1,0 +1,480 @@
+<?php
+
+namespace App\Http\Controllers\API;
+
+use Illuminate\Http\Request;
+use App\Http\Controllers\Controller;
+use App\TopUp; 
+use App\Cards; 
+use App\AssignedCards; 
+use Validator;
+use Illuminate\Support\Facades\Auth; 
+use Illuminate\Support\Facades\DB;
+use GuzzleHttp\Client;
+use App\Exports\ReportExport;
+use Maatwebsite\Excel\Facades\Excel;
+use PDF;
+
+class ReportController extends Controller
+{
+    public $successStatus = 200;
+    public $encode = 'AES-256-CBC';
+    public $key = 'U3sLrfxyKs4SBvamR6xYChahT7PE5rpt';
+    public $iv = '{{{{{{{{{{{{{{{{';
+
+    function getApiResponse($url,$payload){
+        $ch = curl_init( $url );
+        # Setup request to send json via POST.        
+        curl_setopt( $ch, CURLOPT_POSTFIELDS, $payload );
+        curl_setopt( $ch, CURLOPT_HTTPHEADER, array('Content-Type:application/json'));
+        # Return response instead of printing.
+        curl_setopt( $ch, CURLOPT_RETURNTRANSFER, true );
+        # Send request.
+        $result = curl_exec($ch);
+        curl_close($ch);
+        return $result;
+    }
+
+    public function get_reports(Request $request) 
+    {         
+        $report_type = $request->report_type;
+        $data = '';
+        if($report_type=='topup'){
+            $data = $this->get_top_up_report($request);
+        }elseif($report_type=='spending'){
+            $data = $this->get_spending_report($request);
+        }elseif($report_type=='transfer'){
+            $data = $this->get_transfer_report($request);
+        }elseif($report_type=='all'){
+            $data = $this->get_all_transaction_report($request);
+        }
+        
+        if($data){
+            if($report_type=='all' || $report_type=='spending'){
+                return $data;
+            }else{
+                return response()->json(
+                    [
+                        'success'=>1,
+                        'message'=>"",                
+                        'response' => $data
+                    ],             
+                    $this-> successStatus
+                ); 
+            }
+        }else
+        {
+            return response()->json(['success'=>0,'message'=>"No Report found.",'response'=>''], $this-> successStatus);  
+        }
+
+    } 
+
+    public function get_top_up_report( Request $request ) {
+        $user_id = (Auth::User()->user_type!='super-admin') ? Auth::User()->id : $request->user_id;
+        $user_type = Auth::User()->user_type;
+        $from_date = date("Y-m-d",strtotime($request->from_date));
+        $to_date = date("Y-m-d",strtotime($request->to_date));
+        $card_id = $request->card_id;
+        $report_by = $request->report_by;
+        $filter_by = $request->filter_by;
+        $amount = $request->amount;
+        $search = $request->search;
+
+        $query = DB::table('top_ups as tu') 
+                    ->leftJoin('cards as c', 'c.id', '=', 'tu.card_id')                     
+                    ->select('tu.*','c.card_no',DB::raw("Date(tu.updated_at) as date"),DB::raw("sum(tu.amount) as amount"),DB::raw('YEAR(tu.updated_at) year, MONTH(tu.updated_at) month, WEEK(tu.updated_at) week'))
+                    ->where('tu.user_id',$user_id)
+                    ->whereBetween('tu.updated_at', [$from_date, $to_date]);
+                    if($card_id!='all'){
+                        $query->where('tu.card_id',$card_id);
+                    }
+                    if($filter_by && $amount){
+                        $query->where('tu.amount',$filter_by,$amount);
+                    }
+                    if($report_by=='daily'){
+                        $query->groupby('date');
+                    }elseif($report_by=='weekly'){
+                        $query->groupby('week');
+                    }elseif($report_by=='monthly'){
+                        $query->groupby('month');
+                    }elseif($report_by=='annually'){
+                        $query->groupby('year');
+                    }
+            $data = $query->get();
+
+        return $data;
+     }
+
+     public function get_transfer_report( Request $request ) {
+        $user_id = (Auth::User()->user_type!='super-admin') ? Auth::User()->id : $request->user_id;
+        $user_type = Auth::User()->user_type;
+        $from_date = date("Y-m-d",strtotime($request->from_date));
+        $to_date = date("Y-m-d",strtotime($request->to_date));
+        $card_id = $request->card_id;
+        return '';  
+     }
+
+     public function get_all_transaction_report( Request $request ) {
+
+        $from_date = date("Y-m-d",strtotime($request->from_date));
+        $to_date = date("Y-m-d",strtotime($request->to_date));
+        $card_id = $request->card_id;
+        $report_by = $request->report_by;
+        $filter_by = $request->filter_by;
+        $amount = $request->amount;
+        $search = $request->search;
+        $card_number = Cards::select(DB::raw("REPLACE(card_no,' ','') as card_no"))->where('id',$card_id)->get()->first()->card_no;
+        //echo $card_number;exit;
+        error_reporting(E_ALL ^ E_NOTICE ^ E_WARNING);
+
+        $encrypt = openssl_encrypt($request->card_number, $this->encode, $this->key,OPENSSL_RAW_DATA);
+        //echo base64_encode($encrypt);
+        $enc_card_number =  '5db6c245c3df4b66add893f8039fd489';//bin2hex($encrypt);
+        $url = 'http://45.125.9.56/cherrytech/queryTransaction';
+        $payload = json_encode( array( "cardNumber"=> $enc_card_number,'startDate'=>$from_date,'endDate'=>$to_date) );
+
+        $result = json_decode($this->getApiResponse($url,$payload));
+        //print_r($result->transactionDetails);exit;
+        $result_data = array();
+        $arr = array();
+        foreach($result->transactionDetails->transactionDetail as $key=>$val){
+            $compare = '';
+            if($filter_by=='>'){
+                $compare = $val->billAmount > $amount;
+            }elseif($filter_by=='<'){
+                $compare = $val->billAmount < $amount;
+            }elseif($filter_by=='=='){
+                $compare = $val->billAmount == $amount;
+            }elseif($filter_by=='<='){
+                $compare = $val->billAmount <= $amount;
+            }elseif($filter_by=='>='){
+                $compare = $val->billAmount >= $amount;
+            }
+            if($filter_by || $report_by || $search){
+                if($report_by){
+                    $weekOfYear = date("W", strtotime($val->transDate));
+                    $monthOfYear = date("m", strtotime($val->transDate));
+                    $year = date("Y", strtotime($val->transDate));
+                    if($report_by=='daily'){ 
+                        $arr[$val->merchCode][$val->transDate]['acctNumber'] = $val->acctNumber;                   
+                        $arr[$val->merchCode][$val->transDate]['billAmount'] += round($val->billAmount,2);
+                        $arr[$val->merchCode][$val->transDate]['merchCode'] = $val->merchCode;
+                        $arr[$val->merchCode][$val->transDate]['merchantName'] = $val->merchantName;
+                        $arr[$val->merchCode][$val->transDate]['transDate'] = $val->transDate;
+                    }
+                    if($report_by=='weekly'){ 
+                        $arr[$val->merchCode][$weekOfYear]['acctNumber'] = $val->acctNumber;                   
+                        $arr[$val->merchCode][$weekOfYear]['billAmount'] += round($val->billAmount,2);
+                        $arr[$val->merchCode][$weekOfYear]['merchCode'] = $val->merchCode;
+                        $arr[$val->merchCode][$weekOfYear]['merchantName'] = $val->merchantName;
+                        $arr[$val->merchCode][$weekOfYear]['transDate'] = $val->transDate;
+                    }
+                    if($report_by=='monthly'){ 
+                        $arr[$val->merchCode][$monthOfYear]['acctNumber'] = $val->acctNumber;                   
+                        $arr[$val->merchCode][$monthOfYear]['billAmount'] += round($val->billAmount,2);
+                        $arr[$val->merchCode][$monthOfYear]['merchCode'] = $val->merchCode;
+                        $arr[$val->merchCode][$monthOfYear]['merchantName'] = $val->merchantName;
+                        $arr[$val->merchCode][$monthOfYear]['transDate'] = $val->transDate;
+                    }
+                    if($report_by=='annually'){ 
+                        $arr[$val->merchCode][$year]['acctNumber'] = $val->acctNumber;                   
+                        $arr[$val->merchCode][$year]['billAmount'] += round($val->billAmount,2);
+                        $arr[$val->merchCode][$year]['merchCode'] = $val->merchCode;
+                        $arr[$val->merchCode][$year]['merchantName'] = $val->merchantName;
+                        $arr[$val->merchCode][$year]['transDate'] = $val->transDate;
+                    }
+                }
+                if($filter_by && $compare){
+                    //echo $val->merchantName;exit;
+                    $result_data[$key] = json_decode(json_encode($val), true);
+                }
+                if($search && strpos(strtolower($val->merchantName), strtolower($search)) !==false ){
+                    $result_data[$key] = json_decode(json_encode($val), true);
+                }
+            }else{
+                $result_data[$key] = json_decode(json_encode($val), true);
+            }
+        }    
+        $data_arr=array();
+            if(count($arr) >0){
+                $i=0;
+                foreach($arr as $k=>$val){
+                    foreach($val as $j=>$v){
+                        $result_data[$i]['acctNumber'] = $v['acctNumber'];
+                        $result_data[$i]['billAmount'] = strval($v['billAmount']);
+                        $result_data[$i]['merchCode'] = $v['merchCode'];
+                        $result_data[$i]['merchantName'] = $v['merchantName'];
+                        $result_data[$i]['transDate'] = $v['transDate'];
+                        $i++;
+                    }
+                }
+
+                /* foreach($data_arr as $key=>$val){
+                    $result_data[] = json_decode(json_encode($val), true);
+                } */
+            }else{               
+                foreach($result_data as $key=>$val){
+                    $data_arr[] = json_decode(json_encode($val), true);
+                }
+                $result_data = $data_arr;
+            }            
+   
+        if($result && $result->returnCode=='VSC000'){           
+            return response()->json(['success'=>1,'message'=>"",'response' => $result_data], $this-> successStatus ); exit;
+        }else{
+            $message = '';
+            if($result && $result->returnCode=='VSC200'){ // failed
+                $message = 'Something went wrong.';
+            }
+            if($result && $result->returnCode=='VSC201'){ // unkown exception
+                $message = 'Something went wrong.';
+            }
+            if($result && $result->returnCode=='VSC202'){ // server timeout
+                $message = 'Server Time out.';
+            }
+            if($result && $result->returnCode=='VSC203'){ // Card or pin verification failed
+                $message = 'Card or Pin verification failed.';
+            }
+            if($result && $result->returnCode=='VSC204'){ // No transaction found
+                $message = 'No transaction found';
+            }
+
+            return response()->json(['success'=>0,'message'=>$message,'response' => $result], $this-> successStatus ); 
+        }
+     }
+
+     public function get_spending_report( Request $request ) {
+        $from_date = date("Y-m-d",strtotime($request->from_date));
+        $to_date = date("Y-m-d",strtotime($request->to_date));
+        $card_id = $request->card_id;
+        $report_by = $request->report_by;
+        $filter_by = $request->filter_by;
+        $amount = $request->amount;
+        $search = $request->search;
+        $card_number = Cards::select(DB::raw("REPLACE(card_no,' ','') as card_no"))->where('id',$card_id)->get()->first()->card_no;
+        //echo $card_number;exit;
+        error_reporting(E_ALL ^ E_NOTICE ^ E_WARNING);
+
+        $encrypt = openssl_encrypt($request->card_number, $this->encode, $this->key,OPENSSL_RAW_DATA);
+        //echo base64_encode($encrypt);
+        $enc_card_number =  '5db6c245c3df4b66add893f8039fd489';//bin2hex($encrypt);
+        $url = 'http://45.125.9.56/cherrytech/queryTransaction';
+        $payload = json_encode( array( "cardNumber"=> $enc_card_number,'startDate'=>$from_date,'endDate'=>$to_date) );
+
+        $result = json_decode($this->getApiResponse($url,$payload));
+        //print_r($result->transactionDetails);exit;
+        $result_data = array();
+        $arr = array();
+        foreach($result->transactionDetails->transactionDetail as $key=>$val){
+            if($val->billAmount <0){
+                $compare = '';
+                if($filter_by=='>'){
+                    $compare = $val->billAmount > $amount;
+                }elseif($filter_by=='<'){
+                    $compare = $val->billAmount < $amount;
+                }elseif($filter_by=='=='){
+                    $compare = $val->billAmount == $amount;
+                }elseif($filter_by=='<='){
+                    $compare = $val->billAmount <= $amount;
+                }elseif($filter_by=='>='){
+                    $compare = $val->billAmount >= $amount;
+                }
+                if($filter_by || $report_by || $search){
+                    if($report_by){
+                        $weekOfYear = date("W", strtotime($val->transDate));
+                        $monthOfYear = date("m", strtotime($val->transDate));
+                        $year = date("Y", strtotime($val->transDate));
+                        if($report_by=='daily'){ 
+                            $arr[$val->merchCode][$val->transDate]['acctNumber'] = $val->acctNumber;                   
+                            $arr[$val->merchCode][$val->transDate]['billAmount'] += round($val->billAmount,2);
+                            $arr[$val->merchCode][$val->transDate]['merchCode'] = $val->merchCode;
+                            $arr[$val->merchCode][$val->transDate]['merchantName'] = $val->merchantName;
+                            $arr[$val->merchCode][$val->transDate]['transDate'] = $val->transDate;
+                        }
+                        if($report_by=='weekly'){ 
+                            $arr[$val->merchCode][$weekOfYear]['acctNumber'] = $val->acctNumber;                   
+                            $arr[$val->merchCode][$weekOfYear]['billAmount'] += round($val->billAmount,2);
+                            $arr[$val->merchCode][$weekOfYear]['merchCode'] = $val->merchCode;
+                            $arr[$val->merchCode][$weekOfYear]['merchantName'] = $val->merchantName;
+                            $arr[$val->merchCode][$weekOfYear]['transDate'] = $val->transDate;
+                        }
+                        if($report_by=='monthly'){ 
+                            $arr[$val->merchCode][$monthOfYear]['acctNumber'] = $val->acctNumber;                   
+                            $arr[$val->merchCode][$monthOfYear]['billAmount'] += round($val->billAmount,2);
+                            $arr[$val->merchCode][$monthOfYear]['merchCode'] = $val->merchCode;
+                            $arr[$val->merchCode][$monthOfYear]['merchantName'] = $val->merchantName;
+                            $arr[$val->merchCode][$monthOfYear]['transDate'] = $val->transDate;
+                        }
+                        if($report_by=='annually'){ 
+                            $arr[$val->merchCode][$year]['acctNumber'] = $val->acctNumber;                   
+                            $arr[$val->merchCode][$year]['billAmount'] += round($val->billAmount,2);
+                            $arr[$val->merchCode][$year]['merchCode'] = $val->merchCode;
+                            $arr[$val->merchCode][$year]['merchantName'] = $val->merchantName;
+                            $arr[$val->merchCode][$year]['transDate'] = $val->transDate;
+                        }
+                    }
+                    if($filter_by && $compare){
+                        //echo $val->merchantName;exit;
+                        $result_data[$key] = json_decode(json_encode($val), true);
+                    }
+                    if($search && strpos(strtolower($val->merchantName), strtolower($search)) !==false ){
+                        $result_data[$key] = json_decode(json_encode($val), true);
+                    }
+                }else{
+                    $result_data[$key] = json_decode(json_encode($val), true);
+                }
+            }
+        }    
+        $data_arr=array();
+            if(count($arr) >0){
+                $i=0;
+                foreach($arr as $k=>$val){
+                    foreach($val as $j=>$v){
+                        $result_data[$i]['acctNumber'] = $v['acctNumber'];
+                        $result_data[$i]['billAmount'] = strval($v['billAmount']);
+                        $result_data[$i]['merchCode'] = $v['merchCode'];
+                        $result_data[$i]['merchantName'] = $v['merchantName'];
+                        $result_data[$i]['transDate'] = $v['transDate'];
+                        $i++;
+                    }
+                }
+
+                /* foreach($data_arr as $key=>$val){
+                    $result_data[] = json_decode(json_encode($val), true);
+                } */
+            }else{               
+                foreach($result_data as $key=>$val){
+                    $data_arr[] = json_decode(json_encode($val), true);
+                }
+                $result_data = $data_arr;
+            }            
+   
+        if($result && $result->returnCode=='VSC000'){           
+            return response()->json(['success'=>1,'message'=>"",'response' => $result_data], $this-> successStatus ); exit;
+        }else{
+            $message = '';
+            if($result && $result->returnCode=='VSC200'){ // failed
+                $message = 'Something went wrong.';
+            }
+            if($result && $result->returnCode=='VSC201'){ // unkown exception
+                $message = 'Something went wrong.';
+            }
+            if($result && $result->returnCode=='VSC202'){ // server timeout
+                $message = 'Server Time out.';
+            }
+            if($result && $result->returnCode=='VSC203'){ // Card or pin verification failed
+                $message = 'Card or Pin verification failed.';
+            }
+            if($result && $result->returnCode=='VSC204'){ // No transaction found
+                $message = 'No transaction found';
+            }
+
+            return response()->json(['success'=>0,'message'=>$message,'response' => $result], $this-> successStatus ); 
+        }
+     }
+
+
+     public function get_graphs_data($filter){
+        $user_id = Auth::User()->id;
+        $user_type = Auth::User()->id;
+        if($filter=='one_month'){
+            $from_date = date("Y-m-01");
+            $to_date = date("Y-m-t");
+        }elseif($filter=='six_months'){
+            $from_date = date("Y-m-01",strtotime("-6 month"));
+            $to_date = date("Y-m-t");
+        }elseif($filter=='one_year'){
+            $from_date = date("Y-m-01",strtotime("-1 year"));
+            $to_date = date("Y-m-t");
+        }
+        
+        $query = DB::table('top_ups as tu')                    
+                    ->select('tu.id',DB::raw("date(tu.updated_at) as updated_at"),DB::raw("SUM(tu.amount) as amount"),DB::raw("date(tu.updated_at) as day"))
+                    ->where('tu.user_id',$user_id)
+                    ->where('tu.status','success');
+                    if($filter!='all'){
+                        $query->whereBetween('tu.updated_at', [$from_date, $to_date]);
+                    }                    
+        $topUp = $query->groupby('day')
+                   ->get();
+        $dates = TopUp::select(DB::raw('MAX(date(updated_at)) as max_date'),  DB::raw('MIN(date(updated_at)) as min_date')) ->where('user_id',$user_id)->where('status','success')->get()->first();
+        $top_up = [];
+        $spending=[];
+        $transfer=[];
+        if($filter=='all'){
+            $from_date = $dates['min_date'];
+            $to_date = $dates['max_date'];
+        }
+        $min_date = $from_date;
+        while ($min_date <= $to_date) {          
+            $amount=0;
+            foreach($topUp as $key=>$val){
+                if($min_date==$val->updated_at){
+                    $amount = $val->amount;
+                };
+            }
+            $top_up[] = array('date'=>($min_date),'amount'=>$amount);
+            $spending[] = array('date'=>($min_date),'amount'=>0);
+            $transfer[] = array('date'=>($min_date),'amount'=>0);
+            $min_date = date("Y-m-d",strtotime("+1 day ".$min_date));
+        }
+        //print_r($month);
+        /* foreach($topUp as $key=>$val){
+            $top_up[] = array('date'=>($val->updated_at),'amount'=>$val->amount);
+        } */
+        $data =   (object) array();        
+        $data->top_up = $top_up;
+        $data->spending = $spending;
+        $data->transfer = $transfer;
+        $data->start_date = date("d M Y",strtotime($from_date));
+            return response()->json(
+                [
+                    'success'=>1,
+                    'message'=>"",                
+                    'response' => $data
+                ],             
+                $this-> successStatus
+            ); 
+     }
+
+     public function export_excel(Request $request){
+        $reports = array();
+        
+        foreach($request->reports as $key=>$val){
+            $reports[$key] = json_decode(json_encode($val), true);;
+        }
+        /* $reports = [
+            [
+                "acctNumber"=> "5db6c245c3df4b66add893f8039fd489",
+                "transDate"=> "2021-06-21",
+                "merchCode"=> "9800307357",
+                "transCurrency"=> "702",
+                "transAmount"=> "-5.43",
+                "billCurrency"=> "344",
+                "billAmount"=> "-32.24",
+                "transCode"=> "8200",
+                "merchantName"=> "LAZADA Lazada SG SINGAPORE 702",
+            ],
+            [
+                "acctNumber"=> "5db6c245c3df4b66add893f8039fd489",
+                "transDate"=> "2021-06-21",
+                "merchCode"=> "9800307357",
+                "transCurrency"=> "702",
+                "transAmount"=> "-5.43",
+                "billCurrency"=> "344",
+                "billAmount"=> "-32.24",
+                "transCode"=> "8200",
+                "merchantName"=> "LAZADA Lazada SG SINGAPORE 702",
+            ]
+        ]; */
+        if($request->export_type=='excel'){
+        return Excel::download(new ReportExport(['reports' =>$reports]), 'reports.xlsx');
+        }else{
+            $pdf = PDF::loadView('pdf_report', compact('reports'));
+            return $pdf->download('pdf_report.pdf');
+        }
+
+     }
+
+
+}
