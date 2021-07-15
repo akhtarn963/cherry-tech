@@ -50,7 +50,6 @@
                                        <i class="las la-clipboard-list"></i>
                                         <span>Rules</span>
                                     </router-link>
-<<<<<<< Updated upstream
                                 </li>
                                 <li class="nav-item">
                                     <router-link to="/admin/settings/currency" class="nav-link side">
@@ -58,15 +57,6 @@
                                         <span>Currency Exchange Rate</span>
                                     </router-link>
                                 </li>                                  
-=======
-                                </li>   
-                                <!--<li class="nav-item">
-                                    <router-link to="/admin/settings/exchange-rate" class="nav-link side">
-                                       <i class="fa fa-money"></i>
-                                        <span>Currency Exchange Rate</span>
-                                    </router-link>
-                                </li> -->                             
->>>>>>> Stashed changes
                             </ul>
                         </div>
                     </div>

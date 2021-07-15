@@ -151,7 +151,9 @@ Route::group(['middleware' => 'auth:api'], function(){
     Route::post('export/excel/report', 'API\ReportController@export_excel');
     Route::post('export/topup/report', 'API\ReportController@export_topUp');
     Route::post('get/individual/transaction/history', 'API\ReportController@get_all_transaction_report');
-
+    // Exchnage rate
+    Route::get('get/exchange/rate', 'API\ExchangerateController@gettExchnageRate');
+    Route::post('update/exchange/rate', 'API\ExchangerateController@updateRate');
     //graphs data
     Route::get('get/graph/data/{filter}', 'API\ReportController@get_graphs_data');
 

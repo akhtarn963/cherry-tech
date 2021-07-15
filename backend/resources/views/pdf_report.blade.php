@@ -13,7 +13,7 @@
         font-size:12px;
       }
       table.table-bordered tr th{
-        font-size:14px;
+        font-size:12px;
       }
       html {
         font-family: Arial, Helvetica, sans-serif;
@@ -28,20 +28,28 @@
     <table class="table table-bordered" width="90%">
       <thead>
         <tr>  
-        <th>Amount in USD</th>
-          <th>Amount in HKD</th>          
-          <th>Transaction Date</th>
-          <th>Account Number</th>
+        <th>Amount Sent[USD]</th>
+        <th>Amount Sent[HKD]</th>
+        <th>Service Charges 3% [USD]</th>
+        <th>Service Charges 3% [HKD]</th>
+        <th>Amount Received[USD]</th>
+        <th>Amount Received[HKD]</th>
+        <th>Account Number</th>
+        <th>Transaction Date</th>
         </tr>
       </thead>
       <tbody>
       @foreach ($topups as $rp)
-              <tr>        
-                  <td >{{ $rp['amount']}}</td>
-                  <td >{{ $rp['amount']}}</td>
-                  <td >{{ $rp['trans_date']}}</td>
-                  <td >{{ $rp['card_no']}}</td>
-              </tr>
+          <tr>        
+              <td >{{ $rp['amount']}}</td>
+              <td >{{ $rp['amounthkd']}}</td>
+              <td >{{ $rp['service_charges_value']}}</td>
+              <td >{{ $rp['service_charges_value_hkd']}}</td>
+              <td >{{ $rp['amount_received']}}</td>
+              <td >{{ $rp['amount_received_hkd']}}</td>
+              <td >{{ $rp['card_no']}}</td>
+              <td >{{ $rp['trans_date']}}</td>
+          </tr>
           @endforeach
       </tbody>
   </table> 
@@ -52,20 +60,40 @@
       <th>Account Number</th>
       <th>Amount in USD</th>
       <th>Amount in HKD</th>
+      @if($sm==1)
+      <th>Merchant Code</th>
       <th>Merchant Name</th>
-      <th>Transaction Date</th>
-      <th>Description</th>
+      @endif
+      <th>Local Currency</th>
+      <th>Spending Amount</th>
+      @if($sm==1)
+      <th>Refference No.</th>
+      @endif
+      <th>Transaction Date</th>  
+      @if($sm==1)
+      <th>Description</th>  
+      @endif
     </tr>
   </thead>
   <tbody>
   @foreach ($reports as $rp)
           <tr>        
               <td >{{ $rp['acctNumber']}}</td>
-              <td >{{ $rp['billAmount']}}</td>
-              <td >{{ $rp['billAmount']}}</td>
+              <td >{{ $rp['billAmountusd']}}</td>
+              <td >{{ $rp['billAmount']}}</td> 
+              @if($sm==1)             
+              <td >{{ $rp['merchCode']}}</td>
               <td >{{ $rp['merchantName']}}</td>
-              <td >{{ $rp['transDate']}}</td>
-              <td >{{ $rp['transDescription']}}</td>
+              @endif
+              <td>{{ $rp['transCurrency']}}</td>
+              <td>{{ $rp['transAmount']}}</td>
+              @if($sm==1)
+              <td>{{$rp['refNumber']}}</td> 
+              @endif
+              <td>{{$rp['transDate']}}</td>  
+              @if($sm==1)
+              <td>{{$rp['transDescription']}}</td>  
+              @endif
           </tr>
       @endforeach
   </tbody>
@@ -77,18 +105,22 @@
         <th>Account Number</th>
         <th>Amount in USD</th>
         <th>Amount in HKD</th>
+        @if($sm==1)
         <th>Merchant Name</th>
+        @endif
         <th>Transaction Date</th>
       </tr>
     </thead>
     <tbody>
       @foreach ($reports as $rp)
             <tr>            
-              <td >{{ $rp['acctNumber']}}</td>
+              <td >{{ $rp['acctNumber']}}</td>              
+              <td >{{ $rp['billAmountusd']}}</td>
               <td >{{ $rp['billAmount']}}</td>
-              <td >{{ $rp['billAmount']}}</td>
-              <td >{{ $rp['merchantName']}}</td>
-              <td >{{ $rp['transDate']}}</td>
+              @if($sm==1)
+              <td >{{ $rp['merchantName'] }}</td>
+              @endif
+              <td >{{ $rp['transDate'] }}</td>
             </tr>
         @endforeach
     </tbody>

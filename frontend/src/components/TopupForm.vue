@@ -38,7 +38,7 @@
             </div>
         </validate-field>
 
-        <validate-field title="Master Card" field="card_id" :validations="$v.topup.card_id">
+        <validate-field title="Amex Card" field="card_id" :validations="$v.topup.card_id">
             <div class="input-group mb-3">
                 <div class="input-group-prepend">
                     <label class="input-group-text">
@@ -57,7 +57,26 @@
                 </select>
             </div>
         </validate-field>
-        <validate-field type="number" title="Enter your amount" field="amount" :validations="$v.topup.amount" placeholder="125.00 USD">
+        <validate-field type="number" title="Amount Send" field="amount" :validations="$v.topup.amount" placeholder="125.00 USD">
+        <input
+                    v-model="$v.topup.amount.$model"
+                    id="amount"
+                    class="form-control"
+                    name="amount"
+                    @keyup="calcReceived"
+                >
+                </input>
+        </validate-field>
+        <validate-field type="number" title="Service Charges (3%)" field="service_charges_value" :validations="$v.topup.service_charges_value" disable_validate="1"></validate-field>
+        <validate-field type="number" title="Amount Received" field="amount_received" :validations="$v.topup.amount_received" placeholder="125.00 USD">
+            <input
+                    v-model="$v.topup.amount_received.$model"
+                    id="amount_received"
+                    class="form-control"
+                    name="amount_received"
+                    @keyup="calcSend"
+                >
+                </input>
         </validate-field>
 
         <div class="form-group" v-if="has_media == 0">
@@ -120,10 +139,13 @@
             return {
                 cards:{},
                 topup:{
-                    currency: '',
-                    payment_method: '',
+                    currency: 'usd',
+                    payment_method: 'bank',
                     card_id: '',
                     amount: '',
+                    service_charge:'3',
+                    service_charges_value:'0',
+                    amount_received:'',
                     transaction_snap:null
                 },
                 snap_url:null,
@@ -143,6 +165,9 @@
                 payment_method: {required},
                 card_id: {required},
                 amount: {required},
+                service_charge: {},
+                service_charges_value: {},
+                amount_received: {required},
                 transaction_snap: {
                     required: requiredIf(function () {
                         return !this.has_media;
@@ -154,6 +179,16 @@
             this.getCards();
         },
         methods: {
+            calcReceived() {                    
+                    this.topup.amount_received = (this.topup.amount * 0.97).toFixed(2);  
+                    this.topup.service_charges_value = (parseFloat(this.topup.amount - this.topup.amount_received)).toFixed(2);  
+                    return true;                      
+            },
+            calcSend() {
+                this.topup.amount = (this.topup.amount_received / 0.97).toFixed(2);  
+                this.topup.service_charges_value = (parseFloat(this.topup.amount - this.topup.amount_received)).toFixed(2);  
+                return true;                      
+            },        
             updateFileName($e) {
                 this.topup.fileName = $e.target.value.replace(/.*(\/|\\)/, '');
                 const file = $e.target.files[0];
@@ -226,6 +261,9 @@
                     formData.append('payment_method', this.topup.payment_method);
                     formData.append('card_id', this.topup.card_id);
                     formData.append('amount', this.topup.amount);
+                    formData.append('service_charge', this.topup.service_charge);
+                    formData.append('service_charges_value', this.topup.service_charges_value);
+                    formData.append('amount_received', this.topup.amount_received);
                     formData.append('transaction_snap', this.topup.transaction_snap);
 
                     axios.post(API_BASE_URL + '/top-up-request', formData,{headers})
