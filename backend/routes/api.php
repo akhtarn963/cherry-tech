@@ -78,9 +78,6 @@ Route::group(['middleware' => 'auth:api'], function(){
     Route::post('update/email-template/{id}', 'API\EmailTemplateController@updateEmailTemplate');
     Route::get('delete/email-template/{id}', 'API\EmailTemplateController@deleteEmailTemplate');
 
-    // Support Ticket data apis
-    Route::post('createSupportTicket', 'API\SupportTicketController@createSupportTicket');
-
     /* 
     * Individual customer data apis
     */
@@ -154,9 +151,15 @@ Route::group(['middleware' => 'auth:api'], function(){
     Route::post('export/excel/report', 'API\ReportController@export_excel');
     Route::post('export/topup/report', 'API\ReportController@export_topUp');
     Route::post('get/individual/transaction/history', 'API\ReportController@get_all_transaction_report');
+   
+    // Support Ticket data apis
+    Route::get('get/supportticket', 'API\SupportTicketController@getSupportTicket');
+    Route::post('update/supportticket', 'API\SupportTicketController@updateSupportTicket');
+
     // Exchnage rate
     Route::get('get/exchange/rate', 'API\ExchangerateController@gettExchnageRate');
     Route::post('update/exchange/rate', 'API\ExchangerateController@updateRate');
+    
     //graphs data
     Route::get('get/graph/data/{filter}', 'API\ReportController@get_graphs_data');
 

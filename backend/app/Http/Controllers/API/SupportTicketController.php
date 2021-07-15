@@ -4,97 +4,32 @@ namespace App\Http\Controllers\API;
 
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
-use App\SupportTicket;
-use Illuminate\Support\Facades\Auth; 
+use App\SupportTicket; 
 use Validator;
 
 class SupportTicketController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function index()
-    {
-        //
-    }
+    public $successStatus = 200;
 
-    /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function createSupportTicket(Request $request, SupportTicket $SupportTicket)
-    {
+    public function getSupportTicket() 
+    { 
+        $rate = SupportTicket::get()->first();
+            return response()->json(['success'=>1,'message'=>"",'response' => $rate], $this-> successStatus); 
+        
+    } 
+    public function updateSupportTicket(Request $request) 
+    { 
         $validator = Validator::make($request->all(), [  
-            'category' => 'required', 
-            'message' => 'required',
+            'category' => 'required',
+            'message' => 'required'
         ]);
-
         if ($validator->fails()) { 
-            return response()->json(['success'=>0,'message'=>$validator->errors(),'error'=>$validator->errors()], $this-> successStatus);            
-        }     
-
-        $input = $request->all(); 
-        SupportTicket::create($input); 
-        return response()->json(['success'=>1,'message'=>"Support Ticket created successfully!",'response'=>"Support Ticket created successfully!",], $this-> successStatus); 
-
-    }
-
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
-    public function store(Request $request)
-    {
-        //
-    }
-
-    /**
-     * Display the specified resource.
-     *
-     * @param  \App\SupportTicket  $supportTicket
-     * @return \Illuminate\Http\Response
-     */
-    public function show(SupportTicket $supportTicket)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  \App\SupportTicket  $supportTicket
-     * @return \Illuminate\Http\Response
-     */
-    public function edit(SupportTicket $supportTicket)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  \App\SupportTicket  $supportTicket
-     * @return \Illuminate\Http\Response
-     */
-    public function update(Request $request, SupportTicket $supportTicket)
-    {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  \App\SupportTicket  $supportTicket
-     * @return \Illuminate\Http\Response
-     */
-    public function destroy(SupportTicket $supportTicket)
-    {
-        //
+                    return response()->json(['success'=>0,'message'=>$validator->errors(),'error'=>$validator->errors()], $this-> successStatus);            
+                }                 
+                $input = $request->all(); 
+              
+               $rules =  SupportTicket::where('id',$request->id)->update($input);             
+            return response()->json(['success'=>1,'message'=>"Support Ticket created successfully!",'response'=>"",], $this-> successStatus); 
+        
     }
 }
