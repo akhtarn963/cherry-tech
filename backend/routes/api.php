@@ -78,6 +78,8 @@ Route::group(['middleware' => 'auth:api'], function(){
     Route::post('update/email-template/{id}', 'API\EmailTemplateController@updateEmailTemplate');
     Route::get('delete/email-template/{id}', 'API\EmailTemplateController@deleteEmailTemplate');
 
+    Route::post('createSupportTicket', 'API\SupportTicketController@createSupportTicket');
+
     /* 
     * Individual customer data apis
     */
@@ -167,7 +169,5 @@ Route::group(['middleware' => 'auth:api'], function(){
     Route::post('add/item/occupation/industry', 'API\SourceIndustryOccupationController@add_industry');
     Route::post('add/item/occupation/position', 'API\SourceIndustryOccupationController@add_position');
     Route::post('remove/item/source/industry/position', 'API\SourceIndustryOccupationController@remove_data');
-    
-
 });
 
