@@ -78,6 +78,9 @@ Route::group(['middleware' => 'auth:api'], function(){
     Route::post('update/email-template/{id}', 'API\EmailTemplateController@updateEmailTemplate');
     Route::get('delete/email-template/{id}', 'API\EmailTemplateController@deleteEmailTemplate');
 
+    // Support Ticket data apis
+    Route::post('createSupportTicket', 'API\SupportTicketController@createSupportTicket');
+
     /* 
     * Individual customer data apis
     */
