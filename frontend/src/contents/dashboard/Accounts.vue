@@ -54,21 +54,21 @@
                         </div>
                         <div class="card-body">
                             <span>Balance</span>
-                            <h3>{{card.top_up}} USD [ {{card.top_up}} HKD ]</h3>
+                            <h3>{{card.top_up}} USD [ {{(card.top_up * exchangeRate).toFixed(2)}} HKD ]</h3>
 
                             <div class="d-flex justify-content-between my-4">
                                 <div>
                                     <p class="mb-1">TopUp this month</p>
-                                    <h4>{{card.top_up_month}} USD  [ {{card.top_up_month}} HKD ]</h4>
+                                    <h4>{{card.top_up_month}} USD  [ {{(card.top_up_month * exchangeRate).toFixed(2)}} HKD ]</h4>
                                 </div>
                                 <div>
                                     <p class="mb-1">Transfer this month</p>
-                                    <h4>{{card.transfer_month}} USD  [ {{card.transfer_month}} HKD ]</h4>
+                                    <h4>{{card.transfer_month}} USD  [ {{(card.transfer_month * exchangeRate).toFixed(2)}} HKD ]</h4>
                                 </div>
                             </div>
 
                             <div class="btn-group mb-3">
-                            <router-link to="/dashboard/top-up/transfer" class="btn btn-primary">Transfer</router-link>
+                            <!--<router-link to="/dashboard/top-up/transfer" class="btn btn-primary">Transfer</router-link>-->
                             <router-link to="/dashboard/top-up/topup" class="btn btn-success">TopUp</router-link>
                                 <!--<button class="btn btn-primary">Transfer</button>
                                 <button class="btn btn-success">TopUp</button> -->
@@ -92,7 +92,8 @@
                                         <th>Type</th>
                                         <th>Payment Type</th>
                                         <th>Card Number</th>
-                                        <th>Amount</th>
+                                        <th>Amount Send</th>
+                                         <th>Amount Received</th>
                                         <th>Status</th>
                                     </tr>
                                </thead>
@@ -107,6 +108,7 @@
                                             {{top.card_no}}
                                         </td>
                                         <td class="text-success">{{top.amount}} USD</td>
+                                         <td class="text-success">{{top.amount_received}} USD</td>
                                        <td>
                                             <span v-if="top.status== 'submitted'" class="badge badge-info">Submitted</span>
                                             <span v-else-if="top.status== 'inprogress'" class="badge badge-warning">In Progress</span>
@@ -169,7 +171,8 @@
                 cards:{},
                 topups:{},
                 topups:{},
-                logs:{}
+                logs:{},
+                exchangeRate:''
             }
         },
 
@@ -205,6 +208,7 @@
                             this.user_data = res.data.response;
                             this.cards = res.data.cards;
                             this.logs = res.data.logs;
+                            this.exchangeRate = res.data.exchangeRate;
                             var theTime  = moment.utc(res.data.logs.last_login).toDate(); // moment date object in local time
                             this.logs.last_login = moment(theTime).format('DD MMMM, YYYY HH:mm'); //format the moment time object to string
                             

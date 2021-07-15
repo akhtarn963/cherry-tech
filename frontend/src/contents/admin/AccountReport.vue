@@ -76,7 +76,7 @@
                     <div class="card-header"><h4 class="card-title">Reports</h4></div>
                         <div class="card-body">
                             <form @submit.prevent="submit" name="myform" class="personal_validate"  style="width:100%;">
-                        <div class="form-row reports">
+                            <div class="form-row reports">
                                 <validate-field title="Report Type" ref="status" field="report_type" :validations.sync="$v.data.report_type" class="col-xl-3">
                                     <select
                                         v-model="$v.data.report_type.$model"
@@ -86,7 +86,6 @@
                                     >
                                         <option value="topup">Top Up Transactions</option>
                                         <option value="spending">Spending Transactions</option>
-                                        <option value="transfer">Transfer Transactions</option>
                                         <option value="all">All Transactions</option>
                                     </select>
                                 </validate-field>
@@ -97,7 +96,6 @@
                                         class="form-control"
                                         name="card_id"
                                     >
-                                        <option value="all">All</option>
                                         <option v-for="card in cards" :value="card.card_id">{{card.card_no}}</option>
                                     </select>
                                 </validate-field>
@@ -117,8 +115,39 @@
                                         >
                                     </datepicker>
                                 </validate-field>
-                               
-                                <div class="btn-group mb-3">
+                            </div>
+                             <div class="form-row">   
+                                <div class="col-xl-3">
+                                     <input type="checkbox" name="is_summary" id="is_summary" v-model="is_summary" value="1"> <label class="otp_label" for="is_summary"> Show summary report</label>     
+                                </div>
+                            </div>
+                             <div class="form-row">   
+                                <validate-field v-if="is_summary ==1" title="Report By" field="report_by" :validations.sync="$v.data.report_by" class="col-xl-3">
+                                    <select
+                                        v-model="$v.data.report_by.$model"
+                                        id="report_by"
+                                        class="form-control"
+                                        name="report_by"                                        
+                                    >
+                                        <option value="weekly">Weekly</option>
+                                        <option value="monthly">Monthly</option>
+                                        <option value="annually">Annually</option>
+                                    </select>
+                                </validate-field>
+                                <validate-field title="Filter By Amount" field="filter_by" :validations.sync="$v.data.filter_by" class="col-xl-3">
+                                    <select
+                                        v-model="$v.data.filter_by.$model"
+                                        id="filter_by"
+                                        class="form-control"
+                                        name="filter_by"
+                                    >
+                                        <option value="==">Equal to</option>
+                                        <option value=">=">Greater than or equal to</option>
+                                        <option value="<=">Less than or equal to</option>
+                                    </select>
+                                </validate-field>
+                                <validate-field title="Amount" field="amount" :validations.sync="$v.data.amount" placeholder="Enter amount" class="col-xl-3"></validate-field>
+                                <div style="margin-top:36px;">
                                 <button class="btn btn-success btn-block">Submit</button>
                                 </div>
                                 </div>
@@ -136,33 +165,40 @@
                         <div class="card-body pt-0">
                             <div class="transaction-table">
                             <div class="table-responsive">
-                               <table class="table mb-0 table-responsive-sm">
-                               <thead>
-                                    <tr>
-                                        <th>Date</th>
-                                        <th>Currency</th>
-                                        <th>Amount</th>
-                                        <th>Payment Type</th>
-                                        <th>Card Number</th>
-                                    </tr>
-                               </thead>
+                             <button v-if="data.report_by =='' && (reports.length > 0 || data.search)" @click="submit()" class="btn btn-success px-4 float-right mt-4"><i class="fa fa-search"></i></button>
+                            <validate-field v-if="data.report_by =='' && (reports.length > 0 || data.search)" title="" field="search" :validations.sync="$v.data.search" placeholder="Search" class="col-xl-4 float-right"></validate-field>
+                            <button v-if="reports.length > 0" @click="exportData('pdf')" class="btn btn-secondary px-4 float-right mt-4"><i class="fa fa-file-pdf-o"></i> PDF</button>
+                            <button v-if="reports.length > 0" @click="exportData('excel')" class="btn btn-secondary px-4 float-right mt-4 mr-2"><i class="fa fa-file-excel-o"></i> Excel</button> 
+                                <!-- For top up -->
+                               <table class="table mb-0 table-responsive-sm" v-if="data.report_type=='topup'">
+                                    <thead>
+                                            <tr>
+                                                <th>Amount Sent[USD]</th>
+                                                <th>Amount Sent[HKD]</th>
+                                                <th>Service Charges 3% [USD]</th>
+                                                <th>Service Charges 3% [HKD]</th>
+                                                <th>Amount Received[USD]</th>
+                                                <th>Amount Received[HKD]</th>
+                                                <th>Account Number</th>
+                                                <th>Transaction Date</th>
+                                            </tr>
+                                    </thead>
                                     <tbody>
-                                    <tr v-if="reports.length > 0" v-for="dt in reports">
-                                        <td>{{dt.date}}</td>
-                                        <td>{{dt.currency.toUpperCase()}}</td>
-                                         <td class="text-success">{{dt.amount}}</td>
-                                        <td>
-                                            {{dt.payment_method}}
-                                        </td>
-                                        <td>
-                                            {{dt.card_no}}
-                                        </td>                                       
-                                    </tr>                                    
-                                    <tr v-if="reports.length == 0">
-                                        <td colspan="5" class="text-center">No Data found!</td>
-                                    </tr>                                    
+                                        <tr v-if="reports.length > 0" v-for="dt in reports">
+                                            <td class="text-success">{{dt.amount}}</td>
+                                            <td class="text-success">{{dt.amounthkd}}</td>
+                                            <td class="text-success">{{dt.service_charges_value}}</td>
+                                            <td class="text-success">{{dt.service_charges_value_hkd}}</td>
+                                            <td class="text-success">{{dt.amount_received}}</td>
+                                            <td class="text-success">{{dt.amount_received_hkd}}</td>
+                                            <td>{{dt.card_no}}</td>    
+                                            <td>{{dt.trans_date}}</td>                          
+                                        </tr>                                    
+                                        <tr v-if="reports.length == 0">
+                                            <td colspan="8" class="text-center">No Data found!</td>
+                                        </tr>                                    
                                     </tbody>
-                                    <tfoot>
+                                    <!--<tfoot>
                                         <tr v-if="reports.length > 0">
                                             <td></td>
                                             <td class="text-success">Total Top Up Amount:</td>
@@ -174,8 +210,51 @@
                                                 
                                             </td>                                       
                                         </tr>
-                                    </tfoot>
+                                    </tfoot>-->
                                 </table>
+                            <!-- For others -->
+                               <table class="table mb-0 table-responsive-sm" v-else>
+                                    <thead>
+                                            <tr>
+                                                <th>Account Number</th>
+                                                <th>Amount in USD</th>
+                                                <th>Amount in HKD</th>
+                                                <th v-if="data.report_by ==''">Merchant Code</th>
+                                                <th v-if="data.report_by ==''">Merchant Name</th>
+                                                <th>Local Currency</th>
+                                                 <th>Spending Amount</th>
+                                                <th v-if="data.report_by ==''">Refference No.</th>
+                                                <th>Transaction Date</th>  
+                                                <th v-if="data.report_by ==''">Description</th>                                              
+                                            </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr v-if="reports.length > 0" v-for="dt in reports">                                            
+                                            <td>{{dt.acctNumber}}</td>
+                                             <td :class="dt.billAmountusd > 0 ? 'text-success' : 'text-danger'">{{dt.billAmountusd}}</td>
+                                            <td :class="dt.billAmount > 0 ? 'text-success' : 'text-danger'">{{dt.billAmount}}</td>   
+                                             <td v-if="data.report_by ==''">{{dt.merchCode}}</td>                                        
+                                            <td v-if="data.report_by ==''">{{dt.merchantName}}</td>
+                                            <td>{{dt.transCurrency}}</td>
+                                            <td :class="dt.transAmount > 0 ? 'text-success' : 'text-danger'">{{dt.transAmount}}</td>
+                                            <td v-if="data.report_by ==''">{{dt.refNumber}}</td> 
+                                            <td>{{dt.transDate}}</td>  
+                                            <td v-if="data.report_by ==''">{{dt.transDescription}}</td>                                 
+                                        </tr>                                    
+                                        <tr v-if="reports.length == 0">
+                                            <td colspan="5" class="text-center">No Data found!</td>
+                                        </tr>                                    
+                                    </tbody>
+                                    <!--<tfoot>
+                                        <tr v-if="reports.length > 0">
+                                            <td></td>
+                                            <td class="text-success">Total Amount:</td>
+                                            <td class="text-success">{{ totalTopUp }}</td>
+                                            <td class="text-danger">{{ totalTopUp }}</td>                                      
+                                        </tr>
+                                    </tfoot>-->
+                                </table>
+                            </div>
                             </div>
                         </div>
                         
@@ -229,12 +308,17 @@
                 other_info:{},
                 totalTopUp:0,
                 data:{
-                report_type: '',
-                card_id: 'all',
-                from_date: '',
-                to_date: '',
-            },
+                    report_type: '',
+                    card_id: '',
+                    from_date: '',
+                    to_date: '',
+                    report_by:'',
+                    filter_by:'',
+                    amount:'',
+                    search:'',
+                },
             reports:{},
+            is_summary:0
             }
         },
 
@@ -251,6 +335,10 @@
                 card_id: {required},
                 from_date: {required},
                 to_date: {required},
+                report_by: {},
+                filter_by: {},
+                amount: {},
+                search: {},
             }
         },
         mounted() {
@@ -299,6 +387,7 @@
                                 Accept: 'application/json',
                             }
                     let API_URL = '';
+                    this.data.report_by = (this.is_summary==1) ? this.data.report_by : '' ;     
                     return axios.post(API_BASE_URL + '/get-reports',this.data,
                     {headers}).then((res) => {
                         this.reports = res.data.response;
@@ -310,7 +399,51 @@
                         }) 
                     }
             },
+            exportData(data_type){
+                var fileDownload = require('js-file-download');
+                this.$v.$touch();
+                console.log(this.$v);
+                if (!this.$v.$invalid) {
+                    let userID = this.$session.get('ref_model_id');
+                    let loader = this.$loading.show({
+                            // Optional parameters
+                            container: this.fullPage ? null : this.$refs.formContainer,
+                            canCancel: false,
+                            onCancel: this.onCancel,
+                            color: '#342C58',
+                            });
+                    let headers = {
+                                Authorization: 'Bearer '+this.$session.get('authtoken'),
+                                Accept: 'application/json',
+                            }
+                    let API_URL = '';
+                     let sm = (this.data.report_by) ? 0 : 1 ;   //show merchant    
+                    if(this.data.report_type=='topup'){
+                        API_URL = API_BASE_URL + '/export/topup/report';
+                    }else{
+                        API_URL = API_BASE_URL + '/export/excel/report';
+                    }   
+                    axios({
+                        url: API_URL,
+                        method: 'POST',
+                        responseType: 'blob',
+                        headers: headers,
+                        data:{reports:this.reports, export_type:data_type, sm:sm}
+                        }).then((res) => {
+                            if(data_type=='excel'){
+                            fileDownload(res.data, this.data.report_type+'_transactions.xlsx');
+                            }else{
+                             fileDownload(res.data, this.data.report_type+'_transactions.pdf');
+                            }
+                        }).catch((error) => {
+
+                        }).finally((error) => {
+                                loader.hide();
+                        }) 
+                    }
+            },
             total_topUp(){
+                this.totalTopUp=0;
                 this.reports.forEach((value, index) => {
                 if(value.status=='success'){
                        this.totalTopUp = parseInt(this.totalTopUp) + parseInt(value.amount);

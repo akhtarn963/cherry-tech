@@ -8,20 +8,14 @@
                 <div class="card-body">
                     <form @submit.prevent="submit" method="post" name="myform" class="personal_validate">
                         <div class="form-row">
-                            <!--<validate-field title="Field Name" field="name" :validations.sync="$v.form.name" class="form-group col-4" placeholder="Field Name"/>-->
                             <label class="label01 col-4">1</label>
-                            <label class="label01 col-4">United States Dollar</label>
+                            <label class="label01 col-4">Hong Kong Dollar</label>
 
                         </div>
 
                         <div class="form-row">
-
-                            <validate-field field="hkdvalue" :validations.sync="$v.form.hkdvalue" class="form-group col-4" placeholder="Enter HKD rate"/>  
-                            <!--<label class="label01 form-group col-4">0.77</label>
-
-                            <label class="label01 col-xl-4 col-lg-4 col-xxl-4">Hong Kong Dollar</label>-->
-                            <label class="label02">Hong Kong Dollar</label>
-
+                            <validate-field field="hkdvalue" :validations.sync="$v.form.hkdvalue" class="form-group col-4" placeholder="Enter USD rate"/>  
+                            <label class="label02">United States Dollar</label>
                         </div>
 
                         <div class="form-row">
@@ -77,26 +71,19 @@
         data() {
             return {                
                  fullPage:false,   
-                 rules:{},
                 form: {                    
-                    usdvalue:'',
-                    usd:'',
                     hkdvalue:'',
-                    hkd:'',
                 }
             }
         },
 
         validations: {
              form: {
-                usdvalue: {required},
-                usd: {required},
                 hkdvalue: {required},
-                hkd: {required},
              }
         },
         mounted() {
-            this.getRules()
+            this.getRate()
         },
         methods: {
              submit() {
@@ -107,11 +94,10 @@
                                         Authorization: 'Bearer '+this.$session.get('authtoken'),
                                         Accept: 'application/json',
                                     }
-                                axios.post(API_BASE_URL + '/add/rule', this.form,{headers})
+                                axios.post(API_BASE_URL + '/update/exchange/rate', this.form,{headers})
                                 .then((res) => {
-                                    toast.success(res.data.response);
-                                    //this.$router.push('/admin/settings/cards');
-                                    this.getRules();
+                                    toast.success(res.data.message);
+                                    this.getRate();
                                 })
                                 .catch((error) => {
                                     console.log(error.response.data.error);                                     
@@ -120,7 +106,7 @@
                                 })
                 }
             },
-            getRules() {
+            getRate() {
                     let loader = this.$loading.show({
                         // Optional parameters
                         container: this.fullPage ? null : this.$refs.formContainer,
@@ -133,9 +119,9 @@
                             Accept: 'application/json',
                         }
                 //console.log(headers);
-                return axios.get(API_BASE_URL + '/get/rules',
+                return axios.get(API_BASE_URL + '/get/exchange/rate',
                 {headers}).then((res) => {
-                    this.rules = res.data.response;
+                    this.form = res.data.response;
                 }).catch((error) => {
 
                 }).finally((error) => {

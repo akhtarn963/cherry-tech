@@ -7,7 +7,7 @@
                         <div class="buy-sell-widget">
                             <b-tabs>
                                 <b-tab :active="selected_tab_name === 'topup'" title="TopUp" v-on:click="selected_tab_name = 'topup'"><currency-form2/></b-tab>
-                                <b-tab :active="selected_tab_name === 'transfer'" title="Transfers" v-on:click="selected_tab_name = 'transfer'"><currency-form/></b-tab>
+                                <!--<b-tab :active="selected_tab_name === 'transfer'" title="Transfers" v-on:click="selected_tab_name = 'transfer'"><currency-form/></b-tab>-->
                             </b-tabs>
                         </div>
 
@@ -32,6 +32,7 @@
                                             {{top.card_no}}
                                         </td>
                                         <td class="text-success">{{top.amount}} USD</td>
+                                        <td class="text-success">{{top.amount_received}} USD</td>
                                        <td>
                                             <span v-if="top.status== 'submitted'" class="badge badge-info">Submitted</span>
                                             <span v-else-if="top.status== 'inprogress'" class="badge badge-warning">In Progress</span>

@@ -73,78 +73,76 @@
                 <div class="card">
                     <div class="card-header border-0 py-0">
                         <h4 class="card-title">Transactions History</h4>
-                        <a href="#">View More </a>
+                        <!--<a href="#">View More </a>-->
                     </div>
                     <div class="card-body">
+                        <form @submit.prevent="transactionData" name="myform" class="personal_validate"  style="width:100%;">
+                            <div class="form-row reports">
+                                <validate-field title="Cards" ref="card_id" field="card_id" :validations.sync="$v.data.card_id" class="col-xl-3">
+                                    <select
+                                        v-model="$v.data.card_id.$model"
+                                        id="card_id"
+                                        class="form-control"
+                                        name="card_id"
+                                    >
+                                        <option v-for="card in userCards" :value="card.card_id">{{card.card_no}}</option>
+                                    </select>
+                                </validate-field>
+                                <validate-field title="From Date" ref="from_date" field="from" :validations.sync="$v.data.from_date" class="col-xl-3">
+                                    <datepicker 
+                                         v-model="$v.data.from_date.$model"
+                                        name="from_date"
+                                        input-class="form-control"
+                                        >
+                                    </datepicker>
+                                </validate-field>
+                                <validate-field title="To Date" ref="to_date" field="from" :validations.sync="$v.data.to_date" class="col-xl-3">
+                                    <datepicker 
+                                         v-model="$v.data.to_date.$model"
+                                        name="to_date"
+                                        input-class="form-control"
+                                        >
+                                    </datepicker>
+                                </validate-field>
+                                                               
+                                <div class="btn-group1" style="margin-top:37px;">
+                                <button class="btn btn-success btn-block">Submit</button>
+                                </div>
+                                </div>
+                            </form>
                         <div class="transaction-table">
                             <div class="table-responsive">
                                 <table class="table mb-0 table-responsive-sm">
+                                 <!--<thead>
+                                        <tr>
+                                            <th></th>                                            
+                                            <th>Account Number</th>
+                                            <th>Amount in USD</th>
+                                            <th>Amount in HKD</th>
+                                            <th>Merchant Name</th>
+                                            <th>Transaction Date</th>
+                                        </tr>
+                                    </thead>-->
                                     <tbody>
-                                    <tr>
-                                        <td><span class="sold-thumb"><i class="la la-arrow-down"></i></span>
-                                        </td>
-
-                                        <td>
-                                            <span class="badge badge-danger">Paid</span>
-                                        </td>
-                                        <td>
-                                            Payment at McDonalds
-                                        </td>
-                                        <td>
-                                            Using - Bank *******5264
-                                        </td>
-                                        <td class="text-danger">-10 USD</td>
-                                        <td>-77.58 HKD</td>
+                                    <tr v-if="trans_data.length > 0"  v-for="dt in trans_data">
+                                        <td> 
+                                        <span class="sold-thumb" v-if="dt.billAmount < 0"><i class="la la-arrow-down"></i></span>
+                                        <span class="buy-thumb" v-if="dt.billAmount > 0"><i class="la la-arrow-up"></i></span>
+                                        </td>                                        
+                                        <td>{{dt.acctNumber}}</td>
+                                        <td :class="dt.billAmount > 0 ? 'text-success' : 'text-danger'">{{dt.billAmount}} USD</td>
+                                        <td :class="dt.billAmount > 0 ? 'text-success' : 'text-danger'">{{dt.billAmount}} HKD</td>
+                                        <td>{{dt.merchantName}}</td>
+                                        <td>{{dt.transDate}}</td>
                                     </tr>
-                                    <tr>
-                                        <td><span class="buy-thumb"><i class="la la-arrow-up"></i></span>
-                                        </td>
-                                        <td>
-                                            <span class="badge badge-success">TopUp</span>
-                                        </td>
-                                        <td>
-                                            SG Corporate load
-                                        </td>
-                                        <td>
-                                            Using - Card *******8475
-                                        </td>
-                                        <td class="text-success">50 USD</td>
-                                        <td>387.98 HKD</td>
-                                    </tr>
-                                    <tr>
-                                        <td><span class="sold-thumb"><i class="la la-arrow-down"></i></span>
-                                        </td>
-
-                                        <td>
-                                            <span class="badge badge-danger">Paid</span>
-                                        </td>
-                                        <td>
-                                            Payment at McDonalds
-                                        </td>
-                                        <td>
-                                            Using - Bank *******5264
-                                        </td>
-                                        <td class="text-danger">-20.5 USD</td>
-                                        <td>-159.07 HKD</td>
-                                    </tr>
-                                    <tr>
-                                        <td><span class="buy-thumb"><i class="la la-arrow-up"></i></span>
-                                        </td>
-                                        <td>
-                                            <span class="badge badge-success">TopUp</span>
-                                        </td>
-                                        <td>
-                                            SG Corporate load
-                                        </td>
-                                        <td>
-                                            Using - Card *******8475
-                                        </td>
-                                        <td class="text-success">50 USD</td>
-                                        <td>387.98 HKD</td>
-                                    </tr>
-                                    
+                                    <tr v-if="trans_data.length == 0">
+                                            <td colspan="6" class="text-center">No Data found!</td>
+                                        </tr>                                       
                                     </tbody>
                                 </table>
+                                <div class="col-xl-3" style="height:250px;">
+                                </div>
+                                
                             </div>
                         </div>
                         
@@ -258,6 +256,8 @@
 <script>
     import contentBody from '@app/components/dashboard/ContentBody.vue';
     import currencyForm from '@app/components/CurrencyForm.vue';
+    import validateField from '@app/components/ValidateField.vue';
+    import {required, email, minLength} from 'vuelidate/lib/validators';
     import ApexCharts from 'apexcharts';
     import app from '@app/App.vue';
     import axios from 'axios';
@@ -289,7 +289,7 @@
 
     export default {
         extends: app,
-        components: {contentBody, currencyForm},
+        components: {contentBody, currencyForm,validateField},
 
         data() {
             return {
@@ -312,6 +312,28 @@
                 values:[],
                 start_date:'',
                 total_user:0,
+                userCards:{},
+                trans_data:{},
+                data:{
+                    card_id: '',
+                    from_date: '',
+                    to_date: '',
+                    report_by:'',
+                    filter_by:'',
+                    amount:'',
+                    search:'',
+                },
+            }
+        },
+        validations: {
+            data:{
+                card_id: {required},
+                from_date: {required},
+                to_date: {required},
+                report_by: {},
+                filter_by: {},
+                amount: {},
+                search: {},
             }
         },
 
@@ -319,6 +341,7 @@
              if(this.$session.get('user_type')!='company'){
                 this.getSeriesData();            
                 this.userData();
+                this.getCards();
              }
              if(this.$session.get('user_type')=='company'){          
                 this.companyUserData();
@@ -510,7 +533,8 @@
                 //console.log(series);            
                 return series;
             },
-            getSeriesData() {                
+            getSeriesData() {       
+                console.log(this.activeDurationOption);         
                 let headers = {
                             Authorization: 'Bearer '+this.$session.get('authtoken'),
                             Accept: 'application/json',
@@ -550,6 +574,44 @@
             },
             updateChart() {
                 console.log(this.values.length);
+            },
+            getCards(){
+                    let headers = {
+                                Authorization: 'Bearer '+this.$session.get('authtoken'),
+                                Accept: 'application/json',
+                            }
+                    let API_URL = '';
+                    return axios.get(API_BASE_URL + '/get/card/assigned/customer',
+                    {headers}).then((res) => {
+                        this.userCards = res.data.response;
+                        this.total_topUp();
+                    }).catch((error) => {
+
+                    }).finally((error) => {
+                        }) 
+            },
+            transactionData(){
+                let userID = this.$session.get('ref_model_id');
+                let loader = this.$loading.show({
+                        // Optional parameters
+                        container: this.fullPage ? null : this.$refs.formContainer,
+                        canCancel: false,
+                        onCancel: this.onCancel,
+                         color: '#342C58',
+                        });
+                let headers = {
+                            Authorization: 'Bearer '+this.$session.get('authtoken'),
+                            Accept: 'application/json',
+                        }
+               let API_URL = '';
+                API_URL = API_BASE_URL + '/get/individual/transaction/history';
+                return axios.post(API_URL,this.data,{headers})
+                .then((res) => {
+                    this.trans_data = res.data.response;
+                }).catch((error) => {
+                }).finally((error) => {
+                    loader.hide();
+                    })
             },
         }
     }

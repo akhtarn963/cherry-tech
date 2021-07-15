@@ -7,15 +7,14 @@
                         <i class="fa fa-cc-mastercard"></i>
                     </label>
                 </div>
-                <select
-                    v-model="$v.transfer.currency.$model"
+               <select
+                    v-model="$v.topup.currency.$model"
                     id="currency"
                     class="form-control"
                     name="currency"
                 >
                     <option value="">Select</option>
-                    <option value="bitcoin">*******8475</option>
-                    <option value="litecoin">*******8470</option>
+                    <option value="usd">USD ($)</option>
                 </select>
             </div>
         </validate-field>
@@ -56,6 +55,10 @@
 <script>
     import validateField from '@app/components/ValidateField.vue';
     import {required} from 'vuelidate/lib/validators';
+    import axios from 'axios';
+    import { API_BASE_URL } from './../config';
+    import 'izitoast/dist/css/iziToast.min.css'
+    import iZtoast from 'izitoast'
 
     export default {
         components: {validateField},

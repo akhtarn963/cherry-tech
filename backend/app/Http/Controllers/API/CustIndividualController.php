@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Auth;
 use Validator;
 use Illuminate\Support\Facades\DB;
 use Spatie\Activitylog\Models\Activity;
+use App\Exchangerate; 
 
 class CustIndividualController extends Controller
 {
@@ -42,10 +43,11 @@ class CustIndividualController extends Controller
               {                           
                   $join->on('t.card_id', '=', 'ac.card_id')->where('t.status', 'success');
               })
-            ->select('c.card_no',DB::raw("COALESCE(sum(t.amount),0) as top_up"),DB::raw("(select COALESCE(sum(amount),0) from top_ups where card_id=ac.card_id and status='success' and MONTH(updated_at) = MONTH(CURRENT_DATE()) ) as top_up_month"),DB::raw("0 as transfer_month"),DB::raw("0 as spending_month"))
+            ->select('c.card_no',DB::raw("COALESCE(sum(t.amount_received),0) as top_up"),DB::raw("(select COALESCE(sum(amount_received),0) from top_ups where card_id=ac.card_id and status='success' and MONTH(updated_at) = MONTH(CURRENT_DATE()) ) as top_up_month"),DB::raw("0 as transfer_month"),DB::raw("0 as spending_month"))
             ->where('ac.user_id',$id)
             ->groupby('c.id')
             ->get();
+        $exchangeRate = Exchangerate::get()->first()->hkdvalue;
         $logs = Activity::select(DB::raw("COUNT(*) as total_log"),DB::raw("(select COUNT(*) from activity_log where log_name='Login' and DATE(created_at) = CURRENT_DATE() AND causer_id='$id') as today_logs"))->where('log_name' , 'Login')->where('causer_id',$id)->get()->first(); 
         $last_log =  Activity::select('created_at')->where('log_name' , 'Login')->where('causer_id',$id)->get()->last(); //returns 'other-log';
         if($last_log){
@@ -56,7 +58,7 @@ class CustIndividualController extends Controller
        
         if($user){
             $user->image = '';
-            return response()->json(['success'=>1,'message'=>"",'response' => $user,'cards'=>$cards,'logs'=>$logs], $this-> successStatus); 
+            return response()->json(['success'=>1,'message'=>"",'response' => $user,'cards'=>$cards,'logs'=>$logs,'exchangeRate'=>$exchangeRate], $this-> successStatus); 
         }else{
             return response()->json(['success'=>0,'message'=>"User not found.",'error'=>'User not found.'], $this-> successStatus); 
         }

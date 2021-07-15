@@ -58,16 +58,8 @@ import ResumeApplication from '@app/contents/dashboard/settings/ResumeApplicatio
 import ResumeCompanyApplication from '@app/contents/dashboard/settings/ResumeCompanyApplication.vue';
 import Staff from '@app/contents/dashboard/settings/Staff.vue';
 import UserGuide from '@app/contents/dashboard/UserGuide.vue';
-import SignUpGuide from '@app/contents/dashboard/SignUpGuide.vue';
-import ManageAcctGuide from '@app/contents/dashboard/ManageAcctGuide.vue';
-import CardApplyGuide from '@app/contents/dashboard/CardApplyGuide.vue';
-import FeesGuide from '@app/contents/dashboard/FeesGuide.vue';
-import SecurityGuide from '@app/contents/dashboard/SecurityGuide.vue';
-import TopupGuide from '@app/contents/dashboard/TopupGuide.vue';
-import TransactionsGuide from '@app/contents/dashboard/TransactionsGuide.vue';
 import Reports from '@app/contents/dashboard/Reports.vue';
 import CompanyAccount from '@app/contents/dashboard/CompanyAccount.vue';
-import ContactUs from '@app/contents/dashboard/ContactUs.vue';
 // Admin panel
 import AdminDashboard from '@app/pages/AdminDashboard.vue';
 import AdminsignIn from '@app/contents/admin/SignIn.vue';
@@ -109,6 +101,7 @@ import GetRule from '@app/contents/admin/settings/EditRule.vue';
 import Company_verification from '@app/contents/admin/Company_verification.vue';
 import ViewVerification from '@app/contents/admin/ViewVerification.vue';
 import EditVerification from '@app/contents/admin/EditVerification.vue';
+//import CurrencyRate from '@app/contents/admin/settings/CurrencyRate.vue';
 
 
 
@@ -158,17 +151,9 @@ export default [
         { path: 'verify-step-6', meta: {title: 'Success'}, component: verifyStep6 },
         { path: 'card-success', meta: {title: 'Company Card Application'}, component: CardSuccessMsg },
         { path: 'verification-success', meta: {title: 'Company Verification Application'}, component: VerificationSuccessMsg },
-        { path: 'user-guide', meta: {title: 'Help Centre'}, component: UserGuide },
-        { path: 'signup-guide', meta: {title: 'Sign Up Guide'}, component: SignUpGuide },
-        { path: 'manageacct-guide', meta: {title: 'Manage Account Guide'}, component: ManageAcctGuide },
-        { path: 'cardapply-guide', meta: {title: 'Card Apply Guide'}, component: CardApplyGuide },
-        { path: 'fees-guide', meta: {title: 'Fees Guide'}, component: FeesGuide },
-        { path: 'security-guide', meta: {title: 'Security Guide'}, component: SecurityGuide },
-        { path: 'topup-guide', meta: {title: 'Top Up Guide'}, component: TopupGuide },
-        { path: 'transactions-guide', meta: {title: 'Transactions Guide'}, component: TransactionsGuide },
+        { path: 'user-guide', meta: {title: 'Company Card Application'}, component: UserGuide },
         { path: 'reports', meta: {title: 'Reports'}, components: {default: Reports, dashboardPageTitle} },
         { path: 'company-account', meta: {title: 'Company Account'}, components: {default: CompanyAccount, dashboardPageTitle} },
-        { path: 'contact-us', meta: {title: 'Contact Us'}, component: ContactUs },
 
         { path: '/dashboard/settings', components: {default: settings, dashboardPageTitle}, children: [
             { path: '', meta: {title: 'Edit Profile'}, component: profile },
