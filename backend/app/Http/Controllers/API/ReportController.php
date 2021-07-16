@@ -163,6 +163,7 @@ class ReportController extends Controller
             if($report_by && (($report_by=='weekly' &&  $weekOfYear == $currentWeek) ||  ($report_by=='monthly' &&  $monthOfYear == $currentMonth) ||  ($report_by=='yearly' &&  $currentYear == $year))){
                 continue;
             }
+            $usdAmount = strval(round($val->billAmount * $this->exchangeRate,2));
             $compare = '';
             /* if($filter_by=='>'){
                 $compare = abs($val->billAmount) > $amount;
@@ -170,11 +171,11 @@ class ReportController extends Controller
                 $compare = abs($val->billAmount) < $amount;
             }else */
             if($filter_by=='=='){
-                $compare = abs($val->billAmount) == $amount;
+                $compare = abs($usdAmount) == $amount;
             }elseif($filter_by=='<='){
-                $compare = abs($val->billAmount) <= $amount;
+                $compare = abs($usdAmount) <= $amount;
             }elseif($filter_by=='>='){
-                $compare = abs($val->billAmount) >= $amount;
+                $compare = abs($usdAmount) >= $amount;
             }
             if(!$filter_by && !$report_by && !$search){
                 $result_data[$key] = json_decode(json_encode($val), true);
