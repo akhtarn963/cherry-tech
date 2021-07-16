@@ -17,7 +17,7 @@ class CreateSupportTicketsTable extends Migration
         Schema::create('support_ticket', function (Blueprint $table) {
             $table->increments('id');
             $table->text('category');
-            $table->text('message');
+            $table->text('comments');
         });
     }
 
