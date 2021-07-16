@@ -17,6 +17,8 @@
         </div>
         
         <form @submit.prevent="submit" method="post" name="myform" class="support_ticket_manage">
+
+            <!--Category Drop Down List-->
             <validate-field title="Choose a category" field="category" :validations="$v.form.category">
                 <div class="input-group mb-3">
                     <select
@@ -38,21 +40,13 @@
                 </div>
             </validate-field>
 
-            <!--<validate-field type="text" title="Message" field="message" :validations="$v.form.message" placeholder=" ">
-            </validate-field>-->
-            <p class="msgtitle">Message:</p>
-            <textarea type="text" title="Message" field="message" :validations="$v.form.message" class="textarea01"></textarea>
+            <!--Comments Section-->
+            <p class="msgtitle">Comments:</p>
+            <textarea type="text" title="Comments" field="comments" :validations="$v.form.comments" class="textarea01"></textarea>
 
-            
-            <!--<validate-field type="number" title="Enter your amount" field="amount" :validations="$v.form.amount" placeholder="125.00 USD">
-            </validate-field>
-
-            <div class="d-flex justify-content-between mb-3">
-                <p class="mb-0">Monthly Limit</p>
-                <h6 class="mb-0">$49750 remaining</h6>
-            </div>-->
-
+            <!--Submit Button-->
             <button type="submit" name="submit" class="btn btn-success btn-block" style="width:10%;">Send</button>
+            
         </form>
     </content-body>
 </template>
