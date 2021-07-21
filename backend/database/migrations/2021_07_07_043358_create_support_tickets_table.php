@@ -13,8 +13,8 @@ class CreateSupportTicketsTable extends Migration
      */
     public function up()
     {
-        Schema::dropIfExists('support_ticket');
-        Schema::create('support_ticket', function (Blueprint $table) {
+        // Schema::dropIfExists('support_ticket');
+        Schema::create('support_tickets', function (Blueprint $table) {
             $table->increments('id');
             $table->text('category');
             $table->text('comments');
@@ -28,6 +28,6 @@ class CreateSupportTicketsTable extends Migration
      */
     public function down()
     {
-        Schema::dropIfExists('support_ticket');
+        Schema::dropIfExists('support_tickets');
     }
 }

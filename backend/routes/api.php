@@ -153,8 +153,10 @@ Route::group(['middleware' => 'auth:api'], function(){
     Route::post('get/individual/transaction/history', 'API\ReportController@get_all_transaction_report');
    
     // Support Ticket data apis
-    Route::get('get/supportticket', 'API\SupportTicketController@getSupportTicket');
-    Route::post('update/supportticket', 'API\SupportTicketController@updateSupportTicket');
+    // Route::get('get/ticket', 'API\SupportTicketController@getSupportTicket');
+    // Route::post('update/ticket', 'API\SupportTicketController@updateSupportTicket');
+
+    Route::post('add/ticket', 'API\SupportTicketController@addSupportTicket');
 
     // Exchnage rate
     Route::get('get/exchange/rate', 'API\ExchangerateController@gettExchnageRate');

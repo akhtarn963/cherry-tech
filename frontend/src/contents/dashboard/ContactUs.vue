@@ -16,7 +16,7 @@
             </div>
         </div>
         
-        <form @submit.prevent="submit" method="post" name="myform" class="support_ticket_manage">
+        <form @submit.prevent="submit" method="post">
 
             <!--Category Drop Down List-->
             <validate-field title="Choose a category" field="category" :validations="$v.form.category">
@@ -28,24 +28,28 @@
                         name="category"
                     >
                         <option value=""> </option>
-                        <option value="signupst">Sign-Up</option>
-                        <option value="manageacctst">Manage My Account</option>
-                        <option value="cardapplyst">Card Application</option>
-                        <option value="feesst">Fees</option>
-                        <option value="securityst">Security</option>
-                        <option value="transactionsst">Transactions</option>
-                        <option value="topupst">Top-Up</option>
-                        <option value="othersst">Others</option>
+                        <option value="signup">Sign-Up</option>
+                        <option value="manageacct">Manage My Account</option>
+                        <option value="cardapply">Card Application</option>
+                        <option value="fees">Fees</option>
+                        <option value="security">Security</option>
+                        <option value="transactions">Transactions</option>
+                        <option value="topup">Top-Up</option>
+                        <option value="others">Others</option>
                     </select>
                 </div>
             </validate-field>
 
-            <!--Comments Section-->
+            <!--Comments Section
             <p class="msgtitle">Comments:</p>
-            <textarea type="text" title="Comments" field="comments" :validations="$v.form.comments" class="textarea01"></textarea>
+            <textarea type="text" title="Comments" field="comments" :validations="$v.form.comments" class="textarea01"></textarea>-->
 
-            <!--Submit Button-->
-            <button type="submit" name="submit" class="btn btn-success btn-block" style="width:10%;">Send</button>
+            <p class="msgtitle">Comments:</p>
+            <b-form-textarea class="textarea01" field="comments" id="textarea" v-model="$v.form.comments.$model" rows="3" max-rows="6"></b-form-textarea>
+
+            <!--Submit Button
+            <button type="submit" name="submit" class="btn btn-success btn-block" style="width:10%;">Send</button>-->
+            <button class="btn btn-success pl-5 pr-5">Send</button>
             
         </form>
     </content-body>
@@ -68,14 +72,18 @@
             return iZtoast.error({
                 title: title,
                 message: message,
-                position: 'bottomCenter'
+                position: 'topRight',
+                backgroundColor: '#FF788E',
+                messageColor: '#FFF',
             });
         },
         success: (message, title = 'Success') => {
             return iZtoast.success({
                 title: title,
                 message: message,
-                position: 'bottomCenter'
+                position: 'topRight',
+                backgroundColor: '#63b43e',
+                messageColor: '#FFF',
             });
         }
     };
@@ -85,24 +93,20 @@
         components: {validateField, currencyForm, contentBody},
 
         data() {
-            return {
-                fullPage:false,
+            return {       
+                fullPage:false,         
                 form: {                    
                     category: '',
-                    message: '',
+                    comments: '',
                 }
             }
         },
 
         validations: {
-            form: {
+             form: {
                 category: {required},
-                message: {required},  
-            }
-        },
-
-        mounted() {
-            this.getRate()
+                comments: {required},
+             }
         },
 
         methods: {
@@ -110,44 +114,35 @@
                 this.$v.$touch();
                 console.log(this.form);
                 if (!this.$v.$invalid) {
-                                let headers = {
-                                        Authorization: 'Bearer '+this.$session.get('authtoken'),
-                                        Accept: 'application/json',
-                                    }
-                                axios.post(API_BASE_URL + '/update/supportticket', this.form,{headers})
-                                .then((res) => {
-                                    toast.success(res.data.message);
-                                    this.getRate();
-                                })
-                                .catch((error) => {
-                                    console.log(error.response.data.error);                                     
-                                }).finally((error) => {
-                                        //loader.hide();
-                                })
-                }
-            },
-            getRate() {
                     let loader = this.$loading.show({
                         // Optional parameters
                         container: this.fullPage ? null : this.$refs.formContainer,
                         canCancel: false,
                         onCancel: this.onCancel,
-                         color: '#342C58',
+                        color: '#342C58',
                         });
-                let headers = {
-                            Authorization: 'Bearer '+this.$session.get('authtoken'),
-                            Accept: 'application/json',
-                        }
-                //console.log(headers);
-                return axios.get(API_BASE_URL + '/get/supportticket',
-                {headers}).then((res) => {
-                    this.form = res.data.response;
-                }).catch((error) => {
-
-                }).finally((error) => {
-                        loader.hide();
-                    }) 
-            },
+                        let headers = {
+                                Authorization: 'Bearer '+this.$session.get('authtoken'),
+                                Accept: 'application/json',
+                            }
+                        axios.post(API_BASE_URL + '/add/ticket', this.form,{headers})
+                        .then((res) => {
+                            toast.success(res.data.response);
+                            // this.$router.push('/admin/settings/email-templates');
+                        })
+                        .catch((error) => {
+                            console.log(error.response.data.error);
+                            if(error.response.data.error['category'])
+                                toast.error(error.response.data.error['category']);
+                            elseif(error.response.data.error['comments'])
+                                toast.error(error.response.data.error['comments']);
+                            // elseif(error.response.data.error['template_body'])
+                            //     toast.error(error.response.data.error['template_body']);
+                        }).finally((error) => {
+                            loader.hide();
+                        })
+                }
+            }
         }
     }
 </script>
