@@ -77,7 +77,7 @@
                                         <option value="<=">Less than or equal to</option>
                                     </select>
                                 </validate-field>
-                                <validate-field title="Amount" field="amount" :validations.sync="$v.data.amount" placeholder="Enter amount" class="col-xl-3"></validate-field>
+                                <validate-field title="Amount [USD]" field="amount" :validations.sync="$v.data.amount" placeholder="Enter amount" class="col-xl-3"></validate-field>
                                 <div style="margin-top:36px;">
                                 <button class="btn btn-success btn-block">Submit</button>
                                 </div>
@@ -105,11 +105,8 @@
                                     <thead>
                                             <tr>
                                                 <th>Amount Sent[USD]</th>
-                                                <th>Amount Sent[HKD]</th>
                                                 <th>Service Charges 3% [USD]</th>
-                                                <th>Service Charges 3% [HKD]</th>
                                                 <th>Amount Received[USD]</th>
-                                                <th>Amount Received[HKD]</th>
                                                 <th>Account Number</th>
                                                 <th>Transaction Date</th>
                                             </tr>
@@ -117,11 +114,8 @@
                                     <tbody>
                                         <tr v-if="reports.length > 0" v-for="dt in reports">
                                             <td class="text-success">{{dt.amount}}</td>
-                                            <td class="text-success">{{dt.amounthkd}}</td>
                                             <td class="text-success">{{dt.service_charges_value}}</td>
-                                            <td class="text-success">{{dt.service_charges_value_hkd}}</td>
                                             <td class="text-success">{{dt.amount_received}}</td>
-                                            <td class="text-success">{{dt.amount_received_hkd}}</td>
                                             <td>{{dt.card_no}}</td>    
                                             <td>{{dt.trans_date}}</td>                          
                                         </tr>                                    
@@ -151,6 +145,7 @@
                                                 <th>Amount in USD</th>
                                                 <th>Amount in HKD</th>
                                                 <th v-if="data.report_by ==''">Merchant Name</th>
+                                                <th v-if="data.report_by ==''">Refference No.</th>
                                                 <th>Transaction Date</th>                                                
                                             </tr>
                                     </thead>
@@ -160,6 +155,7 @@
                                              <td :class="dt.billAmountusd > 0 ? 'text-success' : 'text-danger'">{{dt.billAmountusd}}</td>
                                             <td :class="dt.billAmount > 0 ? 'text-success' : 'text-danger'">{{dt.billAmount}}</td>                                           
                                             <td v-if="data.report_by ==''">{{dt.merchantName}}</td>
+                                            <td v-if="data.report_by ==''">{{dt.refNumber}}</td>
                                             <td>{{dt.transDate}}</td>                                   
                                         </tr>                                    
                                         <tr v-if="reports.length == 0">

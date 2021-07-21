@@ -29,11 +29,8 @@
       <thead>
         <tr>  
         <th>Amount Sent[USD]</th>
-        <th>Amount Sent[HKD]</th>
         <th>Service Charges 3% [USD]</th>
-        <th>Service Charges 3% [HKD]</th>
         <th>Amount Received[USD]</th>
-        <th>Amount Received[HKD]</th>
         <th>Account Number</th>
         <th>Transaction Date</th>
         </tr>
@@ -42,11 +39,8 @@
       @foreach ($topups as $rp)
           <tr>        
               <td >{{ $rp['amount']}}</td>
-              <td >{{ $rp['amounthkd']}}</td>
               <td >{{ $rp['service_charges_value']}}</td>
-              <td >{{ $rp['service_charges_value_hkd']}}</td>
               <td >{{ $rp['amount_received']}}</td>
-              <td >{{ $rp['amount_received_hkd']}}</td>
               <td >{{ $rp['card_no']}}</td>
               <td >{{ $rp['trans_date']}}</td>
           </tr>
@@ -107,6 +101,7 @@
         <th>Amount in HKD</th>
         @if($sm==1)
         <th>Merchant Name</th>
+        <th>Refference No.</th>
         @endif
         <th>Transaction Date</th>
       </tr>
@@ -119,6 +114,7 @@
               <td >{{ $rp['billAmount']}}</td>
               @if($sm==1)
               <td >{{ $rp['merchantName'] }}</td>
+              <td>{{$rp['refNumber']}}</td> 
               @endif
               <td >{{ $rp['transDate'] }}</td>
             </tr>
