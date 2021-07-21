@@ -19,59 +19,75 @@
         </div>
 
         <!--For the first row-->
-        <div class="row">
-            <div class="col-xl-12 col-lg-12 col-xxl-12">
-                <div class="card balance-widget">
-                    <div class="card-body pt-0">
-                        <div class="balance-widget">
-                            <div class="round-box round-box-yellow">
-                                <h3 class="mb-1">What are the fees involved in using a Cherry Payroll account?</h3>
-                                <p class="answers">
-                                    There are no fees associated with Cherry Payroll account.
-                                </p>
+        <form @submit.prevent="$router.push('/dashboard/user-guide')">
+            <div class="row">
+                <div class="col-xl-12 col-lg-12 col-xxl-12">
+                    <div class="card balance-widget">
+                        <div class="card-body pt-0">
+                            <div class="balance-widget">
+                                <div class="round-box round-box-yellow">
+                                    <h3 class="mb-1">What are the fees involved in using a Cherry Payroll account?</h3>
+                                    <p class="answers">
+                                        There are no fees associated with Cherry Payroll account.
+                                    </p>
+                                </div>
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
-        </div>
 
-        <!--For the second row-->
-        <div class="row">
-            <div class="col-xl-12 col-lg-12 col-xxl-12">
-                <div class="card balance-widget">
-                    <div class="card-body pt-0">
-                        <div class="balance-widget">
-                            <div class="round-box round-box-blue">
-                                <h3 class="mb-1">Is there any processing fee when I top up my card?</h3>
-                                <p class="answers">
-                                    There are no fees associated with any top up request.
-                                </p>
+            <!--For the second row-->
+            <div class="row">
+                <div class="col-xl-12 col-lg-12 col-xxl-12">
+                    <div class="card balance-widget">
+                        <div class="card-body pt-0">
+                            <div class="balance-widget">
+                                <div class="round-box round-box-blue">
+                                    <h3 class="mb-1">Is there any processing fee when I top up my card?</h3>
+                                    <p class="answers">
+                                        There are no fees associated with any top up request.
+                                    </p>
+                                </div>
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
-        </div>
 
-        <!--For the third row-->
-        <div class="row">
-            <div class="col-xl-12 col-lg-12 col-xxl-12">
-                <div class="card balance-widget">
-                    <div class="card-body pt-0">
-                        <div class="balance-widget">
-                            <div class="round-box round-box-pink">
-                                <h3 class="mb-1">Is there any fee for ordering a replacement card?</h3>
-                                <p class="answers">
-                                    Yes, there will be a replacement fee of [$_______]. It will be deducted from your Cherry Payroll card balance, 
-                                    if there is insufficient amount, please kindly make a top up for the deduction.
-                                </p>
+            <!--For the third row-->
+            <div class="row">
+                <div class="col-xl-12 col-lg-12 col-xxl-12">
+                    <div class="card balance-widget">
+                        <div class="card-body pt-0">
+                            <div class="balance-widget">
+                                <div class="round-box round-box-pink">
+                                    <h3 class="mb-1">Is there any fee for ordering a replacement card?</h3>
+                                    <p class="answers">
+                                        Yes, there will be a replacement fee of USD 40. It will be deducted from your Cherry Payroll card balance, 
+                                        if there is insufficient amount, please kindly make a top up for the deduction.
+                                    </p>
+                                </div>
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
-        </div>
+
+            <!--For the back button row-->
+            <div class="row">
+                <div class="col-xl-12 col-lg-12 col-xxl-12">
+                    <div class="card balance-widget">
+                        <div class="card-body pt-0">
+                            <div class="balance-widget">
+                                <button class="btn btn-success pl-5 pr-5">Back</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </form>
     </content-body>
 </template>
 

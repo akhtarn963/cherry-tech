@@ -19,62 +19,78 @@
         </div>
 
         <!--For the first row-->
-        <div class="row">
-            <div class="col-xl-12 col-lg-12 col-xxl-12">
-                <div class="card balance-widget">
-                    <div class="card-body pt-0">
-                        <div class="balance-widget">
-                            <div class="round-box round-box-yellow">
-                                <h3 class="mb-1">How do I update my particulars?</h3>
-                                <p class="answers">
-                                    You can update your particulars under <i class="la la-tools"></i> Settings, 
-                                    then proceed to "Edit Profile".
-                                </p>
+        <form @submit.prevent="$router.push('/dashboard/user-guide')">
+            <div class="row">
+                <div class="col-xl-12 col-lg-12 col-xxl-12">
+                    <div class="card balance-widget">
+                        <div class="card-body pt-0">
+                            <div class="balance-widget">
+                                <div class="round-box round-box-yellow">
+                                    <h3 class="mb-1">How do I update my particulars?</h3>
+                                    <p class="answers">
+                                        You can update your particulars under <i class="la la-tools"></i> Settings, 
+                                        then proceed to "Edit Profile".
+                                    </p>
+                                </div>
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
-        </div>
 
-        <!--For the second row-->
-        <div class="row">
-            <div class="col-xl-12 col-lg-12 col-xxl-12">
-                <div class="card balance-widget">
-                    <div class="card-body pt-0">
-                        <div class="balance-widget">
-                            <div class="round-box round-box-blue">
-                                <h3 class="mb-1">How do I check my transaction history?</h3>
-                                <p class="answers">
-                                    You can login to your Cherry Payroll account, navigate to <i class="la la-igloo"></i> Home, and you can see your live 
-                                    transactions history at the bottom of the page.
-                                </p>
+            <!--For the second row-->
+            <div class="row">
+                <div class="col-xl-12 col-lg-12 col-xxl-12">
+                    <div class="card balance-widget">
+                        <div class="card-body pt-0">
+                            <div class="balance-widget">
+                                <div class="round-box round-box-blue">
+                                    <h3 class="mb-1">How do I check my transaction history?</h3>
+                                    <p class="answers">
+                                        You can login to your Cherry Payroll account, navigate to <i class="la la-igloo"></i> Home, and you can see your live 
+                                        transactions history at the bottom of the page.
+                                    </p>
+                                </div>
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
-        </div>
 
-        <!--For the third row-->
-        <div class="row">
-            <div class="col-xl-12 col-lg-12 col-xxl-12">
-                <div class="card balance-widget">
-                    <div class="card-body pt-0">
-                        <div class="balance-widget">
-                            <div class="round-box round-box-pink">
-                                <h3 class="mb-1">How do I check my card balance?</h3>
-                                <p class="answers">
-                                    You can login to your Cherry Payroll account, navigate to <i class="la la-igloo"></i> Home, 
-                                    and there will be a “Total Balance” stated right beside the graph. Alternatively, you may 
-                                    navigate to <i class="la la-user"></i> Account and see your balance as well.
-                                </p>
+            <!--For the third row-->
+            <div class="row">
+                <div class="col-xl-12 col-lg-12 col-xxl-12">
+                    <div class="card balance-widget">
+                        <div class="card-body pt-0">
+                            <div class="balance-widget">
+                                <div class="round-box round-box-pink">
+                                    <h3 class="mb-1">How do I check my card balance?</h3>
+                                    <p class="answers">
+                                        You can login to your Cherry Payroll account, navigate to <i class="la la-igloo"></i> Home, 
+                                        and there will be a “Total Balance” stated right beside the graph. Alternatively, you may 
+                                        navigate to <i class="la la-user"></i> Account and see your balance as well.
+                                    </p>
+                                </div>
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
-        </div>
+
+            <!--For the back button row-->
+            <div class="row">
+                <div class="col-xl-12 col-lg-12 col-xxl-12">
+                    <div class="card balance-widget">
+                        <div class="card-body pt-0">
+                            <div class="balance-widget">
+                                <button class="btn btn-success pl-5 pr-5">Back</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </form>
     </content-body>
 </template>
 

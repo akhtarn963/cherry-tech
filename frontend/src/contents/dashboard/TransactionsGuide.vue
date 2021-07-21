@@ -19,75 +19,90 @@
         </div>
 
         <!--For the first row-->
-        <div class="row">
-            <div class="col-xl-12 col-lg-12 col-xxl-12">
-                <div class="card balance-widget">
-                    <div class="card-body pt-0">
-                        <div class="balance-widget">
-                            <div class="round-box round-box-yellow">
-                                <h3 class="mb-1">How do I check my transaction history?</h3>
-                                <p class="answers">
-                                    You can login to your Cherry Payroll account, navigate to <i class="la la-igloo"></i> Home, and you can see your live 
-                                    transactions history at the bottom of the page.
-                                </p>
+        <form @submit.prevent="$router.push('/dashboard/user-guide')">
+            <div class="row">
+                <div class="col-xl-12 col-lg-12 col-xxl-12">
+                    <div class="card balance-widget">
+                        <div class="card-body pt-0">
+                            <div class="balance-widget">
+                                <div class="round-box round-box-yellow">
+                                    <h3 class="mb-1">How do I check my transaction history?</h3>
+                                    <p class="answers">
+                                        You can login to your Cherry Payroll account, navigate to <i class="la la-igloo"></i> Home, and you can see your live 
+                                        transactions history at the bottom of the page.
+                                    </p>
+                                </div>
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
-        </div>
 
-        <!--For the second row-->
-        <div class="row">
-            <div class="col-xl-12 col-lg-12 col-xxl-12">
-                <div class="card balance-widget">
-                    <div class="card-body pt-0">
-                        <div class="balance-widget">
-                            <div class="round-box round-box-blue">
-                                <h3 class="mb-1">What should I do if there are unfamiliar transactions in my card?</h3>
-                                <p class="answers">
-                                    Firstly, you can do a quick search online on the name of the unfamiliar merchant’s name 
-                                    listed on your transaction history. Companies sometimes have a different brand / shop name 
-                                    from their registered business name, so doing this allows you to do the fundamental checking 
-                                    whether the transaction is legitimate or not. <br/>
-                                    Please keep in mind that some transactions might 
-                                    take a while to show up in your transaction history, therefore, try to recall the transaction 
-                                    you have made over a certain timeframe instead, rather than only consider the last couple of days.<br/> 
-                                    If you are sure that you did not make that particular transaction, please contact our Support Team 
-                                    under "Contact Us" immediately.
-                                </p>
+            <!--For the second row-->
+            <div class="row">
+                <div class="col-xl-12 col-lg-12 col-xxl-12">
+                    <div class="card balance-widget">
+                        <div class="card-body pt-0">
+                            <div class="balance-widget">
+                                <div class="round-box round-box-blue">
+                                    <h3 class="mb-1">What should I do if there are unfamiliar transactions in my card?</h3>
+                                    <p class="answers">
+                                        Firstly, you can do a quick search online on the name of the unfamiliar merchant’s name 
+                                        listed on your transaction history. Companies sometimes have a different brand / shop name 
+                                        from their registered business name, so doing this allows you to do the fundamental checking 
+                                        whether the transaction is legitimate or not. <br/>
+                                        Please keep in mind that some transactions might 
+                                        take a while to show up in your transaction history, therefore, try to recall the transaction 
+                                        you have made over a certain timeframe instead, rather than only consider the last couple of days.<br/> 
+                                        If you are sure that you did not make that particular transaction, please contact our Support Team 
+                                        under "Contact Us" immediately.
+                                    </p>
+                                </div>
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
-        </div>
 
-        <!--For the third row
-        <div class="row">
-            <div class="col-xl-12 col-lg-12 col-xxl-12">
-                <div class="card balance-widget">
-                    <div class="card-body pt-0">
-                        <div class="balance-widget">
-                            <div class="round-box round-box-pink">
-                                <h3 class="mb-1">What should I do if there are unfamiliar transactions in my card?</h3>
-                                <p class="answers">
-                                    Firstly, you can do a quick search online on the name of the unfamiliar merchant’s name 
-                                    listed on your transaction history. Companies sometimes have a different brand / shop name 
-                                    from their registered business name, so doing this allows you to do the fundamental checking 
-                                    whether the transaction is legitimate or not. <br/>
-                                    Please keep in mind that some transactions might 
-                                    take a while to show up in your transaction history, therefore, try to recall the transaction 
-                                    you have made over a certain timeframe instead, rather than only consider the last couple of days.<br/> 
-                                    If you are sure that you did not make that particular transaction, please contact our Support Team 
-                                    under "Contact Us" immediately.
-                                </p>
+            <!--For the back button row-->
+            <div class="row">
+                <div class="col-xl-12 col-lg-12 col-xxl-12">
+                    <div class="card balance-widget">
+                        <div class="card-body pt-0">
+                            <div class="balance-widget">
+                                <button class="btn btn-success pl-5 pr-5">Back</button>
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
-        </div>-->
+
+            <!--For the third row
+            <div class="row">
+                <div class="col-xl-12 col-lg-12 col-xxl-12">
+                    <div class="card balance-widget">
+                        <div class="card-body pt-0">
+                            <div class="balance-widget">
+                                <div class="round-box round-box-pink">
+                                    <h3 class="mb-1">What should I do if there are unfamiliar transactions in my card?</h3>
+                                    <p class="answers">
+                                        Firstly, you can do a quick search online on the name of the unfamiliar merchant’s name 
+                                        listed on your transaction history. Companies sometimes have a different brand / shop name 
+                                        from their registered business name, so doing this allows you to do the fundamental checking 
+                                        whether the transaction is legitimate or not. <br/>
+                                        Please keep in mind that some transactions might 
+                                        take a while to show up in your transaction history, therefore, try to recall the transaction 
+                                        you have made over a certain timeframe instead, rather than only consider the last couple of days.<br/> 
+                                        If you are sure that you did not make that particular transaction, please contact our Support Team 
+                                        under "Contact Us" immediately.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>-->
+        </form>
     </content-body>
 </template>
 

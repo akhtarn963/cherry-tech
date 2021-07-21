@@ -19,66 +19,81 @@
         </div>
 
         <!--For the first row-->
-        <div class="row">
-            <div class="col-xl-12 col-lg-12 col-xxl-12">
-                <div class="card balance-widget">
-                    <div class="card-body pt-0">
-                        <div class="balance-widget">
-                            <div class="round-box round-box-yellow">
-                                <h3 class="mb-1">What can I do if I do not receive my card?</h3>
-                                <p class="answers">
-                                    Please proceed to "Contact Us" under Help Centre to let 
-                                    us know about it if you've not received your Cherry Payroll card 
-                                    after 3 to 5 days of card application approval.
-                                </p>
+        <form @submit.prevent="$router.push('/dashboard/user-guide')">
+            <div class="row">
+                <div class="col-xl-12 col-lg-12 col-xxl-12">
+                    <div class="card balance-widget">
+                        <div class="card-body pt-0">
+                            <div class="balance-widget">
+                                <div class="round-box round-box-yellow">
+                                    <h3 class="mb-1">What can I do if I do not receive my card?</h3>
+                                    <p class="answers">
+                                        Please proceed to "Contact Us" under Help Centre to let 
+                                        us know about it if you've not received your Cherry Payroll card 
+                                        after 3 to 5 days of card application approval.
+                                    </p>
+                                </div>
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
-        </div>
 
-        <!--For the second row-->
-        <div class="row">
-            <div class="col-xl-12 col-lg-12 col-xxl-12">
-                <div class="card balance-widget">
-                    <div class="card-body pt-0">
-                        <div class="balance-widget">
-                            <div class="round-box round-box-blue">
-                                <h3 class="mb-1">How long does it take for my card to be delivered to me?</h3>
-                                <p class="answers">
-                                    We normally take 3-5 business days to delivery your card to your mailing address upon card application 
-                                    approval. However, given the current high number of card delivery required, we kindly seek for your 
-                                    understanding to expect a delay up to 1 week in receiving your card. Thank you very much for your patience.
-                                </p>
+            <!--For the second row-->
+            <div class="row">
+                <div class="col-xl-12 col-lg-12 col-xxl-12">
+                    <div class="card balance-widget">
+                        <div class="card-body pt-0">
+                            <div class="balance-widget">
+                                <div class="round-box round-box-blue">
+                                    <h3 class="mb-1">How long does it take for my card to be delivered to me?</h3>
+                                    <p class="answers">
+                                        We normally take 3-5 business days to delivery your card to your mailing address upon card application 
+                                        approval. However, given the current high number of card delivery required, we kindly seek for your 
+                                        understanding to expect a delay up to 1 week in receiving your card. Thank you very much for your patience.
+                                    </p>
+                                </div>
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
-        </div>
 
-        <!--For the third row-->
-        <div class="row">
-            <div class="col-xl-12 col-lg-12 col-xxl-12">
-                <div class="card balance-widget">
-                    <div class="card-body pt-0">
-                        <div class="balance-widget">
-                            <div class="round-box round-box-pink">
-                                <h3 class="mb-1">Why is my card application not approve yet?</h3>
-                                <p class="answers">
-                                    We normally take 3-5 business days to process your card application. 
-                                    However, given the current high number of applications, we kindly seek for your understanding to expect 
-                                    a delay up to 1 week in processing your application. Please be assured that we are now processing your 
-                                    application as soon as possible and we will notify you by email once we have processed your application. 
-                                    Thank you very much for your patience.
-                                </p>
+            <!--For the third row-->
+            <div class="row">
+                <div class="col-xl-12 col-lg-12 col-xxl-12">
+                    <div class="card balance-widget">
+                        <div class="card-body pt-0">
+                            <div class="balance-widget">
+                                <div class="round-box round-box-pink">
+                                    <h3 class="mb-1">Why is my card application not approve yet?</h3>
+                                    <p class="answers">
+                                        We normally take 3-5 business days to process your card application. 
+                                        However, given the current high number of applications, we kindly seek for your understanding to expect 
+                                        a delay up to 1 week in processing your application. Please be assured that we are now processing your 
+                                        application as soon as possible and we will notify you by email once we have processed your application. 
+                                        Thank you very much for your patience.
+                                    </p>
+                                </div>
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
-        </div>
+
+            <!--For the back button row-->
+            <div class="row">
+                <div class="col-xl-12 col-lg-12 col-xxl-12">
+                    <div class="card balance-widget">
+                        <div class="card-body pt-0">
+                            <div class="balance-widget">
+                                <button class="btn btn-success pl-5 pr-5">Back</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
     </content-body>
 </template>
 
