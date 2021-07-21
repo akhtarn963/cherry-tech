@@ -40,15 +40,10 @@
                 </div>
             </validate-field>
 
-            <!--Comments Section
-            <p class="msgtitle">Comments:</p>
-            <textarea type="text" title="Comments" field="comments" :validations="$v.form.comments" class="textarea01"></textarea>-->
-
             <p class="msgtitle">Comments:</p>
             <b-form-textarea class="textarea01" field="comments" id="textarea" v-model="$v.form.comments.$model" rows="3" max-rows="6"></b-form-textarea>
 
-            <!--Submit Button
-            <button type="submit" name="submit" class="btn btn-success btn-block" style="width:10%;">Send</button>-->
+            <!--Submit Button-->
             <button class="btn btn-success pl-5 pr-5">Send</button>
             
         </form>
@@ -128,7 +123,7 @@
                         axios.post(API_BASE_URL + '/add/ticket', this.form,{headers})
                         .then((res) => {
                             toast.success(res.data.response);
-                            // this.$router.push('/admin/settings/email-templates');
+                            this.$router.push('/dashboard/ticket-submit-msg');
                         })
                         .catch((error) => {
                             console.log(error.response.data.error);

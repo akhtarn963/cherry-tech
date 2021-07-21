@@ -66,6 +66,7 @@ import SecurityGuide from '@app/contents/dashboard/SecurityGuide.vue';
 import TransactionsGuide from '@app/contents/dashboard/TransactionsGuide.vue';
 import TopupGuide from '@app/contents/dashboard/TopupGuide.vue';
 import ContactUs from '@app/contents/dashboard/ContactUs.vue';
+import TicketSubmitMsg from '@app/contents/dashboard/TicketSubmitMsg.vue';
 import Reports from '@app/contents/dashboard/Reports.vue';
 import CompanyAccount from '@app/contents/dashboard/CompanyAccount.vue';
 // Admin panel
@@ -168,6 +169,7 @@ export default [
         { path: 'transactions-guide', meta: {title: 'Transactions Guide'}, component: TransactionsGuide },
         { path: 'topup-guide', meta: {title: 'Top Up Guide'}, component: TopupGuide },
         { path: 'contact-us', meta: {title: 'Contact Us'}, component: ContactUs },
+        { path: 'ticket-submit-msg', meta: {title: 'Ticket-Submit-Message'}, component: TicketSubmitMsg },
         { path: 'reports', meta: {title: 'Reports'}, components: {default: Reports, dashboardPageTitle} },
         { path: 'company-account', meta: {title: 'Company Account'}, components: {default: CompanyAccount, dashboardPageTitle} },
 
