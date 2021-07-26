@@ -37,9 +37,9 @@ class SupportTicketController extends Controller
             ->Join('users as u', 'u.id', '=', 'st.user_id') 
             ->select('st.*','u.first_name','u.last_name','u.email');
             
-            // if ($request->has('status') && $request->status) {
-            //     $query->where('tu.status', '=', $request->status);
-            // }
+            if ($request->has('status') && $request->status) {
+                $query->where('st.status', '=', $request->status);
+            }
             if ($request->has('sort') && $request->sort) {
                 $sorting = json_decode($request->sort);
                 $query->orderBy('updated_at', $sorting[0]->type);

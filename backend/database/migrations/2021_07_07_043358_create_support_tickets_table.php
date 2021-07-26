@@ -19,6 +19,7 @@ class CreateSupportTicketsTable extends Migration
             $table->integer('user_id');
             $table->text('category');
             $table->text('comments');
+            $table->enum('status', ['open','close']);
         });
     }
 

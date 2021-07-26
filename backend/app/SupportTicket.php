@@ -7,6 +7,6 @@ use Illuminate\Database\Eloquent\Model;
 class SupportTicket extends Model
 {
     protected $fillable = [
-		'user_id','category', 'comments',
+		'user_id','category', 'comments', 'status',
 	];
 }

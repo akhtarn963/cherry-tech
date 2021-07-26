@@ -31,22 +31,16 @@
                                 }"
                                 @on-sort-change="onSortChange"
                                 >
-                                <template slot="table-row" slot-scope="row">                                
-                                    <span v-if="row.column.field == 'status' && row.row.status == 'submitted'" class="badge badge-info">     
-                                        Submitted
-                                    </span>  
-                                    <span v-else-if="row.column.field == 'status' && row.row.status == 'inprogress'" class="badge badge-warning">     
-                                        In Progress
-                                    </span>  
-                                     <span v-else-if="row.column.field == 'status' && row.row.status == 'success'" class="badge badge-success">     
-                                        Approved
-                                  </span>  
-                                    <span v-else-if="row.column.field == 'status' && row.row.status == 'failed'" class="badge badge-danger">     
-                                        Rejected
-                                    </span>             
-                                    <span v-else-if="row.column.field == 'transaction_snap' && row.row.transaction_snap != ''">
-                                        <a target="_blank" :href="row.row.transaction_snap" class="badge badge-info">Download</a>
+                                <template slot="table-row" slot-scope="row">
+
+                                    <span v-if="row.column.field == 'status' && row.row.status == 'open'" class="badge badge-info">     
+                                        Open
                                     </span>
+
+                                    <span v-else-if="row.column.field == 'status' && row.row.status == 'close'" class="badge badge-warning">     
+                                        Close
+                                    </span>
+           
                                     <span v-else-if="row.column.field == 'action' && row.row.status != 'success'">
                                         <select
                                         :key="row.index"
@@ -55,12 +49,11 @@
                                         name="updateStatus"
                                        @change="changeStatus(row.row.id,$event,row.row)"
                                     >
-                                        <option value="submitted" :selected="row.row.status=='submitted'">Submitted</option>
-                                        <option value="inprogress" :selected="row.row.status=='inprogress'">In Progress</option>
-                                        <option value="success" :selected="row.row.status=='success'">Approved</option>
-                                        <option value="failed" :selected="row.row.status=='failed'">Rejected</option>
+                                        <option value="open" :selected="row.row.status=='open'">Open</option>
+                                        <option value="close" :selected="row.row.status=='close'">Close</option>
                                     </select>
                                     </span>
+
                                     <span v-else>
                                         {{ row.formattedRow[row.column.field] }}
                                     </span>
@@ -125,7 +118,7 @@
                                 }
                             ],
                         page: 1, // what page I want to show
-                        perPage: 5 // how many items I'm showing per page
+                        perPage: 10 // how many items I'm showing per page
                 },
                 offset: 4,
                 totalRecords: 0,
@@ -155,6 +148,24 @@
                     field: 'updated_at',
                     sortable: false,
                     },
+                    {
+                        label: 'Status',
+                        field: 'status',
+                        html: false,
+                        filterOptions: {
+                            enabled: true, // enable filter for this column
+                            placeholder: ' ', // placeholder for filter input
+                            filterValue: ' ', // initial populated value for this filter
+                            filterDropdownItems: [], // dropdown (with selected values) instead of text input
+                            filterFn: this.columnFilterFn, //custom filter function that
+                            trigger: '', //only trigger on enter not on keyup ,
+                            filterDropdownItems: [  
+                                { value: 'open', text: 'Open' },
+                                { value: 'close', text: 'Close' },
+                            ],
+                        },
+                        sortable: false,
+                    },
                 ],
                 rows: [],      
             };
@@ -164,7 +175,7 @@
         },
         computed: {
             axiosParams() {
-                this.filter.columnFilters.status= (this.filter.columnFilters.status) ? this.filter.columnFilters.status : 'submitted';
+                this.filter.columnFilters.status= (this.filter.columnFilters.status) ? this.filter.columnFilters.status : 'close';
                 const params = new URLSearchParams();
                 params.append('status', this.filter.columnFilters.status);
                 params.append('sort', JSON.stringify(this.filter.sort));
@@ -174,7 +185,7 @@
             }
         },
         mounted() {
-            this.filter.columnFilters.status='submitted'; 
+            this.filter.columnFilters.status='open'; 
             this.getRecords();
         },
         methods:{
@@ -256,7 +267,7 @@
             //                 }                                
             //         axios.post(API_BASE_URL + '/top-up-update/'+ID, {status:event.target.value},{headers})
             //         .then((res) => {
-            //             //event.target.value = 'submitted';
+            //             //event.target.value = 'close';
             //             toast.success(res.data.message);
             //             this.getRecords();
             //         })
