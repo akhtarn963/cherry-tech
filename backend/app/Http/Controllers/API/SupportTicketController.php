@@ -7,6 +7,8 @@ use App\Http\Controllers\Controller;
 use App\SupportTicket; 
 use Validator;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Auth;
+use App\User; 
 
 class SupportTicketController extends Controller
 {
@@ -14,6 +16,8 @@ class SupportTicketController extends Controller
 
     public function addSupportTicket(Request $request, SupportTicket $SupportTicket) 
     { 
+        $user_id = Auth::User()->id;
+
         $validator = Validator::make($request->all(), [  
             'category' => 'required', 
             'comments' => 'required',
@@ -22,6 +26,7 @@ class SupportTicketController extends Controller
                     return response()->json(['success'=>0,'message'=>$validator->errors(),'error'=>$validator->errors()], $this-> successStatus);            
                 }                
                 $input = $request->all(); 
+                $input['user_id'] = $user_id;
                 SupportTicket::create($input); 
         return response()->json(['success'=>1,'message'=>"Support Ticket created successfully!",'response'=>"Support Ticket created successfully!",], $this-> successStatus); 
     }

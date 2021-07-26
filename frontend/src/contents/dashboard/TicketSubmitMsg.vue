@@ -24,7 +24,8 @@
 
                     <h2 class="h201">Due to the influx of inquiries, there might be a delay in our response time. 
                     <br/>Kindly refrain from submitting duplicate tickets and we appreciate your kind patience and understanding.</h2>
-
+                    <br/>
+                    
                     <button type="submit" class="btn btn-success pl-5 pr-5">OK</button>
                     
                 </div>
