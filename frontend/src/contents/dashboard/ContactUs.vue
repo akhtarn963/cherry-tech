@@ -28,14 +28,14 @@
                         name="category"
                     >
                         <option value=""> </option>
-                        <option value="signup">Sign-Up</option>
-                        <option value="manageacct">Manage My Account</option>
-                        <option value="cardapply">Card Application</option>
-                        <option value="fees">Fees</option>
-                        <option value="security">Security</option>
-                        <option value="transactions">Transactions</option>
-                        <option value="topup">Top-Up</option>
-                        <option value="others">Others</option>
+                        <option value="Sign Up">Sign-Up</option>
+                        <option value="Manage My Account">Manage My Account</option>
+                        <option value="Card Application">Card Application</option>
+                        <option value="Fees">Fees</option>
+                        <option value="Security">Security</option>
+                        <option value="Transactions">Transactions</option>
+                        <option value="Top-Up">Top-Up</option>
+                        <option value="Others">Others</option>
                     </select>
                 </div>
             </validate-field>

@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 use App\SupportTicket; 
 use Validator;
+use Illuminate\Support\Facades\DB;
 
 class SupportTicketController extends Controller
 {
@@ -24,4 +25,63 @@ class SupportTicketController extends Controller
                 SupportTicket::create($input); 
         return response()->json(['success'=>1,'message'=>"Support Ticket created successfully!",'response'=>"Support Ticket created successfully!",], $this-> successStatus); 
     }
+
+    public function getSupportTicket(Request $request ) {
+
+        $query = DB::table('support_tickets as st')
+            ->select('st.*');
+            
+            // if ($request->has('status') && $request->status) {
+            //     $query->where('tu.status', '=', $request->status);
+            // }
+            if ($request->has('sort') && $request->sort) {
+                $sorting = json_decode($request->sort);
+                $query->orderBy('updated_at', $sorting[0]->type);
+            }else{
+                $query->orderBy('updated_at', 'desc');
+            }
+        
+        $topups = $query->paginate($request->perPage);       
+        // Total Records 
+        $countRecords = $topups->total();    
+
+        $data =   (object) array();        
+        $mids = [];
+        foreach($topups as $key=>$value){
+            $data->$key = $value;
+            $data->$key->category = ucfirst($value->category);
+            $data->$key->request_date = Date("Y-m-d",strtotime($value->updated_at));
+            $data->$key->action = ''; 
+        }
+
+        return response()->json(
+            [
+                'success'=>1,
+                'message'=>"",
+                
+                'response' => $data,
+                'countRecords'=>$countRecords,
+            ],             
+            $this-> successStatus
+        ); 
+     }
+
+    //  public function updateSupportTicket($id,Request $request) 
+    // { 
+    //     $input = array('status'=>$request['status']); 
+
+    //     TopUp::where('id',$id)->update($input);  
+    //     $user_id = TopUp::where('id',$id)->get()->first()->user_id;  
+    //     $user = User::where('id',$user_id)->get()->first();
+    //     if($request['status']=='success'){
+    //         Mail::to($user->email)
+    //     ->send(new CherryMailer($user, 18));
+    //     }
+    //     if($request['status']=='failed'){
+    //         Mail::to($user->email)
+    //     ->send(new CherryMailer($user, 19));
+    //     }
+        
+    //     return response()->json(['success'=>1,'message'=>"Top Up updated successfully!",'response'=>$user], $this-> successStatus); 
+    // } 
 }

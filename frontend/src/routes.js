@@ -78,6 +78,7 @@ import EditApplication from '@app/contents/admin/EditApplication.vue';
 import Adminhome from '@app/contents/admin/Home.vue';
 import TopUp from '@app/contents/admin/TopUp.vue';
 import EditTopUp from '@app/contents/admin/EditTopUp.vue';
+import SupportTicket from '@app/contents/admin/SupportTicket.vue';
 import AdminPageTitle from '@app/components/admin/PageTitle.vue';
 import Adminaccounts from '@app/contents/admin/Accounts.vue';
 import EditAccount from '@app/contents/admin/EditAccount.vue';
@@ -205,6 +206,7 @@ export default [
         { path: 'top-up', meta: {title: 'Top Up Management'}, components: {default: TopUp, AdminPageTitle} },
         //{ path: 'topup/edit/:id', meta: {title: 'Edit Top Up'}, components: {default: EditTopUp, AdminPageTitle} },
         { path: 'topup/card/:id', meta: {title: 'Card Top Up'}, components: {default: EditTopUp, AdminPageTitle} },
+        { path: 'support-ticket', meta: {title: 'Support Ticket Management'}, components: {default: SupportTicket, AdminPageTitle} },
         { path: 'accounts', meta: {title: 'Accounts'}, components: {default: Adminaccounts, AdminPageTitle} },
         { path: 'account/edit/:id', meta: {title: 'Edit Accounts'}, components: {default: EditAccount, AdminPageTitle} },
         { path: 'account/report/:id', meta: {title: 'Report Accounts'}, components: {default: AccountReport, AdminPageTitle} },
