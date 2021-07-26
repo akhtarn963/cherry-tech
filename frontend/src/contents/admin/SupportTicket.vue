@@ -131,6 +131,21 @@
                 totalRecords: 0,
                 columns: [
                     {
+                        label: 'First Name',
+                        field: 'first_name',
+                        sortable: false,            
+                    },
+                    {
+                        label: 'Last Name',
+                        field: 'last_name',
+                        sortable: false,            
+                    },
+                    {
+                        label: 'Email',
+                        field: 'email',
+                        sortable: false,            
+                    },
+                    {
                         label: 'Category',
                         field: 'category',
                         sortable: false,            

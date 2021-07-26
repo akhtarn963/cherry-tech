@@ -34,7 +34,8 @@ class SupportTicketController extends Controller
     public function getSupportTicket(Request $request ) {
 
         $query = DB::table('support_tickets as st')
-            ->select('st.*');
+            ->Join('users as u', 'u.id', '=', 'st.user_id') 
+            ->select('st.*','u.first_name','u.last_name','u.email');
             
             // if ($request->has('status') && $request->status) {
             //     $query->where('tu.status', '=', $request->status);
