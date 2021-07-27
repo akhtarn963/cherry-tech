@@ -118,7 +118,7 @@
                                 }
                             ],
                         page: 1, // what page I want to show
-                        perPage: 10 // how many items I'm showing per page
+                        perPage: 5 // how many items I'm showing per page
                 },
                 offset: 4,
                 totalRecords: 0,
@@ -139,6 +139,11 @@
                         sortable: false,            
                     },
                     {
+                        label: 'Ticket ID',
+                        field: 'ticket_id',
+                        sortable: true,            
+                    },
+                    {
                         label: 'Category',
                         field: 'category',
                         sortable: false,            
@@ -146,7 +151,7 @@
                     {
                     label: 'Ticket Raised Date',
                     field: 'updated_at',
-                    sortable: false,
+                    sortable: true,
                     },
                     {
                         label: 'Status',

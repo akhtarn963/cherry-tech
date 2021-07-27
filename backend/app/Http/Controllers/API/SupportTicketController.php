@@ -27,6 +27,16 @@ class SupportTicketController extends Controller
                 }                
                 $input = $request->all(); 
                 $input['user_id'] = $user_id;
+                $ticket_id_q =   SupportTicket::latest()->take(1)->first();   
+                if($ticket_id_q){
+                    $ticket_id = $ticket_id_q->ticket_id;
+                    $ticket_id_str = explode('-',$ticket_id);
+                    ++$ticket_id_str[1] ;
+                    $new_ticket_id = $ticket_id_str[0].'-'.str_pad($ticket_id_str[1],7,"0",STR_PAD_LEFT);
+                    $input['ticket_id'] = $new_ticket_id;  
+                }else{
+                    $input['ticket_id'] = 'Ticket-0000001';
+                }
                 SupportTicket::create($input); 
         return response()->json(['success'=>1,'message'=>"Support Ticket created successfully!",'response'=>"Support Ticket created successfully!",], $this-> successStatus); 
     }
