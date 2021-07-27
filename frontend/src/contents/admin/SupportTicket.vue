@@ -40,8 +40,13 @@
                                     <span v-else-if="row.column.field == 'status' && row.row.status == 'close'" class="badge badge-warning">     
                                         Close
                                     </span>
+
+                                    <span v-else-if="row.column.field == 'action'">
+                                        <router-link :to="'/admin/view-support-ticket/' + row.row.id" class="badge badge-info"><i class="fa fa-eye"></i></router-link> 
+                                        <router-link v-if="row.row.status != 'success' && row.row.status != 'reject' && row.row.meeting_status != 'done'"  :to="'/admin/application/edit/' + row.row.id" class="badge badge-primary"><i class="fa fa-pencil"></i></router-link>
+                                    </span>
            
-                                    <span v-else-if="row.column.field == 'action' && row.row.status != 'success'">
+                                    <!--<span v-else-if="row.column.field == 'action' && row.row.status != 'success'">
                                         <select
                                         :key="row.index"
                                         id="status"
@@ -49,10 +54,12 @@
                                         name="updateStatus"
                                        @change="changeStatus(row.row.id,$event,row.row)"
                                     >
-                                        <option value="open" :selected="row.row.status=='open'">Open</option>
-                                        <option value="close" :selected="row.row.status=='close'">Close</option>
+                                    
+                                    <option value="open" :selected="row.row.status=='open'">Open</option>
+                                    <option value="close" :selected="row.row.status=='close'">Close</option>
+
                                     </select>
-                                    </span>
+                                    </span>-->
 
                                     <span v-else>
                                         {{ row.formattedRow[row.column.field] }}
@@ -171,6 +178,12 @@
                         },
                         sortable: false,
                     },
+                    {
+                        label: 'Action',
+                        field: 'action',
+                        html: true,
+                        sortable: false,
+                    }
                 ],
                 rows: [],      
             };
