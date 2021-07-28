@@ -20,6 +20,7 @@
     "vue-form-wizard": "^0.8.4",
     "vue-good-table": "^2.21.0",
     "vue-input-mask": "0.0.11",
+    "vue-inputmask": "^0.2.1",
     "vue-izitoast": "^1.2.1",
     "vue-loading-overlay": "^3.4.2",
     "vue-multiselect": "^2.1.6",

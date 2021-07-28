@@ -8,31 +8,31 @@
                 <div class="card-body">
                     <form @submit.prevent="submit" method="post" name="myform" class="personal_validate">
                         <div class="form-row"> 
-                            <div class="form-group col-xl-6">
-                                <label class="mr-sm-2">Card Number</label> 
-                                <input-mask id="card_no" type="text" name="card_no" v-model="form.card_no" placeholder="16 digitMmaster Card" mask="9999 9999 9999 9999" class="form-control" required></input-mask>
-                            </div>                      
-                            <!--<validate-field title="Card Number" field="card_no" :validations.sync="$v.form.card_no" class="col-xl-6" placeholder="16 digit card number"/> -->
-                            <!-- <validate-field title="CVV Number" field="cvv_no" :validations.sync="$v.form.cvv_no" type="number" class="col-xl-6" placeholder="4 digit number"/> -->
-                            <!--<validate-field title="Expiry Date" field="expiry_date" :validations.sync="$v.form.expiry_date" type="date" class="col-xl-6" placeholder="Expiry Date"/> -->
-                            <div class="form-group col-xl-4">
-                                    <label class="mr-sm-2">Expiry Date</label>
-                                    <datepicker v-model="form.expiry_date" name="expiry_date" format="yyyy-MM-dd" input-class="form-control" placeholder="Expiry Date"></datepicker>
-                                </div>   
-                            <!--<validate-field title="Status" field="status" :validations.sync="$v.form.status" class="col-xl-6">
-                                <select
-                                    v-model="$v.form.status.$model"
-                                    id="status"
-                                    class="form-control"
-                                    name="status"
-                                >
-                                    <option value="">Select</option>
-                                    <option value="active">Active</option>
-                                    <option value="inactive">Inactive</option>
-                                    <option value="freezed">Freezed</option>
-                                    <option value="blocked">Blocked</option>
-                                </select>
-                            </validate-field> -->
+                            <validate-field
+                                title="Card Number"
+                                field="card_no"
+                                :validations.sync="$v.card_no" 
+                                :custom-errors="customErrors.card_no"
+                                placeholder="15 digit Amex card"
+                                class="col-xl-6"
+                            >  
+                            <input
+                                id="card_no"
+                                v-model="$v.card_no.$model"
+                                :custom-errors="customErrors.card_no"
+                                placeholder="15 digit Amex card"
+                                class="form-control"
+                                v-mask="'9999 9999 9999 999'" 
+                            >
+                            </validate-field>                
+                            <validate-field
+                                title="Expiry Date"
+                                field="expiry_date"
+                                :validations="$v.expiry_date"
+                                class="col-xl-6"
+                            >
+                                    <datepicker v-model="expiry_date" name="expiry_date" format="yyyy-MM-dd" input-class="form-control" placeholder="Expiry Date"></datepicker>
+                             </validate-field>
                             <div class="form-group col-12">
                                 <button class="btn btn-success pl-5 pr-5">Save</button>
                             </div>
@@ -81,28 +81,52 @@
         data() {
             return {                
                  fullPage:false,   
-                form: {                    
-                    card_no: '',
-                    //cvv_no:'',
-                    expiry_date:'',
-                    //status:'',
-                }
+                card_no: '',
+                expiry_date:'',
+                customErrors: {
+                    card_no: {
+                        already_exists: 'This card number already exists'
+                        },
+                    
+                },
             }
         },
 
         validations: {
-             form: {
-                card_no: {required, minLength: minLength(16)},
-                //cvv_no: {required, minLength: minLength(4)},
-                expiry_date: {required},
-                //status: {required},
-             }
+             card_no: {
+                        required,
+                        already_exists:function(value) {
+                            var card = value.replace(/[_ ]/g,'');
+                            if(card.length >14){
+                                let headers = {
+                                            Authorization: 'Bearer '+this.$session.get('authtoken'),
+                                            Accept: 'application/json',
+                                        }
+                                return axios.post(API_BASE_URL + '/card/exist', {card_no : this.card_no},{headers})
+                                .then((res) => {
+                                    return res.data.success;
+                                })
+                                .catch((error) => {
+                                }).finally((error) => {
+                                    console.log(error);
+                                    return false;
+                                })   
+                            }else{
+                                return true;
+                            }        
+                        }
+                    },
+            expiry_date: {required},
         },
         methods: {
              submit() {
                 this.$v.$touch();
-                console.log(this.form);
+                //console.log(this.form);
                 if (!this.$v.$invalid) {
+                    let formData = {
+                        card_no: this.card_no,
+                        expiry_date: this.expiry_date
+                    }
                     let loader = this.$loading.show({
                                 // Optional parameters
                                 container: this.fullPage ? null : this.$refs.formContainer,
@@ -110,26 +134,26 @@
                                 onCancel: this.onCancel,
                                 color: '#342C58',
                                 });
-                                let headers = {
-                                        Authorization: 'Bearer '+this.$session.get('authtoken'),
-                                        Accept: 'application/json',
-                                    }
-                                axios.post(API_BASE_URL + '/add/card', this.form,{headers})
-                                .then((res) => {
-                                    toast.success(res.data.response);
-                                    this.$router.push('/admin/settings/cards');
-                                })
-                                .catch((error) => {
-                                    console.log(error.response.data.error);
-                                    if(error.response.data.error['card_no'])
-                                        toast.error(error.response.data.error['card_no']);
-                                    elseif(error.response.data.error['cvv_no'])
-                                        toast.error(error.response.data.error['cvv_no']);
-                                    elseif(error.response.data.error['expiry_date'])
-                                        toast.error(error.response.data.error['expiry_date']);
-                                }).finally((error) => {
-                                loader.hide();
-                                })
+                    let headers = {
+                            Authorization: 'Bearer '+this.$session.get('authtoken'),
+                            Accept: 'application/json',
+                        }
+                    axios.post(API_BASE_URL + '/add/card', formData,{headers})
+                    .then((res) => {
+                        toast.success(res.data.response);
+                        this.$router.push('/admin/settings/cards');
+                    })
+                    .catch((error) => {
+                        console.log(error.response.data.error);
+                        if(error.response.data.error['card_no'])
+                            toast.error(error.response.data.error['card_no']);
+                        elseif(error.response.data.error['cvv_no'])
+                            toast.error(error.response.data.error['cvv_no']);
+                        elseif(error.response.data.error['expiry_date'])
+                            toast.error(error.response.data.error['expiry_date']);
+                    }).finally((error) => {
+                    loader.hide();
+                    })
                 }
             }
         }

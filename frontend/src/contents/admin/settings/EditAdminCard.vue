@@ -8,20 +8,34 @@
                 <div class="card-body">
                     <form @submit.prevent="submit" method="post" name="myform" class="personal_validate">
                         <div class="form-row">
-                            <div class="form-group col-xl-6">
-                                <label class="mr-sm-2">Card Number</label> 
-                                <input-mask id="card_no" type="text" name="card_no" v-model="form.card_no" placeholder="16 digit card number" mask="9999 9999 9999 9999" class="form-control" required></input-mask>
-                            </div> 
-                            <!--<validate-field title="Card Number" field="card_no" :validations.sync="$v.form.card_no" type="number" class="col-xl-6" placeholder="16 digitMmaster Card"/> 
-                            <validate-field title="CVV Number" field="cvv_no" :validations.sync="$v.form.cvv_no" type="number" class="col-xl-6" placeholder="4 digit number"/> -->
-                            <!--<validate-field title="Expiry Date" field="expiry_date" :validations.sync="$v.form.expiry_date" type="date" class="col-xl-6" placeholder="Expiry Date"/> -->
-                            <div class="form-group col-xl-4">
-                                    <label class="mr-sm-2">Expiry Date</label>
-                                    <datepicker v-model="form.expiry_date" name="expiry_date" format="yyyy-MM-dd" input-class="form-control" placeholder="Expiry Date"></datepicker>
-                                </div> 
-                           <validate-field title="Status" field="status" :validations.sync="$v.form.status" class="col-xl-6">
+                            <validate-field
+                                title="Card Number"
+                                field="card_no"
+                                :validations.sync="$v.card_no" 
+                                :custom-errors="customErrors.card_no"
+                                placeholder="15 digit Amex card"
+                                class="col-xl-6"
+                            >  
+                            <input
+                                id="card_no"
+                                v-model="$v.card_no.$model"
+                                :custom-errors="customErrors.card_no"
+                                placeholder="15 digit Amex card"
+                                class="form-control"
+                                v-mask="'9999 9999 9999 999'" 
+                            >
+                            </validate-field>                
+                            <validate-field
+                                title="Expiry Date"
+                                field="expiry_date"
+                                :validations="$v.expiry_date"
+                                class="col-xl-6"
+                            >
+                                <datepicker v-model="expiry_date" name="expiry_date" format="yyyy-MM-dd" input-class="form-control" placeholder="Expiry Date"></datepicker>
+                             </validate-field>
+                           <validate-field title="Status" field="status" :validations.sync="$v.status" class="col-xl-6">
                                 <select
-                                    v-model="$v.form.status.$model"
+                                    v-model="$v.status.$model"
                                     id="status"
                                     class="form-control"
                                     name="status"
@@ -82,17 +96,44 @@
         data() {
             return {  
                  fullPage:false,                 
-                form: {}
+                card_no: '',
+                expiry_date:'',
+                status:'',
+                customErrors: {
+                    card_no: {
+                        already_exists: 'This card number already exists'
+                        },
+                    
+                },
             }
         },
 
         validations: {
-             form: {
-                card_no: {required, minLength: minLength(16)},
-                //cvv_no:{required, minLength: minLength(4)},
+                card_no: {
+                        required,
+                        already_exists:function(value) {
+                            var card = value.replace(/[_ ]/g,'');
+                            if(card.length >14){
+                                let headers = {
+                                            Authorization: 'Bearer '+this.$session.get('authtoken'),
+                                            Accept: 'application/json',
+                                        }
+                                return axios.post(API_BASE_URL + '/card/exist', {card_no : this.card_no,card_id:this.form.id},{headers})
+                                .then((res) => {
+                                    return res.data.success;
+                                })
+                                .catch((error) => {
+                                }).finally((error) => {
+                                    console.log(error);
+                                    return false;
+                                })   
+                            }else{
+                                return true;
+                            }        
+                        }
+                    },
                 expiry_date:{required},
                 status:{required},
-             }
         },
 
         mounted() {
@@ -114,9 +155,13 @@
                             Authorization: 'Bearer '+this.$session.get('authtoken'),
                             Accept: 'application/json',
                         }
-
+                let formData = {
+                        card_no: this.card_no,
+                        expiry_date: this.expiry_date,
+                        status: this.status
+                    }
                 return axios.post(API_BASE_URL + '/update/card/'+this.form.id,
-                        this.form,
+                        formData,
                         {headers}
                         ).then((res) => {
                             console.log(res.data.response);
@@ -147,6 +192,9 @@
                 return axios.get(API_BASE_URL + '/get/card/'+ID,
                 {headers}).then((res) => {
                     this.form = res.data.response;
+                    this.card_no = this.form.card_no; 
+                    this.expiry_date = this.form.expiry_date; 
+                    this.status = this.form.status;
                 }).catch((error) => {
                         //toast.error(error.response.data.error);
                 }).finally((error) => {

@@ -25,6 +25,21 @@ class CardController extends Controller
      * 
      * @return \Illuminate\Http\Response 
      */ 
+
+    public function card_already_exists(Request $request){
+        $card_no =$request->card_no;
+        if(isset($request->card_id)){
+            $card = Cards::where('card_no',$card_no)->where('id', '<>', $request->card_id)->get()->first();
+        }
+        else{
+            $card = Cards::where('card_no',$card_no)->get()->first(); 
+        }
+        if($card) {
+            return response()->json(['success'=>0,'message'=>'Card number already exists, use another!','response'=>''], $this-> successStatus); 
+        } else{
+            return response()->json(['success'=>1,'message'=>'Card number does no exist','response' => ''], $this->successStatus);  
+        }
+    }
     public function addCard(Request $request, Cards $card) 
     { 
         $validator = Validator::make($request->all(), [  
