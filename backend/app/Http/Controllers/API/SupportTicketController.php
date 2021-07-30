@@ -82,6 +82,28 @@ class SupportTicketController extends Controller
         ); 
      }
 
+     public function viewSupportTicket( $id , Request $request) {
+        // return $header = $request->header('Authorization');exit;
+        $user_id = SupportTicket::where("id",$id)->first()->user_id;
+        $ticket = DB::table('support_tickets as st')
+                    ->leftJoin('users as u', 'u.id', '=', 'st.user_id') 
+                    ->select('st.*','u.first_name', 'u.last_name', 'u.email')
+                    ->where('st.id',$id)
+                    ->groupBy('st.id')
+                    ->get()->first();
+    
+        // $application->meeting_date = Date("d M, Y",strtotime($application->meeting_time_from));
+
+        return response()->json(
+            [
+                'success'=>1,
+                'message'=>"",                
+                'response' => $ticket,
+            ],             
+            $this-> successStatus
+        ); 
+      }
+
     //  public function updateSupportTicket($id,Request $request) 
     // { 
     //     $input = array('status'=>$request['status']); 

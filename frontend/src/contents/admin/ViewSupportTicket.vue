@@ -1,40 +1,57 @@
 <template>
-    <content-body>
-        <div class="row">
-            <div class="col-xl-5 col-lg-5 col-md-12">
-                <div class="card">
-                    <div class="card-body">
+    <div class="content-body">
+        <div class="container-fluid">
+            <div class="row">                
+                <div class="col-xl-4 col-lg-4 col-md-6">
+                    <div class="card profile_card">
+                        <div class="card-body">
+                            <div class="media">
+                                <img class="mr-3 rounded-circle mr-0 mr-sm-3" src="/images/profile/3.png" width="60" height="60" alt="">
+
+                                <div class="media-body">
+
+                                    <h4 class="mb-2">{{data.first_name}} {{data.last_name}}</h4>
+
+                                    <p class="mb-1"> <span><i class="fa fa-envelope mr-2 text-primary"></i></span>
+                                       {{data.email}}
+                                    </p>
+
+                                </div>
+
+                            </div>
+
+                            <ul class="card-profile__info"> 
+
+                                <li>
+                                    <h5 class="mr-4">Ticket Ref#</h5>
+                                    <span class="text-muted">{{data.ticket_id}}</span>
+                                </li>  
+
+                                <li>
+                                    <h5 class="mr-4">Ticket Status :</h5>
+                                    <span class="text-muted">
+                                    <span class="badge badge-info" v-if="data.status=='open'">  Open </span>
+                                    <span class="badge badge-warning" v-if="data.status=='close'">  Close </span>
+                                    </span>
+                                </li>   
+
+                                <li>
+                                    <h5 class="mr-4">Category :</h5>
+                                    <span class="text-muted">{{data.category}}</span>
+                                </li>
+
+                                <li>
+                                    <h5 class="mr-4">Comments :</h5>
+                                    <span class="text-muted">{{data.comments}}</span>
+                                </li>
+
+                            </ul>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
-
-        <!--For the Help Centre row-->
-        <div class="row">
-            <div class="col-xl-12 col-lg-12 col-md-12 center">
-                <div class="media">
-                    <img class="mr-3 rounded-circle mr-0 mr-sm-3" src="/images/profile/3.png" width="60" height="60" alt="">
-                    <div class="media-body" v-if="user.user_type=='individual' || user.user_type=='staff'">
-                        <h4 class="mb-2">{{user.first_name}} {{user.last_name}}</h4>
-                        <p class="mb-1"> <span><i class="fa fa-envelope mr-2 text-primary"></i></span> {{user.email}}</p>
-                    </div>
-                    <div class="media-body" v-if="user.user_type=='company'">
-                        <h4 class="mb-2">{{other_info.company_name}}</h4>
-                        <p class="mb-1"> <span><i class="fa fa-envelope mr-2 text-primary"></i></span> {{user.email}}</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-        
-        <form @submit.prevent="submit" method="post">
-
-            <!--<validate-field title="First Name" field="first_name" :validations="$v.form_individual.first_name" class="col-xl-6" disable_validate="1"/>
-
-            Submit Button-->
-            <button class="btn btn-success pl-5 pr-5">Send</button>
-            
-        </form>
-    </content-body>
+    </div>
 </template>
 
 <script>
@@ -72,27 +89,18 @@
         extends: app,
         components: {contentBody,VueGoodTable},
 
-        data(){
+       data(){
             return {
-                user:{},
-            },
-                
+                data: {},      
+                docs:{},
+            };
         },
-        validations: {
-           user:{
-                first_name: {},
-                last_name: {},
-                email: {},
-            },
-        },
-
         mounted() {
-            this.filter.columnFilters.status='open'; 
-            this.getRecords();
+            this.getRecords()
         },
         methods:{
 
-            getRecords() { 
+            getRecords() {
                 let loader = this.$loading.show({
                     // Optional parameters
                     container: this.fullPage ? null : this.$refs.formContainer,
@@ -101,84 +109,22 @@
                     color: '#342C58',
                 });
                 let headers = {
-                    Authorization: 'Bearer '+this.$session.get('authtoken'),
-                    Accept: 'application/json',
-                }
-                console.log(JSON.stringify(this.filter.sort));
-                let sorting = JSON.stringify(this.filter.sort);
-                return axios.get(API_BASE_URL + '/get/ticket?'+this.axiosParams,
-                {headers}).then((res) => {
-                    this.rows = res.data.response;
-                    this.totalRecords = res.data.countRecords;
-                    this.total = res.data.countRecords;
+                            Authorization: 'Bearer '+this.$session.get('authtoken'),
+                            Accept: 'application/json',
+                        }
+                //console.log(headers);
+                    let ID = this.$route.params.id;
+                return axios.get(API_BASE_URL + '/view/ticket/'+ID,{headers})
+                .then((res) => {
+                    this.data = res.data.response;
+                     this.docs = res.data.media;
+                    console.log( this.data);
                 }).catch((error) => {
 
                 }).finally((error) => {
-                    loader.hide();
-                }) 
+                        loader.hide();
+                    }) 
             },
-            onColumnFilter: function (params) {
-                this.updateParams(params);
-                this.getRecords();
-                return false;
-            },
-            onSortChange(params) {
-                /*this.updateParams({
-                    sort: [{
-                    type: params.sortType,
-                    field: this.columns[params.columnIndex].field,
-                    }],
-                }); */
-                this.updateParams({
-                    sort: [{
-                    type: params[0].type,
-                    field: params[0].field,
-                    }],
-                });
-               this.getRecords();
-            },
-            onPageChange(params) {
-                this.updateParams({page: params.currentPage});
-                this.getRecords();
-            },
-            onPerPageChange(params) {
-                //console.log(params);
-                this.updateParams({perPage: params.currentPerPage});
-                this.getRecords();
-            },
-            updateParams(newProps) {
-                this.filter = Object.assign({}, this.filter, newProps);
-                console.log(this.filter);
-            },
-            // changeStatus(id,event,row) {
-            //     let loader = this.$loading.show({
-            //         // Optional parameters
-            //         container: this.fullPage ? null : this.$refs.formContainer,
-            //         canCancel: false,
-            //         onCancel: this.onCancel,
-            //         color: '#342C58',
-            //     });
-            //     console.log(row);
-            //     row.status = event.target.value;
-            //  //console.log(event.target.value); return false;
-            //   this.$v.$touch();
-            //     let ID = id;
-            //      let headers = {
-            //                     Authorization: 'Bearer '+this.$session.get('authtoken'),
-            //                     Accept: 'application/json',
-            //                 }                                
-            //         axios.post(API_BASE_URL + '/top-up-update/'+ID, {status:event.target.value},{headers})
-            //         .then((res) => {
-            //             //event.target.value = 'close';
-            //             toast.success(res.data.message);
-            //             this.getRecords();
-            //         })
-            //         .catch((error) => {   
-            //             toast.error(error.response.data.error);                              
-            //         }).finally((error) => {
-            //             loader.hide();
-            //         })
-            // }
         },
     };
 </script>
@@ -187,5 +133,16 @@
 th.tdwidth{
     width: 15% !important;
     min-width: 15% !important;
+}
+h5, .h5 {
+    /* font-size: 1rem; */
+    font-size: 14px;
+}
+.text-muted {
+    color: #AEAED5 !important;
+    font-size: 14px;
+}
+.card-profile__info h5{
+    width:40%;
 }
 </style>
