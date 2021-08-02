@@ -9,6 +9,8 @@ use Validator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use App\User; 
+use Mail;
+use App\Mail\CherryMailer;
 
 class SupportTicketController extends Controller
 {
@@ -120,6 +122,12 @@ class SupportTicketController extends Controller
             if($update==1){
                 $user = User::find($user_id);
                 $ticket->handled_by = $request->handled_by;
+                $user->ticket_id = $request->ticket_id;
+                $user->category = $request->category;
+                if($request['status']=='close'){
+                    Mail::to($user->email)
+                ->send(new CherryMailer($user, 20));
+                }
                 return response()->json(['success'=>1,'message'=>"Application status updated successfully",'response' => $user], $this-> successStatus); 
             }elseif($update==0){
                 return response()->json(['success'=>1,'message'=>"Nothing changed.",'response' => "Nothing changed."], $this-> successStatus); 

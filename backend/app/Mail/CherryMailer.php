@@ -32,9 +32,14 @@ class CherryMailer extends Mailable
         $number_of_cards= ($user->number_of_cards) ? $user->number_of_cards : '';
         $refference_no= ($user->refference_no) ? $user->refference_no : '';
         $last_four_digits= ($user->last_four_digits) ? $user->last_four_digits : '';
+        $ticket_id= ($user->ticket_id) ? $user->ticket_id : '';
+        $category= ($user->category) ? $user->category : '';
         $email_template = EmailTemplate::findOrFail($id);
 
         $this->subject = $email_template->subject;
+        $this->subject = str_replace("[%CATEGORY%]", $category, $this->subject);
+        $this->subject = str_replace("[%TICKETID%]", $ticket_id, $this->subject);
+
         $this->template_body = $email_template->template_body;
         $this->template_body = str_replace("[%USER%]", $user->first_name, $this->template_body);
         $this->template_body = str_replace("[%COMPANY%]", $user->first_name, $this->template_body);
