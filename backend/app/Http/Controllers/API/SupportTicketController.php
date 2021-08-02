@@ -105,14 +105,21 @@ class SupportTicketController extends Controller
       }
 
       public function updateSupportTicket($id, Request $request) { 
+
             $data = array(
                 'status'=>$request->status,
+                'handled_by'=>$request->handled_by,
             );
+
             $ticket = SupportTicket::find($id);  
+
             $user_id = $ticket->user_id;  
+
             $update =  SupportTicket::where('id',$id)->update($data);  
+
             if($update==1){
                 $user = User::find($user_id);
+                $ticket->handled_by = $request->handled_by;
                 return response()->json(['success'=>1,'message'=>"Application status updated successfully",'response' => $user], $this-> successStatus); 
             }elseif($update==0){
                 return response()->json(['success'=>1,'message'=>"Nothing changed.",'response' => "Nothing changed."], $this-> successStatus); 

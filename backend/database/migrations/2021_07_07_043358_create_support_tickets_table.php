@@ -20,6 +20,7 @@ class CreateSupportTicketsTable extends Migration
             $table->string('ref_no');
             $table->text('category');
             $table->text('comments');
+            $table->text('handled_by');
             $table->enum('status', ['open','close']);
         });
     }

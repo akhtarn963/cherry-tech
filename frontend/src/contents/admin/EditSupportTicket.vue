@@ -65,6 +65,9 @@
                     <div class="col-xl-6 col-lg-6 col-md-6">
                         <form @submit.prevent="submit" name="myform" class="personal_validate"  style="width:100%;">
                         <div class="form-row card-body">
+
+                                <validate-field title="Handled By" field="handled_by" :validations="$v.data.handled_by" class="col-xl-6"/>
+
                                 <validate-field title="Application Status" ref="status" field="status" :validations.sync="$v.data.status" class="col-xl-6">
                                     <select
                                         v-model="$v.data.status.$model"
@@ -141,6 +144,7 @@
         },
         validations: {
             data:{
+                handled_by: {required},
                 status: {required},
             }
         },
@@ -178,10 +182,10 @@
             submit() {
                 this.$v.$touch();
                 if (!this.$v.$invalid) {
-                    if(this.data.status=='open'){
-                        toast.error("Ticket status not completed.");
-                        return false;
-                    }
+                    // if(this.data.status=='open'){
+                    //     toast.error("Ticket status not completed.");
+                    //     return false;
+                    // }
                     let ID = this.$route.params.id;
                     let loader = this.$loading.show({
                         // Optional parameters
