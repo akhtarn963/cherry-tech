@@ -52,7 +52,7 @@
 
                                 <li>
                                     <h5 class="mr-4">Handled By :</h5>
-                                    <span class="text-content">Denny Chua</span>
+                                    <span class="text-content">{{data.handled_by}}</span>
                                 </li>
 
                             </ul>
@@ -203,7 +203,7 @@
                 return axios.post(API_URL, this.data,{headers})
                 .then((res) => {
                     toast.success(res.data.message);
-                //    this.$router.push('/admin/card-applications');
+                   this.$router.push('/admin/view-support-ticket/'+ID);
                 }).catch((error) => {
                     // toast.error(error.response.data.error);
                 }).finally((error) => {

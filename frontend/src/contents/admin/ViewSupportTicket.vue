@@ -52,7 +52,7 @@
 
                                 <li>
                                     <h5 class="mr-4">Handled By :</h5>
-                                    <span class="text-content">Denny Chua</span>
+                                    <span class="text-content">{{data.handled_by}}</span>
                                 </li>
 
                             </ul>
