@@ -156,6 +156,7 @@ Route::group(['middleware' => 'auth:api'], function(){
     Route::post('add/ticket', 'API\SupportTicketController@addSupportTicket');
     Route::get('get/ticket', 'API\SupportTicketController@getSupportTicket');
     Route::get('view/ticket/{id}', 'API\SupportTicketController@viewSupportTicket');
+    Route::post('update/ticket/{id}', 'API\SupportTicketController@updateSupportTicket');
 
     // Exchnage rate
     Route::get('get/exchange/rate', 'API\ExchangerateController@gettExchnageRate');

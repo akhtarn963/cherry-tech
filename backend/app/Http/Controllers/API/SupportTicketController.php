@@ -92,7 +92,7 @@ class SupportTicketController extends Controller
                     ->groupBy('st.id')
                     ->get()->first();
     
-        // $application->meeting_date = Date("d M, Y",strtotime($application->meeting_time_from));
+        $ticket->raised_date = Date("d M, Y",strtotime($ticket->updated_at));
 
         return response()->json(
             [
@@ -103,6 +103,24 @@ class SupportTicketController extends Controller
             $this-> successStatus
         ); 
       }
+
+      public function updateSupportTicket($id, Request $request) { 
+            $data = array(
+                'status'=>$request->status,
+            );
+            $ticket = SupportTicket::find($id);  
+            $user_id = $ticket->user_id;  
+            $update =  SupportTicket::where('id',$id)->update($data);  
+            if($update==1){
+                $user = User::find($user_id);
+                return response()->json(['success'=>1,'message'=>"Application status updated successfully",'response' => $user], $this-> successStatus); 
+            }elseif($update==0){
+                return response()->json(['success'=>1,'message'=>"Nothing changed.",'response' => "Nothing changed."], $this-> successStatus); 
+            }else{
+                return response()->json(['success'=>0,'message'=>"Something went wrong.",'error'=>'Something went wrong.'], $this-> successStatus); 
+            }
+            
+        }
 
     //  public function updateSupportTicket($id,Request $request) 
     // { 

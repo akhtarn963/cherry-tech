@@ -2,7 +2,7 @@
     <div class="content-body">
         <div class="container-fluid">
             <div class="row">                
-                <div class="col-xl-4 col-lg-4 col-md-6">
+                <div class="col-xl-10 col-lg-10 col-md-12">
                     <div class="card profile_card">
                         <div class="card-body">
                             <div class="media">
@@ -24,12 +24,12 @@
 
                                 <li>
                                     <h5 class="mr-4">Ticket Ref#</h5>
-                                    <span class="text-muted">{{data.ticket_id}}</span>
+                                    <span class="text-content">{{data.ticket_id}}</span>
                                 </li>  
 
                                 <li>
                                     <h5 class="mr-4">Ticket Status :</h5>
-                                    <span class="text-muted">
+                                    <span class="text-content">
                                     <span class="badge badge-info" v-if="data.status=='open'">  Open </span>
                                     <span class="badge badge-warning" v-if="data.status=='close'">  Close </span>
                                     </span>
@@ -37,16 +37,44 @@
 
                                 <li>
                                     <h5 class="mr-4">Category :</h5>
-                                    <span class="text-muted">{{data.category}}</span>
+                                    <span class="text-content">{{data.category}}</span>
                                 </li>
 
                                 <li>
                                     <h5 class="mr-4">Comments :</h5>
-                                    <span class="text-muted">{{data.comments}}</span>
+                                    <span class="text-content">{{data.comments}}</span>
+                                </li>
+
+                                <li>
+                                    <h5 class="mr-4">Ticket Raised Date :</h5>
+                                    <span class="text-content">{{data.raised_date}}</span>
+                                </li>
+
+                                <li>
+                                    <h5 class="mr-4">Handled By :</h5>
+                                    <span class="text-content">Denny Chua</span>
                                 </li>
 
                             </ul>
                         </div>
+
+                        <div class="row" v-if="data.status!='close'">
+
+                            <div class="col-xl-4 col-lg-4 col-md-6">
+                                <div class="btn-group mb-3">
+                                    <router-link :to="'/admin/edit-support-ticket/' + data.id" class="mt-5"><button class="btn btn-success btn-block">Edit Ticket</button></router-link>
+                                </div>
+                            </div>
+
+                            <div class="col-xl-4 col-lg-4 col-md-6">
+                            </div>
+
+                            <div class="col-xl-4 col-lg-4">
+                            
+                            </div>
+
+                        </div>
+
                     </div>
                 </div>
             </div>
@@ -129,20 +157,23 @@
     };
 </script>
 
-<style>
+<style scoped>
 th.tdwidth{
     width: 15% !important;
     min-width: 15% !important;
 }
-h5, .h5 {
-    /* font-size: 1rem; */
-    font-size: 14px;
-}
-.text-muted {
-    color: #AEAED5 !important;
-    font-size: 14px;
-}
 .card-profile__info h5{
-    width:40%;
+    width:20%;
+}
+.mb-1{
+    color: white;
+}
+.mr-4{
+    font-size: large;
+    color: #FFC000;
+}
+.text-content {
+    color: #FFFFFF;
+    font-size: medium;
 }
 </style>
