@@ -39,7 +39,16 @@ class SupportTicketController extends Controller
                 }else{
                     $input['ticket_id'] = 'Ticket-0000001';
                 }
-                SupportTicket::create($input); 
+                SupportTicket::create($input);
+
+                $user = User::find($user_id);
+                $user->ticket_id = $new_ticket_id;
+                $user->category = $request->category;
+                $admin = "testuserlingsum@gmail.com";
+                Mail::to($user->email)
+                ->cc($admin)
+                ->send(new CherryMailer($user, 21));
+
         return response()->json(['success'=>1,'message'=>"Support Ticket created successfully!",'response'=>"Support Ticket created successfully!",], $this-> successStatus); 
     }
 
@@ -126,7 +135,7 @@ class SupportTicketController extends Controller
                 $user->category = $request->category;
                 if($request['status']=='close'){
                     Mail::to($user->email)
-                ->send(new CherryMailer($user, 20));
+                    ->send(new CherryMailer($user, 20));
                 }
                 return response()->json(['success'=>1,'message'=>"Application status updated successfully",'response' => $user], $this-> successStatus); 
             }elseif($update==0){
