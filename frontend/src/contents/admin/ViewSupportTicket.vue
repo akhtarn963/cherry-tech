@@ -30,8 +30,10 @@
                                 <li>
                                     <h5 class="mr-4">Ticket Status :</h5>
                                     <span class="text-content">
-                                    <span class="badge badge-info" v-if="data.status=='open'">  Open </span>
-                                    <span class="badge badge-warning" v-if="data.status=='close'">  Close </span>
+                                    <span class="badge badge-success" v-if="data.status=='open'">  Open </span>
+                                    <span class="badge badge-warning" v-if="data.status=='inprogress'">  In Progress </span>
+                                    <span class="badge badge-info" v-if="data.status=='onhold'">  On Hold </span>
+                                    <span class="badge badge-default" v-if="data.status=='close'">  Closed </span>
                                     </span>
                                 </li>   
 
@@ -178,5 +180,8 @@ th.tdwidth{
 .text-content {
     color: #FFFFFF;
     font-size: medium;
+}
+.badge-default{
+    background-color: darkblue;
 }
 </style>

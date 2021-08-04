@@ -33,12 +33,20 @@
                                 >
                                 <template slot="table-row" slot-scope="row">
 
-                                    <span v-if="row.column.field == 'status' && row.row.status == 'open'" class="badge badge-info">     
+                                    <span v-if="row.column.field == 'status' && row.row.status == 'open'" class="badge badge-success">     
                                         Open
                                     </span>
 
-                                    <span v-else-if="row.column.field == 'status' && row.row.status == 'close'" class="badge badge-warning">     
-                                        Close
+                                    <span v-else-if="row.column.field == 'status' && row.row.status == 'inprogress'" class="badge badge-warning">     
+                                        In Progress
+                                    </span>
+
+                                    <span v-else-if="row.column.field == 'status' && row.row.status == 'onhold'" class="badge badge-info">     
+                                        On Hold
+                                    </span>
+
+                                    <span v-else-if="row.column.field == 'status' && row.row.status == 'close'" class="badge badge-default">     
+                                        Closed
                                     </span>
 
                                     <span v-else-if="row.column.field == 'action'">
@@ -178,7 +186,9 @@
                             trigger: '', //only trigger on enter not on keyup ,
                             filterDropdownItems: [  
                                 { value: 'open', text: 'Open' },
-                                { value: 'close', text: 'Close' },
+                                { value: 'inprogress', text: 'In Progress' },
+                                { value: 'onhold', text: 'On Hold' },
+                                { value: 'close', text: 'Closed' },
                             ],
                         },
                         sortable: false,
@@ -308,5 +318,8 @@
 th.tdwidth{
     width: 15% !important;
     min-width: 15% !important;
+}
+.badge-default{
+    background-color: darkblue;
 }
 </style>

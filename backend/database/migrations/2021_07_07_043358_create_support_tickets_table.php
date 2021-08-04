@@ -21,7 +21,7 @@ class CreateSupportTicketsTable extends Migration
             $table->text('category');
             $table->text('comments');
             $table->text('handled_by');
-            $table->enum('status', ['open','close']);
+            $table->enum('status', ['open','inprogress','onhold','close']);
         });
     }
 
