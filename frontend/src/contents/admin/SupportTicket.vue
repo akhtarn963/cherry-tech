@@ -156,9 +156,14 @@
                         sortable: false,            
                     },
                     {
-                    label: 'Ticket Raised Date',
-                    field: 'updated_at',
-                    sortable: true,
+                        label: 'Ticket Raised Date',
+                        field: 'updated_at',
+                        sortable: true,
+                    },
+                    {
+                        label: 'Handled By',
+                        field: 'handled_by',
+                        sortable: false,
                     },
                     {
                         label: 'Status',

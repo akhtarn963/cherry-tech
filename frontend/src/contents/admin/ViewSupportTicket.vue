@@ -64,7 +64,10 @@
                                 <div class="btn-group mb-3">
                                     <router-link :to="'/admin/edit-support-ticket/' + data.id" class="mt-5"><button class="btn btn-success btn-block">Edit Ticket</button></router-link>
                                 </div>
-                            </div>
+                                <div class="btn-group mb-3">
+                                    <router-link :to="'/admin/support-ticket'" class="mt-5"><button class="btn btn-warning btn-block">Back</button></router-link>
+                                </div>
+                            </div>                    
 
                             <div class="col-xl-4 col-lg-4 col-md-6">
                             </div>
