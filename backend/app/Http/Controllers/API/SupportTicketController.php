@@ -39,12 +39,13 @@ class SupportTicketController extends Controller
                 }else{
                     $input['ticket_id'] = 'Ticket-0000001';
                 }
+
                 SupportTicket::create($input);
 
                 $user = User::find($user_id);
                 $user->ticket_id = $new_ticket_id;
                 $user->category = $request->category;
-                $admin = "testuserlingsum@gmail.com";
+                $admin = "ops@cherrytech.sg";
                 Mail::to($user->email)
                 ->cc($admin)
                 ->send(new CherryMailer($user, 21));
@@ -77,7 +78,7 @@ class SupportTicketController extends Controller
         foreach($topups as $key=>$value){
             $data->$key = $value;
             $data->$key->category = ucfirst($value->category);
-            $data->$key->request_date = Date("Y-m-d",strtotime($value->updated_at));
+            $data->$key->updated_at = Date("Y-m-d",strtotime($value->updated_at));
             $data->$key->action = ''; 
         }
 
@@ -103,7 +104,7 @@ class SupportTicketController extends Controller
                     ->groupBy('st.id')
                     ->get()->first();
     
-        $ticket->raised_date = Date("d M, Y",strtotime($ticket->updated_at));
+        $ticket->updated_at = Date("Y-m-d",strtotime($ticket->updated_at));
 
         return response()->json(
             [
