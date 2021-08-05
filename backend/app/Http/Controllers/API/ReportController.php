@@ -401,12 +401,13 @@ class ReportController extends Controller
         $amount = $request->amount;
         $search = $request->search;
         $card_number = Cards::select(DB::raw("REPLACE(card_no,' ','') as card_no"))->where('id',$card_id)->get()->first()->card_no;
-        //echo $card_number;exit;
+        //echo $card_number;
         error_reporting(E_ALL ^ E_NOTICE ^ E_WARNING);
 
-        $encrypt = openssl_encrypt($request->card_number, $this->encode, $this->key,OPENSSL_RAW_DATA);
+        $encrypt = openssl_encrypt($card_number, $this->encode, $this->key,OPENSSL_RAW_DATA,$iv);
         //echo base64_encode($encrypt);
-        $enc_card_number =  '5db6c245c3df4b66add893f8039fd489';//bin2hex($encrypt);
+        $enc_card_number =  bin2hex($encrypt);//'5db6c245c3df4b66add893f8039fd489';//bin2hex($encrypt);
+        //echo '---'. $enc_card_number;exit;
         $url = 'http://45.125.9.56/cherrytech/queryTransaction';
         $payload = json_encode( array( "cardNumber"=> $enc_card_number,'startDate'=>$from_date,'endDate'=>$to_date) );
 
