@@ -32,6 +32,11 @@
                         <span><i class="la la-tools"></i></span>
                     </router-link>
                 </li>
+                <li>
+                    <router-link to="/admin/support-ticket" v-b-tooltip.hover="{placement: 'right'}" title="Support Tickets">
+                        <span><i class="la la-comments"></i></span>
+                    </router-link>
+                </li>
                
             </ul>
         </div>

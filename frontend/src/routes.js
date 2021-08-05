@@ -58,6 +58,15 @@ import ResumeApplication from '@app/contents/dashboard/settings/ResumeApplicatio
 import ResumeCompanyApplication from '@app/contents/dashboard/settings/ResumeCompanyApplication.vue';
 import Staff from '@app/contents/dashboard/settings/Staff.vue';
 import UserGuide from '@app/contents/dashboard/UserGuide.vue';
+import SignUpGuide from '@app/contents/dashboard/SignUpGuide.vue';
+import ManageAcctGuide from '@app/contents/dashboard/ManageAcctGuide.vue';
+import CardApplyGuide from '@app/contents/dashboard/CardApplyGuide.vue';
+import FeesGuide from '@app/contents/dashboard/FeesGuide.vue';
+import SecurityGuide from '@app/contents/dashboard/SecurityGuide.vue';
+import TransactionsGuide from '@app/contents/dashboard/TransactionsGuide.vue';
+import TopupGuide from '@app/contents/dashboard/TopupGuide.vue';
+import ContactUs from '@app/contents/dashboard/ContactUs.vue';
+import TicketSubmitMsg from '@app/contents/dashboard/TicketSubmitMsg.vue';
 import Reports from '@app/contents/dashboard/Reports.vue';
 import CompanyAccount from '@app/contents/dashboard/CompanyAccount.vue';
 // Admin panel
@@ -69,6 +78,9 @@ import EditApplication from '@app/contents/admin/EditApplication.vue';
 import Adminhome from '@app/contents/admin/Home.vue';
 import TopUp from '@app/contents/admin/TopUp.vue';
 import EditTopUp from '@app/contents/admin/EditTopUp.vue';
+import SupportTicket from '@app/contents/admin/SupportTicket.vue';
+import ViewSupportTicket from '@app/contents/admin/ViewSupportTicket.vue';
+import EditSupportTicket from '@app/contents/admin/EditSupportTicket.vue';
 import AdminPageTitle from '@app/components/admin/PageTitle.vue';
 import Adminaccounts from '@app/contents/admin/Accounts.vue';
 import EditAccount from '@app/contents/admin/EditAccount.vue';
@@ -151,7 +163,16 @@ export default [
         { path: 'verify-step-6', meta: {title: 'Success'}, component: verifyStep6 },
         { path: 'card-success', meta: {title: 'Company Card Application'}, component: CardSuccessMsg },
         { path: 'verification-success', meta: {title: 'Company Verification Application'}, component: VerificationSuccessMsg },
-        { path: 'user-guide', meta: {title: 'Company Card Application'}, component: UserGuide },
+        { path: 'user-guide', meta: {title: 'Help Centre'}, component: UserGuide },
+        { path: 'signup-guide', meta: {title: 'Sign Up Guide'}, component: SignUpGuide },
+        { path: 'manageacct-guide', meta: {title: 'Manage Account Guide'}, component: ManageAcctGuide },
+        { path: 'cardapply-guide', meta: {title: 'Card Apply Guide'}, component: CardApplyGuide },
+        { path: 'fees-guide', meta: {title: 'Fees Guide'}, component: FeesGuide },
+        { path: 'security-guide', meta: {title: 'Security Guide'}, component: SecurityGuide },
+        { path: 'transactions-guide', meta: {title: 'Transactions Guide'}, component: TransactionsGuide },
+        { path: 'topup-guide', meta: {title: 'Top Up Guide'}, component: TopupGuide },
+        { path: 'contact-us', meta: {title: 'Contact Us'}, component: ContactUs },
+        { path: 'ticket-submit-msg', meta: {title: 'Ticket-Submit-Message'}, component: TicketSubmitMsg },
         { path: 'reports', meta: {title: 'Reports'}, components: {default: Reports, dashboardPageTitle} },
         { path: 'company-account', meta: {title: 'Company Account'}, components: {default: CompanyAccount, dashboardPageTitle} },
 
@@ -187,6 +208,9 @@ export default [
         { path: 'top-up', meta: {title: 'Top Up Management'}, components: {default: TopUp, AdminPageTitle} },
         //{ path: 'topup/edit/:id', meta: {title: 'Edit Top Up'}, components: {default: EditTopUp, AdminPageTitle} },
         { path: 'topup/card/:id', meta: {title: 'Card Top Up'}, components: {default: EditTopUp, AdminPageTitle} },
+        { path: 'support-ticket', meta: {title: 'Support Ticket Management'}, components: {default: SupportTicket, AdminPageTitle} },
+        { path: 'view-support-ticket/:id', meta: {title: 'View Support Ticket'}, components: {default: ViewSupportTicket, AdminPageTitle} },
+        { path: 'edit-support-ticket/:id', meta: {title: 'Edit Support Ticket'}, components: {default: EditSupportTicket, AdminPageTitle} },
         { path: 'accounts', meta: {title: 'Accounts'}, components: {default: Adminaccounts, AdminPageTitle} },
         { path: 'account/edit/:id', meta: {title: 'Edit Accounts'}, components: {default: EditAccount, AdminPageTitle} },
         { path: 'account/report/:id', meta: {title: 'Report Accounts'}, components: {default: AccountReport, AdminPageTitle} },
