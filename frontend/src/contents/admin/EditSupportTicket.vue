@@ -49,7 +49,7 @@
 
                                 <li>
                                     <h5 class="mr-4">Ticket Raised Date :</h5>
-                                    <span class="text-content">{{data.raised_date}}</span>
+                                    <span class="text-content">{{data.updated_at}}</span>
                                 </li>
 
                                 <li>
