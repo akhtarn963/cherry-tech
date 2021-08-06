@@ -43,7 +43,7 @@ class SupportTicketController extends Controller
                 SupportTicket::create($input);
 
                 $user = User::find($user_id);
-                $user->ticket_id = $new_ticket_id;
+                $user->ticket_id = $input['ticket_id'];
                 $user->category = $request->category;
                 $admin = "ops@cherrytech.sg";
                 Mail::to($user->email)

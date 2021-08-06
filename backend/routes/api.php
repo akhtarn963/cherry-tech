@@ -152,7 +152,6 @@ Route::group(['middleware' => 'auth:api'], function(){
     Route::post('export/excel/report', 'API\ReportController@export_excel');
     Route::post('export/topup/report', 'API\ReportController@export_topUp');
     Route::post('get/individual/transaction/history', 'API\ReportController@get_all_transaction_report');
-<<<<<<< Updated upstream
    
     // Support Ticket data apis
     Route::post('add/ticket', 'API\SupportTicketController@addSupportTicket');
@@ -160,10 +159,8 @@ Route::group(['middleware' => 'auth:api'], function(){
     Route::get('view/ticket/{id}', 'API\SupportTicketController@viewSupportTicket');
     Route::post('update/ticket/{id}', 'API\SupportTicketController@updateSupportTicket');
 
-=======
     Route::get('get/report/filter/data', 'API\ReportController@report_filter_data');
     Route::post('get/app/reports', 'API\ReportController@get_app_reports');
->>>>>>> Stashed changes
     // Exchnage rate
     Route::get('get/exchange/rate', 'API\ExchangerateController@gettExchnageRate');
     Route::post('update/exchange/rate', 'API\ExchangerateController@updateRate');

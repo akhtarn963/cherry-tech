@@ -2,7 +2,7 @@
     <div class="content-body">
         <div class="container-fluid">
             <div class="row">                
-                <div class="col-xl-10 col-lg-10 col-md-12">
+                <div class="col-xl-4 col-lg-4 col-md-6">
                     <div class="card profile_card">
                         <div class="card-body">
                             <div class="media">
@@ -62,14 +62,16 @@
 
                         <div class="row" v-if="data.status!='close'">
 
-                            <div class="col-xl-4 col-lg-4 col-md-6">
+                            <div class="col-xl-4 col-lg-4 col-md-3">
                                 <div class="btn-group mb-3">
                                     <router-link :to="'/admin/edit-support-ticket/' + data.id" class="mt-5"><button class="btn btn-success btn-block">Edit Ticket</button></router-link>
-                                </div>
+                                </div>                              
+                            </div> 
+                            <div class="col-xl-4 col-lg-4 col-md-3">
                                 <div class="btn-group mb-3">
-                                    <router-link :to="'/admin/support-ticket'" class="mt-5"><button class="btn btn-warning btn-block">Back</button></router-link>
-                                </div>
-                            </div>                    
+                                   <router-link :to="'/admin/support-ticket'" class="mt-5"><button class="btn btn-warning btn-block">Back</button></router-link>
+                                </div>                              
+                            </div>                   
 
                             <div class="col-xl-4 col-lg-4 col-md-6">
                             </div>
@@ -161,27 +163,3 @@
         },
     };
 </script>
-
-<style scoped>
-th.tdwidth{
-    width: 15% !important;
-    min-width: 15% !important;
-}
-.card-profile__info h5{
-    width:20%;
-}
-.mb-1{
-    color: white;
-}
-.mr-4{
-    font-size: large;
-    color: #FFC000;
-}
-.text-content {
-    color: #FFFFFF;
-    font-size: medium;
-}
-.badge-default{
-    background-color: darkblue;
-}
-</style>

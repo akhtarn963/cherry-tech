@@ -2,7 +2,7 @@
     <div class="content-body">
         <div class="container-fluid">
             <div class="row">                
-                <div class="col-xl-10 col-lg-10 col-md-12">
+                <div class="col-xl-4 col-lg-4 col-md-6">
                     <div class="card profile_card">
                         <div class="card-body">
                             <div class="media">
@@ -64,7 +64,7 @@
             </div>
 
             <div class="row">
-                    <div class="col-xl-6 col-lg-6 col-md-6">
+                    <div class="col-xl-4 col-lg-4 col-md-6">
                         <form @submit.prevent="submit" name="myform" class="personal_validate"  style="width:100%;">
                         <div class="form-row card-body">
 
@@ -219,27 +219,3 @@
         },
     };
 </script>
-
-<style scoped>
-th.tdwidth{
-    width: 15% !important;
-    min-width: 15% !important;
-}
-.card-profile__info h5{
-    width:20%;
-}
-.mb-1{
-    color: white;
-}
-.mr-4{
-    font-size: large;
-    color: #FFC000;
-}
-.text-content {
-    color: #FFFFFF;
-    font-size: medium;
-}
-.badge-default{
-    background-color: darkblue;
-}
-</style>

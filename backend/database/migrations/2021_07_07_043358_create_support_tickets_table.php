@@ -17,11 +17,12 @@ class CreateSupportTicketsTable extends Migration
         Schema::create('support_tickets', function (Blueprint $table) {
             $table->increments('id');
             $table->integer('user_id');
-            $table->string('ref_no');
+            $table->string('ticket_id');
             $table->text('category');
             $table->text('comments');
             $table->text('handled_by');
             $table->enum('status', ['open','inprogress','onhold','close']);
+            $table->timestamps();
         });
     }
 
