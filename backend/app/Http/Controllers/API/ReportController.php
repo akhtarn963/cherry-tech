@@ -19,11 +19,18 @@ use DateTime;
 
 class ReportController extends Controller
 {
-    public $successStatus = 200;
-    public $encode = 'AES-256-CBC';
-    public $key = 'U3sLrfxyKs4SBvamR6xYChahT7PE5rpt';
-    public $iv = '{{{{{{{{{{{{{{{{';
+    public $successStatus = 200;    
     public $exchangeRate = 1;
+    public $encode = '' ;
+    public $key='' ;
+    public $iv='';
+
+    public function __construct()
+    {
+        $this->encode = config('app.enc_data.encode');
+        $this->key = config('app.enc_data.key');
+        $this->iv = config('app.enc_data.iv');
+    }
 
     function getApiResponse($url,$payload){
         $ch = curl_init( $url );
@@ -86,8 +93,9 @@ class ReportController extends Controller
 
         $query = DB::table('top_ups as tu') 
                     ->leftJoin('cards as c', 'c.id', '=', 'tu.card_id')                     
-                    ->select('tu.*','c.card_no',DB::raw("Date(tu.updated_at) as date, DATE_FORMAT(tu.updated_at, '%d %b %Y') as trans_date"),DB::raw("sum(tu.amount) as amount,sum(tu.amount_received) as amount_received,sum(tu.service_charges_value) as service_charges_value"),DB::raw('YEAR(tu.updated_at) year, MONTH(tu.updated_at) month, WEEK(tu.updated_at) week'))
+                    ->select('c.card_no',DB::raw("Date(tu.updated_at) as date, DATE_FORMAT(tu.updated_at, '%d %b %Y') as trans_date"),DB::raw("sum(tu.amount) as amount,sum(tu.amount_received) as amount_received,sum(tu.service_charges_value) as service_charges_value"),DB::raw('YEAR(tu.updated_at) year, MONTH(tu.updated_at) month, WEEK(tu.updated_at) week'))
                     ->where('tu.user_id',$user_id)
+                    ->where('tu.status','success')
                     ->whereBetween('tu.updated_at', [$from_date, $to_date]);
                     if($card_id!='all'){
                         $query->where('tu.card_id',$card_id);
@@ -108,12 +116,13 @@ class ReportController extends Controller
         $result = array();
         foreach($data as $key=>$val){
             $result[$key] = $val;
+            //$result[$key]->card_no = $val->card_no;
             $result[$key]->amount = strval(round($val->amount,2));
             $result[$key]->service_charges_value = strval(round($val->service_charges_value,2));
             $result[$key]->amount_received = strval(round($val->amount_received,2));
-            $result[$key]->amounthkd = strval(round($val->amount / $this->exchangeRate,2));            
-            $result[$key]->amount_received_hkd = strval(round($val->amount_received / $this->exchangeRate,2));
-            $result[$key]->service_charges_value_hkd = round($result[$key]->amounthkd - $result[$key]->amount_received_hkd,2);
+            //$result[$key]->amounthkd = strval(round($val->amount / $this->exchangeRate,2));            
+            //$result[$key]->amount_received_hkd = strval(round($val->amount_received / $this->exchangeRate,2));
+            //$result[$key]->service_charges_value_hkd = strval(round($result[$key]->amounthkd - $result[$key]->amount_received_hkd,2));
             if($report_by=='weekly'){
               $result[$key]->trans_date = $this->getStartAndEndDate($val->year,$val->week);  
             }elseif($report_by=='monthly'){
@@ -121,6 +130,10 @@ class ReportController extends Controller
             }elseif($report_by=='annually'){
                 $result[$key]->trans_date = date("Y",strtotime($val->date));  
             }
+            unset($result[$key]->date);
+            unset($result[$key]->week);
+            unset($result[$key]->month);
+            unset($result[$key]->year);
         }
 
         return $data;
@@ -348,7 +361,7 @@ class ReportController extends Controller
             if(count($arr) >0){
                 $i=0;
                 foreach($arr as $k=>$val){
-                    $val['acctNumber'] = openssl_decrypt(hex2bin($val['acctNumber']), $this->encode, $this->key,OPENSSL_RAW_DATA,$iv);
+                    $val['acctNumber'] = openssl_decrypt(hex2bin($val['acctNumber']), $this->encode, $this->key,OPENSSL_RAW_DATA);
                     if(($report_by=='annually')){
                         $val['transDate'] = date('Y',strtotime($val['transDate']));
                     }  
@@ -365,12 +378,20 @@ class ReportController extends Controller
                     $val['billAmount'] = strval($val['billAmount']); 
                     $val['transAmount'] = strval(round($val['transAmount'],2)); 
                     $val['billAmountusd'] = strval(round($val['billAmount'] * $this->exchangeRate,2));
+                    if($request->report_type==2){
+                        unset($val['merchCode']);
+                        unset($val['transCurrency']);
+                        unset($val['transAmount']);
+                        unset($val['billCurrency']);
+                        unset($val['transCode']);
+                        unset($val['transDescription']);
+                    }
                     $result_data[] = $val;                   
                 }
 
             }else{               
                 foreach($result_data as $key=>$val){   
-                    $val['acctNumber'] = openssl_decrypt(hex2bin($val['acctNumber']), $this->encode, $this->key,OPENSSL_RAW_DATA,$iv);
+                    $val['acctNumber'] = openssl_decrypt(hex2bin($val['acctNumber']), $this->encode, $this->key,OPENSSL_RAW_DATA);
                     if(($report_by=='annually')){
                         $val['transDate'] = date('Y',strtotime($val['transDate']));
                     }  
@@ -385,6 +406,14 @@ class ReportController extends Controller
                         $val['transDate'] = date('d M Y',strtotime($val['transDate']));
                     }  
                     $val['billAmountusd'] = strval(round($val['billAmount'] * $this->exchangeRate,2));
+                    if($request->report_type==2){
+                        unset($val['merchCode']);
+                        unset($val['transCurrency']);
+                        unset($val['transAmount']);
+                        unset($val['billCurrency']);
+                        unset($val['transCode']);
+                        unset($val['transDescription']);
+                    }
                     $data_arr[] = json_decode(json_encode($val), true);
                 }
                 $result_data = $data_arr;
@@ -404,7 +433,7 @@ class ReportController extends Controller
         //echo $card_number;
         error_reporting(E_ALL ^ E_NOTICE ^ E_WARNING);
 
-        $encrypt = openssl_encrypt($card_number, $this->encode, $this->key,OPENSSL_RAW_DATA,$iv);
+        $encrypt = openssl_encrypt($card_number, $this->encode, $this->key,OPENSSL_RAW_DATA);
         //echo base64_encode($encrypt);
         $enc_card_number =  bin2hex($encrypt);//'5db6c245c3df4b66add893f8039fd489';//bin2hex($encrypt);
         //echo '---'. $enc_card_number;exit;
@@ -494,7 +523,6 @@ class ReportController extends Controller
         }
      }
 
-
      public function get_graphs_data($filter){
         $user_id = Auth::User()->id;
         $user_type = Auth::User()->id;
@@ -564,30 +592,6 @@ class ReportController extends Controller
         foreach($request->reports as $key=>$val){
             $reports[$key] = json_decode(json_encode($val), true);;
         }
-        /* $reports = [
-            [
-                "acctNumber"=> "5db6c245c3df4b66add893f8039fd489",
-                "transDate"=> "2021-06-21",
-                "merchCode"=> "9800307357",
-                "transCurrency"=> "702",
-                "transAmount"=> "-5.43",
-                "billCurrency"=> "344",
-                "billAmount"=> "-32.24",
-                "transCode"=> "8200",
-                "merchantName"=> "LAZADA Lazada SG SINGAPORE 702",
-            ],
-            [
-                "acctNumber"=> "5db6c245c3df4b66add893f8039fd489",
-                "transDate"=> "2021-06-21",
-                "merchCode"=> "9800307357",
-                "transCurrency"=> "702",
-                "transAmount"=> "-5.43",
-                "billCurrency"=> "344",
-                "billAmount"=> "-32.24",
-                "transCode"=> "8200",
-                "merchantName"=> "LAZADA Lazada SG SINGAPORE 702",
-            ]
-        ]; */
         $sm = $request->sm;
         if($request->export_type=='excel'){
             $data = [
@@ -622,8 +626,69 @@ class ReportController extends Controller
             $pdf = PDF::loadView('pdf_report', compact('topups','data_type','sm'))->setPaper('a4', 'landscape');
             return $pdf->download('pdf_report.pdf');
         }
+     }
+
+     public function report_filter_data(){
+
+        $user_id = Auth::User()->id;
+
+        $cards = DB::table('assigned_cards as ac') 
+                    ->leftJoin('cards as c', 'c.id', '=', 'ac.card_id')                     
+                    ->select('c.id','c.card_no')
+                    ->where('ac.user_id',$user_id)
+                    ->get();
+
+        $report_type = [
+                        ['id'=>1,'title'=>'Top Up Transactions'],
+                        ['id'=>2,'title'=>'Spending Transactions'],
+                    ];
+        $filter_by_amount = [
+            ['id'=>1,'title'=>'Equal to'],
+            ['id'=>2,'title'=>'Greater than or equal to'],
+            ['id'=>3,'title'=>'Less than or equal to']
+        ];
+        $response = ['report_type'=>$report_type,'cards'=>$cards,'filter_by_amount'=>$filter_by_amount];
+        return response()->json(
+            [
+                'success'=>1,
+                'message'=>"",                
+                'response' => $response
+            ],             
+            $this-> successStatus
+        );         
 
      }
+
+     public function get_app_reports(Request $request) 
+    {         
+        $report_type = $request->report_type;
+        $data = '';
+        $this->exchangeRate = Exchangerate::get()->first()->hkdvalue;
+        if($report_type==1){
+            $data = $this->get_top_up_report($request);
+        }elseif($report_type==2){
+            $data = $this->get_spending_report($request);
+        }
+        
+        if($data){
+            if($report_type==2){
+                return $data;
+            }else{
+                return response()->json(
+                    [
+                        'success'=>1,
+                        'message'=>"",                
+                        'response' => $data
+                    ],             
+                    $this-> successStatus
+                ); 
+            }
+        }else
+        {
+            return response()->json(['success'=>0,'message'=>"No Report found.",'response'=>''], $this-> successStatus);  
+        }
+
+    } 
 
 
 }

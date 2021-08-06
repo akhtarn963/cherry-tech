@@ -13,10 +13,47 @@ use Spatie\Activitylog\Models\Activity;
 use Mail;
 use App\Mail\CherryMailer;
 use App\CustIndividual; 
+use App\Exchangerate; 
 
 class CompanyStaffController extends Controller
 {
     public $successStatus = 200;
+    public $exchangeRate = 1;
+    public $encode = '' ;
+    public $key='' ;
+    public $iv='';
+
+    public function __construct()
+    {
+        $this->encode = config('app.enc_data.encode');
+        $this->key = config('app.enc_data.key');
+        $this->iv = config('app.enc_data.iv');
+    }
+
+    public function getCardBalance($cardNumber){
+        $card_number = str_replace(' ','',$cardNumber);
+        //echo $card_number;
+        error_reporting(E_ALL ^ E_NOTICE ^ E_WARNING);
+
+        $encrypt = openssl_encrypt($card_number, $this->encode, $this->key,OPENSSL_RAW_DATA);
+        //echo base64_encode($encrypt);
+        $enc_card_number =  bin2hex($encrypt);
+        //echo '---'. $enc_card_number;exit;
+        $url = 'http://45.125.9.56/cherrytech/queryBalance';
+        $payload = json_encode( array( "cardNumber"=> $enc_card_number) );
+
+        $ch = curl_init( $url );
+        # Setup request to send json via POST.        
+        curl_setopt( $ch, CURLOPT_POSTFIELDS, $payload );
+        curl_setopt( $ch, CURLOPT_HTTPHEADER, array('Content-Type:application/json'));
+        # Return response instead of printing.
+        curl_setopt( $ch, CURLOPT_RETURNTRANSFER, true );
+        # Send request.
+        $response = curl_exec($ch);
+        curl_close($ch);
+        $result = json_decode($response);
+        return $result->actualAmount;
+    }
 
     public function get_staff( Request $request ) {
 
@@ -52,6 +89,17 @@ class CompanyStaffController extends Controller
         ->where('ac.company_id',$company_id)
         ->groupby('c.id')
         ->get();
+
+        $exchangeRate = Exchangerate::get()->first()->hkdvalue;
+        $cards_data=array();
+        foreach($cards as $k=>$val){
+            $cards_data[$k] = $val;
+            $balance = $this->getCardBalance($val->card_no);
+            $cards_data[$k]->balance_hkd = $balance;
+            $cards_data[$k]->balance_usd = round($balance * $exchangeRate,2) ;
+            $cards_data[$k]->top_up_month_hkd = round($val->top_up_month / $exchangeRate,2) ;
+            $cards_data[$k]->transfer_month_hkd = round($val->transfer_month / $exchangeRate,2) ;
+        }
         
         $logs = Activity::select(DB::raw("COUNT(*) as total_log"),DB::raw("(select COUNT(*) from activity_log where log_name='Login' and DATE(created_at) = CURRENT_DATE() AND causer_id='$id') as today_logs"))->where('log_name' , 'Login')->where('causer_id',$id)->get()->first(); 
         $last_log =  Activity::select('created_at')->where('log_name' , 'Login')->where('causer_id',$id)->get()->last(); //returns 'other-log';
@@ -60,7 +108,7 @@ class CompanyStaffController extends Controller
         }else{
             $logs['last_login'] =  ''; 
         }
-            return response()->json(['success'=>1,'message'=>"",'response' => $staff,'cards'=>$cards,'logs'=>$logs], $this-> successStatus); 
+            return response()->json(['success'=>1,'message'=>"",'response' => $staff,'cards'=>$cards_data,'logs'=>$logs], $this-> successStatus); 
      }
 
      public function block_staff( $id ) {

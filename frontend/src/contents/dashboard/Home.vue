@@ -408,11 +408,13 @@
                         }) 
             },
             total_topUp(){
+                this.total_balance=0;
                 this.cards.forEach((value, index) => {
                        this.topUp_month = parseInt(this.topUp_month) + parseInt(value.top_up_month);
                        this.spending_month = parseInt(this.spending_month) + parseInt(value.spending_month);
                        this.transfer_month = parseInt(this.transfer_month) + parseInt(value.transfer_month);
-                       this.total_balance = parseInt(this.total_balance) + parseInt(parseInt(this.topUp_month) - parseInt(this.spending_month) - parseInt(this.transfer_month));
+                       //this.total_balance = parseInt(this.total_balance) + parseInt(parseInt(this.topUp_month) - parseInt(this.spending_month) - parseInt(this.transfer_month));
+                       this.total_balance = (parseFloat(this.total_balance) + parseFloat(value.balance_usd)).toFixed(2);
                 });
             },
             selectDurationOption(index) {

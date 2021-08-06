@@ -9,9 +9,16 @@ use GuzzleHttp\Client;
 class FinancialApis extends Controller
 {
     public $successStatus = 200;
-    public $encode = 'AES-256-CBC';
-    public $key = 'U3sLrfxyKs4SBvamR6xYChahT7PE5rpt';
-    public $iv = '{{{{{{{{{{{{{{{{';
+    public $encode = '' ;
+    public $key='' ;
+    public $iv='';
+
+    public function __construct()
+    {
+        $this->encode = config('app.enc_data.encode');
+        $this->key = config('app.enc_data.key');
+        $this->iv = config('app.enc_data.iv');
+    }
 
     //$client = new Client([(['base_uri' => 'https://reqres.in/']);
     //$response = $client->request('GET', '/api/users?page=1');
@@ -148,6 +155,42 @@ class FinancialApis extends Controller
         $newPin =  bin2hex($newPin_enc);
         $url = 'http://45.125.9.56/cherrytech/modifyPIN';
         $payload = json_encode( array( "cardNumber"=> $enc_card_number,'pin'=>$pin,'newPIN'=>$newPin) );
+
+        $result = json_decode($this->getApiResponse($url,$payload));
+        if($result && $result->returnCode=='VSC000'){
+            return response()->json(['success'=>1,'message'=>"",'response' => $result], $this-> successStatus ); 
+        }else{
+            $message = '';
+            if($result && $result->returnCode=='VSC200'){ // failed
+                $message = 'Something went wrong.';
+            }
+            if($result && $result->returnCode=='VSC201'){ // unkown exception
+                $message = 'Something went wrong.';
+            }
+            if($result && $result->returnCode=='VSC202'){ // server timeout
+                $message = 'Server Time out.';
+            }
+            if($result && $result->returnCode=='VSC203'){ // Card or pin verification failed
+                $message = 'Card or Pin verification failed.';
+            }
+            if($result && $result->returnCode=='VSC204'){ // No transaction found
+                $message = 'No transaction found';
+            }
+            return response()->json(['success'=>0,'message'=>$message,'response' => $result], $this-> successStatus ); 
+        }
+    }
+
+    public function cardLogin(Request $request){
+        error_reporting(E_ALL ^ E_NOTICE ^ E_WARNING);
+
+        $encrypt = openssl_encrypt($request->card_number, $this->encode, $this->key,OPENSSL_RAW_DATA);
+        //echo base64_encode($encrypt);
+        $enc_card_number =  bin2hex($encrypt);
+        $pin_enc = openssl_encrypt($request->pin_code, $this->encode, $this->key,OPENSSL_RAW_DATA);
+        $pin =  bin2hex($pin_enc);
+
+        $url = 'http://45.125.9.56/cherrytech/login';
+        $payload = json_encode( array( "cardNumber"=> $enc_card_number,'pin'=>$pin) );
 
         $result = json_decode($this->getApiResponse($url,$payload));
         if($result && $result->returnCode=='VSC000'){

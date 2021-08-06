@@ -51,7 +51,7 @@
                         </div>
                         <div class="card-body">
                             <span>Balance</span>
-                            <h3>{{card.top_up}} USD [{{card.top_up}} HKD]</h3>
+                            <h3>{{card.balance_usd}} USD [{{card.balance_hkd}} HKD]</h3>
 
                             <div class="d-flex justify-content-between my-4">
                                 <div>

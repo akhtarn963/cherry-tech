@@ -16,15 +16,23 @@ use App\Verify\Service;
 use Illuminate\Support\MessageBag;
 use Spatie\Activitylog\Models\Activity;
 use Illuminate\Support\Facades\DB;
+use App\Exchangerate; 
 
 class UserController extends Controller 
 {
 public $successStatus = 200;
 protected $verify;
+public $encode = '' ;
+public $key='' ;
+public $iv='';
+
 public function __construct(Service $verify)
     {
         $this->verify = $verify;
        // $this->middleware('guest');
+        $this->encode = config('app.enc_data.encode');
+        $this->key = config('app.enc_data.key');
+        $this->iv = config('app.enc_data.iv');
     }
 /** 
      * login api 
@@ -572,6 +580,31 @@ public function __construct(Service $verify)
         ); 
      }
 
+     public function getCardBalance($cardNumber){
+        $card_number = str_replace(' ','',$cardNumber);
+        //echo $card_number;
+        error_reporting(E_ALL ^ E_NOTICE ^ E_WARNING);
+
+        $encrypt = openssl_encrypt($card_number, $this->encode, $this->key,OPENSSL_RAW_DATA);
+        //echo base64_encode($encrypt);
+        $enc_card_number =  bin2hex($encrypt);
+        //echo '---'. $enc_card_number;exit;
+        $url = 'http://45.125.9.56/cherrytech/queryBalance';
+        $payload = json_encode( array( "cardNumber"=> $enc_card_number) );
+
+        $ch = curl_init( $url );
+        # Setup request to send json via POST.        
+        curl_setopt( $ch, CURLOPT_POSTFIELDS, $payload );
+        curl_setopt( $ch, CURLOPT_HTTPHEADER, array('Content-Type:application/json'));
+        # Return response instead of printing.
+        curl_setopt( $ch, CURLOPT_RETURNTRANSFER, true );
+        # Send request.
+        $response = curl_exec($ch);
+        curl_close($ch);
+        $result = json_decode($response);
+        return $result->actualAmount;
+    }
+
      public function getUser($id) 
     { 
         $user = User::find($id); 
@@ -584,9 +617,22 @@ public function __construct(Service $verify)
         }else{
             $cards = DB::table('assigned_cards as ac')
             ->join('cards as c', 'ac.card_id', '=', 'c.id')
-            ->select('ac.*','c.card_no', 'c.status', 'c.expiry_date')
+            ->leftJoin('top_ups as t', function($join)
+              {                           
+                  $join->on('t.card_id', '=', 'ac.card_id')->where('t.status', 'success');
+              })
+            ->select('c.card_no',DB::raw("COALESCE(sum(t.amount_received),0) as top_up"),DB::raw("(select COALESCE(sum(amount_received),0) from top_ups where card_id=ac.card_id and status='success' and MONTH(updated_at) = MONTH(CURRENT_DATE()) ) as top_up_month"),DB::raw("0 as transfer_month"),DB::raw("0 as spending_month"))
             ->where('ac.user_id',$id)
+            ->groupby('c.id')
             ->get();
+        }
+        $exchangeRate = Exchangerate::get()->first()->hkdvalue;
+        $cards_data=array();
+        foreach($cards as $k=>$val){
+            $cards_data[$k] = $val;
+            $balance = $this->getCardBalance($val->card_no);
+            $cards_data[$k]->balance_hkd = $balance;
+            $cards_data[$k]->balance_usd = round($balance * $exchangeRate,2) ;
         }
         $other_info='';
         if($user->user_type=='individual'){
@@ -602,7 +648,7 @@ public function __construct(Service $verify)
         $other_info->gender = ucfirst($other_info->gender);;
 
         if($user){
-            return response()->json(['success'=>1,'message'=>'','response' => $user,'cards'=>$cards,'other_info'=>$other_info], $this-> successStatus); 
+            return response()->json(['success'=>1,'message'=>'','response' => $user,'cards'=>$cards_data,'other_info'=>$other_info], $this-> successStatus); 
         }else{
             return response()->json(['success'=>0,'message'=>'User not found','error'=>'User not found.'], $this-> successStatus); 
         }

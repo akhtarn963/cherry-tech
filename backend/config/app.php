@@ -249,5 +249,10 @@ return [
         'ffmpeg' => env('FFMPEG'),
         'ffprobe' => env('FFPROBE'),
     ],
+    'enc_data' => [
+        'encode' => 'AES-256-CBC',
+        'key' => 'U3sLrfxyKs4SBvamR6xYChahT7PE5rpt',
+        'iv' => '{{{{{{{{{{{{{{{{',
+    ],
 
 ];

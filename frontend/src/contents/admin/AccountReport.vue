@@ -68,7 +68,29 @@
                             
                         </div>
                     </div>
-                </div>                
+                </div>    
+                <div class="col-xl-4 col-lg-4 col-md-6" v-if="cards.length >0" v-for="card in cards">
+                    <div class="card acc_balance" v-if="card.card_no">
+                        <div class="card-header">
+                            <h4 class="card-title">Prepaid Card - {{card.card_no}}</h4>
+                        </div>
+                        <div class="card-body">
+                            <span>Balance</span>
+                            <h3>{{card.balance_usd}} USD [ {{card.balance_hkd}} HKD ]</h3>
+
+                            <div class="d-flex justify-content-between my-4">
+                                <div>
+                                    <p class="mb-1">TopUp this month</p>
+                                    <h4>{{card.top_up_month}} USD  [ {{card.top_up_month_hkd}} HKD ]</h4>
+                                </div>
+                                <div>
+                                    <p class="mb-1">Transfer this month</p>
+                                    <h4>{{card.transfer_month}} USD  [ {{card.transfer_month_hkd}} HKD ]</h4>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>            
             </div>
              <div class="row">
                 <div class="col-xl-12 col-lg-12 col-md-6">

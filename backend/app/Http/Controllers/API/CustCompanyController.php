@@ -11,10 +11,23 @@ use Illuminate\Support\Facades\Auth;
 use Validator;
 use Illuminate\Support\Facades\DB;
 use Spatie\Activitylog\Models\Activity;
+use App\Exchangerate; 
 
 class CustCompanyController extends Controller
 {
     public $successStatus = 200;
+    public $exchangeRate = 1;
+    public $encode = '' ;
+    public $key='' ;
+    public $iv='';
+
+    public function __construct()
+    {
+        $this->encode = config('app.enc_data.encode');
+        $this->key = config('app.enc_data.key');
+        $this->iv = config('app.enc_data.iv');
+    }
+
     public function checkVerifiedCompanyDocs(){
         $id = Auth::User()->id;
         $user_type = Auth::User()->user_type;
@@ -45,6 +58,32 @@ class CustCompanyController extends Controller
             return response()->json(['success'=>1,'message'=>$message,'response' => $data], $this-> successStatus); 
         }      
     }
+
+    public function getCardBalance($cardNumber){
+        $card_number = str_replace(' ','',$cardNumber);
+        //echo $card_number;
+        error_reporting(E_ALL ^ E_NOTICE ^ E_WARNING);
+
+        $encrypt = openssl_encrypt($card_number, $this->encode, $this->key,OPENSSL_RAW_DATA);
+        //echo base64_encode($encrypt);
+        $enc_card_number =  bin2hex($encrypt);
+        //echo '---'. $enc_card_number;exit;
+        $url = 'http://45.125.9.56/cherrytech/queryBalance';
+        $payload = json_encode( array( "cardNumber"=> $enc_card_number) );
+
+        $ch = curl_init( $url );
+        # Setup request to send json via POST.        
+        curl_setopt( $ch, CURLOPT_POSTFIELDS, $payload );
+        curl_setopt( $ch, CURLOPT_HTTPHEADER, array('Content-Type:application/json'));
+        # Return response instead of printing.
+        curl_setopt( $ch, CURLOPT_RETURNTRANSFER, true );
+        # Send request.
+        $response = curl_exec($ch);
+        curl_close($ch);
+        $result = json_decode($response);
+        return $result->actualAmount;
+    }
+    
     public function get_company_user_data(){
 
         $query = DB::table('users as u')
@@ -74,6 +113,9 @@ class CustCompanyController extends Controller
             $topUpData->$key = $value;
             $topUpData->$key->hkd_amount = $value->amount * 6.76; 
             $topUpData->$key->topup_date = date("d M Y",strtotime($value->created_at)); 
+            $balance = $this->getCardBalance($val->card_no);
+            $cards_data[$k]->balance_hkd = $balance;
+            $cards_data[$k]->balance_usd = round($balance * $exchangeRate,2) ;
         }
         
         return response()->json(

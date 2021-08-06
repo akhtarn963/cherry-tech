@@ -54,16 +54,16 @@
                         </div>
                         <div class="card-body">
                             <span>Balance</span>
-                            <h3>{{card.top_up}} USD [ {{(card.top_up * exchangeRate).toFixed(2)}} HKD ]</h3>
+                            <h3>{{card.balance_usd}} USD [ {{card.balance_hkd}} HKD ]</h3>
 
                             <div class="d-flex justify-content-between my-4">
                                 <div>
                                     <p class="mb-1">TopUp this month</p>
-                                    <h4>{{card.top_up_month}} USD  [ {{(card.top_up_month * exchangeRate).toFixed(2)}} HKD ]</h4>
+                                    <h4>{{card.top_up_month}} USD  [ {{card.top_up_month_hkd}} HKD ]</h4>
                                 </div>
                                 <div>
                                     <p class="mb-1">Transfer this month</p>
-                                    <h4>{{card.transfer_month}} USD  [ {{(card.transfer_month * exchangeRate).toFixed(2)}} HKD ]</h4>
+                                    <h4>{{card.transfer_month}} USD  [ {{card.transfer_month_hkd}} HKD ]</h4>
                                 </div>
                             </div>
 
