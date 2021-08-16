@@ -33,6 +33,8 @@
                                 >
                                 <template slot="table-row" slot-scope="row">
 
+                                    <!-- For Support Ticket Status -->
+
                                     <span v-if="row.column.field == 'status' && row.row.status == 'open'" class="badge badge-success">     
                                         Open
                                     </span>
@@ -48,6 +50,8 @@
                                     <span v-else-if="row.column.field == 'status' && row.row.status == 'close'" class="badge badge-default">     
                                         Closed
                                     </span>
+
+                                    <!-- For Support Ticket Category -->
 
                                     <span v-else-if="row.column.field == 'category' && row.row.category == 'Sign Up'" class="badge categorybadge">     
                                         Sign Up
@@ -85,21 +89,6 @@
                                         <router-link :to="'/admin/view-support-ticket/' + row.row.id" class="badge badge-info"><i class="fa fa-eye"></i></router-link> 
                                         <router-link v-if="row.row.status != 'close'"  :to="'/admin/edit-support-ticket/' + row.row.id" class="badge badge-primary"><i class="fa fa-pencil"></i></router-link>
                                     </span>
-           
-                                    <!--<span v-else-if="row.column.field == 'action' && row.row.status != 'success'">
-                                        <select
-                                        :key="row.index"
-                                        id="status"
-                                        class="form-control"
-                                        name="updateStatus"
-                                       @change="changeStatus(row.row.id,$event,row.row)"
-                                    >
-                                    
-                                    <option value="open" :selected="row.row.status=='open'">Open</option>
-                                    <option value="close" :selected="row.row.status=='close'">Close</option>
-
-                                    </select>
-                                    </span>-->
 
                                     <span v-else>
                                         {{ row.formattedRow[row.column.field] }}
@@ -188,8 +177,14 @@
                     {
                         label: 'Ticket ID',
                         field: 'ticket_id',
-                        sortable: true,            
-                    },
+                        sortable: true,
+                        filterOptions: {
+                            enabled: true, // enable filter for this column
+                            placeholder: 'Search by e.g. "Ticket-0000000"', // placeholder for filter input
+                            filterValue: '', // initial populated value for this filter
+                            trigger: 'enter', //only trigger on enter not on keyup 
+                            },
+                    },            
                     {
                         label: 'Category',
                         field: 'category',
@@ -258,10 +253,10 @@
         },
         computed: {
             axiosParams() {
-                // this.filter.columnFilters.status= (this.filter.columnFilters.status) ? this.filter.columnFilters.status : 'close';
                 const params = new URLSearchParams();
                 params.append('status', this.filter.columnFilters.status);
                 params.append('category', this.filter.columnFilters.category);
+                params.append('ticket_id', this.filter.columnFilters.ticket_id);
                 params.append('sort', JSON.stringify(this.filter.sort));
                 params.append('perPage', this.filter.perPage);
                 params.append('page', this.filter.page);
@@ -269,7 +264,7 @@
             }
         },
         mounted() {
-            // this.filter.columnFilters.status='open'; 
+            this.filter.columnFilters.status='open'; 
             this.getRecords();
         },
         methods:{
@@ -332,35 +327,6 @@
                 this.filter = Object.assign({}, this.filter, newProps);
                 console.log(this.filter);
             },
-            // changeStatus(id,event,row) {
-            //     let loader = this.$loading.show({
-            //         // Optional parameters
-            //         container: this.fullPage ? null : this.$refs.formContainer,
-            //         canCancel: false,
-            //         onCancel: this.onCancel,
-            //         color: '#342C58',
-            //     });
-            //     console.log(row);
-            //     row.status = event.target.value;
-            //  //console.log(event.target.value); return false;
-            //   this.$v.$touch();
-            //     let ID = id;
-            //      let headers = {
-            //                     Authorization: 'Bearer '+this.$session.get('authtoken'),
-            //                     Accept: 'application/json',
-            //                 }                                
-            //         axios.post(API_BASE_URL + '/top-up-update/'+ID, {status:event.target.value},{headers})
-            //         .then((res) => {
-            //             //event.target.value = 'close';
-            //             toast.success(res.data.message);
-            //             this.getRecords();
-            //         })
-            //         .catch((error) => {   
-            //             toast.error(error.response.data.error);                              
-            //         }).finally((error) => {
-            //             loader.hide();
-            //         })
-            // }
         },
     };
 </script>
