@@ -49,9 +49,41 @@
                                         Closed
                                     </span>
 
+                                    <span v-else-if="row.column.field == 'category' && row.row.category == 'Sign Up'" class="badge categorybadge">     
+                                        Sign Up
+                                    </span>
+
+                                    <span v-else-if="row.column.field == 'category' && row.row.category == 'Manage My Account'" class="badge categorybadge">     
+                                        Manage My Account
+                                    </span>
+
+                                    <span v-else-if="row.column.field == 'category' && row.row.category == 'Card Application'" class="badge categorybadge">     
+                                        Card Application
+                                    </span>
+
+                                    <span v-else-if="row.column.field == 'category' && row.row.category == 'Fees'" class="badge categorybadge">     
+                                        Fees
+                                    </span>
+
+                                    <span v-else-if="row.column.field == 'category' && row.row.category == 'Security'" class="badge categorybadge">     
+                                        Security
+                                    </span>
+
+                                    <span v-else-if="row.column.field == 'category' && row.row.category == 'Transactions'" class="badge categorybadge">     
+                                        Transactions
+                                    </span>
+
+                                    <span v-else-if="row.column.field == 'category' && row.row.category == 'Top-Up'" class="badge categorybadge">     
+                                        Top-Up
+                                    </span>
+
+                                    <span v-else-if="row.column.field == 'category' && row.row.category == 'Others'" class="badge categorybadge">     
+                                        Others
+                                    </span>
+
                                     <span v-else-if="row.column.field == 'action'">
                                         <router-link :to="'/admin/view-support-ticket/' + row.row.id" class="badge badge-info"><i class="fa fa-eye"></i></router-link> 
-                                        <router-link v-if="row.row.status != 'success' && row.row.status != 'reject' && row.row.meeting_status != 'done'"  :to="'/admin/edit-support-ticket/' + row.row.id" class="badge badge-primary"><i class="fa fa-pencil"></i></router-link>
+                                        <router-link v-if="row.row.status != 'close'"  :to="'/admin/edit-support-ticket/' + row.row.id" class="badge badge-primary"><i class="fa fa-pencil"></i></router-link>
                                     </span>
            
                                     <!--<span v-else-if="row.column.field == 'action' && row.row.status != 'success'">
@@ -161,7 +193,25 @@
                     {
                         label: 'Category',
                         field: 'category',
-                        sortable: false,            
+                        filterOptions: {
+                                enabled: true, // enable filter for this column
+                                placeholder: ' ', // placeholder for filter input
+                                filterValue: '', // initial populated value for this filter
+                                filterDropdownItems: [], // dropdown (with selected values) instead of text input
+                                filterFn: this.columnFilterFn, //custom filter function that
+                                trigger: '', //only trigger on enter not on keyup ,
+                                filterDropdownItems: [  
+                                        { value: 'Sign Up', text: 'Sign Up' },  
+                                        { value: 'Manage My Account', text: 'Manage My Account' },  
+                                        { value: 'Card Application', text: 'Card Application' },
+                                        { value: 'Fees', text: 'Fees' }, 
+                                        { value: 'Security', text: 'Security' }, 
+                                        { value: 'Transactions', text: 'Transactions' }, 
+                                        { value: 'Top-Up', text: 'Top-Up' }, 
+                                        { value: 'Others', text: 'Others' }, 
+                                    ],
+                        },
+                        sortable: false,
                     },
                     {
                         label: 'Ticket Raised Date',
@@ -208,9 +258,10 @@
         },
         computed: {
             axiosParams() {
-                this.filter.columnFilters.status= (this.filter.columnFilters.status) ? this.filter.columnFilters.status : 'close';
+                // this.filter.columnFilters.status= (this.filter.columnFilters.status) ? this.filter.columnFilters.status : 'close';
                 const params = new URLSearchParams();
                 params.append('status', this.filter.columnFilters.status);
+                params.append('category', this.filter.columnFilters.category);
                 params.append('sort', JSON.stringify(this.filter.sort));
                 params.append('perPage', this.filter.perPage);
                 params.append('page', this.filter.page);
@@ -218,7 +269,7 @@
             }
         },
         mounted() {
-            this.filter.columnFilters.status='open'; 
+            // this.filter.columnFilters.status='open'; 
             this.getRecords();
         },
         methods:{
@@ -321,5 +372,9 @@ th.tdwidth{
 }
 .badge-default{
     background-color: darkblue;
+}
+
+.categorybadge{
+    background-color: darkcyan;
 }
 </style>
