@@ -33,6 +33,8 @@
                                 >
                                 <template slot="table-row" slot-scope="row">
 
+                                    <!-- For Support Ticket Status -->
+
                                     <span v-if="row.column.field == 'status' && row.row.status == 'open'" class="badge badge-success">     
                                         Open
                                     </span>
@@ -49,25 +51,44 @@
                                         Closed
                                     </span>
 
+                                    <!-- For Support Ticket Category -->
+
+                                    <span v-else-if="row.column.field == 'category' && row.row.category == 'Sign Up'" class="badge categorybadge">     
+                                        Sign Up
+                                    </span>
+
+                                    <span v-else-if="row.column.field == 'category' && row.row.category == 'Manage My Account'" class="badge categorybadge">     
+                                        Manage My Account
+                                    </span>
+
+                                    <span v-else-if="row.column.field == 'category' && row.row.category == 'Card Application'" class="badge categorybadge">     
+                                        Card Application
+                                    </span>
+
+                                    <span v-else-if="row.column.field == 'category' && row.row.category == 'Fees'" class="badge categorybadge">     
+                                        Fees
+                                    </span>
+
+                                    <span v-else-if="row.column.field == 'category' && row.row.category == 'Security'" class="badge categorybadge">     
+                                        Security
+                                    </span>
+
+                                    <span v-else-if="row.column.field == 'category' && row.row.category == 'Transactions'" class="badge categorybadge">     
+                                        Transactions
+                                    </span>
+
+                                    <span v-else-if="row.column.field == 'category' && row.row.category == 'Top-Up'" class="badge categorybadge">     
+                                        Top-Up
+                                    </span>
+
+                                    <span v-else-if="row.column.field == 'category' && row.row.category == 'Others'" class="badge categorybadge">     
+                                        Others
+                                    </span>
+
                                     <span v-else-if="row.column.field == 'action'">
                                         <router-link :to="'/admin/view-support-ticket/' + row.row.id" class="badge badge-info"><i class="fa fa-eye"></i></router-link> 
-                                        <router-link v-if="row.row.status != 'success' && row.row.status != 'reject' && row.row.meeting_status != 'done'"  :to="'/admin/edit-support-ticket/' + row.row.id" class="badge badge-primary"><i class="fa fa-pencil"></i></router-link>
+                                        <router-link v-if="row.row.status != 'close'"  :to="'/admin/edit-support-ticket/' + row.row.id" class="badge badge-primary"><i class="fa fa-pencil"></i></router-link>
                                     </span>
-           
-                                    <!--<span v-else-if="row.column.field == 'action' && row.row.status != 'success'">
-                                        <select
-                                        :key="row.index"
-                                        id="status"
-                                        class="form-control"
-                                        name="updateStatus"
-                                       @change="changeStatus(row.row.id,$event,row.row)"
-                                    >
-                                    
-                                    <option value="open" :selected="row.row.status=='open'">Open</option>
-                                    <option value="close" :selected="row.row.status=='close'">Close</option>
-
-                                    </select>
-                                    </span>-->
 
                                     <span v-else>
                                         {{ row.formattedRow[row.column.field] }}
@@ -156,12 +177,36 @@
                     {
                         label: 'Ticket ID',
                         field: 'ticket_id',
-                        sortable: true,            
-                    },
+                        sortable: true,
+                        filterOptions: {
+                            enabled: true, // enable filter for this column
+                            placeholder: 'Search by e.g. "Ticket-0000000"', // placeholder for filter input
+                            filterValue: '', // initial populated value for this filter
+                            trigger: 'enter', //only trigger on enter not on keyup 
+                            },
+                    },            
                     {
                         label: 'Category',
                         field: 'category',
-                        sortable: false,            
+                        filterOptions: {
+                                enabled: true, // enable filter for this column
+                                placeholder: ' ', // placeholder for filter input
+                                filterValue: '', // initial populated value for this filter
+                                filterDropdownItems: [], // dropdown (with selected values) instead of text input
+                                filterFn: this.columnFilterFn, //custom filter function that
+                                trigger: '', //only trigger on enter not on keyup ,
+                                filterDropdownItems: [  
+                                        { value: 'Sign Up', text: 'Sign Up' },  
+                                        { value: 'Manage My Account', text: 'Manage My Account' },  
+                                        { value: 'Card Application', text: 'Card Application' },
+                                        { value: 'Fees', text: 'Fees' }, 
+                                        { value: 'Security', text: 'Security' }, 
+                                        { value: 'Transactions', text: 'Transactions' }, 
+                                        { value: 'Top-Up', text: 'Top-Up' }, 
+                                        { value: 'Others', text: 'Others' }, 
+                                    ],
+                        },
+                        sortable: false,
                     },
                     {
                         label: 'Ticket Raised Date',
@@ -208,9 +253,10 @@
         },
         computed: {
             axiosParams() {
-                this.filter.columnFilters.status= (this.filter.columnFilters.status) ? this.filter.columnFilters.status : 'close';
                 const params = new URLSearchParams();
                 params.append('status', this.filter.columnFilters.status);
+                params.append('category', this.filter.columnFilters.category);
+                params.append('ticket_id', this.filter.columnFilters.ticket_id);
                 params.append('sort', JSON.stringify(this.filter.sort));
                 params.append('perPage', this.filter.perPage);
                 params.append('page', this.filter.page);
@@ -281,35 +327,6 @@
                 this.filter = Object.assign({}, this.filter, newProps);
                 console.log(this.filter);
             },
-            // changeStatus(id,event,row) {
-            //     let loader = this.$loading.show({
-            //         // Optional parameters
-            //         container: this.fullPage ? null : this.$refs.formContainer,
-            //         canCancel: false,
-            //         onCancel: this.onCancel,
-            //         color: '#342C58',
-            //     });
-            //     console.log(row);
-            //     row.status = event.target.value;
-            //  //console.log(event.target.value); return false;
-            //   this.$v.$touch();
-            //     let ID = id;
-            //      let headers = {
-            //                     Authorization: 'Bearer '+this.$session.get('authtoken'),
-            //                     Accept: 'application/json',
-            //                 }                                
-            //         axios.post(API_BASE_URL + '/top-up-update/'+ID, {status:event.target.value},{headers})
-            //         .then((res) => {
-            //             //event.target.value = 'close';
-            //             toast.success(res.data.message);
-            //             this.getRecords();
-            //         })
-            //         .catch((error) => {   
-            //             toast.error(error.response.data.error);                              
-            //         }).finally((error) => {
-            //             loader.hide();
-            //         })
-            // }
         },
     };
 </script>
@@ -321,5 +338,9 @@ th.tdwidth{
 }
 .badge-default{
     background-color: darkblue;
+}
+
+.categorybadge{
+    background-color: darkcyan;
 }
 </style>

@@ -62,6 +62,12 @@ class SupportTicketController extends Controller
             if ($request->has('status') && $request->status) {
                 $query->where('st.status', '=', $request->status);
             }
+            if ($request->has('category') && $request->category) {
+                $query->where('st.category', '=', $request->category);
+            }
+            if ($request->has('ticket_id') && $request->ticket_id) {
+                $query->where('st.ticket_id', '=', $request->ticket_id);
+            }
             if ($request->has('sort') && $request->sort) {
                 $sorting = json_decode($request->sort);
                 $query->orderBy('updated_at', $sorting[0]->type);
