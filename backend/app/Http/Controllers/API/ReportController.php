@@ -591,6 +591,8 @@ class ReportController extends Controller
         $reports = array();
         $data_type = (Auth::User()->user_type!='super-admin') ? 'other' : 'admin';
         foreach($request->reports as $key=>$val){
+             $card = chunk_split($val['acctNumber'], 4, ' ');
+             $val['acctNumber'] = $card;
             $reports[$key] = json_decode(json_encode($val), true);;
         }
         $sm = $request->sm;
@@ -611,8 +613,7 @@ class ReportController extends Controller
      public function export_topUp(Request $request){
         $topups = array();
         $data_type = 'topup';
-        foreach($request->reports as $key=>$val){
-            //$card = $val->account_number;
+        foreach($request->reports as $key=>$val){           
             $topups[$key] = json_decode(json_encode($val), true);;
         }
         $sm = $request->sm;
