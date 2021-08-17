@@ -42,6 +42,7 @@ class CherryMailer extends Mailable
 
         $this->template_body = $email_template->template_body;
         $this->template_body = str_replace("[%USER%]", $user->first_name, $this->template_body);
+        $this->template_body = str_replace("[%EMAIL%]", $user->email, $this->template_body);
         $this->template_body = str_replace("[%COMPANY%]", $user->first_name, $this->template_body);
         $verify_link = base64_encode($user->email."|".time());
         /* echo $verify_link;

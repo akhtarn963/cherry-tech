@@ -7,52 +7,52 @@
                     <div class="card-header"><h4 class="card-title">Reports</h4></div>
                         <div class="card-body">
                             <form @submit.prevent="submit" name="myform" class="personal_validate"  style="width:100%;">
-                            <div class="form-row reports">
-                                <validate-field title="Report Type" ref="status" field="report_type" :validations.sync="$v.data.report_type" class="col-xl-3">
-                                    <select
-                                        v-model="$v.data.report_type.$model"
-                                        id="report_type"
-                                        class="form-control"
-                                        name="report_type"
-                                    >
-                                        <option value="topup">Top Up Transactions</option>
-                                        <option value="spending">Spending Transactions</option>
-                                        <option value="all">All Transactions</option>
-                                    </select>
-                                </validate-field>
-                                <validate-field title="Cards" ref="card_id" field="card_id" :validations.sync="$v.data.card_id" class="col-xl-3">
-                                    <select
-                                        v-model="$v.data.card_id.$model"
-                                        id="card_id"
-                                        class="form-control"
-                                        name="card_id"
-                                    >
-                                        <option v-for="card in cards" :value="card.card_id">{{card.card_no}}</option>
-                                    </select>
-                                </validate-field>
-                                <validate-field title="From Date" ref="from_date" field="from" :validations.sync="$v.data.from_date" class="col-xl-3">
-                                    <datepicker 
-                                         v-model="$v.data.from_date.$model"
-                                        name="from_date"
-                                        input-class="form-control"
+                                <div class="form-row reports">
+                                    <validate-field title="Report Type" ref="status" field="report_type" :validations.sync="$v.data.report_type" class="col-xl-3">
+                                        <select
+                                            v-model="$v.data.report_type.$model"
+                                            id="report_type"
+                                            class="form-control"
+                                            name="report_type"
                                         >
-                                    </datepicker>
-                                </validate-field>
-                                <validate-field title="To Date" ref="to_date" field="from" :validations.sync="$v.data.to_date" class="col-xl-3">
-                                    <datepicker 
-                                         v-model="$v.data.to_date.$model"
-                                        name="to_date"
-                                        input-class="form-control"
+                                            <option value="topup">Top Up Transactions</option>
+                                            <option value="spending">Spending Transactions</option>
+                                            <option value="all">All Transactions</option>
+                                        </select>
+                                    </validate-field>
+                                    <validate-field title="Cards" ref="card_id" field="card_id" :validations.sync="$v.data.card_id" class="col-xl-3">
+                                        <select
+                                            v-model="$v.data.card_id.$model"
+                                            id="card_id"
+                                            class="form-control"
+                                            name="card_id"
                                         >
-                                    </datepicker>
-                                </validate-field>
-                            </div>
-                             <div class="form-row">   
-                                <div class="col-xl-3">
-                                     <input type="checkbox" name="is_summary" id="is_summary" v-model="is_summary" value="1"> <label class="otp_label" for="is_summary"> Show summary report</label>     
+                                            <option v-for="card in cards" :value="card.card_id">{{card.card_no}}</option>
+                                        </select>
+                                    </validate-field>
+                                    <validate-field title="From Date" ref="from_date" field="from" :validations.sync="$v.data.from_date" class="col-xl-3">
+                                        <datepicker 
+                                            v-model="$v.data.from_date.$model"
+                                            name="from_date"
+                                            input-class="form-control"
+                                            >
+                                        </datepicker>
+                                    </validate-field>
+                                    <validate-field title="To Date" ref="to_date" field="from" :validations.sync="$v.data.to_date" class="col-xl-3">
+                                        <datepicker 
+                                            v-model="$v.data.to_date.$model"
+                                            name="to_date"
+                                            input-class="form-control"
+                                            >
+                                        </datepicker>
+                                    </validate-field>
                                 </div>
-                            </div>
-                             <div class="form-row">   
+                                <div class="form-row">   
+                                    <div class="col-xl-3">
+                                        <input type="checkbox" name="is_summary" id="is_summary" v-model="is_summary" value="1"> <label class="otp_label" for="is_summary"> Show summary report</label>     
+                                    </div>
+                                </div>
+                                <div class="form-row">   
                                 <validate-field v-if="is_summary ==1" title="Report By" field="report_by" :validations.sync="$v.data.report_by" class="col-xl-3">
                                     <select
                                         v-model="$v.data.report_by.$model"
@@ -78,9 +78,12 @@
                                     </select>
                                 </validate-field>
                                 <validate-field title="Amount [USD]" field="amount" :validations.sync="$v.data.amount" placeholder="Enter amount" class="col-xl-3"></validate-field>
-                                <div style="margin-top:36px;">
-                                <button class="btn btn-success btn-block">Submit</button>
-                                </div>
+                                    <div style="margin-top:36px;" class="form-group col-xl-1">
+                                        <button class="btn btn-success btn-block">Submit</button>
+                                    </div>
+                                    <div style="margin-top:36px;" class="form-group col-xl-1">
+                                        <button @click="clearFilter()" type="button" class="btn btn-warning btn-block">Clear Filter</button>
+                                    </div>
                                 </div>
                             </form>
                         </div>
@@ -97,7 +100,7 @@
                             <div class="transaction-table">
                             <div class="table-responsive">
                             <button v-if="data.report_by =='' && (reports.length > 0 || data.search)" @click="submit()" class="btn btn-success px-4 float-right mt-4"><i class="fa fa-search"></i></button>
-                            <validate-field v-if="data.report_by =='' && (reports.length > 0 || data.search)" title="" field="search" :validations.sync="$v.data.search" placeholder="Search" class="col-xl-4 float-right"></validate-field>
+                            <validate-field v-if="data.report_by =='' && (reports.length > 0 || data.search)" title="" field="search" :validations.sync="$v.data.search" placeholder="Search by Merchant Name" class="col-xl-4 float-right"></validate-field>
                             <button v-if="reports.length > 0" @click="exportData('pdf')" class="btn btn-secondary px-4 float-right mt-4"><i class="fa fa-file-pdf-o"></i> PDF</button>
                             <button v-if="reports.length > 0" @click="exportData('excel')" class="btn btn-secondary px-4 float-right mt-4 mr-2"><i class="fa fa-file-excel-o"></i> Excel</button>                            
                             <!-- For top up -->
@@ -145,7 +148,7 @@
                                                 <th>Amount in USD</th>
                                                 <th>Amount in HKD</th>
                                                 <th v-if="data.report_by ==''">Merchant Name</th>
-                                                <th v-if="data.report_by ==''">Refference No.</th>
+                                                <th v-if="data.report_by ==''">Reference No.</th>
                                                 <th>Transaction Date</th>                                                
                                             </tr>
                                     </thead>
@@ -265,6 +268,16 @@
 
                     }).finally((error) => {
                         }) 
+            },
+            clearFilter(){
+                this.data.report_type='';
+                this.data.card_id='';
+                this.data.from_date='';
+                this.data.to_date='';
+                this.data.report_by='';
+                this.data.filter_by='';
+                this.data.amount='';
+                this.data.search='';
             },
             submit(){
                 this.$v.$touch();

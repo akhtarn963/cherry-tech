@@ -5,6 +5,11 @@ namespace App\Http\Controllers\API;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 use GuzzleHttp\Client;
+use App\Cards; 
+use App\AssignedCards; 
+use App\Exchangerate; 
+use Illuminate\Support\Facades\Auth; 
+use Illuminate\Support\Facades\DB;
 
 class FinancialApis extends Controller
 {
@@ -44,37 +49,29 @@ class FinancialApis extends Controller
         return $result;
     }
 
-    public function cardBalance(Request $request){
+    public function getCardBalance($cardNumber){
+        $card_number = str_replace(' ','',$cardNumber);
+        //echo $card_number;
         error_reporting(E_ALL ^ E_NOTICE ^ E_WARNING);
 
-        $encrypt = openssl_encrypt($request->card_number, $this->encode, $this->key,OPENSSL_RAW_DATA);
+        $encrypt = openssl_encrypt($card_number, $this->encode, $this->key,OPENSSL_RAW_DATA);
         //echo base64_encode($encrypt);
         $enc_card_number =  bin2hex($encrypt);
+        //echo '---'. $enc_card_number;exit;
         $url = 'http://45.125.9.56/cherrytech/queryBalance';
         $payload = json_encode( array( "cardNumber"=> $enc_card_number) );
 
-        $result = json_decode($this->getApiResponse($url,$payload));
-        if($result && $result->returnCode=='VSC000'){
-            return response()->json(['success'=>1,'message'=>"",'response' => $result], $this-> successStatus ); 
-        }else{
-            $message = '';
-            if($result && $result->returnCode=='VSC200'){ // failed
-                $message = 'Something went wrong.';
-            }
-            if($result && $result->returnCode=='VSC201'){ // unkown exception
-                $message = 'Something went wrong.';
-            }
-            if($result && $result->returnCode=='VSC202'){ // server timeout
-                $message = 'Server Time out.';
-            }
-            if($result && $result->returnCode=='VSC203'){ // Card or pin verification failed
-                $message = 'Card or Pin verification failed.';
-            }
-            if($result && $result->returnCode=='VSC204'){ // No transaction found
-                $message = 'No transaction found';
-            }
-            return response()->json(['success'=>0,'message'=>$message,'response' => $result], $this-> successStatus ); 
-        }
+        $ch = curl_init( $url );
+        # Setup request to send json via POST.        
+        curl_setopt( $ch, CURLOPT_POSTFIELDS, $payload );
+        curl_setopt( $ch, CURLOPT_HTTPHEADER, array('Content-Type:application/json'));
+        # Return response instead of printing.
+        curl_setopt( $ch, CURLOPT_RETURNTRANSFER, true );
+        # Send request.
+        $response = curl_exec($ch);
+        curl_close($ch);
+        $result = json_decode($response);
+        return $result->actualAmount;
     }
 
     public function get_card_transactions(Request $request){
@@ -180,21 +177,32 @@ class FinancialApis extends Controller
         }
     }
 
-    public function cardLogin(Request $request){
+    public function addVerifyCard(Request $request){
         error_reporting(E_ALL ^ E_NOTICE ^ E_WARNING);
 
-        $encrypt = openssl_encrypt($request->card_number, $this->encode, $this->key,OPENSSL_RAW_DATA);
+        $card_number = str_replace(' ','',$request->card_number);
+        $encrypt = openssl_encrypt($card_number, $this->encode, $this->key,OPENSSL_RAW_DATA);
         //echo base64_encode($encrypt);
         $enc_card_number =  bin2hex($encrypt);
         $pin_enc = openssl_encrypt($request->pin_code, $this->encode, $this->key,OPENSSL_RAW_DATA);
         $pin =  bin2hex($pin_enc);
-
+        $card =  Cards::where('card_no',$request->card_number)->get()->first(); 
+        $cardAexist = AssignedCards::where('card_id',$card->id)->where('user_id',Auth::User()->id)->where('is_added_in_app',1)->exists();
+        if($cardAexist){
+            return response()->json(['success'=>0,'message'=>"Card already added.",'response' => ''], $this-> successStatus ); 
+        }
         $url = 'http://45.125.9.56/cherrytech/login';
         $payload = json_encode( array( "cardNumber"=> $enc_card_number,'pin'=>$pin) );
-
+//echo $payload;exit;
         $result = json_decode($this->getApiResponse($url,$payload));
-        if($result && $result->returnCode=='VSC000'){
-            return response()->json(['success'=>1,'message'=>"",'response' => $result], $this-> successStatus ); 
+        if($result && $result->returnCode=='VSC000'){            
+            $cardexist = AssignedCards::where('card_id',$card->id)->where('user_id',Auth::User()->id)->exists(); 
+            if($cardexist){               
+                AssignedCards::where('card_id',$card->id)->update(array('is_added_in_app'=>1));  
+            }else{
+                return response()->json(['success'=>0,'message'=>"Card does not exist",'response' => ''], $this-> successStatus ); 
+            }
+            return response()->json(['success'=>1,'message'=>"",'response' => $card], $this-> successStatus ); 
         }else{
             $message = '';
             if($result && $result->returnCode=='VSC200'){ // failed
@@ -216,68 +224,44 @@ class FinancialApis extends Controller
         }
     }
 
-    public function get_card_transactions_old(Request $request){
-        $card_number = $request->card_number;
-        $data =   (object) array(); 
-        $transactionDetail =  array(); 
-        $transaction =  (object) array(); 
-
-        if($card_number=='1111 2222 3333 4444'){
-            $transaction->acctNumber = "495b9dc29410c134126088089cdac182";
-            $transaction->transDate = "2017-01-01";
-            $transaction->merchCode = "CESC LIMITED";
-            $transaction->transCurrency = "344";
-            $transaction->transAmount = "-442.89";
-            $transaction->billCurrency = "344";
-            $transaction->billAmount = "-442.89";
-            $transaction->transCode = "105";
-            $transaction->merchantName = "CESC LIMITED Kolkata IN";
-            $transaction->transDescription = "105";
-            $transaction->refNumber = "2";
-
-            $transactionDetail[] = $transaction;
-            
-        }elseif($card_number=='1111 2222 3333 3212'){
-            $transaction->acctNumber = "495b9dc29410c134126088089cdac654";
-            $transaction->transDate = "2021-02-25";
-            $transaction->merchCode = "AE232";
-            $transaction->transCurrency = "344";
-            $transaction->transAmount = "-250";
-            $transaction->billCurrency = "344";
-            $transaction->billAmount = "-250";
-            $transaction->transCode = "105";
-            $transaction->merchantName = "McDonalds";
-            $transaction->transDescription = "110";
-            $transaction->refNumber = "AET34343C";
-
-            $transactionDetail[] = $transaction;
-            
+    public function get_assigned_cards_app() 
+    { 
+        $user_id = Auth::User()->id;
+        $user_type = (Auth::User()->user_type=='company') ? 'company' : 'individual';
+        if($user_type=='company'){
+            $cards = DB::table('assigned_cards as ac')
+            ->leftjoin('cards as c', 'ac.card_id', '=', 'c.id')        
+            ->leftjoin('users as u', 'u.id', '=', 'ac.user_id')
+            ->select('c.id','c.card_no',DB::raw("IF(ac.user_id,CONCAT(u.first_name,' ',u.last_name),'Not Assigned') as assigned_to"),'ac.user_id')
+            ->where('ac.company_id',$user_id)
+            ->where('ac.is_added_in_app',1)
+            ->groupby('ac.card_id')
+            ->get();
         }else{
-            $transaction->acctNumber = "495b9dc29410c134126088089cd543";
-            $transaction->transDate = "2017-01-02";
-            $transaction->merchCode = "A00081";
-            $transaction->transCurrency = "344";
-            $transaction->transAmount = "-311.24";
-            $transaction->billCurrency = "344";
-            $transaction->billAmount = "-311.24";
-            $transaction->transCode = "106";
-            $transaction->merchantName = "AUTO REST NEW DELHI IN";
-            $transaction->transDescription = "105";
-            $transaction->refNumber = "VT150120051000300000123";
-
-            $transactionDetail[] = $transaction;
+            $cards = DB::table('assigned_cards as ac')
+            ->join('cards as c', 'ac.card_id', '=', 'c.id')
+            ->select('c.id','c.card_no')
+            ->where('ac.user_id',$user_id)
+            ->where('ac.is_added_in_app',1)
+            ->groupby('ac.card_id')
+            ->get();
         }
-
-        $data = $transactionDetail;
-
-        return response()->json(
-            [
-                'success'=>1,
-                'message'=>"",                
-                'response' => $data,
-            ],             
-            $this-> successStatus
-        ); 
-    }
+        
+        $exchangeRate = Exchangerate::get()->first()->hkdvalue;
+        $cards_data=array();
+        foreach($cards as $k=>$val){
+            $cards_data[$k] = $val;
+            $balance = $this->getCardBalance($val->card_no);
+            $cards_data[$k]->balance_hkd = $balance;
+             $cards_data[$k]->balance_usd = strval(round($balance * $exchangeRate,2)) ;
+        }
+        
+        if($cards){
+            return response()->json(['success'=>1,'message'=>"",'response' => $cards_data], $this-> successStatus); 
+        }else{
+            return response()->json(['success'=>0,'message'=>"No card assigned.",'error'=>'No card assigned.'], $this-> successStatus); 
+        }
+        
+    } 
 
 }

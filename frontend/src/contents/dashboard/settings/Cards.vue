@@ -17,7 +17,7 @@
                                 <div class="media">
                                     <span class="mr-3"><i class="fa fa-credit-card"></i></span>
                                     <div class="media-body">
-                                        <h5 class="mt-0 mb-1">Master Card</h5>
+                                        <h5 class="mt-0 mb-1">Amex Card</h5>
                                         <p>Prepaid Card {{item.card_no}}</p>
                                     </div>
                                     <div class="mr-3"><select

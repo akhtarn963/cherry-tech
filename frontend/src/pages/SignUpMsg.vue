@@ -4,10 +4,9 @@
             <div class="identity-content">
                 <span class="icon"><i class="fa fa-check"></i></span>
                 <h4>Email sent</h4>
-                <p><b>Congrats! you have been signed up successfully.</b></p> 
-                <p>A confirmation email have been sent to you on your registered email address, please verify your email to login.</p>
+                <p><b>Congratulations! Your account has been created successfully.</b></p>
+                <p>You're almost there! We sent an verification email to your registered email address. Just click on the button in that email to complete your signup. If you don't see that email, you may need to check your spam/junk folder, if not please kindly wait for 15 minutes before you check again. Thank you!</p>
             </div>
-
             <div class="text-center mb-4">
                 <button type="submit" class="btn btn-success pl-5 pr-5">Continue</button>
             </div>

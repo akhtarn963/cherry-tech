@@ -320,7 +320,7 @@ public function __construct(Service $verify)
         catch(\Illuminate\Database\QueryException $e){
             return response()->json(['success'=>0,'status'=>0,'message'=> $e->getMessage(),'error'=> $e->getMessage()], $this-> successStatus); 
         }
-        return response()->json(['success'=>0,'status'=>1,'message'=>'Confirmation mail is sent to your email, Please check your email.','response'=>$success], $this-> successStatus); 
+        return response()->json(['success'=>0,'status'=>1,'message'=>"You're almost there! We sent an verification email to your registered email address. Just click on the button in that email to complete your signup. If you don't see that email, you may need to check your spam/junk folder, if not please kindly wait for 15 minutes before you check again. Thank you!",'response'=>$success], $this-> successStatus); 
     }
 
     public function register_company(Request $request) 
@@ -377,7 +377,7 @@ public function __construct(Service $verify)
         catch(\Illuminate\Database\QueryException $e){
             return response()->json(['success'=>0,'status'=>0,'message'=> $e->getMessage(),'error'=> $e->getMessage()], $this-> successStatus); 
         }
-        return response()->json(['success'=>0,'status'=>1,'message'=>'Confirmation mail is sent to your email, Please check your email.','response'=>$success], $this-> successStatus); 
+        return response()->json(['success'=>0,'status'=>1,'message'=>"You're almost there! We sent an verification email to your registered email address. Just click on the button in that email to complete your signup. If you don't see that email, you may need to check your spam/junk folder, if not please kindly wait for 15 minutes before you check again. Thank you!",'response'=>$success], $this-> successStatus); 
     }
 
     public function super_admin(Request $request) 
@@ -621,18 +621,19 @@ public function __construct(Service $verify)
               {                           
                   $join->on('t.card_id', '=', 'ac.card_id')->where('t.status', 'success');
               })
-            ->select('c.card_no',DB::raw("COALESCE(sum(t.amount_received),0) as top_up"),DB::raw("(select COALESCE(sum(amount_received),0) from top_ups where card_id=ac.card_id and status='success' and MONTH(updated_at) = MONTH(CURRENT_DATE()) ) as top_up_month"),DB::raw("0 as transfer_month"),DB::raw("0 as spending_month"))
+            ->select('ac.card_id','c.card_no',DB::raw("COALESCE(sum(t.amount_received),0) as top_up"),DB::raw("(select COALESCE(sum(amount_received),0) from top_ups where card_id=ac.card_id and status='success' and MONTH(updated_at) = MONTH(CURRENT_DATE()) ) as top_up_month"),DB::raw("0 as transfer_month"),DB::raw("0 as spending_month"))
             ->where('ac.user_id',$id)
             ->groupby('c.id')
             ->get();
         }
+
         $exchangeRate = Exchangerate::get()->first()->hkdvalue;
         $cards_data=array();
         foreach($cards as $k=>$val){
             $cards_data[$k] = $val;
             $balance = $this->getCardBalance($val->card_no);
             $cards_data[$k]->balance_hkd = $balance;
-            $cards_data[$k]->balance_usd = round($balance * $exchangeRate,2) ;
+            $cards_data[$k]->balance_usd = strval(round($balance * $exchangeRate,2)) ;
         }
         $other_info='';
         if($user->user_type=='individual'){

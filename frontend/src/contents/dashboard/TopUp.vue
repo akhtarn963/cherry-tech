@@ -13,7 +13,7 @@
 
                     </div>
                 </div>
-                <p class="p-4">Note: Please make sure that you had key in your reference number in the not before confirming to proceed for the online banking. (E.g of Refeerence APL-0000034)!</p>
+                <!--<p class="p-4">Note: Please make sure that you had key in your reference number in the not before confirming to proceed for the online banking. (E.g of Refeerence APL-0000034)!</p>-->
             </div>
             <div class="col-xl-7 col-lg-7 col-md-12">
                 <div class="card">

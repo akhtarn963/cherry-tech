@@ -169,9 +169,12 @@
                                     </select>
                                 </validate-field>
                                 <validate-field title="Amount [USD]" field="amount" :validations.sync="$v.data.amount" placeholder="Enter amount" class="col-xl-3"></validate-field>
-                                <div style="margin-top:36px;">
-                                <button class="btn btn-success btn-block">Submit</button>
-                                </div>
+                                    <div style="margin-top:36px;" class="form-group col-xl-1">
+                                        <button class="btn btn-success btn-block">Submit</button>
+                                    </div>
+                                    <div style="margin-top:36px;" class="form-group col-xl-1">
+                                        <button @click="clearFilter()" type="button" class="btn btn-warning btn-block">Clear Filter</button>
+                                    </div>
                                 </div>
                             </form>
                         </div>
@@ -188,7 +191,7 @@
                             <div class="transaction-table">
                             <div class="table-responsive">
                              <button v-if="data.report_by =='' && (reports.length > 0 || data.search)" @click="submit()" class="btn btn-success px-4 float-right mt-4"><i class="fa fa-search"></i></button>
-                            <validate-field v-if="data.report_by =='' && (reports.length > 0 || data.search)" title="" field="search" :validations.sync="$v.data.search" placeholder="Search" class="col-xl-4 float-right"></validate-field>
+                            <validate-field v-if="data.report_by =='' && (reports.length > 0 || data.search)" title="" field="search" :validations.sync="$v.data.search" placeholder="Search by Merchant Name" class="col-xl-4 float-right"></validate-field>
                             <button v-if="reports.length > 0" @click="exportData('pdf')" class="btn btn-secondary px-4 float-right mt-4"><i class="fa fa-file-pdf-o"></i> PDF</button>
                             <button v-if="reports.length > 0" @click="exportData('excel')" class="btn btn-secondary px-4 float-right mt-4 mr-2"><i class="fa fa-file-excel-o"></i> Excel</button> 
                                 <!-- For top up -->
@@ -239,7 +242,7 @@
                                                 <th v-if="data.report_by ==''">Merchant Name</th>
                                                 <th>Local Currency</th>
                                                  <th>Spending Amount</th>
-                                                <th v-if="data.report_by ==''">Refference No.</th>
+                                                <th v-if="data.report_by ==''">Reference No.</th>
                                                 <th>Transaction Date</th>  
                                                 <th v-if="data.report_by ==''">Description</th>                                              
                                             </tr>
@@ -384,6 +387,16 @@
                 }).finally((error) => {
                        //loader.hide();
                     }) 
+            },
+            clearFilter(){
+                this.data.report_type='';
+                this.data.card_id='';
+                this.data.from_date='';
+                this.data.to_date='';
+                this.data.report_by='';
+                this.data.filter_by='';
+                this.data.amount='';
+                this.data.search='';
             },
             submit(){
             this.data.user_id= this.$route.params.id;

@@ -482,9 +482,10 @@ class ReportController extends Controller
         //echo $card_number;exit;
         error_reporting(E_ALL ^ E_NOTICE ^ E_WARNING);
 
-        $encrypt = openssl_encrypt($request->card_number, $this->encode, $this->key,OPENSSL_RAW_DATA);
+        $encrypt = openssl_encrypt($card_number, $this->encode, $this->key,OPENSSL_RAW_DATA);
         //echo base64_encode($encrypt);
-        $enc_card_number =  '5db6c245c3df4b66add893f8039fd489';//bin2hex($encrypt);
+        $enc_card_number =  bin2hex($encrypt);//'5db6c245c3df4b66add893f8039fd489';//bin2hex($encrypt);
+        //echo $enc_card_number;exit;
         $url = 'http://45.125.9.56/cherrytech/queryTransaction';
         $payload = json_encode( array( "cardNumber"=> $enc_card_number,'startDate'=>$from_date,'endDate'=>$to_date) );
 
@@ -611,6 +612,7 @@ class ReportController extends Controller
         $topups = array();
         $data_type = 'topup';
         foreach($request->reports as $key=>$val){
+            //$card = $val->account_number;
             $topups[$key] = json_decode(json_encode($val), true);;
         }
         $sm = $request->sm;
@@ -636,6 +638,7 @@ class ReportController extends Controller
                     ->leftJoin('cards as c', 'c.id', '=', 'ac.card_id')                     
                     ->select('c.id','c.card_no')
                     ->where('ac.user_id',$user_id)
+                    ->where('is_added_in_app',1)
                     ->get();
 
         $report_type = [

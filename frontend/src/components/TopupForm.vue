@@ -79,7 +79,7 @@
                 </input>
         </validate-field>
 
-        <div class="form-group" v-if="has_media == 0">
+        <!--<div class="form-group" v-if="has_media == 0">
             <label class="mr-sm-2">
                 Transaction Record Screenshot
                 <span class="icon" title="Upload your screenshot which consists of your transaction record, account name and account number."><i class="fa fa-info-circle"></i></span>
@@ -91,11 +91,11 @@
             <div id="preview" class="form-group mt-3">
                 <img v-if="snap_url" :src="snap_url" style="width:230px;" />
             </div>
-        </div>
-        <div class="d-flex justify-content-between mb-3">
+        </div>-->
+        <!--<div class="d-flex justify-content-between mb-3">
             <p class="mb-0">Monthly Limit</p>
             <h6 class="mb-0">$49750 remaining</h6>
-        </div>
+        </div>-->
 
         <button type="submit" name="submit" class="btn btn-success btn-block">Send Request</button>
     </form>
@@ -189,7 +189,7 @@
                 this.topup.service_charges_value = (parseFloat(this.topup.amount - this.topup.amount_received)).toFixed(2);  
                 return true;                      
             },        
-            updateFileName($e) {
+             updateFileName($e) {
                 this.topup.fileName = $e.target.value.replace(/.*(\/|\\)/, '');
                 const file = $e.target.files[0];
                 this.snap_url = null;
@@ -201,7 +201,7 @@
                     toast.error("Allowed image type 'image/jpeg', 'image/png' less than 60kb for transaction snap");
                     this.topup.transaction_snap = null;
                 }
-            },
+            }, 
             getCards() {
 
                 let headers = {
@@ -246,9 +246,9 @@
             },
             submit() {
                 this.$v.topup.$touch();
-                if (this.snap_url == null && !this.has_media) {
+                /*if (this.snap_url == null && !this.has_media) {
                     toast.error("Allowed image type 'image/jpeg', 'image/png' less than 60kb for transaction snap");
-                }
+                }*/
 
                 if (!this.$v.topup.$invalid) {
                     let headers = {

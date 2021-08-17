@@ -90,7 +90,7 @@ Route::group(['middleware' => 'auth:api'], function(){
     //Assigned cards
     Route::get('get/card/assigned/customer', 'API\AssignedCardsController@get_assigned_cards');
     Route::get('get/company/cards', 'API\CompanyAssignedCardsController@get_company_cards');
-    Route::post('assign/company/card', 'API\CompanyAssignedCardsController@assign_company_card');
+    Route::post('assign/company/card', 'API\CompanyAssignedCardsController@assign_company_card');    
     /* 
     * company customer data apis
     */
@@ -171,9 +171,9 @@ Route::group(['middleware' => 'auth:api'], function(){
     // 33 financial APis calling
     Route::post('get/card/transaction', 'API\FinancialApis@get_card_transactions');
     Route::post('get/card/single/transaction', 'API\FinancialApis@get_card_single_transactions');
-    Route::post('get/card/balance', 'API\FinancialApis@cardBalance');
     Route::post('modify/card/pin', 'API\FinancialApis@modifyPinCode');
-    Route::post('card/login', 'API\FinancialApis@cardLogin');
+    Route::post('add/verify/card', 'API\FinancialApis@addVerifyCard');
+    Route::get('get/card/assigned/app/customer', 'API\FinancialApis@get_assigned_cards_app');
 
     // source fund, idustries and positions api
     Route::get('get/data/source/industry/position', 'API\SourceIndustryOccupationController@get_all_data');

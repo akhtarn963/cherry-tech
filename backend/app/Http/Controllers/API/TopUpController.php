@@ -55,6 +55,9 @@ class TopUpController extends Controller
             $card = Cards::find($topup->card_id);
             $card->addMediaFromRequest('transaction_snap')->usingName('transaction_snap')->toMediaCollection('documents'); 
         }   
+        $user = User::where('id',$user_id)->get()->first();
+        Mail::to('ops@cherrytech.sg')
+        ->send(new CherryMailer($user, 22));
         return response()->json(['success'=>1,'message'=>"Top Up request is sent successfully!",'response'=>"Top Up request is sent successfully!",], $this-> successStatus); 
     } 
 
