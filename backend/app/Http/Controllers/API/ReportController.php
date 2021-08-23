@@ -30,6 +30,7 @@ class ReportController extends Controller
         $this->encode = config('app.enc_data.encode');
         $this->key = config('app.enc_data.key');
         $this->iv = config('app.enc_data.iv');
+        $this->exchangeRate = Exchangerate::get()->first()->hkdvalue;
     }
 
     function getApiResponse($url,$payload){
@@ -48,8 +49,7 @@ class ReportController extends Controller
     public function get_reports(Request $request) 
     {         
         $report_type = $request->report_type;
-        $data = '';
-        $this->exchangeRate = Exchangerate::get()->first()->hkdvalue;
+        $data = '';        
         if($report_type=='topup'){
             $data = $this->get_top_up_report($request);
         }elseif($report_type=='spending'){
@@ -183,11 +183,11 @@ class ReportController extends Controller
             }elseif($filter_by=='<'){
                 $compare = abs($val->billAmount) < $amount;
             }else */
-            if($filter_by=='=='){
+            if($filter_by=='==' || $filter_by=='1'){
                 $compare = abs($usdAmount) == $amount;
-            }elseif($filter_by=='<='){
+            }elseif($filter_by=='<=' || $filter_by=='3'){
                 $compare = abs($usdAmount) <= $amount;
-            }elseif($filter_by=='>='){
+            }elseif($filter_by=='>=' || $filter_by=='2'){
                 $compare = abs($usdAmount) >= $amount;
             }
             if(!$filter_by && !$report_by && !$search){
@@ -549,6 +549,7 @@ class ReportController extends Controller
                    ->get();
         $dates = TopUp::select(DB::raw('MAX(date(updated_at)) as max_date'),  DB::raw('MIN(date(updated_at)) as min_date')) ->where('user_id',$user_id)->where('status','success')->get()->first();
         $top_up = [];
+        $spendingAr=[];
         $spending=[];
         $transfer=[];
         if($filter=='all'){
@@ -564,18 +565,69 @@ class ReportController extends Controller
                 };
             }
             $top_up[] = array('date'=>($min_date),'amount'=>$amount);
-            $spending[] = array('date'=>($min_date),'amount'=>0);
+            //$spending[] = array('date'=>($min_date),'amount'=>0);
             $transfer[] = array('date'=>($min_date),'amount'=>0);
             $min_date = date("Y-m-d",strtotime("+1 day ".$min_date));
         }
-        //print_r($month);
-        /* foreach($topUp as $key=>$val){
-            $top_up[] = array('date'=>($val->updated_at),'amount'=>$val->amount);
-        } */
+        /// get spendings data
+        if($filter=='one_month'){
+            $from_date = date("Y-m-01");
+            $to_date = date("Y-m-t");
+        }elseif($filter=='six_months'){
+            $from_date = date("Y-m-01",strtotime("-6 month"));
+            $to_date = date("Y-m-t");
+        }else{
+            $from_date = date("Y-m-01",strtotime("-11 months"));
+            $to_date = date("Y-m-t");
+        }
+
+        $card_id = AssignedCards::select("card_id")->where('user_id',Auth::User()->id)->get()->first()->card_id;
+        $request = new Request([
+            'report_by'   => '',
+            'filter_by' => '',
+            'amount'    =>'',
+            'search'    =>''
+        ]);
+        $card_number = Cards::select(DB::raw("REPLACE(card_no,' ','') as card_no"))->where('id',$card_id)->get()->first()->card_no;
+        //echo $card_number;exit;
+        error_reporting(E_ALL ^ E_NOTICE ^ E_WARNING);
+
+        $encrypt = openssl_encrypt($card_number, $this->encode, $this->key,OPENSSL_RAW_DATA);
+        //echo base64_encode($encrypt);
+        $enc_card_number =  bin2hex($encrypt);//'5db6c245c3df4b66add893f8039fd489';//bin2hex($encrypt);
+        //echo $enc_card_number;exit;
+        $url = 'http://45.125.9.56/cherrytech/queryTransaction';
+        $payload = json_encode( array( "cardNumber"=> $enc_card_number,'startDate'=>$from_date,'endDate'=>$to_date) );
+
+        $result = json_decode($this->getApiResponse($url,$payload));
+        //print_r($result->transactionDetails);exit;
+        // call function
+        $api_data = array();
+        foreach($result->transactionDetails->transactionDetail as $key=>$val){
+            if($val->billAmount < 0){
+                $api_data[$key] = $val;
+            }
+        }
+        $result_data = $this->arrange_filters_data($request,$api_data); 
         $data =   (object) array();        
         $data->top_up = $top_up;
+        //$data->spending = $result_data;
+        //$data->transfer = $transfer;
+        foreach($result_data as $k=>$v){
+            $date = date("Y-m-d",strtotime($v['transDate']));
+            $spendingAr[] = array('date'=>($date),'amount'=>abs($v['billAmountusd']));
+        }
+        $min_date = $from_date;
+        while ($min_date <= $to_date) {          
+            $amount=0;
+            $key = array_search($min_date, array_column($spendingAr, 'date'));
+            if($key){
+                $amount= $spendingAr[$key]['amount'];
+            }
+            $spending[] = array('date'=>($min_date),'amount'=>$amount);
+            $min_date = date("Y-m-d",strtotime("+1 day ".$min_date));
+        }
         $data->spending = $spending;
-        $data->transfer = $transfer;
         $data->start_date = date("d M Y",strtotime($from_date));
             return response()->json(
                 [

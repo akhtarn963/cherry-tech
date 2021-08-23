@@ -145,13 +145,12 @@ Route::group(['middleware' => 'auth:api'], function(){
     Route::get('card/top-up/{id}', 'API\TopUpController@card_top_up');
     Route::post('top-up-update/{id}', 'API\TopUpController@topup_update');
     Route::get('topups/has-trans-media/{id}', 'API\TopUpController@hasTransMedia');
-
     Route::post('status/update/card/{id}', 'API\CardController@updateCardStatus');
     // reports
     Route::post('get-reports', 'API\ReportController@get_reports');
     Route::post('export/excel/report', 'API\ReportController@export_excel');
     Route::post('export/topup/report', 'API\ReportController@export_topUp');
-    Route::post('get/individual/transaction/history', 'API\ReportController@get_all_transaction_report');
+    Route::post('get/individual/transaction/history', 'API\ReportController@get_reports');
    
     // Support Ticket data apis
     Route::post('add/ticket', 'API\SupportTicketController@addSupportTicket');

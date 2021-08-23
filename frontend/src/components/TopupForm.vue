@@ -79,24 +79,6 @@
                 </input>
         </validate-field>
 
-        <!--<div class="form-group" v-if="has_media == 0">
-            <label class="mr-sm-2">
-                Transaction Record Screenshot
-                <span class="icon" title="Upload your screenshot which consists of your transaction record, account name and account number."><i class="fa fa-info-circle"></i></span>
-            </label>
-            <div class="file-upload-wrapper" :data-text="topup.fileName">
-                <input name="transaction_snap" id="transaction_snap" type="file" :validations="$v.topup.transaction_snap" ref="transaction_snap" accept='image/*' class="file-upload-field" value="" @change="updateFileName">
-            </div>
-            <label for="file-upload-wrapper" class="error" v-if="!snap_url">Allowed image type 'image/jpeg', 'image/png' less than 60kb</label>
-            <div id="preview" class="form-group mt-3">
-                <img v-if="snap_url" :src="snap_url" style="width:230px;" />
-            </div>
-        </div>-->
-        <!--<div class="d-flex justify-content-between mb-3">
-            <p class="mb-0">Monthly Limit</p>
-            <h6 class="mb-0">$49750 remaining</h6>
-        </div>-->
-
         <button type="submit" name="submit" class="btn btn-success btn-block">Send Request</button>
     </form>
 </template>
@@ -146,7 +128,6 @@
                     service_charge:'3',
                     service_charges_value:'0',
                     amount_received:'',
-                    transaction_snap:null
                 },
                 snap_url:null,
                 has_media:1,
@@ -168,11 +149,6 @@
                 service_charge: {},
                 service_charges_value: {},
                 amount_received: {required},
-                transaction_snap: {
-                    required: requiredIf(function () {
-                        return !this.has_media;
-                    })
-                },
             }
         },
          mounted() {
@@ -189,19 +165,6 @@
                 this.topup.service_charges_value = (parseFloat(this.topup.amount - this.topup.amount_received)).toFixed(2);  
                 return true;                      
             },        
-             updateFileName($e) {
-                this.topup.fileName = $e.target.value.replace(/.*(\/|\\)/, '');
-                const file = $e.target.files[0];
-                this.snap_url = null;
-                if (file && validImageTypes.includes(file.type) && file.size < 61440) {
-                    this.topup.transaction_snap = file;
-                    this.snap_url = URL.createObjectURL(file);
-                }
-                else{
-                    toast.error("Allowed image type 'image/jpeg', 'image/png' less than 60kb for transaction snap");
-                    this.topup.transaction_snap = null;
-                }
-            }, 
             getCards() {
 
                 let headers = {
@@ -264,7 +227,6 @@
                     formData.append('service_charge', this.topup.service_charge);
                     formData.append('service_charges_value', this.topup.service_charges_value);
                     formData.append('amount_received', this.topup.amount_received);
-                    formData.append('transaction_snap', this.topup.transaction_snap);
 
                     axios.post(API_BASE_URL + '/top-up-request', formData,{headers})
                     .then((res) => {

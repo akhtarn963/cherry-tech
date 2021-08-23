@@ -48,13 +48,13 @@ class TopUpController extends Controller
         $input['user_id'] = $user_id;
         $topup = TopUp::create($input);
         Activity('TopUp')->withProperties($input)->log('TopUp request');
-        if ($request->file()  &&  $request->file('transaction_snap') && $request->file('transaction_snap')->isValid()) {
+        /* if ($request->file()  &&  $request->file('transaction_snap') && $request->file('transaction_snap')->isValid()) {
             $media = Media::whereName('transaction_snap')->where('model_id', $topup->card_id)->first();
             if($media)
                 $media->delete();
             $card = Cards::find($topup->card_id);
             $card->addMediaFromRequest('transaction_snap')->usingName('transaction_snap')->toMediaCollection('documents'); 
-        }   
+        } */   
         $user = User::where('id',$user_id)->get()->first();
         Mail::to('ops@cherrytech.sg')
         ->send(new CherryMailer($user, 22));

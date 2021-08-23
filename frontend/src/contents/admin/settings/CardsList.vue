@@ -6,7 +6,8 @@
                     <h4 class="card-title">Cards List</h4>
                 </div>
                 <div class="mt-2 mr-4 text-right">
-                    <router-link target="_blank" to="/images/sample/Card_Sample.xlsx" class="btn btn-warning px-4"><i class="fa fa-download"></i> Sample</router-link>
+                    <!--<button @click="download_sample()" class="btn btn-warning px-4"><i class="fa fa-download"></i> Sample</button>-->
+                    <router-link target="_blank" to="/public/Card_Sample.xlsx" class="btn btn-warning px-4"><i class="fa fa-download"></i> Sample</router-link>
                     <button @click="choose_file()" class="btn btn-primary px-4"><i class="fa fa-upload"></i> Import</button>
                     <input id="import_card"  ref="import_card" type="file" hidden  @change="import_data()">
                     <button @click="export_data()" class="btn btn-secondary px-4"><i class="fa fa-download"></i> Export</button>
@@ -234,6 +235,12 @@
             updateParams(newProps) {
                 this.filter = Object.assign({}, this.filter, newProps);
                 console.log(this.filter);
+            },
+            download_sample(){
+                    //var fileDownload = require('js-file-download');
+                    //fileDownload('/images/sample/Card_Sample.xlsx', 'Card_Sample.xlsx');
+                    const url = '/images/sample/Card_Sample.xlsx';
+                    window.location.href = url;
             },
             export_data(){
                     var fileDownload = require('js-file-download');

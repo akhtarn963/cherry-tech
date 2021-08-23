@@ -324,4 +324,9 @@ export default {
   },
 };
 </script>
+<style>
+.vs--single .vs__dropdown-menu {
+  max-height: 250px !important;
+}
+</style>
 
