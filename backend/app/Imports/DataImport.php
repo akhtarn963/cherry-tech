@@ -28,7 +28,7 @@ class DataImport implements ToModel,WithStartRow,WithValidation
         if(!Cards::where('card_no', '=', str_replace('-',' ',$row[0]))->exists()) {
         return new Cards([
             'card_no'     => str_replace('-',' ',$row[0]),
-            'expiry_date'    =>$this->transformDate($row[1]),
+            //'expiry_date'    =>$this->transformDate($row[1]),
          ]);
         }
     }

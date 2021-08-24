@@ -277,7 +277,7 @@ class CardApplicationController extends Controller
                          ->leftJoin('time_slots as ts', 'ca.time_slot_id', '=', 'ts.id')
                         ->leftJoin('users as u', 'u.id', '=', 'ca.user_id') 
                         ->leftJoin('cust_individuals as cust', 'cust.user_id', '=', 'ca.user_id') 
-                        ->select('ca.*','u.first_name', 'u.last_name', 'u.email','u.phone','cust.birth_date','cust.gender','cust.present_address','cust.present_country','cust.perm_country','ts.time_from','ts.time_to','cust.chinese_name','cust.id_passport','cust.expiry_date','cust.fund_source','cust.occupation_industry','cust.occupation_position')
+                        ->select('ca.*','u.first_name', 'u.last_name', 'u.email','u.phone','cust.birth_date','cust.gender','cust.present_address','cust.present_post_code','cust.present_city','cust.present_country','cust.perm_country','ts.time_from','ts.time_to','cust.chinese_name','cust.id_passport','cust.expiry_date','cust.fund_source','cust.occupation_industry','cust.occupation_position')
                         ->where('ca.id',$id)
                         ->groupBy('ca.id')
                         ->get()->first();
@@ -286,7 +286,7 @@ class CardApplicationController extends Controller
                          ->leftJoin('time_slots as ts', 'ca.time_slot_id', '=', 'ts.id')
                         ->leftJoin('users as u', 'u.id', '=', 'ca.user_id') 
                         ->leftJoin('company_staffs as cust', 'cust.user_id', '=', 'ca.user_id') 
-                        ->select('ca.*','u.first_name', 'u.last_name', 'u.email','u.phone','cust.birth_date','cust.gender','cust.present_address','cust.present_country','cust.perm_country','ts.time_from','ts.time_to')
+                        ->select('ca.*','u.first_name', 'u.last_name', 'u.email','u.phone','cust.birth_date','cust.gender','cust.present_address','cust.present_post_code','cust.present_city','cust.present_country','cust.perm_country','ts.time_from','ts.time_to')
                         ->where('ca.id',$id)
                         ->groupBy('ca.id')
                         ->get()->first();

@@ -102,6 +102,15 @@
                 backgroundColor: '#63b43e',
                 messageColor: '#FFF',
             });
+        },
+        info: (message, title = 'Info') => {
+            return iZtoast.info({
+                title: title,
+                message: message,
+                position: 'topRight',
+                backgroundColor: '#fe9431',
+                messageColor: '#FFF',
+            });
         }
     };
 
@@ -297,12 +306,29 @@
                         }).then((res) => {
                             //console.log(res.data);
                            toast.success("Cards imported successfully!");
+                           toast.info("Wait! adding expiry dates for imported cards.");
+                           this.getExpiryDates();
                            this.getRecords();
                         }).catch((error) => {
 
                         }).finally((error) => {
                                 loader.hide();
                         })
+            },
+            getExpiryDates() {                
+                let headers = {
+                            Authorization: 'Bearer '+this.$session.get('authtoken'),
+                            'Accept': 'application/vnd.ms-excel'
+                        }
+
+                return axios.get(API_BASE_URL + '/add/expiry/dates/cards',
+                {headers}).then((res) => {
+                    toast.success("Expiry dates added successfully!");
+                }).catch((error) => {
+
+                }).finally((error) => {
+                        //loader.hide();
+                    }) 
             },
       },
 };

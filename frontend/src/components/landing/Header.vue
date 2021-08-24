@@ -38,7 +38,7 @@
                                     <router-link to="cardapply-steps" class="btn btn-outline-primary">Card Application</router-link>
                                     <router-link to="sign-in" class="btn btn-outline-primary">Sign In</router-link>
                                     <router-link to="sign-up" class="btn btn-outline-primary">Sign Up</router-link>
-                                    <router-link to="/admin/sign-in" class="btn btn-outline-primary">Admin Panel</router-link>
+                                    <router-link v-if="isLocal=='development'" to="/admin/sign-in" class="btn btn-outline-primary">Admin Panel</router-link>
                                 </div>
                             </div>
                         </div>
@@ -52,10 +52,14 @@
 <script>
     export default {
         computed: {
-            isLanding() {
+            isLanding() {                
                 return this.$route.path === '/';
-            }
-        }
+            },
+            isLocal() {                
+                return process.env.NODE_ENV;
+            },
+        },
+        
     }
 </script>
 <style>

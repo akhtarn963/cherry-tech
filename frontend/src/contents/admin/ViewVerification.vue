@@ -96,7 +96,7 @@
                                 </li>
                                 <li>
                                     <h5 class="mr-4">Present Address :</h5>
-                                    <span class="text-muted">{{data.present_address}}</span>
+                                    <span class="text-muted">{{data.present_address}}, {{data.present_post_code}}, {{data.present_city}}, {{data.present_country}}</span>
                                 </li>
                             </ul>
                         </div>
@@ -262,8 +262,11 @@ h5, .h5 {
 .text-muted {
     color: #AEAED5 !important;
     font-size: 14px;
+    float: left;
+    width: 55%;
 }
-.card-profile__info h5 {
-    width: 40%;
+.card-profile__info h5{
+    width:40%;
+    float: left;
 }
 </style>

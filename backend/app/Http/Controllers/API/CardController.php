@@ -19,12 +19,42 @@ use App\Mail\CherryMailer;
 class CardController extends Controller
 {
     public $successStatus = 200;
+    public $exchangeRate = 1;
+    public $encode = '' ;
+    public $key='' ;
+    public $iv='';
 
-    /** 
-     * Cards api 
-     * 
-     * @return \Illuminate\Http\Response 
-     */ 
+    public function __construct()
+    {
+        $this->encode = config('app.enc_data.encode');
+        $this->key = config('app.enc_data.key');
+        $this->iv = config('app.enc_data.iv');
+    }
+
+    public function getExpiryDate($cardNumber){
+        $card_number = str_replace(' ','',$cardNumber);
+        //echo $card_number;
+        error_reporting(E_ALL ^ E_NOTICE ^ E_WARNING);
+
+        $encrypt = openssl_encrypt($card_number, $this->encode, $this->key,OPENSSL_RAW_DATA);
+        //echo base64_encode($encrypt);
+        $enc_card_number =  bin2hex($encrypt);
+        //echo '---'. $enc_card_number;exit;
+        $url = 'http://45.125.9.56/cherrytech/queryBalance';
+        $payload = json_encode( array( "cardNumber"=> $enc_card_number) );
+
+        $ch = curl_init( $url );
+        # Setup request to send json via POST.        
+        curl_setopt( $ch, CURLOPT_POSTFIELDS, $payload );
+        curl_setopt( $ch, CURLOPT_HTTPHEADER, array('Content-Type:application/json'));
+        # Return response instead of printing.
+        curl_setopt( $ch, CURLOPT_RETURNTRANSFER, true );
+        # Send request.
+        $response = curl_exec($ch);
+        curl_close($ch);
+        $result = json_decode($response);
+        return $result->validityDate;
+    }
 
     public function card_already_exists(Request $request){
         $card_no =$request->card_no;
@@ -45,12 +75,15 @@ class CardController extends Controller
         $validator = Validator::make($request->all(), [  
             'card_no' => 'required',  
             //'status' =>'required',        
-            'expiry_date' => 'required', 
+            //'expiry_date' => 'required', 
         ]);
         if ($validator->fails()) { 
                     return response()->json(['success'=>0,'message'=>$validator->errors(),'error'=>$validator->errors()], $this-> successStatus);            
                 }                
                 $input = $request->all(); 
+                $getExpiryDate = $this->getExpiryDate($request->card_no);
+                $input['expiry_date'] = ($getExpiryDate) ? $getExpiryDate : '';
+
                 $input['status'] = 'active';
                 Cards::create($input); 
         return response()->json(['success'=>1,'message'=>"Card created successfully!",'response'=>"Card created successfully!",], $this-> successStatus); 
@@ -158,6 +191,19 @@ class CardController extends Controller
         {
             return response()->json(['success'=>0,'message'=>"Failes",'error' =>$failures ], $this-> successStatus); 
         }
+    }
+
+    public function addExpiryDates(){
+        $cards =  Cards::where('expiry_date','')->get();  
+        if($cards){
+            foreach($cards as $key=>$val){
+                $data = array();
+                $getExpiryDate = $this->getExpiryDate($val->card_no);
+                $data['expiry_date'] = ($getExpiryDate) ? $getExpiryDate : '';
+                Cards::where('id',$val->id)->update($data);  
+            }
+        }
+        return response()->json(['success'=>1,'message'=>"Expiry date added successfully",'response' => $cards], $this-> successStatus); 
     }
 
     public function updateCardStatus($id, Request $request) 

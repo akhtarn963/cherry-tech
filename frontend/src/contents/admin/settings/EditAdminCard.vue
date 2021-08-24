@@ -24,15 +24,26 @@
                                 class="form-control"
                                 v-mask="'9999 9999 9999 999'" 
                             >
-                            </validate-field>                
-                            <validate-field
+                            </validate-field>  
+                            <div class="form-group col-xl-6">
+                                    <label class="mr-sm-2">Expiry Date</label>
+                                   <datepicker 
+                                        v-model="expiry_date" 
+                                        name="birth_date"
+                                        input-class="form-control"
+                                        :disabled="!is_expiry_date" 
+                                        >
+                                    </datepicker>
+                            </div>              
+                           <!-- <validate-field
                                 title="Expiry Date"
                                 field="expiry_date"
                                 :validations="$v.expiry_date"
                                 class="col-xl-6"
+                                :disabled="!expiry_date" 
                             >
                                 <datepicker v-model="expiry_date" name="expiry_date" format="yyyy-MM-dd" input-class="form-control" placeholder="Expiry Date"></datepicker>
-                             </validate-field>
+                             </validate-field> -->
                            <validate-field title="Status" field="status" :validations.sync="$v.status" class="col-xl-6">
                                 <select
                                     v-model="$v.status.$model"
@@ -99,6 +110,7 @@
                 card_no: '',
                 expiry_date:'',
                 status:'',
+                is_expiry_date:true,
                 customErrors: {
                     card_no: {
                         already_exists: 'This card number already exists'
@@ -194,6 +206,7 @@
                     this.form = res.data.response;
                     this.card_no = this.form.card_no; 
                     this.expiry_date = this.form.expiry_date; 
+                    this.is_expiry_date = (this.form.expiry_date) ? false : true;
                     this.status = this.form.status;
                 }).catch((error) => {
                         //toast.error(error.response.data.error);

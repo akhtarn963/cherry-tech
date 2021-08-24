@@ -25,14 +25,14 @@
                                 v-mask="'9999 9999 9999 999'" 
                             >
                             </validate-field>                
-                            <validate-field
+                            <!--<validate-field
                                 title="Expiry Date"
                                 field="expiry_date"
                                 :validations="$v.expiry_date"
                                 class="col-xl-6"
                             >
                                     <datepicker v-model="expiry_date" name="expiry_date" format="yyyy-MM-dd" input-class="form-control" placeholder="Expiry Date"></datepicker>
-                             </validate-field>
+                             </validate-field>-->
                             <div class="form-group col-12">
                                 <button class="btn btn-success pl-5 pr-5">Save</button>
                             </div>
@@ -82,7 +82,7 @@
             return {                
                  fullPage:false,   
                 card_no: '',
-                expiry_date:'',
+                //expiry_date:'',
                 customErrors: {
                     card_no: {
                         already_exists: 'This card number already exists'
@@ -116,7 +116,7 @@
                             }        
                         }
                     },
-            expiry_date: {required},
+            //expiry_date: {required},
         },
         methods: {
              submit() {
@@ -125,7 +125,7 @@
                 if (!this.$v.$invalid) {
                     let formData = {
                         card_no: this.card_no,
-                        expiry_date: this.expiry_date
+                        //expiry_date: this.expiry_date
                     }
                     let loader = this.$loading.show({
                                 // Optional parameters

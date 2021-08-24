@@ -135,7 +135,7 @@ Route::group(['middleware' => 'auth:api'], function(){
 
     //imports
     Route::post('card/import', 'API\CardController@import');
-
+    Route::get('add/expiry/dates/cards', 'API\CardController@addExpiryDates');
     // top up
     Route::get('get/user-cards', 'API\TopUpController@customer_cards');
     Route::post('top-up-request', 'API\TopUpController@topup_request');
