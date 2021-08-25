@@ -206,6 +206,20 @@ class CardController extends Controller
         return response()->json(['success'=>1,'message'=>"Expiry date added successfully",'response' => $cards], $this-> successStatus); 
     }
 
+    public function update_expiry(Request $request) 
+    { 
+        $validator = Validator::make($request->all(), [  
+            'card_no' => 'required',  
+        ]);
+        if ($validator->fails()) { 
+                    return response()->json(['success'=>0,'message'=>$validator->errors(),'error'=>$validator->errors()], $this-> successStatus);            
+                }                
+                $getExpiryDate = $this->getExpiryDate($request->card_no);
+                $data['expiry_date'] = ($getExpiryDate) ? $getExpiryDate : '';
+                Cards::where('card_no',$request->card_no)->update($data);  
+        return response()->json(['success'=>1,'message'=>"Card expiry updated successfully!",'response'=>''], $this-> successStatus); 
+    }
+
     public function updateCardStatus($id, Request $request) 
     { 
         $data = $request->all(); 

@@ -10,8 +10,8 @@
         </div>
         <div class="card-body">
             <div class="form">
-                <ul class="linked_account">
-                    <li v-if="user_data.length > '0'" v-for="item in user_data">
+                <ul class="linked_account" v-if="user_data.length > '0'">
+                    <li  v-for="item in user_data" :key="item.card_no">
                         <div class="row">
                             <div class="col-9">
                                 <div class="media">
@@ -19,8 +19,10 @@
                                     <div class="media-body">
                                         <h5 class="mt-0 mb-1">Amex Card</h5>
                                         <p>Prepaid Card {{item.card_no}}</p>
+                                        <p>Expiry Date:  {{item.expiry_date}}</p>
                                     </div>
-                                    <div class="mr-3"><select
+                                    <div class="mr-3">
+                                        <!--<select
                                         :key="item.id"
                                         id="user_id"
                                         class="form-control"
@@ -29,8 +31,8 @@
                                        v-if="staff.length >0 && !item.user_id"
                                     >
                                         <option value="">Not Assigned</option>
-                                        <option v-for="st in staff" v-if="st.count < '2'"  :value="st.user_id" :selected="item.user_id==st.user_id">{{st.first_name}} {{st.last_name}}</option>
-                                    </select>
+                                        <option v-for="st in staff" :key="st.user_id" v-if="st.count < '2'"  :value="st.user_id" :selected="item.user_id==st.user_id">{{st.first_name}} {{st.last_name}}</option>
+                                    </select>-->
                                     <span v-if="staff.length >0 && item.user_id">Assigned To: <span class="text-success">{{item.assigned_to}}</span></span>
                                     </div>
                                 </div>
