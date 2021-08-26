@@ -52,6 +52,7 @@ Route::group(['middleware' => 'auth:api'], function(){
 
     //admin panel 
     Route::get('get/admin/data', 'API\AdminController@get_admin_data');
+    Route::post('reset/admin/password', 'API\UserController@resetAdminPassword');
 
     // sub-admin user data apis
     Route::post('add/sub-admin/user', 'API\UserController@addSubAdminUser');
