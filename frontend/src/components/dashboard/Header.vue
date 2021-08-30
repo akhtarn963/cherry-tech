@@ -33,9 +33,9 @@
                                         <router-link to="/dashboard/accounts" class="dropdown-item">
                                             <i class="la la-user"></i> Account
                                         </router-link>
-                                        <router-link to="/dashboard/history" class="dropdown-item">
+                                        <!--<router-link to="/dashboard/history" class="dropdown-item">
                                             <i class="la la-book"></i> History
-                                        </router-link>
+                                        </router-link>-->
                                         <router-link to="/dashboard/settings" class="dropdown-item">
                                             <i class="la la-cog"></i> Setting
                                         </router-link>                                       
