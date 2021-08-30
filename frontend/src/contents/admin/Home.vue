@@ -6,15 +6,17 @@
                     <div class="card-body pt-0">
                         <div class="balance-widget">
                             <div class="round-box round-box-yellow">
-                                <h3 class="mb-1">Card Application</h3>
-                                <div v-for="(value, name, index) in cardApplication">
-                                    <div class="media-body" style="float: left;">
-                                        <h4 class="m-0">{{name}}</h4>
+                                <router-link to="/admin/card-applications" class="nav-link side">
+                                    <h3 class="mb-1">Card Application</h3>
+                                    <div v-for="(value, name, index) in cardApplication">
+                                        <div class="media-body" style="float: left;">
+                                            <h4 class="m-0">{{name}}</h4>
+                                        </div>
+                                        <div class="text-right">
+                                            <h4>{{value}}</h4>
+                                        </div>
                                     </div>
-                                    <div class="text-right">
-                                        <h4>{{value}}</h4>
-                                    </div>
-                                </div>
+                                </router-link>
                             </div>
                         </div>
                     </div>
@@ -25,15 +27,17 @@
                     <div class="card-body pt-0">
                         <div class="balance-widget">
                             <div class="round-box round-box-orange">
-                                <h3 class="mb-1">KYC Company Verification</h3>
-                                <div v-for="(value, name, index) in companyVerification">
-                                    <div class="media-body" style="float: left;">
-                                        <h4 class="m-0">{{name}}</h4>
+                                <router-link to="/admin/company-verification" class="nav-link side">
+                                    <h3 class="mb-1">KYC Company Verification</h3>
+                                    <div v-for="(value, name, index) in companyVerification">
+                                        <div class="media-body" style="float: left;">
+                                            <h4 class="m-0">{{name}}</h4>
+                                        </div>
+                                        <div class="text-right">
+                                            <h4>{{value}}</h4>
+                                        </div>
                                     </div>
-                                    <div class="text-right">
-                                        <h4>{{value}}</h4>
-                                    </div>
-                                </div>
+                                </router-link>
                             </div>
                         </div>
                     </div>
@@ -44,15 +48,17 @@
                     <div class="card-body pt-0">
                         <div class="balance-widget">
                             <div class="round-box round-box-green">
-                                <h3 class="mb-1">Top Up Request</h3>
-                                <div v-for="(value, name, index) in topUps">
-                                    <div class="media-body" style="float: left;">
-                                        <h4 class="m-0">{{name}}</h4>
+                                <router-link to="/admin/top-up" class="nav-link side">
+                                    <h3 class="mb-1">Top Up Request</h3>
+                                    <div v-for="(value, name, index) in topUps">
+                                        <div class="media-body" style="float: left;">
+                                            <h4 class="m-0">{{name}}</h4>
+                                        </div>
+                                        <div class="text-right">
+                                            <h4>{{value}}</h4>
+                                        </div>
                                     </div>
-                                    <div class="text-right">
-                                        <h4>{{value}}</h4>
-                                    </div>
-                                </div>
+                                </router-link>
                             </div>
                         </div>
                     </div>
@@ -65,15 +71,17 @@
                     <div class="card-body pt-0">
                         <div class="balance-widget">
                             <div class="round-box round-box-blue">
-                                <h3 class="mb-1">Total Users</h3>
-                                <div v-for="(value, name, index) in users">
-                                    <div class="media-body" style="float: left;">
-                                        <h4 class="m-0">{{name}}</h4>
+                                <router-link to="/admin/accounts" class="nav-link side">
+                                    <h3 class="mb-1">Total Users</h3>
+                                    <div v-for="(value, name, index) in users">
+                                        <div class="media-body" style="float: left;">
+                                            <h4 class="m-0">{{name}}</h4>
+                                        </div>
+                                        <div class="text-right">
+                                            <h4>{{value}}</h4>
+                                        </div>
                                     </div>
-                                    <div class="text-right">
-                                        <h4>{{value}}</h4>
-                                    </div>
-                                </div>
+                                </router-link>
                             </div>
                         </div>
                     </div>
@@ -84,15 +92,17 @@
                     <div class="card-body pt-0">
                         <div class="balance-widget">
                             <div class="round-box round-box-grey">
-                                <h3 class="mb-1">No. of Cards</h3>
-                                <div v-for="(value, name, index) in cards">
-                                    <div class="media-body" style="float: left;">
-                                        <h4 class="m-0">{{name}}</h4>
+                                <router-link to="/admin/settings/cards" class="nav-link side">
+                                    <h3 class="mb-1">No. of Cards</h3>
+                                    <div v-for="(value, name, index) in cards">
+                                        <div class="media-body" style="float: left;">
+                                            <h4 class="m-0">{{name}}</h4>
+                                        </div>
+                                        <div class="text-right">
+                                            <h4>{{value}}</h4>
+                                        </div>
                                     </div>
-                                    <div class="text-right">
-                                        <h4>{{value}}</h4>
-                                    </div>
-                                </div>
+                                </router-link>
                             </div>
                         </div>
                     </div>
@@ -173,11 +183,12 @@
 .round-box h3 {
     color: black;
     border-bottom: 1px dashed black;
-    padding-bottom: 5px;
+    padding-bottom: 10px;
 }
 .round-box h4 {
     color: black;
     padding-bottom: 5px;
+    padding-top: 10px;
 }
 
 .round-box-yellow {
