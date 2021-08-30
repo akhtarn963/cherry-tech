@@ -161,7 +161,7 @@ class AssignedCardsController extends Controller
                   $join->on('t.card_id', '=', 'ac.card_id')->where('t.status', 'success');
               })
             ->leftjoin('users as u', 'u.id', '=', 'ac.user_id')
-            ->select('c.id','c.card_no', 'c.status', 'c.expiry_date',DB::raw("IF(t.amount,sum(t.amount),0) as balance"),DB::raw("IF(ac.user_id,CONCAT(u.first_name,' ',u.last_name),'Not Assigned') as assigned_to"),'ac.user_id')
+            ->select('c.id','c.card_no', 'c.status',DB::raw('DATE_FORMAT(c.expiry_date, "%d %b,%Y") as expiry_date'),DB::raw("IF(t.amount,sum(t.amount),0) as balance"),DB::raw("IF(ac.user_id,CONCAT(u.first_name,' ',u.last_name),'Not Assigned') as assigned_to"),'ac.user_id')
             ->where('ac.company_id',$user_id)
             ->groupby('ac.card_id')
             ->get();
@@ -172,7 +172,7 @@ class AssignedCardsController extends Controller
               {                           
                   $join->on('t.card_id', '=', 'ac.card_id')->where('t.status', 'success');
               })
-            ->select('ac.*','c.card_no', 'c.status', 'c.expiry_date',DB::raw("IF(t.amount,sum(t.amount),0) as balance"))
+            ->select('ac.*','c.card_no', 'c.status', DB::raw('DATE_FORMAT(c.expiry_date, "%d %b,%Y") as expiry_date'),DB::raw("IF(t.amount,sum(t.amount),0) as balance"))
             ->where('ac.user_id',$user_id)
             ->groupby('ac.card_id')
             ->get();

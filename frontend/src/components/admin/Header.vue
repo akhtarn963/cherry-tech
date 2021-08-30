@@ -30,8 +30,8 @@
                                         :class="{show: show}"
                                         @click.capture="show = !show"
                                     >
-                                        <router-link to="/admin/accounts" class="dropdown-item">
-                                            <i class="la la-user"></i> Account
+                                        <router-link to="/admin/change-password" class="dropdown-item">
+                                            <i class="la la-cog"></i> Change Password
                                         </router-link>
                                         <!-- <router-link to="/admin/history" class="dropdown-item">
                                             <i class="la la-book"></i> History

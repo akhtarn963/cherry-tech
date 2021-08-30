@@ -55,7 +55,9 @@
                                     <span v-else-if="row.column.field == 'status' && row.row.status == 'blocked'" class="badge badge-danger">     
                                         Blocked
                                     </span>   
-                                                            
+                                    <span v-else-if="row.column.field == 'update'">     
+                                        <a href="javascript:;" v-on:click="updateExpiry(row.row.card_no)" class="badge badge-warning">Update Expiry</a>
+                                    </span>                                           
                                     <span v-else-if="row.column.field == 'action'">
                                         <router-link :to="'/admin/settings/edit-card/' + row.row.id" class="badge badge-primary"><i class="fa fa-pencil"></i></router-link> 
                                         <a href="javascript:;" v-on:click="deleteCard(row.row.id)" class="badge badge-danger"><i class="fa fa-trash"></i></a>
@@ -168,6 +170,12 @@
                             { value: 'blocked', text: 'Blocked' } 
                         ],
                 },
+        },
+        {
+            label: '',
+            field: 'update',    
+            type:'number',        
+            thClass: 'col-xl-4',
         },
         {
             label: 'Action',
@@ -305,7 +313,7 @@
                         data: formData,
                         }).then((res) => {
                             //console.log(res.data);
-                           toast.success("Cards imported successfully!");
+                           toast.success(res.data.message);
                            toast.info("Wait! adding expiry dates for imported cards.");
                            this.getExpiryDates();
                            this.getRecords();
@@ -323,13 +331,33 @@
 
                 return axios.get(API_BASE_URL + '/add/expiry/dates/cards',
                 {headers}).then((res) => {
-                    toast.success("Expiry dates added successfully!");
+                    toast.success(res.data.message);
                 }).catch((error) => {
 
                 }).finally((error) => {
                         //loader.hide();
                     }) 
             },
+          updateExpiry(card_number) {  
+              let formData = {
+                        card_no: card_number,
+                        //expiry_date: this.expiry_date
+                    }              
+                let headers = {
+                            Authorization: 'Bearer '+this.$session.get('authtoken'),
+                            'Accept': 'application/vnd.ms-excel'
+                        }
+
+                return axios.post(API_BASE_URL + '/update/expiry/date',formData,
+                {headers}).then((res) => {
+                    toast.success(res.data.message);
+                    this.getRecords();
+                }).catch((error) => {
+
+                }).finally((error) => {
+                        //loader.hide();
+                    }) 
+            },  
       },
 };
 </script>

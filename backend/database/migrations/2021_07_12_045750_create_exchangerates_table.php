@@ -15,7 +15,7 @@ class CreateExchangeratesTable extends Migration
     {
         Schema::create('exchangerates', function (Blueprint $table) {
             $table->increments('id');
-            $table->float('hkdvalue', 10, 2);
+            $table->float('hkdvalue', 10, 6);
             $table->timestamps();
         });
     }

@@ -146,21 +146,21 @@
                         sortable: false,
                     },
                     {
-                        label: 'Top Up',
+                        label: 'Amount Send [USD]',
                         field: 'amount',
                         type: 'number',
                         sortable: false,
                     },
                     {
-                        label: 'Payment Method',
-                        field: 'payment_method',
-                        type: 'text',
+                        label: 'Serive Charges 3% [USD]',
+                        field: 'service_charges_value',
+                        type: 'number',
                         sortable: false,
                     },
                     {
-                        label: 'Currency',
-                        field: 'currency',
-                        type: 'text',
+                        label: 'Amount Received [USD]',
+                        field: 'amount_received',
+                        type: 'number',
                         sortable: false,
                     },
                     {
@@ -190,12 +190,6 @@
                                 { value: 'failed', text: 'Rejected' } 
                             ],
                         },
-                        sortable: false,
-                    },
-                    {
-                        label: 'Transaction Snap',
-                        field: 'transaction_snap',
-                        // type: 'text',
                         sortable: false,
                     },
                     {

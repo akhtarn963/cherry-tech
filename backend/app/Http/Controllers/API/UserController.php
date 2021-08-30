@@ -259,7 +259,7 @@ public function __construct(Service $verify)
         }            
     }
     public function test_mail(){ 
-            $user = User::find(5);
+            $user = User::find(30);
             Mail::to('muhammad.akhtar@knkit.pk')
                         ->send(new CherryMailer($user, 1));
            
@@ -912,6 +912,45 @@ public function __construct(Service $verify)
             }        
         } else {
             return response()->json(['success'=>0,'message'=>"Old password does not match.",'error'=>'Old password does not match.'], $this-> successStatus); 
+        }
+       
+    }
+
+    public function resetAdminPassword(Request $request, User $user) 
+    { 
+        $validator = Validator::make($request->all(), [  
+            'old_password' => 'required', 
+            'password' => 'required|different:old_password', 
+            'confirm_password' => 'required|same:password', 
+        ]);
+        if ($validator->fails()) { 
+            $errors = json_decode($validator->errors());
+            //echo $errors['birth_date'] ;exit;
+            $mssg = '';
+            if(isset($errors->old_password)){
+                $mssg = $errors->old_password[0];
+            }elseif(isset($errors->password)){
+                $mssg = $errors->password[0];
+            }elseif(isset($errors->confirm_password)){
+                $mssg = $errors->confirm_password[0];
+            }
+            return response()->json(['success'=>0,'message'=>$mssg,'error'=>$validator->errors()], $this-> successStatus);     
+            }
+        if (Hash::check($request->old_password, Auth::user()->password)) { 
+            $password = Hash::make($request->password);
+            $data = array(
+                'password'=>Hash::make($request->password),
+            );
+            $update =  User::where('id',Auth::user()->id)->update($data);  
+            if($update==1){
+                return response()->json(['success'=>1,'message'=>"Password updated successfully!",'response' => ""], $this-> successStatus); 
+            }elseif($update==0){
+                return response()->json(['success'=>1,'message'=>"Nothing changed",'response' => "Nothing changed."], $this-> successStatus); 
+            }else{
+                return response()->json(['success'=>0,'message'=>"Something went wrong",'error'=>'Something went wrong.'], $this-> successStatus); 
+            }        
+        } else {
+            return response()->json(['success'=>0,'message'=>"Old password does not match.",'error'=>''], $this-> successStatus); 
         }
        
     }

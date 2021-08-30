@@ -114,6 +114,7 @@ import Company_verification from '@app/contents/admin/Company_verification.vue';
 import ViewVerification from '@app/contents/admin/ViewVerification.vue';
 import EditVerification from '@app/contents/admin/EditVerification.vue';
 //import CurrencyRate from '@app/contents/admin/settings/CurrencyRate.vue';
+import ChangePassword from '@app/contents/admin/ChangePassword.vue';
 
 
 
@@ -217,6 +218,7 @@ export default [
         { path: 'application-status', meta: {title: 'Application Status'}, component: ApplicationStatusMsg },
         //{ path: 'account-updated', meta: {title: 'Account Updated'}, component: AccountMsg },
         //{ path: 'account-deleted', meta: {title: 'Account Updated'}, component: AccountMsg },
+        { path: 'change-password', meta: {title: 'Change Password'}, components: {default: ChangePassword, AdminPageTitle} },
 
         { path: 'settings', components: {default: Adminsettings, AdminPageTitle}, children: [
             { path: '', meta: {title: 'Sub-admin List'}, component: SubAdminUserList },
