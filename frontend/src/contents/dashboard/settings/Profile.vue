@@ -5,7 +5,8 @@
                 <div class="card-header">
                     <h4 class="card-title">Personal Information</h4>
                 </div>
-                <div class="card-body">
+                <p class="float-left" style="margin-left: 20px;margin-top: 10px;color: #e46868;">Note: Please ensure that the information you fill in are right, if there is any amendment requirement after you click on "Save" button, you will need to submit a support ticket.</p>
+                <div class="card-body">                    
                     <form @submit.prevent="submit" name="myform" class="personal_validate">
                     <!-- for individal -->
                         <div class="form-row" v-if="this.$session.get('user_type')!='company'">
@@ -27,7 +28,8 @@
                                     v-model="$v.form_individual.gender.$model"
                                     id="gender"
                                     class="form-control"
-                                    name="gender"                                        
+                                    name="gender"                                       
+                                    :disabled="isDisable(filled_info.gender)"                                   
                                 >
                                     <option value="">Select</option>
                                     <option value="male">Male</option>
@@ -37,15 +39,16 @@
                             <div class="form-group col-xl-12" style="margin-bottom:5px;border-bottom: 1px solid #423a6f;"> 
                                 <label class="mr-sm-2" style="font-size: 20px;">Address</label>
                             </div>
-                            <validate-field title="Street Address" field="present-address" :validations="$v.form_individual.present_address" class="col-xl-6"/>                           
-                            <validate-field title="City" field="present_city" :validations="$v.form_individual.present_city" class="col-xl-6"/>
-                            <validate-field title="Postal / ZipCode" field="present_post_code" :validations="$v.form_individual.present_post_code" class="col-xl-6"/>
+                            <validate-field title="Street Address" field="present-address" :validations="$v.form_individual.present_address" class="col-xl-6" :disable_validate="isDisable(filled_info.present_address)"/>                           
+                            <validate-field title="City" field="present_city" :validations="$v.form_individual.present_city" class="col-xl-6" :disable_validate="filled_info.present_city!=''"/>
+                            <validate-field title="Postal / ZipCode" field="present_post_code" :validations="$v.form_individual.present_post_code" class="col-xl-6" :disable_validate="isDisable(filled_info.present_post_code)"/>
                             <validate-field title="Country" field="present_country" :validations="$v.form_individual.present_country" class="col-xl-6">
                                 <select
                                     v-model="$v.form_individual.present_country.$model"
                                     id="present_country"
                                     class="form-control"
                                     name="present_country"
+                                    :disabled="isDisable(filled_info.present_country)"
                                 >
                                     <option value="">Select</option>
                                     <option value="Afghanistan">Afghanistan</option>
@@ -329,17 +332,20 @@
                             </validate-field>
                             <div class="form-group col-xl-12" style="margin-bottom:5px;border-bottom: 1px solid #423a6f;"> 
                                 <label class="mr-sm-2" style="font-size: 20px;display:block;">Mailing Address</label>
-                                <input v-on:change="same_add()" type="checkbox" name="same_as_add" id="same_as_add" v-model="same_as_add" value="1"> <label class="otp_label" for="is_otp"> Same as Address</label>     
+                                <div v-if="filled_info.perm_address =='' || filled_info.perm_city =='' || filled_info.perm_post_code =='' || filled_info.perm_country ==''">
+                                <input v-on:change="same_add()" type="checkbox" name="same_as_add" id="same_as_add" v-model="same_as_add" value="1"> <label class="otp_label" for="is_otp"> Same as Address</label>    
+                                </div> 
                             </div>
-                            <validate-field title="Street Address" field="perm_address" :validations="$v.form_individual.perm_address" class="col-xl-6"/>                           
-                            <validate-field title="City" field="perm_city" :validations="$v.form_individual.perm_city" class="col-xl-6"/>
-                            <validate-field title="Postal / ZipCode" field="perm_post_code" :validations="$v.form_individual.perm_post_code" class="col-xl-6"/>
+                            <validate-field title="Street Address" field="perm_address" :validations="$v.form_individual.perm_address" class="col-xl-6" :disable_validate="isDisable(filled_info.perm_address)"/>                           
+                            <validate-field title="City" field="perm_city" :validations="$v.form_individual.perm_city" class="col-xl-6" :disable_validate="filled_info.perm_city!=''"/>
+                            <validate-field title="Postal / ZipCode" field="perm_post_code" :validations="$v.form_individual.perm_post_code" class="col-xl-6" :disable_validate="isDisable(filled_info.perm_post_code)"/>
                             <validate-field title="Country" field="perm_country" :validations="$v.form_individual.perm_country" class="col-xl-6">
                                 <select
                                     v-model="$v.form_individual.perm_country.$model"
                                     id="perm_country"
                                     class="form-control"
                                     name="perm_country"
+                                    :disabled="isDisable(filled_info.perm_country)"
                                 >
                                     <option value="">Select</option>
                                     <option value="Afghanistan">Afghanistan</option>
@@ -622,8 +628,8 @@
                                 </select>
                             </validate-field>
 
-                            <div class="form-group col-12">
-                                <button class="float-left btn btn-success pl-5 pr-5">Save</button>
+                            <div class="form-group col-12">                                
+                                <button class="float-left btn btn-success pl-5 pr-5" v-if="filled_info.gender =='' || filled_info.present_address =='' || filled_info.present_city =='' || filled_info.present_post_code =='' || filled_info.present_country =='' || filled_info.perm_address =='' || filled_info.perm_city =='' || filled_info.perm_post_code =='' || filled_info.perm_country ==''">Save</button>
                                 <p class="float-left" style="margin-left: 20px;margin-top: 10px;color: #e46868;">If you wish to apply for a card, please proceed to "My Card(s)".</p>
                             </div>
                         </div>
@@ -975,6 +981,15 @@
                 backgroundColor: '#63b43e',
                 messageColor: '#FFF',
             });
+        },
+        info: (message, title = 'Info') => {
+            return iZtoast.info({
+                title: title,
+                message: message,
+                position: 'topRight',
+                backgroundColor: '#FFC000',
+                messageColor: '#FFF',
+            });
         }
     };
 
@@ -988,6 +1003,20 @@
                 national_number:'SG',
                 validate_Reg:false,
                 form_individual:{
+                    first_name: "",
+                    last_name: "",
+                    birth_date: "",
+                    gender: "",
+                    present_address: "",
+                    present_city: "",
+                    present_post_code: "",
+                    present_country: "",
+                    perm_address: "",
+                    perm_city: "",
+                    perm_post_code: "",
+                    perm_country: "",
+                },
+                filled_info:{
                     first_name: "",
                     last_name: "",
                     birth_date: "",
@@ -1048,8 +1077,10 @@
             }
         },
         computed: {
-            isDisable(val) {
-                return (val) ? 1 : 0;
+            isDisable(){
+            return message => {
+                return (message!='') ? true : false;
+                }
             }
         },
         mounted() {
@@ -1088,7 +1119,11 @@
                     let API_URL = API_BASE_URL + '/update/individual/customer/profile';
                     return axios.post(API_URL, this.form_individual,{headers})
                     .then((res) => {
+                        if(res.data.success==0){
+                            toast.info(res.data.message);
+                        }else{
                         toast.success(res.data.message);
+                        }
                         this.$session.set('name', this.form_individual.first_name);
                         //this.$router.go(0);
                     }).catch((error) => {
@@ -1130,13 +1165,13 @@
             },
             EditRecord(){
                 let userID = this.$session.get('ref_model_id');
-                /* let loader = this.$loading.show({
+                let loader = this.$loading.show({
                     // Optional parameters
                     container: this.fullPage ? null : this.$refs.formContainer,
                     canCancel: false,
                     onCancel: this.onCancel,
                     color: '#342C58',
-                }); */
+                });
                 let headers = {
                     Authorization: 'Bearer '+this.$session.get('authtoken'),
                     Accept: 'application/json',
@@ -1156,6 +1191,7 @@
                     }
                     else{
                         this.form_individual = res.data.response;
+                        this.filled_info = res.data.response;
                         var default_dob = new Date(new Date().setFullYear(new Date().getFullYear()-18));
                         this.is_default_birth_date = (this.form_individual.birth_date) ? false : true;
                         this.form_individual.birth_date = (this.form_individual.birth_date) ? this.form_individual.birth_date : default_dob;
@@ -1163,7 +1199,7 @@
                 }).catch((error) => {
                     //toast.error(error.response.data.error);
                 }).finally((error) => {
-                    // loader.hide();
+                     loader.hide();
                 }) 
             }
         }

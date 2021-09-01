@@ -56,7 +56,7 @@ return [
     */
 
     'from' => [
-        'address' => env('MAIL_FROM_ADDRESS', 'support@cherrytech.tswtech.sg'),
+        'address' => env('MAIL_FROM_ADDRESS', 'support@cherrypay.cherrytech.sg'),
         'name' => env('MAIL_FROM_NAME', 'CherryPayroll'),
     ],
 

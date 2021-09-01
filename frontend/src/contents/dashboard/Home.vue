@@ -1,12 +1,12 @@
 <template>
     <content-body v-if="this.$session.get('user_type')!='company'">
         <div class="row">
-            <div class="col-xl-3 col-lg-4 col-xxl-4">
+            <div class="col-xl-4 col-lg-4 col-xxl-4">
                 <div class="card balance-widget">
                     <div class="card-body pt-2">
                         <div class="balance-widget">
-                           <div class="round-box round-box-yellow">
-                                <h3 class="mb-1">Total Balance</h3>
+                           <div class="round-box round-box-green">
+                                <h3 class="mb-1">Available Balance</h3>
                                 <div class="media-body" style="float: left;">
                                     <h4 class="m-0">{{total_balance}} USD</h4>
                                 </div>
@@ -15,6 +15,61 @@
                                 </div>
                             </div>
                         </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-4 col-lg-4 col-xxl-4">
+                <div class="card balance-widget">
+                    <div class="card-body pt-2">
+                        <div class="balance-widget">
+                           <div class="round-box round-box-yellow">
+                                <h3 class="mb-1">Pending Transaction Amount</h3>
+                                <div class="media-body" style="float: left;">
+                                    <h4 class="m-0">{{pending_balance}} USD</h4>
+                                </div>
+                                <div class="text-right">
+                                    <h4></h4>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-xl-12 col-lg-11 col-xxl-11">
+                <div class="card">
+                    <div class="card-header border-0 py-0">
+                        <h4 class="card-title">Pending Settlement Transactions</h4>
+                        <!--<a href="#">View More </a>-->
+                    </div>
+                    <div class="card-body">
+                        <div class="transaction-table">
+                            <div class="table-responsive">
+                                <table class="table mb-0 table-responsive-sm">
+                                    <tbody v-if="pending_trans.length > 0">
+                                    <tr v-for="(dt,index) in pending_trans" :key="index">
+                                        <td> 
+                                        <span class="sold-thumb" v-if="dt.billAmount < 0"><i class="la la-arrow-down"></i></span>
+                                        <span class="buy-thumb" v-if="dt.billAmount > 0"><i class="la la-arrow-up"></i></span>
+                                        </td>                                        
+                                        <td>{{dt.acctNumber}}</td>
+                                        <td :class="dt.billAmountusd > 0 ? 'text-success' : 'text-danger'">{{dt.billAmountusd}} USD</td>
+                                        <td :class="dt.billAmount > 0 ? 'text-success' : 'text-danger'">{{dt.billAmount}} HKD</td>
+                                        <td>{{dt.merchantName}}</td>
+                                        <td>{{dt.transDate}}</td>
+                                    </tr>
+                                    <tr v-if="trans_data.length == 0">
+                                            <td colspan="6" class="text-center">No Data found!</td>
+                                        </tr>                                       
+                                    </tbody>
+                                </table>
+                                <div class="col-xl-3" style="height:250px;">
+                                </div>
+                                
+                            </div>
+                        </div>
+                        
                     </div>
                 </div>
             </div>
@@ -36,7 +91,7 @@
                                         class="form-control"
                                         name="card_id"
                                     >
-                                        <option v-for="card in userCards" :value="card.card_id">{{card.card_no}}</option>
+                                        <option v-for="card in userCards" :value="card.card_id" :key="card.card_id">{{card.card_no}}</option>
                                     </select>
                                 </validate-field>
                                 <validate-field title="From Date" ref="from_date" field="from" :validations.sync="$v.data.from_date" class="col-xl-3">
@@ -74,8 +129,8 @@
                                             <th>Transaction Date</th>
                                         </tr>
                                     </thead>-->
-                                    <tbody>
-                                    <tr v-if="trans_data.length > 0"  v-for="dt in trans_data">
+                                    <tbody v-if="trans_data.length > 0">
+                                    <tr v-for="(dt,index) in trans_data" :key="index">
                                         <td> 
                                         <span class="sold-thumb" v-if="dt.billAmount < 0"><i class="la la-arrow-down"></i></span>
                                         <span class="buy-thumb" v-if="dt.billAmount > 0"><i class="la la-arrow-up"></i></span>
@@ -104,7 +159,7 @@
     </content-body>
     <content-body v-else-if="this.$session.get('user_type')=='company'">
         <div class="row">
-            <div class="col-xl-3 col-lg-4 col-xxl-4">
+            <div class="col-xl-4 col-lg-4 col-xxl-4">
                 <div class="card balance-widget">
                     <div class="card-body pt-0">
                         <div class="balance-widget">
@@ -167,31 +222,13 @@
                         <div class="transaction-table">
                             <div class="table-responsive">
                                 <table class="table mb-0 table-responsive-sm">
-                                    <tbody>
-                                        <tr v-if="topups.length >0" v-for = "tp in topups">
+                                    <tbody v-if="topups.length >0">
+                                        <tr v-for = "tp in topups" :key="tp.id">
                                             <td>{{tp.user_name}}</td>
                                             <td>{{tp.topup_date}}</td>
                                             <td class="text-success">{{tp.amount}} USD</td>
                                             <td class="text-danger">{{tp.hkd_amount}} HKD</td>
-                                        </tr>
-                                        <!--<tr>                                            
-                                            <td>SG Corporate load</td>
-                                            <td>10 June 2021</td>
-                                            <td class="text-success">50 USD</td>
-                                            <td>387.98 HKD</td>
-                                        </tr>
-                                        <tr>
-                                            <td>Payment at McDonalds</td>
-                                            <td>10 June 2021</td>
-                                            <td class="text-danger">-20.5 USD</td>
-                                            <td>-159.07 HKD</td>
-                                        </tr>
-                                        <tr>
-                                            <td>SG Corporate load</td>
-                                            <td>10 June 2021</td>
-                                            <td class="text-success">50 USD</td>
-                                            <td>387.98 HKD</td>
-                                        </tr>  -->                                  
+                                        </tr>                                
                                     </tbody>
                                 </table>
                             </div>
@@ -259,6 +296,8 @@
                 spending_month:0,
                 transfer_month:0,
                 total_balance:0,
+                pending_balance:0,
+                pending_trans:[],
                 values:[],
                 start_date:'',
                 total_user:0,
@@ -359,9 +398,18 @@
             },
             totalBalance(){
                 this.total_balance=0;
+                this.pending_balance=0;
+                this.pending_trans=[];
                 this.cards.forEach((value, index) => {
                        this.total_balance = (parseFloat(this.total_balance) + parseFloat(value.balance_usd)).toFixed(2);
+                       this.pending_balance = (parseFloat(this.pending_balance) + parseFloat(value.balance_pending_usd)).toFixed(2);
                 });
+                this.cards.forEach((value, index) => {
+                       value.pending_transaction.forEach((val, ind) => {
+                            this.pending_trans.push(val);                
+                        });
+                });
+                console.log('pending trans',this.pending_trans);
             },
 
             getCards(){

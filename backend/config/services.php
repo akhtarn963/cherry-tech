@@ -20,7 +20,7 @@ return [
     ], */
     'mailgun' => [
         'domain' => env('MAILGUN_DOMAIN', 'mg.cherrypay.cherrytech.sg'),
-        'secret' => env('MAILGUN_SECRET', 'key-5e05f1208f837a63e616a98f712bf85d-9ad3eb61-1ca09dcb'),
+        'secret' => env('MAILGUN_SECRET', 'c13c14448628d48cff747ae5412adf8a-156db0f1-b95adb32'),
     ],
 
     'ses' => [

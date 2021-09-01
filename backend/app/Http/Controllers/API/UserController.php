@@ -260,7 +260,7 @@ public function __construct(Service $verify)
     }
     public function test_mail(){ 
             $user = User::find(30);
-            Mail::to('muhammad.akhtar@knkit.pk')
+            Mail::to('akhtar@tswtech.sg')
                         ->send(new CherryMailer($user, 1));
            
     }

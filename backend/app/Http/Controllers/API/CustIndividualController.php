@@ -27,6 +27,8 @@ class CustIndividualController extends Controller
         $this->encode = config('app.enc_data.encode');
         $this->key = config('app.enc_data.key');
         $this->iv = config('app.enc_data.iv');
+
+        $this->exchangeRate = Exchangerate::get()->first()->hkdvalue;
     }
 
     public function getCardBalance($cardNumber){
@@ -53,6 +55,46 @@ class CustIndividualController extends Controller
         $result = json_decode($response);
         return $result->actualAmount;
     }
+    public function getPendingTransaction($cardNumber){
+        $card_number = str_replace(' ','',$cardNumber);
+        $from_date = date("Y-m-d",strtotime("-30 days"));
+        $to_date = date("Y-m-d");
+        //echo $card_number;
+        //return $from_date .' TO '.$to_date;exit;
+        error_reporting(E_ALL ^ E_NOTICE ^ E_WARNING);
+
+        $encrypt = openssl_encrypt($card_number, $this->encode, $this->key,OPENSSL_RAW_DATA);
+        //echo base64_encode($encrypt);
+        $enc_card_number =  bin2hex($encrypt);
+        //echo '---'. $enc_card_number;exit;
+        $url = 'http://45.125.9.56/cherrytech/queryUNTransaction';
+        $payload = json_encode( array( "cardNumber"=> $enc_card_number,'startDate'=>$from_date,'endDate'=>$to_date) );
+
+        $ch = curl_init( $url );
+        # Setup request to send json via POST.        
+        curl_setopt( $ch, CURLOPT_POSTFIELDS, $payload );
+        curl_setopt( $ch, CURLOPT_HTTPHEADER, array('Content-Type:application/json'));
+        # Return response instead of printing.
+        curl_setopt( $ch, CURLOPT_RETURNTRANSFER, true );
+        # Send request.
+        $response = curl_exec($ch);
+        curl_close($ch);
+        $result = json_decode($response);
+        $trans_detail = $result->transactionDetails->transactionDetail;        
+        $pendingAmount = 0;
+        if($result && $result->returnCode=='VSC000'){           
+            foreach($trans_detail as $key=>$val){
+                $pendingAmount += $val->billAmount;
+                $trans_detail[$key]->billAmountusd = strval(round($val->billAmount * $this->exchangeRate,2));
+                $trans_detail[$key]->transDate = date('d M Y',strtotime($val->transDate));
+                $trans_detail[$key]->acctNumber =  openssl_decrypt(hex2bin($val->acctNumber), $this->encode, $this->key,OPENSSL_RAW_DATA);
+            }
+        }
+        $result_data['detail'] = $trans_detail;
+        $result_data['pendingAmount'] = $pendingAmount;
+        return $result_data;
+    }
+
     public function editProfile() 
     { 
        //return  $this->getCardBalance('3776 8401 0277 933');exit;
@@ -85,15 +127,19 @@ class CustIndividualController extends Controller
             ->where('ac.user_id',$id)
             ->groupby('c.id')
             ->get();
-        $exchangeRate = Exchangerate::get()->first()->hkdvalue;
+
         $cards_data=array();
         foreach($cards as $k=>$val){
-            $cards_data[$k] = $val;
-            $balance = $this->getCardBalance($val->card_no);
-            $cards_data[$k]->balance_hkd = $balance;
-            $cards_data[$k]->balance_usd = round($balance * $exchangeRate,2) ;
-            $cards_data[$k]->top_up_month_hkd = round($val->top_up_month / $exchangeRate,2) ;
-            $cards_data[$k]->transfer_month_hkd = round($val->transfer_month / $exchangeRate,2) ;
+            $cards_data[$k] = $val;            
+            $pendingTrans = $this->getPendingTransaction($val->card_no);
+            $balance = ($this->getCardBalance($val->card_no) - $pendingTrans['pendingAmount']); 
+            $cards_data[$k]->balance_hkd = $balance;            
+            $cards_data[$k]->balance_usd = round($balance * $this->exchangeRate,2) ;
+            $cards_data[$k]->balance_pending_hkd = $pendingTrans['pendingAmount'];
+            $cards_data[$k]->balance_pending_usd = round($pendingTrans['pendingAmount'] * $this->exchangeRate,2) ;
+            $cards_data[$k]->top_up_month_hkd = round($val->top_up_month / $this->exchangeRate,2) ;
+            $cards_data[$k]->transfer_month_hkd = round($val->transfer_month / $this->exchangeRate,2) ;
+            $cards_data[$k]->pending_transaction = $pendingTrans['detail'];
         }
         $logs = Activity::select(DB::raw("COUNT(*) as total_log"),DB::raw("(select COUNT(*) from activity_log where log_name='Login' and DATE(created_at) = CURRENT_DATE() AND causer_id='$id') as today_logs"))->where('log_name' , 'Login')->where('causer_id',$id)->get()->first(); 
         $last_log =  Activity::select('created_at')->where('log_name' , 'Login')->where('causer_id',$id)->get()->last(); //returns 'other-log';
@@ -105,7 +151,7 @@ class CustIndividualController extends Controller
        
         if($user){
             $user->image = '';
-            return response()->json(['success'=>1,'message'=>"",'response' => $user,'cards'=>$cards_data,'logs'=>$logs,'exchangeRate'=>$exchangeRate], $this-> successStatus); 
+            return response()->json(['success'=>1,'message'=>"",'response' => $user,'cards'=>$cards_data,'logs'=>$logs,'exchangeRate'=>$this->exchangeRate], $this-> successStatus); 
         }else{
             return response()->json(['success'=>0,'message'=>"User not found.",'error'=>'User not found.'], $this-> successStatus); 
         }
@@ -117,38 +163,57 @@ class CustIndividualController extends Controller
         $requested_data = $request->all();
         $id = Auth::User()->id;
         $user_type = Auth::User()->user_type;
-         $user_data = array(
+         /* $user_data = array(
             'first_name'=>$request->first_name,
             'last_name'=>$request->last_name,
         );
-        User::where('id',$id)->where('user_type',$user_type)->update($user_data);  
-
-        $data = array(
-            'birth_date'=>$request->birth_date,
-            'gender'=>$request->gender,
-            'present_address'=>$request->present_address,
-            'present_city'=>$request->present_city,
-            'present_post_code'=>$request->present_post_code,
-            'present_country'=>$request->present_country,
-            'perm_address'=>$request->perm_address,
-            'perm_city'=>$request->perm_city,
-            'perm_post_code'=>$request->perm_post_code,
-            'perm_country'=>$request->perm_country
-        );
+        User::where('id',$id)->where('user_type',$user_type)->update($user_data);  */ 
         if($user_type=='staff'){
-            $update =  CompanyStaff::where('user_id',$id)->update($data);
+            $getData =  CompanyStaff::where('user_id',$id)->get()->first();
         }else{
-            $update =  CustIndividual::where('user_id',$id)->update($data);
+            $getData =  CustIndividual::where('user_id',$id)->get()->first();
         }
-        
-        if($update==1){
-            Activity('Profile')->withProperties($data)->log('Updated');
-            return response()->json(['success'=>1,'message'=>"profile updated successfully!",'response' => $requested_data], $this-> successStatus); 
-        }elseif($update==0){
-            return response()->json(['success'=>1,'message'=>"Nothing changed",'response' => $requested_data], $this-> successStatus); 
-        }else{
-            return response()->json(['success'=>0,'message'=>"Something went wrong",'error'=>'Something went wrong.'], $this-> successStatus); 
-        }
+        if(
+            $getData->birth_date =='' || 
+            $getData->gender =='' || 
+            $getData->present_address =='' || 
+            $getData->present_city =='' || 
+            $getData->present_post_code =='' || 
+            $getData->present_country =='' || 
+            $getData->perm_address =='' || 
+            $getData->perm_city =='' || 
+            $getData->perm_post_code =='' || 
+            $getData->perm_country =='' 
+            ){
+                $data = array(
+                    'birth_date'=>$request->birth_date,
+                    'gender'=>$request->gender,
+                    'present_address'=>$request->present_address,
+                    'present_city'=>$request->present_city,
+                    'present_post_code'=>$request->present_post_code,
+                    'present_country'=>$request->present_country,
+                    'perm_address'=>$request->perm_address,
+                    'perm_city'=>$request->perm_city,
+                    'perm_post_code'=>$request->perm_post_code,
+                    'perm_country'=>$request->perm_country
+                );
+                if($user_type=='staff'){
+                    $update =  CompanyStaff::where('user_id',$id)->update($data);
+                }else{
+                    $update =  CustIndividual::where('user_id',$id)->update($data);
+                }
+                
+                if($update==1){
+                    Activity('Profile')->withProperties($data)->log('Updated');
+                    return response()->json(['success'=>1,'message'=>"profile updated successfully!",'response' => $requested_data], $this-> successStatus); 
+                }elseif($update==0){
+                    return response()->json(['success'=>1,'message'=>"Nothing changed",'response' => $requested_data], $this-> successStatus); 
+                }else{
+                    return response()->json(['success'=>0,'message'=>"Something went wrong",'error'=>'Something went wrong.'], $this-> successStatus); 
+                }
+            }else{
+                return response()->json(['success'=>0,'message'=>"Information is already saved. You cannot change it now. If there is any amendment required please fill a support ticket.",'response'=>''], $this-> successStatus); 
+            }
         
     }
 }

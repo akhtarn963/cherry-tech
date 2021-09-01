@@ -429,6 +429,9 @@ class CardApplicationController extends Controller
         if(!$CardApplications){
             return response()->json(['success'=>0,'message'=>'Application does not exist.','error'=>''], $this-> successStatus); 
         }
+        if($CardApplications->is_completed == 1){
+            return response()->json(['success'=>0,'message'=>'Application already submitted.','error'=>''], $this-> successStatus); 
+        }
         $validImageTypes = ['image/gif', 'image/jpeg', 'image/png','application/pdf'];
         $input = $request->all(); 
         $input['fund_source'] = json_decode($request->fund_source);
@@ -485,15 +488,16 @@ class CardApplicationController extends Controller
                     return response()->json(['success'=>0,'message'=>"Occupation Position already exist.",'response'=>''], $this-> successStatus);
                 } 
             }
+            $getData =  CustIndividual::where('user_id',$id)->get()->first();
             $data = array(
-                'gender'=>$request->gender,
-                'present_address'=>$request->present_address,
-                'present_country'=>$request->present_country,
-                'perm_country'=>$request->perm_country,
+                'gender'=>($getData->gender) ? $getData->gender : $request->gender,
+                'present_address'=>($getData->present_address) ? $getData->present_address : $request->present_address,
+                'present_country'=>($getData->present_country) ? $getData->present_country : $request->present_country,
+                'perm_country'=>($getData->perm_country) ? $getData->perm_country : $request->perm_country,
                 'chinese_name'=>$request->chinese_name,
-                'birth_date'=>date("Y-m-d",strtotime($request->birth_date)),
-                'id_passport'=>$request->id_passport,
-                'expiry_date'=>date("Y-m-d",strtotime($request->expiry_date)),
+                'birth_date'=>($getData->birth_date) ? $getData->birth_date : date("Y-m-d",strtotime($request->birth_date)),
+                'id_passport'=>($getData->id_passport) ? $getData->id_passport : $request->id_passport,
+                'expiry_date'=>($getData->expiry_date) ? $getData->expiry_date : date("Y-m-d",strtotime($request->expiry_date)),
                 'fund_source'=>json_encode($fund_source),
                 'occupation_industry'=>json_encode($occupation_industry),
                 'occupation_position'=>json_encode($occupation_position)
@@ -636,7 +640,9 @@ class CardApplicationController extends Controller
     public function company_verification($id, Request $request){
         $CardApplications = CardApplications::find($id);
         $validImageTypes = ['image/gif', 'image/jpeg', 'image/png','application/pdf'];
-
+        if($CardApplications->is_completed == 1){
+            return response()->json(['success'=>0,'message'=>'Company is already under verfication process.','error'=>''], $this-> successStatus); 
+        }
         $input = $request->all();
         if($request->step_id == 1){
             if ($request->file()  &&  $request->file('company_verification') && $request->file('company_verification')->isValid()) {
