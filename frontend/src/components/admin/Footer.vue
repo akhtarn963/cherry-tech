@@ -27,3 +27,8 @@
         extends: app
     }
 </script>
+<style scoped>
+.footer{
+    margin-left: 350px !important;
+}
+</style>

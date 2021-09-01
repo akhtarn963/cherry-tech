@@ -3,7 +3,8 @@
     position  : fixed;
     left      : 0;
     height    : 100%;
-    width     : 75px;
+    /* width     : 75px; */
+    width     : 150px;
 }
 
 
@@ -11,7 +12,9 @@
     margin-top: 100px;
     ul {
         li {
-            text-align: center;
+            /* text-align: center; */
+            text-align: left;
+            margin-left: 10px;
             a {
                 padding: 12px 15px;
                 display: inline-block;
@@ -19,6 +22,7 @@
                 border-radius: 5px;
                 &:hover,&:focus,&.active{
                     background: #3A3361;
+                    color: #fff !important;
                 }
                 &.router-link-active{
                     background: $primary;
@@ -31,6 +35,10 @@
                     font-size: 24px; */
                     color: #fff;
                     font-size: 30px;
+                }
+                span {
+                    color: beige;
+                    vertical-align: text-bottom;
                 }
             }
         }

@@ -163,3 +163,8 @@
         },
     };
 </script>
+<style scoped>
+.content-body {
+    margin-left: 350px !important;
+}
+</style>

@@ -251,10 +251,15 @@ h5, .h5 {
     color: #AEAED5 !important;
     font-size: 14px;
     float: left;
-    width: 55%;
+    width: 50%;
 }
 .card-profile__info h5{
     width:40%;
     float: left;
+}
+</style>
+<style scoped>
+.content-body {
+    margin-left: 350px !important;
 }
 </style>

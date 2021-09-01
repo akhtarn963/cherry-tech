@@ -76,3 +76,8 @@
     font-size: 19px;
 }
 </style>
+<style scoped>
+.content-body {
+    margin-left: 350px !important;
+}
+</style>

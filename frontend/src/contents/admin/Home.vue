@@ -8,7 +8,7 @@
                             <div class="round-box round-box-yellow">
                                 <router-link to="/admin/card-applications" class="nav-link side">
                                     <h3 class="mb-1">Card Application</h3>
-                                    <div v-for="(value, name, index) in cardApplication">
+                                    <div v-for="(value, name, index) in cardApplication" :key="index">
                                         <div class="media-body" style="float: left;">
                                             <h4 class="m-0">{{name}}</h4>
                                         </div>
@@ -29,7 +29,7 @@
                             <div class="round-box round-box-orange">
                                 <router-link to="/admin/company-verification" class="nav-link side">
                                     <h3 class="mb-1">KYC Company Verification</h3>
-                                    <div v-for="(value, name, index) in companyVerification">
+                                    <div v-for="(value, name, index) in companyVerification" :key="index">
                                         <div class="media-body" style="float: left;">
                                             <h4 class="m-0">{{name}}</h4>
                                         </div>
@@ -50,7 +50,7 @@
                             <div class="round-box round-box-green">
                                 <router-link to="/admin/top-up" class="nav-link side">
                                     <h3 class="mb-1">Top Up Request</h3>
-                                    <div v-for="(value, name, index) in topUps">
+                                    <div v-for="(value, name, index) in topUps" :key="index">
                                         <div class="media-body" style="float: left;">
                                             <h4 class="m-0">{{name}}</h4>
                                         </div>
@@ -73,7 +73,7 @@
                             <div class="round-box round-box-blue">
                                 <router-link to="/admin/accounts" class="nav-link side">
                                     <h3 class="mb-1">Total Users</h3>
-                                    <div v-for="(value, name, index) in users">
+                                    <div v-for="(value, name, index) in users" :key="index">
                                         <div class="media-body" style="float: left;">
                                             <h4 class="m-0">{{name}}</h4>
                                         </div>
@@ -94,7 +94,7 @@
                             <div class="round-box round-box-grey">
                                 <router-link to="/admin/settings/cards" class="nav-link side">
                                     <h3 class="mb-1">No. of Cards</h3>
-                                    <div v-for="(value, name, index) in cards">
+                                    <div v-for="(value, name, index) in cards" :key="index">
                                         <div class="media-body" style="float: left;">
                                             <h4 class="m-0">{{name}}</h4>
                                         </div>
@@ -114,7 +114,7 @@
 </template>
 
 <script>
-    import contentBody from '@app/components/dashboard/ContentBody.vue';
+    import contentBody from '@app/components/admin/ContentBody.vue';
     import currencyForm from '@app/components/CurrencyForm.vue';
     import ApexCharts from 'apexcharts';
     import app from '@app/App.vue';

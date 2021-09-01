@@ -102,7 +102,7 @@
                                 </div>
                             </div>
                         <ul class="card-profile__info" v-if="docs.length >0"> 
-                            <li v-for="doc in docs">
+                            <li v-for="doc in docs" :key="doc.url">
                                 <h5 class="mr-4">{{doc.title}} :</h5>
                                 <span class="text-muted"><a target="_blank" :href="doc.url" class="badge badge-info">Download</a></span>
                             </li> 
@@ -111,7 +111,6 @@
                         </div>
                     </div>
                 </div>
-            </div>
             </div>
             <div class="row">
                     <div class="col-xl-6 col-lg-6 col-md-6">
@@ -276,3 +275,8 @@
         }
     }
 </script>
+<style scoped>
+.content-body {
+    margin-left: 350px !important;
+}
+</style>

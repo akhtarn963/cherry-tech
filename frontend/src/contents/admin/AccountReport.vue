@@ -69,7 +69,7 @@
                         </div>
                     </div>
                 </div>    
-                <div class="col-xl-4 col-lg-4 col-md-6" v-if="cards.length >0" v-for="card in cards">
+                <div class="col-xl-4 col-lg-4 col-md-6" v-if="cards.length >0" v-for="card in cards" :key="card.card_no">
                     <div class="card acc_balance" v-if="card.card_no">
                         <div class="card-header">
                             <h4 class="card-title">Prepaid Card - {{card.card_no}}</h4>
@@ -118,7 +118,7 @@
                                         class="form-control"
                                         name="card_id"
                                     >
-                                        <option v-for="card in cards" :value="card.card_id">{{card.card_no}}</option>
+                                        <option v-for="card in cards" :value="card.card_id" :key="card.card_id">{{card.card_no}}</option>
                                     </select>
                                 </validate-field>
                                 <validate-field title="From Date" ref="from_date" field="from" :validations.sync="$v.data.from_date" class="col-xl-3">
@@ -172,7 +172,7 @@
                                     <div style="margin-top:36px;" class="form-group col-xl-1">
                                         <button class="btn btn-success btn-block">Submit</button>
                                     </div>
-                                    <div style="margin-top:36px;" class="form-group col-xl-1">
+                                    <div style="margin-top:36px;margin-left:20px;" class="form-group col-xl-1">
                                         <button @click="clearFilter()" type="button" class="btn btn-warning btn-block">Clear Filter</button>
                                     </div>
                                 </div>
@@ -205,8 +205,8 @@
                                                 <th>Transaction Date</th>
                                             </tr>
                                     </thead>
-                                    <tbody>
-                                        <tr v-if="reports.length > 0" v-for="dt in reports">
+                                    <tbody v-if="reports.length > 0">
+                                        <tr v-for="(dt,index) in reports" :key="index">
                                             <td class="text-success">{{dt.amount}}</td>
                                             <td class="text-success">{{dt.service_charges_value}}</td>
                                             <td class="text-success">{{dt.amount_received}}</td>
@@ -247,8 +247,8 @@
                                                 <th v-if="data.report_by ==''">Description</th>                                              
                                             </tr>
                                     </thead>
-                                    <tbody>
-                                        <tr v-if="reports.length > 0" v-for="dt in reports">                                            
+                                    <tbody v-if="reports.length > 0">
+                                        <tr  v-for="dt in reports" :key="dt.refNumber">                                            
                                             <td>{{dt.acctNumber}}</td>
                                              <td :class="dt.billAmountusd > 0 ? 'text-success' : 'text-danger'">{{dt.billAmountusd}}</td>
                                             <td :class="dt.billAmount > 0 ? 'text-success' : 'text-danger'">{{dt.billAmount}}</td>   
@@ -279,14 +279,12 @@
                         
                         </div>
                     </div>
-                </div>
             </div>
         </div>
     </div>
 </template>
 
 <script>
-    import contentBody from '@app/components/dashboard/ContentBody.vue';
     import app from '@app/App.vue';
     import validateField from '@app/components/ValidateField.vue';
     import {required, email, minLength} from 'vuelidate/lib/validators';
@@ -318,7 +316,7 @@
 
     export default {
         extends: app,
-        components: {contentBody,validateField},
+        components: {validateField},
 
         data() {
             return {
@@ -482,6 +480,8 @@
         }
     }
 </script>
-<style>
-
+<style scoped>
+.content-body {
+    margin-left: 350px !important;
+}
 </style>

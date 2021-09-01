@@ -8,8 +8,8 @@
                     </div>
                     <div class="card-body">
                         <table class="table mb-0 table-responsive-sm">
-                            <tbody>
-                                <tr v-if="(cards.top_ups).length > 0" v-for="top in cards.top_ups">
+                            <tbody v-if="(cards.top_ups).length > 0" >
+                                <tr v-for="top in cards.top_ups" :key="top.id">
                                     <td>
                                         Using - {{top.payment_method}}
                                     </td>
@@ -154,3 +154,8 @@
         }
     }
 </script>
+<style scoped>
+.content-body {
+    margin-left: 350px !important;
+}
+</style>

@@ -76,8 +76,8 @@
                         </div>
                         <div class="card-body pt-0">
                             <div class="form">
-                            <ul class="linked_account">
-                                <li v-if="cards.length > '0'" v-for="item in cards">                                
+                            <ul class="linked_account" v-if="cards.length > '0'">
+                                <li  v-for="item in cards" :key="item.card_id">                                
                                     <div class="row">                                    
                                         <div class="col-9">
                                                 <div class="media">
@@ -224,6 +224,8 @@
         }
     }
 </script>
-<style>
-
+<style scoped>
+.content-body {
+    margin-left: 350px !important;
+}
 </style>

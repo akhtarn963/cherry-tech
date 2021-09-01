@@ -13,3 +13,8 @@
         </div>
     </div>
 </template>
+<style scoped>
+.page_title{
+    margin-left: 350px !important;
+}
+</style>
