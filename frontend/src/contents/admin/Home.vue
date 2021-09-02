@@ -1,7 +1,7 @@
 <template>
     <content-body>
         <div class="row">
-            <div class="col-xl-4 col-lg-4 col-xxl-4">
+            <div class="col-xl-5 col-lg-4 col-xxl-5">
                 <div class="card balance-widget">
                     <div class="card-body pt-0">
                         <div class="balance-widget">
@@ -22,7 +22,7 @@
                     </div>
                 </div>
             </div>
-            <div class="col-xl-4 col-lg-4 col-xxl-4">
+            <div class="col-xl-5 col-lg-4 col-xxl-5">
                 <div class="card balance-widget">
                     <div class="card-body pt-0">
                         <div class="balance-widget">
@@ -43,7 +43,9 @@
                     </div>
                 </div>
             </div>
-            <div class="col-xl-4 col-lg-4 col-xxl-4">
+        </div>
+        <div class="row">
+            <div class="col-xl-5 col-lg-4 col-xxl-5">
                 <div class="card balance-widget">
                     <div class="card-body pt-0">
                         <div class="balance-widget">
@@ -64,9 +66,7 @@
                     </div>
                 </div>
             </div>
-        </div>
-        <div class="row">
-            <div class="col-xl-4 col-lg-4 col-xxl-4">
+            <div class="col-xl-5 col-lg-4 col-xxl-5">
                 <div class="card balance-widget">
                     <div class="card-body pt-0">
                         <div class="balance-widget">
@@ -87,7 +87,9 @@
                     </div>
                 </div>
             </div>
-            <div class="col-xl-4 col-lg-4 col-xxl-4">
+        </div>
+        <div class="row">
+            <div class="col-xl-5 col-lg-4 col-xxl-5">
                 <div class="card balance-widget">
                     <div class="card-body pt-0">
                         <div class="balance-widget">

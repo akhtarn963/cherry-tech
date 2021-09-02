@@ -15,6 +15,6 @@
 </template>
 <style scoped>
 .page_title{
-    margin-left: 350px !important;
+    margin-left: 260px !important;
 }
 </style>

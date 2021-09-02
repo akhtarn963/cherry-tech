@@ -75,7 +75,7 @@
                             <h4 class="card-title">Prepaid Card - {{card.card_no}}</h4>
                         </div>
                         <div class="card-body">
-                            <span>Balance</span>
+                            <span>Available Balance</span>
                             <h3>{{card.balance_usd}} USD [ {{card.balance_hkd}} HKD ]</h3>
 
                             <div class="d-flex justify-content-between my-4">
@@ -482,6 +482,6 @@
 </script>
 <style scoped>
 .content-body {
-    margin-left: 350px !important;
+    margin-left: 260px !important;
 }
 </style>

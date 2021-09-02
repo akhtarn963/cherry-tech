@@ -604,6 +604,43 @@ public function __construct(Service $verify)
         $result = json_decode($response);
         return $result->actualAmount;
     }
+    public function getPendingTransaction($cardNumber){
+        $card_number = str_replace(' ','',$cardNumber);
+        $from_date = date("Y-m-d",strtotime("-30 days"));
+        $to_date = date("Y-m-d");
+        //echo $card_number;
+        //return $from_date .' TO '.$to_date;exit;
+        error_reporting(E_ALL ^ E_NOTICE ^ E_WARNING);
+
+        $encrypt = openssl_encrypt($card_number, $this->encode, $this->key,OPENSSL_RAW_DATA);
+        //echo base64_encode($encrypt);
+        $enc_card_number =  bin2hex($encrypt);
+        //echo '---'. $enc_card_number;exit;
+        $url = 'http://45.125.9.56/cherrytech/queryUNTransaction';
+        $payload = json_encode( array( "cardNumber"=> $enc_card_number,'startDate'=>$from_date,'endDate'=>$to_date) );
+
+        $ch = curl_init( $url );
+        # Setup request to send json via POST.        
+        curl_setopt( $ch, CURLOPT_POSTFIELDS, $payload );
+        curl_setopt( $ch, CURLOPT_HTTPHEADER, array('Content-Type:application/json'));
+        # Return response instead of printing.
+        curl_setopt( $ch, CURLOPT_RETURNTRANSFER, true );
+        # Send request.
+        $response = curl_exec($ch);
+        curl_close($ch);
+        $result = json_decode($response);
+        $trans_detail = $result->transactionDetails->transactionDetail;        
+        $pendingAmount = 0;
+        if($result && $result->returnCode=='VSC000'){           
+            foreach($trans_detail as $key=>$val){
+                $pendingAmount += $val->billAmount;
+                $trans_detail[$key]->billAmountusd = strval(round($val->billAmount * $this->exchangeRate,2));
+                $trans_detail[$key]->transDate = date('d M Y',strtotime($val->transDate));
+                $trans_detail[$key]->acctNumber =  openssl_decrypt(hex2bin($val->acctNumber), $this->encode, $this->key,OPENSSL_RAW_DATA);
+            }
+        }
+        return $pendingAmount;
+    }
 
      public function getUser($id) 
     { 
@@ -631,9 +668,12 @@ public function __construct(Service $verify)
         $cards_data=array();
         foreach($cards as $k=>$val){
             $cards_data[$k] = $val;
-            $balance = $this->getCardBalance($val->card_no);
+            $pendingAmount = $this->getPendingTransaction($val->card_no);
+            $balance = $this->getCardBalance($val->card_no) - $pendingAmount;
             $cards_data[$k]->balance_hkd = $balance;
             $cards_data[$k]->balance_usd = strval(round($balance * $exchangeRate,2)) ;
+            $cards_data[$k]->balance_pending_hkd = $pendingAmount;
+            $cards_data[$k]->balance_pending_usd = round($pendingAmount * $this->exchangeRate,2) ;
         }
         $other_info='';
         if($user->user_type=='individual'){

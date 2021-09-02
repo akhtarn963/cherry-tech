@@ -106,6 +106,6 @@ export default {
 </script>
 <style scoped>
 .header {
-  left: 350px !important;
+  left: 260px !important;
 }
 </style>

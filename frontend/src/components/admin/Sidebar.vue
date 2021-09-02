@@ -27,7 +27,7 @@
             title="Card Application Management"
           >
             <img src="/images/card.png" alt="" style="width: 12%" />
-            <span>Card Application Management</span>
+            <span>Card Application</span>
           </router-link>
         </li>
         <li>
@@ -37,7 +37,7 @@
             title="Company Verification Management"
           >
             <img src="/images/verification.png" alt="" style="width: 12%" />
-            <span>Company Verification Management</span>
+            <span>Company Verification</span>
           </router-link>
         </li>
         <li>
@@ -47,7 +47,7 @@
             title="Top Up Management"
           >
             <i class="la la-exchange-alt"></i>
-            <span>Top Up Management</span>
+            <span>Top Up</span>
           </router-link>
         </li>
         <li>
@@ -57,7 +57,7 @@
             title="Account Management"
           >
             <i class="la la-user"></i>
-            <span>Account Management</span>
+            <span>Account</span>
           </router-link>
         </li>
         <li>
@@ -89,7 +89,7 @@
   margin-top: 35px;
 }
 .sidebar {
-  width: 350px !important;
+  width: 260px !important;
 }
 .navbar {
   border-bottom: 1px solid #423a6f;

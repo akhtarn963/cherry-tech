@@ -226,6 +226,6 @@
 </script>
 <style scoped>
 .content-body {
-    margin-left: 350px !important;
+    margin-left: 260px !important;
 }
 </style>

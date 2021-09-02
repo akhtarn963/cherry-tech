@@ -81,7 +81,7 @@
                                     <div style="margin-top:36px;" class="form-group col-xl-1">
                                         <button class="btn btn-success btn-block">Submit</button>
                                     </div>
-                                    <div style="margin-top:36px;" class="form-group col-xl-1">
+                                    <div style="margin-top:36px;margin-left:20px;" class="form-group col-xl-1">
                                         <button @click="clearFilter()" type="button" class="btn btn-warning btn-block">Clear Filter</button>
                                     </div>
                                 </div>
@@ -114,8 +114,8 @@
                                                 <th>Transaction Date</th>
                                             </tr>
                                     </thead>
-                                    <tbody>
-                                        <tr v-if="reports.length > 0" v-for="dt in reports">
+                                    <tbody v-if="reports.length > 0">
+                                        <tr v-for="dt in reports" :key="dt.id">
                                             <td class="text-success">{{dt.amount}}</td>
                                             <td class="text-success">{{dt.service_charges_value}}</td>
                                             <td class="text-success">{{dt.amount_received}}</td>
@@ -152,8 +152,8 @@
                                                 <th>Transaction Date</th>                                                
                                             </tr>
                                     </thead>
-                                    <tbody>
-                                        <tr v-if="reports.length > 0" v-for="dt in reports">                                            
+                                    <tbody v-if="reports.length > 0">
+                                        <tr v-for="dt in reports" :key="dt.refNumber">                                            
                                             <td>{{dt.acctNumber}}</td>
                                              <td :class="dt.billAmountusd > 0 ? 'text-success' : 'text-danger'">{{dt.billAmountusd}}</td>
                                             <td :class="dt.billAmount > 0 ? 'text-success' : 'text-danger'">{{dt.billAmount}}</td>                                           

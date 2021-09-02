@@ -3,7 +3,7 @@
     <nav
       class="navbar navbar-expand-lg navbar-light px-0 justify-content-between"
     >
-      <router-link to="/admin" class="navbar-brand"
+      <router-link to="/" class="navbar-brand"
         ><img src="/images/w_logo.png" alt="" style="width: 28%" />
         <span>CherryPayroll</span></router-link
       >
