@@ -48,7 +48,7 @@
                 <li>
                   <h5 class="mr-4">Address :</h5>
                   <span
-                    class="text-muted"
+                    class="text-muted address"
                     v-if="
                       this.$session.get('user_type') == 'individual' ||
                       this.$session.get('user_type') == 'staff'
@@ -93,6 +93,7 @@
           class="col-xl-4 col-lg-4 col-md-6"
           v-if="cards.length > 0"
           v-for="card in cards"
+          :key="card.card_no"
         >
           <div class="card acc_balance" v-if="card.card_no">
             <div class="card-header">
@@ -110,13 +111,13 @@
                     {{ card.top_up_month_hkd }} HKD ]
                   </h4>
                 </div>
-                <div>
+                <!-- <div>
                   <p class="mb-1">Transfer this month</p>
                   <h4>
                     {{ card.transfer_month }} USD [
                     {{ card.transfer_month_hkd }} HKD ]
                   </h4>
-                </div>
+                </div> -->
               </div>
 
               <div class="btn-group mb-3">
@@ -153,8 +154,8 @@
                         <th>Status</th>
                       </tr>
                     </thead>
-                    <tbody>
-                      <tr v-if="topups.length > 0" v-for="top in topups">
+                    <tbody v-if="topups.length > 0">
+                      <tr v-for="top in topups" :key="top.id">
                         <td>
                           <span class="buy-thumb"
                             ><i class="la la-arrow-up"></i
@@ -277,7 +278,7 @@ export default {
       if (this.$session.get("user_type") == "company") {
         API_URL = API_BASE_URL + "/get/company/customer/profile";
       } else {
-        API_URL = API_BASE_URL + "/get/individual/customer/profile";
+        API_URL = API_BASE_URL + "/get/individual/account/detail";
       }
       return axios
         .get(API_URL, { headers })
@@ -313,10 +314,14 @@ export default {
   },
 };
 </script>
-<style>
+<style scoped>
+.address {
+  float: left;
+  width: 45%;
+}
+.text-muted,
 .text-danger {
   float: left;
-  width: 50%;
+  width: 45%;
 }
-
 </style>

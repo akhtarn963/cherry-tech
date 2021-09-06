@@ -130,7 +130,7 @@
                 </li>
                 <li>
                   <h5 class="mr-4">Present Address :</h5>
-                  <span class="text-muted"
+                  <span class="text-muted address"
                     >{{ data.present_address }}, {{ data.present_post_code }},
                     {{ data.present_city }}, {{ data.present_country }}</span
                   >
@@ -315,12 +315,16 @@ h5,
 .text-muted {
   color: #aeaed5 !important;
   font-size: 14px;
-  float: left;
-  width: 50%;
+  /* float: left;
+  width: 50%; */
 }
 .card-profile__info h5 {
-  width: 40%;
+  width: 45%;
   float: left;
+}
+.address {
+  float: left;
+  width: 45%;
 }
 </style>
 <style scoped>

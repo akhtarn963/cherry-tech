@@ -6,9 +6,14 @@
           <div class="card-body pt-2">
             <div class="balance-widget">
               <div class="round-box round-box-green">
-                <h3 class="mb-1">Available Balance</h3>
-                <div class="media-body" style="float: left">
-                  <h4 class="m-0">{{ total_balance }} USD</h4>
+                <h3 class="mb-3">Available Balance</h3>
+                <div v-for="cd in cards" :key="cd.card_no">
+                    <div class="media-body" style="float: left;">
+                        <h4 class="m-0">{{cd.card_no}}</h4>
+                    </div>
+                    <div class="text-right">
+                        <h4>{{cd.balance_usd}} USD</h4>
+                    </div>
                 </div>
                 <div class="text-right">
                   <h4></h4>
@@ -24,8 +29,13 @@
             <div class="balance-widget">
               <div class="round-box round-box-yellow">
                 <h3 class="mb-1">Pending Transaction Amount</h3>
-                <div class="media-body" style="float: left">
-                  <h4 class="m-0">{{ pending_balance }} USD</h4>
+                <div v-for="cd in cards" :key="cd.card_no">
+                    <div class="media-body" style="float: left;">
+                        <h4 class="m-0">{{cd.card_no}}</h4>
+                    </div>
+                    <div class="text-right">
+                        <h4>{{cd.balance_pending_usd}} USD</h4>
+                    </div>
                 </div>
                 <div class="text-right">
                   <h4></h4>
@@ -442,7 +452,7 @@ export default {
       if (this.$session.get("user_type") == "company") {
         API_URL = API_BASE_URL + "/get/company/customer/profile";
       } else {
-        API_URL = API_BASE_URL + "/get/individual/customer/profile";
+        API_URL = API_BASE_URL + "/get/individual/account/detail";
       }
       return axios
         .get(API_URL, { headers })

@@ -95,7 +95,7 @@ class CustIndividualController extends Controller
         return $result_data;
     }
 
-    public function editProfile() 
+    public function account_detail() 
     { 
        //return  $this->getCardBalance('3776 8401 0277 933');exit;
         $id = Auth::User()->id;
@@ -152,6 +152,69 @@ class CustIndividualController extends Controller
         if($user){
             $user->image = '';
             return response()->json(['success'=>1,'message'=>"",'response' => $user,'cards'=>$cards_data,'logs'=>$logs,'exchangeRate'=>$this->exchangeRate], $this-> successStatus); 
+        }else{
+            return response()->json(['success'=>0,'message'=>"User not found.",'error'=>'User not found.'], $this-> successStatus); 
+        }
+        
+    }
+
+    public function editProfile() 
+    { 
+       //return  $this->getCardBalance('3776 8401 0277 933');exit;
+        $id = Auth::User()->id;
+        $user_type = Auth::User()->user_type;
+        if($user_type=='staff'){
+            $user = DB::table('company_staffs as cust')
+            ->join('users as u', 'u.id', '=', 'cust.user_id')
+            ->select('cust.*','u.first_name', 'u.last_name', 'u.email','u.phone','u.status','u.user_type')
+            ->where('u.id',$id)
+            ->where('u.user_type','staff')
+            ->get()->first();
+        }else{
+            $user = DB::table('cust_individuals as cust')
+            ->join('users as u', 'u.id', '=', 'cust.user_id')
+            ->select('cust.*','u.first_name', 'u.last_name', 'u.email','u.phone','u.status','u.user_type')
+            ->where('u.id',$id)
+            ->where('u.user_type','individual')
+            ->get()->first();
+        }
+        
+        
+        $cards = DB::table('assigned_cards as ac')
+            ->join('cards as c', 'ac.card_id', '=', 'c.id')
+            ->leftJoin('top_ups as t', function($join)
+              {                           
+                  $join->on('t.card_id', '=', 'ac.card_id')->where('t.status', 'success');
+              })
+            ->select('c.card_no',DB::raw("COALESCE(sum(t.amount_received),0) as top_up"),DB::raw("(select COALESCE(sum(amount_received),0) from top_ups where card_id=ac.card_id and status='success' and MONTH(updated_at) = MONTH(CURRENT_DATE()) ) as top_up_month"),DB::raw("0 as transfer_month"),DB::raw("0 as spending_month"))
+            ->where('ac.user_id',$id)
+            ->groupby('c.id')
+            ->get();
+
+        /* $cards_data=array();
+        foreach($cards as $k=>$val){
+            $cards_data[$k] = $val;            
+            $pendingTrans = $this->getPendingTransaction($val->card_no);
+            $balance = ($this->getCardBalance($val->card_no) - $pendingTrans['pendingAmount']); 
+            $cards_data[$k]->balance_hkd = $balance;            
+            $cards_data[$k]->balance_usd = round($balance * $this->exchangeRate,2) ;
+            $cards_data[$k]->balance_pending_hkd = $pendingTrans['pendingAmount'];
+            $cards_data[$k]->balance_pending_usd = round($pendingTrans['pendingAmount'] * $this->exchangeRate,2) ;
+            $cards_data[$k]->top_up_month_hkd = round($val->top_up_month / $this->exchangeRate,2) ;
+            $cards_data[$k]->transfer_month_hkd = round($val->transfer_month / $this->exchangeRate,2) ;
+            $cards_data[$k]->pending_transaction = $pendingTrans['detail'];
+        } */
+        //$logs = Activity::select(DB::raw("COUNT(*) as total_log"),DB::raw("(select COUNT(*) from activity_log where log_name='Login' and DATE(created_at) = CURRENT_DATE() AND causer_id='$id') as today_logs"))->where('log_name' , 'Login')->where('causer_id',$id)->get()->first(); 
+        //$last_log =  Activity::select('created_at')->where('log_name' , 'Login')->where('causer_id',$id)->get()->last(); //returns 'other-log';
+        /* if($last_log){
+            $logs['last_login'] =  Date("d F,Y h:i A",strtotime($last_log->created_at));; 
+        }else{
+            $logs['last_login'] =  ''; 
+        } */
+       
+        if($user){
+            $user->image = '';
+            return response()->json(['success'=>1,'message'=>"",'response' => $user], $this-> successStatus); 
         }else{
             return response()->json(['success'=>0,'message'=>"User not found.",'error'=>'User not found.'], $this-> successStatus); 
         }

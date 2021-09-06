@@ -17,12 +17,14 @@ class FinancialApis extends Controller
     public $encode = '' ;
     public $key='' ;
     public $iv='';
+    public $exchangeRate=1;
 
     public function __construct()
     {
         $this->encode = config('app.enc_data.encode');
         $this->key = config('app.enc_data.key');
         $this->iv = config('app.enc_data.iv');
+        $this->exchangeRate = Exchangerate::get()->first()->hkdvalue;
     }
 
     //$client = new Client([(['base_uri' => 'https://reqres.in/']);
@@ -101,6 +103,7 @@ class FinancialApis extends Controller
         $result = json_decode($response);
         $trans_detail = $result->transactionDetails->transactionDetail;        
         $pendingAmount = 0;
+        $result_data=[];
         if($result && $result->returnCode=='VSC000'){           
             foreach($trans_detail as $key=>$val){
                 $pendingAmount += $val->billAmount;
@@ -108,9 +111,9 @@ class FinancialApis extends Controller
                 $trans_detail[$key]->transDate = date('d M Y',strtotime($val->transDate));
                 $trans_detail[$key]->acctNumber =  openssl_decrypt(hex2bin($val->acctNumber), $this->encode, $this->key,OPENSSL_RAW_DATA);
             }
+            $result_data['detail'] = $trans_detail;
+            $result_data['pendingAmount'] = $pendingAmount;
         }
-        $result_data['detail'] = $trans_detail;
-        $result_data['pendingAmount'] = $pendingAmount;
         return $result_data;
     }
 
@@ -287,33 +290,32 @@ class FinancialApis extends Controller
             ->get();
         }
         
-        $exchangeRate = Exchangerate::get()->first()->hkdvalue;
-        $cards_data=array();
-        foreach($cards as $k=>$val){
-            $cards_data[$k] = $val;
-            $pendingTrans = $this->getPendingTransaction($val->card_no);
-            $balance = $this->getCardBalance($val->card_no) - $pendingTrans['pendingAmount']; 
-            $cards_data[$k]->balance_hkd = strval(round($balance,2));
-            $cards_data[$k]->balance_usd = strval(round($balance * $exchangeRate,2)) ;
-            $cards_data[$k]->balance_pending_hkd = strval($pendingTrans['pendingAmount']);
-            $cards_data[$k]->balance_pending_usd = strval(round($pendingTrans['pendingAmount'] * $this->exchangeRate,2)) ;
-            $cards_data[$k]->pending_transaction = $pendingTrans['detail'];
-        }
-        $pending = [];
-        $pending_trans = [];
-        foreach($cards_data as $key=>$value){
-            foreach($val->pending_transaction as $k=>$val){
-                $pending[$k] = $val;
+        if(count($cards) >0){
+            $cards_data=array();
+            $pending_trans = [];
+            foreach($cards as $k=>$val){
+                $cards_data[$k] = $val;
+                $pendingTrans = $this->getPendingTransaction($val->card_no);
+                $balance = $this->getCardBalance($val->card_no) - $pendingTrans['pendingAmount']; 
+                $cards_data[$k]->balance_hkd = strval(round($balance,2));
+                $cards_data[$k]->balance_usd = strval(round($balance * $this->exchangeRate,2)) ;
+                $cards_data[$k]->balance_pending_hkd = strval($pendingTrans['pendingAmount']);
+                $cards_data[$k]->balance_pending_usd = strval(round($pendingTrans['pendingAmount'] * $this->exchangeRate,2)) ;
+                $cards_data[$k]->pending_transaction = $pendingTrans['detail'];
             }
-            $pending_trans[]=$pending;
-            unset($cards_data[$key]->pending_transaction);
-        }
-        $data->cards = $cards_data;
-        $data->pending_transaction = $pending_trans;
-        if($cards){
+            
+            foreach($cards_data as $key=>$value){
+                foreach($value->pending_transaction as $k=>$val){
+                    $pending_trans[] = $val;
+                }
+                unset($cards_data[$key]->pending_transaction);
+            }
+            $data->cards = $cards_data;
+            $data->pending_transaction = $pending_trans;
+       
             return response()->json(['success'=>1,'message'=>"",'response' => $data], $this-> successStatus); 
         }else{
-            return response()->json(['success'=>0,'message'=>"No card assigned.",'error'=>'No card assigned.'], $this-> successStatus); 
+            return response()->json(['success'=>0,'message'=>"No card assigned.",'response'=>''], $this-> successStatus); 
         }
         
     } 

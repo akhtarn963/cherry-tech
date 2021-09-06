@@ -31,7 +31,7 @@
                                     name="gender"                                       
                                     :disabled="isDisable(filled_info.gender)"                                   
                                 >
-                                    <option value="">Select</option>
+                                    <option value="">Select </option>
                                     <option value="male">Male</option>
                                     <option value="female">Female</option>
                                 </select>
@@ -40,7 +40,7 @@
                                 <label class="mr-sm-2" style="font-size: 20px;">Address</label>
                             </div>
                             <validate-field title="Street Address" field="present-address" :validations="$v.form_individual.present_address" class="col-xl-6" :disable_validate="isDisable(filled_info.present_address)"/>                           
-                            <validate-field title="City" field="present_city" :validations="$v.form_individual.present_city" class="col-xl-6" :disable_validate="filled_info.present_city!=''"/>
+                            <validate-field title="City" field="present_city" :validations="$v.form_individual.present_city" class="col-xl-6" :disable_validate="isDisable(filled_info.present_city)"/>
                             <validate-field title="Postal / ZipCode" field="present_post_code" :validations="$v.form_individual.present_post_code" class="col-xl-6" :disable_validate="isDisable(filled_info.present_post_code)"/>
                             <validate-field title="Country" field="present_country" :validations="$v.form_individual.present_country" class="col-xl-6">
                                 <select
@@ -332,12 +332,12 @@
                             </validate-field>
                             <div class="form-group col-xl-12" style="margin-bottom:5px;border-bottom: 1px solid #423a6f;"> 
                                 <label class="mr-sm-2" style="font-size: 20px;display:block;">Mailing Address</label>
-                                <div v-if="filled_info.perm_address =='' || filled_info.perm_city =='' || filled_info.perm_post_code =='' || filled_info.perm_country ==''">
+                                <div v-if="!filled_info.perm_address || !filled_info.perm_city || !filled_info.perm_post_code || !filled_info.perm_country">
                                 <input v-on:change="same_add()" type="checkbox" name="same_as_add" id="same_as_add" v-model="same_as_add" value="1"> <label class="otp_label" for="is_otp"> Same as Address</label>    
                                 </div> 
                             </div>
                             <validate-field title="Street Address" field="perm_address" :validations="$v.form_individual.perm_address" class="col-xl-6" :disable_validate="isDisable(filled_info.perm_address)"/>                           
-                            <validate-field title="City" field="perm_city" :validations="$v.form_individual.perm_city" class="col-xl-6" :disable_validate="filled_info.perm_city!=''"/>
+                            <validate-field title="City" field="perm_city" :validations="$v.form_individual.perm_city" class="col-xl-6" :disable_validate="isDisable(filled_info.perm_city)"/>
                             <validate-field title="Postal / ZipCode" field="perm_post_code" :validations="$v.form_individual.perm_post_code" class="col-xl-6" :disable_validate="isDisable(filled_info.perm_post_code)"/>
                             <validate-field title="Country" field="perm_country" :validations="$v.form_individual.perm_country" class="col-xl-6">
                                 <select
@@ -629,7 +629,7 @@
                             </validate-field>
 
                             <div class="form-group col-12">                                
-                                <button class="float-left btn btn-success pl-5 pr-5" v-if="filled_info.gender =='' || filled_info.present_address =='' || filled_info.present_city =='' || filled_info.present_post_code =='' || filled_info.present_country =='' || filled_info.perm_address =='' || filled_info.perm_city =='' || filled_info.perm_post_code =='' || filled_info.perm_country ==''">Save</button>
+                                <button class="float-left btn btn-success pl-5 pr-5" v-if="!filled_info.gender || !filled_info.present_address || !filled_info.present_city || !filled_info.present_post_code || !filled_info.present_country || !filled_info.perm_address || !filled_info.perm_city || !filled_info.perm_post_code || !filled_info.perm_country">Save</button>
                                 <p class="float-left" style="margin-left: 20px;margin-top: 10px;color: #e46868;">If you wish to apply for a card, please proceed to "My Card(s)".</p>
                             </div>
                         </div>
@@ -1015,21 +1015,7 @@
                     perm_city: "",
                     perm_post_code: "",
                     perm_country: "",
-                },
-                filled_info:{
-                    first_name: "",
-                    last_name: "",
-                    birth_date: "",
-                    gender: "",
-                    present_address: "",
-                    present_city: "",
-                    present_post_code: "",
-                    present_country: "",
-                    perm_address: "",
-                    perm_city: "",
-                    perm_post_code: "",
-                    perm_country: "",
-                },
+                },                
                 form_company:{
                     company_name: "",
                     reg_no: "",
@@ -1048,6 +1034,7 @@
                     from: new Date(new Date().setFullYear(new Date().getFullYear()-18)),
                 },
                 same_as_add:0,
+                filled_info:{},
             }
         },
 
@@ -1079,9 +1066,15 @@
         computed: {
             isDisable(){
             return message => {
-                return (message!='') ? true : false;
+                return (message) ? true : false;
                 }
-            }
+            },
+            showSaveButton(){
+            return message => {
+                return (message) ? true : false;
+                }
+            },
+
         },
         mounted() {
             this.EditRecord()
@@ -1125,7 +1118,7 @@
                         toast.success(res.data.message);
                         }
                         this.$session.set('name', this.form_individual.first_name);
-                        //this.$router.go(0);
+                        this.$router.go(0);
                     }).catch((error) => {
                         // toast.error(error.response.data.error);
                     }).finally((error) => {
@@ -1190,9 +1183,18 @@
                         this.validate_Reg = (this.form_company.reg_no !='' && this.form_company.reg_no !=null) ? true : false;  
                     }
                     else{
-                        this.form_individual = res.data.response;
-                        this.filled_info = res.data.response;
-                        var default_dob = new Date(new Date().setFullYear(new Date().getFullYear()-18));
+                        this.form_individual = res.data.response;                        
+                        this.filled_info.gender=res.data.response.gender;
+                        this.filled_info.present_address= res.data.response.present_address;
+                        this.filled_info.present_city= res.data.response.present_city;
+                        this.filled_info.present_post_code= res.data.response.present_post_code;
+                        this.filled_info.present_country= res.data.response.present_country;
+                        this.filled_info.perm_address= res.data.response.perm_address;
+                        this.filled_info.perm_city= res.data.response.perm_city;
+                        this.filled_info.perm_post_code= res.data.response.perm_post_code;
+                        this.filled_info.perm_country= res.data.response.perm_country;
+
+                       var default_dob = new Date(new Date().setFullYear(new Date().getFullYear()-18));
                         this.is_default_birth_date = (this.form_individual.birth_date) ? false : true;
                         this.form_individual.birth_date = (this.form_individual.birth_date) ? this.form_individual.birth_date : default_dob;
                     }
