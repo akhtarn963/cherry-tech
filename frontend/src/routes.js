@@ -115,7 +115,7 @@ import ViewVerification from '@app/contents/admin/ViewVerification.vue';
 import EditVerification from '@app/contents/admin/EditVerification.vue';
 //import CurrencyRate from '@app/contents/admin/settings/CurrencyRate.vue';
 import ChangePassword from '@app/contents/admin/ChangePassword.vue';
-
+import AddTopUp from '@app/contents/admin/settings/AddTopUp.vue';
 
 
 export default [
@@ -240,6 +240,8 @@ export default [
             { path: 'rules', meta: {title: 'Rules'}, component: Rules },
             { path: 'edit-rule/:id', meta: {title: 'Edit Rule'}, component: GetRule },
             { path: 'currency', meta: {title: 'Currency Exchange Rate'}, component: Currency },
+            //{ path: 'add-top-up', meta: {title: 'Add Top Up'}, component: AddTopUp },
+            { path: 'add-top-up/:id', meta: {title: 'Add Top Up'}, component: AddTopUp },
             
         ]},
         

@@ -59,8 +59,9 @@
                                         <a href="javascript:;" v-on:click="updateExpiry(row.row.card_no)" class="badge badge-warning">Update Expiry</a>
                                     </span>                                           
                                     <span v-else-if="row.column.field == 'action'">
-                                        <router-link :to="'/admin/settings/edit-card/' + row.row.id" class="badge badge-primary"><i class="fa fa-pencil"></i></router-link> 
-                                        <a href="javascript:;" v-on:click="deleteCard(row.row.id)" class="badge badge-danger"><i class="fa fa-trash"></i></a>
+                                        <router-link :to="'/admin/settings/edit-card/' + row.row.id" class="badge badge-primary" title="Edit Card"><i class="fa fa-pencil"></i></router-link> 
+                                        <router-link :to="'/admin/settings/add-top-up/' + row.row.id" class="badge badge-success" title="Add Top Up"><i class="fa fa-plus"></i></router-link> 
+                                        <a href="javascript:;" v-on:click="deleteCard(row.row.id)" class="badge badge-danger" title="Delete Card"><i class="fa fa-trash"></i></a>
                                     </span>
                                     <span v-else>
                                         {{ row.formattedRow[row.column.field] }}

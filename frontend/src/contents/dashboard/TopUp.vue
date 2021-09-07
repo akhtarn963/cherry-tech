@@ -21,8 +21,8 @@
                         <div class="transaction-table">
                             <div class="table-responsive">
                                 <table class="table mb-0 table-responsive-sm" v-if="selected_tab_name == 'topup'">
-                                    <tbody>
-                                    <tr v-if="topups.length > 0" v-for="top in topups">
+                                    <tbody v-if="topups.length > 0" >
+                                    <tr v-for="top in topups" :key="top.id">
                                         <td><span class="buy-thumb"><i class="la la-arrow-up"></i></span>
                                         </td>
                                         <td>
@@ -125,5 +125,8 @@
 <style scoped>
 .table-responsive-sm {
     min-width: 47rem;
+}
+.transaction-table .badge {
+    color: #000;
 }
 </style>

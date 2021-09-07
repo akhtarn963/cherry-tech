@@ -59,7 +59,7 @@
                                 </select>
                             </validate-field>
                             <div class="form-group col-12">
-                                <button class="btn btn-success pl-5 pr-5">Update</button>
+                                <button class="btn btn-success pl-5 pr-5 waves-effect">Update</button>
                             </div>
                         </div>
                     </form>

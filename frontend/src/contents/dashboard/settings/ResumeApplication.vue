@@ -1354,7 +1354,7 @@ const validImageTypes = ['image/gif', 'image/jpeg', 'image/png','application/pdf
                 this.user_data.fileName1 = $e.target.value.replace(/.*(\/|\\)/, '');
                 const file = $e.target.files[0];
                 this.url_1 = "";
-                console.log(file.type);
+                console.log(file);
                 if (file && validImageTypes.includes(file.type) && file.size < 1048576) {
                     if(file.type!='application/pdf'){
                         this.url_1 = URL.createObjectURL(file);

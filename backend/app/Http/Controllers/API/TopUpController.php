@@ -40,9 +40,13 @@ class TopUpController extends Controller
     } 
 
     public function topup_request(Request $request) 
-    { 
-        $user_id = Auth::User()->id;
+    {         
         $user_type = Auth::User()->user_type;
+        if($user_type=='super-admin'){
+            $user_id = AssignedCards::where('card_id',$request->card_id)->get()->first()->user_id;
+        }else{
+            $user_id = Auth::User()->id;
+        }
 
         $input = $request->all(); 
         $input['user_id'] = $user_id;

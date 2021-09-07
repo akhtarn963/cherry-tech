@@ -65,7 +65,7 @@ class CardController extends Controller
             $card = Cards::where('card_no',$card_no)->get()->first(); 
         }
         if($card) {
-            return response()->json(['success'=>0,'message'=>'Card number already exists, use another!','response'=>''], $this-> successStatus); 
+            return response()->json(['success'=>0,'message'=>'Card number already exists, use another!','response'=>$card], $this-> successStatus); 
         } else{
             return response()->json(['success'=>1,'message'=>'Card number does no exist','response' => ''], $this->successStatus);  
         }

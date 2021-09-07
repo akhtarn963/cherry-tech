@@ -53,7 +53,7 @@
                     @change="hasMedia(topup.card_id)"
                 >
                     <option value="">Select</option>
-                    <option v-for = "card in cards" :value="card.id">{{card.card_no}}</option>
+                    <option v-for = "card in cards" :value="card.id" :key="card.id">{{card.card_no}}</option>
                 </select>
             </div>
         </validate-field>
@@ -65,7 +65,6 @@
                     name="amount"
                     @keyup="calcReceived"
                 >
-                </input>
         </validate-field>
         <validate-field type="number" title="Service Charges (3%)" field="service_charges_value" :validations="$v.topup.service_charges_value" disable_validate="1"></validate-field>
         <validate-field type="number" title="Amount Received" field="amount_received" :validations="$v.topup.amount_received" placeholder="125.00 USD">
@@ -76,7 +75,6 @@
                     name="amount_received"
                     @keyup="calcSend"
                 >
-                </input>
         </validate-field>
 
         <button type="submit" name="submit" class="btn btn-success btn-block">Send Request</button>
