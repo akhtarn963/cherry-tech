@@ -75,13 +75,13 @@ class SupportTicketController extends Controller
                 $query->orderBy('updated_at', 'desc');
             }
         
-        $topups = $query->paginate($request->perPage);       
+        $supports = $query->paginate($request->perPage);       
         // Total Records 
-        $countRecords = $topups->total();    
+        $countRecords = $supports->total();    
 
         $data =   (object) array();        
         $mids = [];
-        foreach($topups as $key=>$value){
+        foreach($supports as $key=>$value){
             $data->$key = $value;
             $data->$key->category = ucfirst($value->category);
             $data->$key->updated_at = Date("Y-m-d",strtotime($value->updated_at));

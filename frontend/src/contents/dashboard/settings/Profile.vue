@@ -1069,12 +1069,6 @@
                 return (message) ? true : false;
                 }
             },
-            showSaveButton(){
-            return message => {
-                return (message) ? true : false;
-                }
-            },
-
         },
         mounted() {
             this.EditRecord()

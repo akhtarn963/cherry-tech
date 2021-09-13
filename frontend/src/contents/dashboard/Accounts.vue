@@ -1,4 +1,4 @@
-<template>
+/* <template>
   <div class="content-body">
     <div class="container-fluid">
       <div class="row">
@@ -46,7 +46,7 @@
 
               <ul class="card-profile__info">
                 <li>
-                  <h5 class="mr-4">Address :</h5>
+                  <h5 class="mr-2">Address :</h5>
                   <span
                     class="text-muted address"
                     v-if="
@@ -54,8 +54,9 @@
                       this.$session.get('user_type') == 'staff'
                     "
                     >{{ user_data.present_address }},{{
-                      user_data.present_city
-                    }}, {{ user_data.present_country }}</span
+                      user_data.present_post_code
+                    }},{{ user_data.present_city }},
+                    {{ user_data.present_country }}</span
                   >
                   <span
                     class="text-muted"
@@ -65,15 +66,15 @@
                   >
                 </li>
                 <li class="mb-1">
-                  <h5 class="mr-4">Total Log :</h5>
-                  <span class="text-muted" v-if="logs.total_log"
+                  <h5 class="mr-2">Total Log :</h5>
+                  <span class="text-muted address" v-if="logs.total_log"
                     >{{ logs.total_log }} Time (Today
                     {{ logs.today_logs }} Times)</span
                   >
                 </li>
                 <li>
-                  <h5 class="text-danger mr-4">Last Log :</h5>
-                  <span class="text-danger">{{ logs.last_login }}</span>
+                  <h5 class="text-danger mr-2">Last Log :</h5>
+                  <span class="text-danger address">{{ logs.last_login }}</span>
                 </li>
               </ul>
               <!--<div class="social-icons">
@@ -317,11 +318,19 @@ export default {
 <style scoped>
 .address {
   float: left;
-  width: 45%;
+  width: 50% !important;
 }
-.text-muted,
+.text-muted {
+  float: left;
+  width: 50%;
+}
 .text-danger {
   float: left;
-  width: 45%;
+  width: 48%;
 }
-</style>
+li {
+    list-style: none;
+    float: left;
+    width: 100%;
+}
+</style> */

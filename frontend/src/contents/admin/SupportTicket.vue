@@ -52,8 +52,10 @@
                                     </span>
 
                                     <!-- For Support Ticket Category -->
-
-                                    <span v-else-if="row.column.field == 'category' && row.row.category == 'Sign Up'" class="badge categorybadge">     
+                                    <span v-else-if="row.column.field == 'category'" class="badge categorybadge">     
+                                        {{row.row.category}}
+                                    </span>
+                                   <!-- <span v-else-if="row.column.field == 'category' && row.row.category == 'Sign Up'" class="badge categorybadge">     
                                         Sign Up
                                     </span>
 
@@ -83,7 +85,7 @@
 
                                     <span v-else-if="row.column.field == 'category' && row.row.category == 'Others'" class="badge categorybadge">     
                                         Others
-                                    </span>
+                                    </span> -->
 
                                     <span v-else-if="row.column.field == 'action'">
                                         <router-link :to="'/admin/view-support-ticket/' + row.row.id" class="badge badge-info"><i class="fa fa-eye"></i></router-link> 
@@ -202,7 +204,8 @@
                                         { value: 'Fees', text: 'Fees' }, 
                                         { value: 'Security', text: 'Security' }, 
                                         { value: 'Transactions', text: 'Transactions' }, 
-                                        { value: 'Top-Up', text: 'Top-Up' }, 
+                                        { value: 'Top-Up', text: 'Top Up' }, 
+                                        { value: 'Edit Profile', text: 'Edit Profile Information' }, 
                                         { value: 'Others', text: 'Others' }, 
                                     ],
                         },

@@ -59,7 +59,9 @@
                             </div>
                         </div>
                     </li>    
-                    <li v-if="user_data.length=='0'">
+                </ul>
+                 <ul class="linked_account" v-else>
+                    <li>
                         <div class="row">
                             <div class="col-9">
                                 <div class="media">

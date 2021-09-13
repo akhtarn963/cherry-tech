@@ -279,4 +279,35 @@ class CustIndividualController extends Controller
             }
         
     }
+
+    public function updateProfileByAdmin(Request $request) 
+    { 
+        $requested_data = $request->all();
+        $user_type = User::where('id',$request->user_id)->get()->first()->user_type;  
+        $data = array(
+                    'birth_date'=>date("Y-m-d",strtotime($request->birth_date. ' + 1 days')),
+                    'gender'=>$request->gender,
+                    'present_address'=>$request->present_address,
+                    'present_city'=>$request->present_city,
+                    'present_post_code'=>$request->present_post_code,
+                    'present_country'=>$request->present_country,
+                    'perm_address'=>$request->perm_address,
+                    'perm_city'=>$request->perm_city,
+                    'perm_post_code'=>$request->perm_post_code,
+                    'perm_country'=>$request->perm_country
+                );
+                if($user_type=='staff'){
+                    $update =  CompanyStaff::where('user_id',$request->user_id)->update($data);
+                }else{
+                    $update =  CustIndividual::where('user_id',$request->user_id)->update($data);
+                }
+                
+                if($update==1){
+                    return response()->json(['success'=>1,'message'=>"profile updated successfully!",'response' => $data], $this-> successStatus); 
+                }elseif($update==0){
+                    return response()->json(['success'=>1,'message'=>"Nothing changed",'response' => $requested_data], $this-> successStatus); 
+                }else{
+                    return response()->json(['success'=>0,'message'=>"Something went wrong",'error'=>'Something went wrong.'], $this-> successStatus); 
+                }
+            }
 }

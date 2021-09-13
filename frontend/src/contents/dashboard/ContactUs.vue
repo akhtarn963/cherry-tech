@@ -35,6 +35,7 @@
                         <option value="Security">Security</option>
                         <option value="Transactions">Transactions</option>
                         <option value="Top-Up">Top-Up</option>
+                        <option value="Edit Profile">Edit Profile Information</option>
                         <option value="Others">Others</option>
                     </select>
                 </div>

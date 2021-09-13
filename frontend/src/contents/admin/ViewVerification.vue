@@ -30,11 +30,11 @@
 
               <ul class="card-profile__info">
                 <li>
-                  <h5 class="mr-4">Application Ref#</h5>
+                  <h5 class="mr-2">Application Ref#</h5>
                   <span class="text-muted">{{ data.ref_no }}</span>
                 </li>
                 <li>
-                  <h5 class="mr-4">Application Status :</h5>
+                  <h5 class="mr-2">Application Status :</h5>
                   <span class="text-muted">
                     <span
                       class="badge badge-info"
@@ -63,19 +63,19 @@
                   </span>
                 </li>
                 <li>
-                  <h5 class="mr-4">Submission Date :</h5>
+                  <h5 class="mr-2">Submission Date :</h5>
                   <span class="text-muted">{{ data.application_date }}</span>
                 </li>
                 <!-- <li>
-                                    <h5 class="mr-4">Video Meeting Date :</h5>
+                                    <h5 class="mr-2">Video Meeting Date :</h5>
                                     <span class="text-muted">{{data.meeting_date}}</span>
                                 </li>
                                 <li>
-                                    <h5 class="mr-4">Video Meeting Time :</h5>
+                                    <h5 class="mr-2">Video Meeting Time :</h5>
                                     <span class="text-muted">{{data.meeting_time}}</span>
                                 </li>
                                 <li>
-                                    <h5 class="mr-4">Video Meeting Status :</h5>
+                                    <h5 class="mr-2">Video Meeting Status :</h5>
                                     <span class="text-muted">
                                     <span class="badge badge-warning" v-if="data.meeting_status=='pending'">  Pending </span>
                                     <span class="badge badge-success" v-if="data.meeting_status=='done'">  Done </span>
@@ -97,39 +97,39 @@
               </div>
               <ul class="card-profile__info">
                 <li>
-                  <h5 class="mr-4">Name :</h5>
+                  <h5 class="mr-2">Name :</h5>
                   <span class="text-muted"
                     >{{ data.first_name }} {{ data.last_name }}</span
                   >
                 </li>
                 <li>
-                  <h5 class="mr-4">Email :</h5>
+                  <h5 class="mr-2">Email :</h5>
                   <span class="text-muted">{{ data.email }}</span>
                 </li>
                 <li>
-                  <h5 class="mr-4">Phone :</h5>
+                  <h5 class="mr-2">Phone :</h5>
                   <span class="text-muted">{{ data.phone }}</span>
                 </li>
                 <li>
-                  <h5 class="mr-4">Dob :</h5>
+                  <h5 class="mr-2">Dob :</h5>
                   <span class="text-muted">{{ data.birth_date }}</span>
                 </li>
                 <li>
-                  <h5 class="mr-4">Gender :</h5>
+                  <h5 class="mr-2">Gender :</h5>
                   <span class="text-muted">{{
                     data.gender.charAt(0).toUpperCase() + data.gender.slice(1)
                   }}</span>
                 </li>
                 <li>
-                  <h5 class="mr-4">Permanent Country :</h5>
+                  <h5 class="mr-2">Permanent Country :</h5>
                   <span class="text-muted">{{ data.perm_country }}</span>
                 </li>
                 <li>
-                  <h5 class="mr-4">Resident Country :</h5>
+                  <h5 class="mr-2">Resident Country :</h5>
                   <span class="text-muted">{{ data.present_country }}</span>
                 </li>
                 <li>
-                  <h5 class="mr-4">Present Address :</h5>
+                  <h5 class="mr-2">Present Address :</h5>
                   <span class="text-muted address"
                     >{{ data.present_address }}, {{ data.present_post_code }},
                     {{ data.present_city }}, {{ data.present_country }}</span
@@ -158,7 +158,7 @@
               </div>
               <ul class="card-profile__info" v-if="docs.length > 0">
                 <li v-for="doc in docs" v-bind:key="doc">
-                  <h5 class="mr-4">{{ doc.title }} :</h5>
+                  <h5 class="mr-2">{{ doc.title }} :</h5>
                   <span class="text-muted"
                     ><a target="_blank" :href="doc.url" class="badge badge-info"
                       >Download</a
@@ -315,20 +315,25 @@ h5,
 .text-muted {
   color: #aeaed5 !important;
   font-size: 14px;
-  /* float: left;
-  width: 50%; */
+  float: left;
+  width: 50%;
 }
 .card-profile__info h5 {
-  width: 45%;
+  width: 48%;
   float: left;
 }
 .address {
   float: left;
-  width: 45%;
+  width: 50%;
 }
 </style>
 <style scoped>
 .content-body {
   margin-left: 260px !important;
+}
+li {
+    list-style: none;
+    float: left;
+    width: 100%;
 }
 </style>

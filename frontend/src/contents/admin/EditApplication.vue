@@ -32,11 +32,11 @@
 
               <ul class="card-profile__info">
                 <li>
-                  <h5 class="mr-4">Application Ref#</h5>
+                  <h5 class="mr-2">Application Ref#</h5>
                   <span class="text-muted">{{ data.ref_no }}</span>
                 </li>
                 <li>
-                  <h5 class="mr-4">Application Status :</h5>
+                  <h5 class="mr-2">Application Status :</h5>
                   <span class="text-muted">
                     <span
                       class="badge badge-info"
@@ -65,19 +65,19 @@
                   </span>
                 </li>
                 <li>
-                  <h5 class="mr-4">Submission Date :</h5>
+                  <h5 class="mr-2">Submission Date :</h5>
                   <span class="text-muted">{{ data.application_date }}</span>
                 </li>
                 <li>
-                  <h5 class="mr-4">Video Meeting Date :</h5>
+                  <h5 class="mr-2">Video Meeting Date :</h5>
                   <span class="text-muted">{{ data.meeting_date }}</span>
                 </li>
                 <li>
-                  <h5 class="mr-4">Video Meeting Time :</h5>
+                  <h5 class="mr-2">Video Meeting Time :</h5>
                   <span class="text-muted">{{ data.meeting_time }}</span>
                 </li>
                 <li>
-                  <h5 class="mr-4">Video Meeting Status :</h5>
+                  <h5 class="mr-2">Video Meeting Status :</h5>
                   <span class="text-muted">
                     <span
                       class="badge badge-info"
@@ -120,24 +120,34 @@
               </div>
               <ul class="card-profile__info">
                 <li>
-                  <h5 class="mr-4">Dob :</h5>
+                  <h5 class="mr-2">Dob :</h5>
                   <span class="text-muted">{{ data.birth_date }}</span>
                 </li>
                 <li>
-                  <h5 class="mr-4">Gender :</h5>
+                  <h5 class="mr-2">Gender :</h5>
                   <span class="text-muted">{{ data.gender }}</span>
                 </li>
                 <li>
-                  <h5 class="mr-4">Permanent Country :</h5>
+                  <h5 class="mr-2">Permanent Country :</h5>
                   <span class="text-muted">{{ data.perm_country }}</span>
                 </li>
                 <li>
-                  <h5 class="mr-4">Resident Country :</h5>
+                  <h5 class="mr-2">Resident Country :</h5>
                   <span class="text-muted">{{ data.present_country }}</span>
                 </li>
                 <li>
-                  <h5 class="mr-4">Present Address :</h5>
-                  <span class="text-muted">{{ data.present_address }}</span>
+                  <h5 class="mr-2">Present Address :</h5>
+                  <span class="text-muted address"
+                    >{{ data.present_address }}, {{ data.present_post_code }},
+                    {{ data.present_city }}, {{ data.present_country }}</span
+                  >
+                </li>
+                <li>
+                  <h5 class="mr-2">Mailing Address :</h5>
+                  <span class="text-muted address"
+                    >{{ data.perm_address }}, {{ data.perm_post_code }},
+                    {{ data.perm_city }}, {{ data.perm_country }}</span
+                  >
                 </li>
               </ul>
             </div>
@@ -154,7 +164,7 @@
               </div>
               <ul class="card-profile__info" v-if="docs.length > 0">
                 <li v-for="doc in docs" :key="doc.url">
-                  <h5 class="mr-4">{{ doc.title }} :</h5>
+                  <h5 class="mr-2">{{ doc.title }} :</h5>
                   <span class="text-muted"
                     ><a target="_blank" :href="doc.url" class="badge badge-info"
                       >Download</a
@@ -398,5 +408,10 @@ export default {
 <style scoped>
 .content-body {
   margin-left: 260px !important;
+}
+li {
+    list-style: none;
+    float: left;
+    width: 100%;
 }
 </style>

@@ -55,53 +55,65 @@
                 "
               >
                 <li>
-                  <h5 class="mr-4">Dob :</h5>
+                  <h5 class="mr-2">Dob :</h5>
                   <span class="text-muted">{{ other_info.birth_date }}</span>
                 </li>
                 <li>
-                  <h5 class="mr-4">Gender :</h5>
+                  <h5 class="mr-2">Gender :</h5>
                   <span class="text-muted">{{
                     other_info.gender.charAt(0).toUpperCase() +
                     other_info.gender.slice(1)
                   }}</span>
                 </li>
                 <li>
-                  <h5 class="mr-4">Permanent Country :</h5>
+                  <h5 class="mr-2">Permanent Country :</h5>
                   <span class="text-muted">{{ other_info.perm_country }}</span>
                 </li>
                 <li>
-                  <h5 class="mr-4">Resident Country :</h5>
+                  <h5 class="mr-2">Resident Country :</h5>
                   <span class="text-muted">{{
                     other_info.present_country
                   }}</span>
                 </li>
                 <li>
-                  <h5 class="mr-4">Present Address :</h5>
-                  <span class="text-muted">{{
-                    other_info.present_address
-                  }}</span>
+                  <h5 class="mr-2">Present Address :</h5>
+                  <span class="text-muted address"
+                    >{{ other_info.present_address }},
+                    {{ other_info.present_post_code }},
+                    {{ other_info.present_city }},
+                    {{ other_info.present_country }}</span
+                  >
+                </li>
+                <li>
+                  <h5 class="mr-2">Mailing Address :</h5>
+                  <span class="text-muted address"
+                    >{{ other_info.perm_address }},
+                    {{ other_info.perm_post_code }},
+                    {{ other_info.perm_city }},
+                    {{ other_info.perm_country }}</span
+                  >
                 </li>
               </ul>
 
               <ul class="card-profile__info" v-if="user.user_type == 'company'">
                 <li>
-                  <h5 class="mr-4">Registration No. :</h5>
+                  <h5 class="mr-2">Registration No. :</h5>
                   <span class="text-muted">{{ other_info.reg_no }}</span>
                 </li>
                 <li>
-                  <h5 class="mr-4">Address :</h5>
+                  <h5 class="mr-2">Address :</h5>
                   <span class="text-muted">{{ other_info.address }}</span>
                 </li>
                 <li>
-                  <h5 class="mr-4">City :</h5>
+                  <h5 class="mr-2">City :</h5>
                   <span class="text-muted">{{ other_info.city }}</span>
                 </li>
                 <li>
-                  <h5 class="mr-4">Post Code :</h5>
+                  <h5 class="mr-2">Post Code :</h5>
                   <span class="text-muted">{{ other_info.post_code }}</span>
                 </li>
                 <li>
-                  <h5 class="mr-4">Country :</h5>
+                  <h5 class="mr-2">Country :</h5>
                   <span class="text-muted">{{ other_info.country }}</span>
                 </li>
               </ul>
@@ -679,5 +691,10 @@ export default {
 <style scoped>
 .content-body {
   margin-left: 260px !important;
+}
+li {
+    list-style: none;
+    float: left;
+    width: 100%;
 }
 </style>
