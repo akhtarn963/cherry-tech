@@ -71,7 +71,7 @@
                     <div class="card-body pt-0">
                         <div class="balance-widget">
                             <div class="round-box round-box-blue">
-                                <router-link to="/admin/accounts" class="nav-link side">
+                                <router-link to="/admin/settings/accounts" class="nav-link side">
                                     <h3 class="mb-1">Total Users</h3>
                                     <div v-for="(value, name, index) in users" :key="index">
                                         <div class="media-body" style="float: left;">

@@ -592,28 +592,32 @@ class CardApplicationController extends Controller
         if($request->step_id == 4){
             $CardApplications->meeting_time_from = date("Y-m-d H:i:s",strtotime($request->meeting_time_from));
             $CardApplications->time_slot_id = $request->time_slot_id; 
-            $check_schedule = $this->check_schedule($id,$request->meeting_time_from,$request->time_slot_id);
-            if($check_schedule < 3) {
-                $CardApplications->is_completed = 1;
-                $CardApplications->completion_date = date("Y-m-d"); 
-                $CardApplications->status = 'submitted'; 
-                $CardApplications->step_id = 4; 
-                $CardApplications->save();
-                $input = $request->all();                
-            
-                $user = Auth::User();
-                Mail::to($user->email)
-                ->send(new CherryMailer($user, 9)); // second param is the template id, 3rd param is status
-            // notify admin
-            $userAdmin = User::where('user_type','super-admin')->get()->first();
-            $userAdmin->first_name = $user->first_name;            
-            $userAdmin->refference_no = $CardApplications->ref_no;
-            Mail::to($userAdmin->email)
-                ->send(new CherryMailer($userAdmin, 15)); // second param is the template id, 3rd param is status
-            }
-            else{
-                return response()->json(['success'=>0,'message'=>"This meeting slot is full. Please choose another.",'error'=>'This meeting slot is full. Please choose another.'], $this-> successStatus); 
-            }         
+            if($request->meeting_time_from && $request->time_slot_id){
+                $check_schedule = $this->check_schedule($id,$request->meeting_time_from,$request->time_slot_id);
+                if($check_schedule < 3) {
+                    $CardApplications->is_completed = 1;
+                    $CardApplications->completion_date = date("Y-m-d"); 
+                    $CardApplications->status = 'submitted'; 
+                    $CardApplications->step_id = 4; 
+                    $CardApplications->save();
+                    $input = $request->all();                
+                
+                    $user = Auth::User();
+                    Mail::to($user->email)
+                    ->send(new CherryMailer($user, 9)); // second param is the template id, 3rd param is status
+                // notify admin
+                $userAdmin = User::where('user_type','super-admin')->get()->first();
+                $userAdmin->first_name = $user->first_name;            
+                $userAdmin->refference_no = $CardApplications->ref_no;
+                Mail::to($userAdmin->email)
+                    ->send(new CherryMailer($userAdmin, 15)); // second param is the template id, 3rd param is status
+                }
+                else{
+                    return response()->json(['success'=>0,'message'=>"This meeting slot is full. Please choose another.",'error'=>'This meeting slot is full. Please choose another.'], $this-> successStatus); 
+                }  
+            }else{
+                return response()->json(['success'=>0,'message'=>"Meeting date and time is required.",'response'=>''], $this-> successStatus); 
+            }       
         } 
         return response()->json(['success'=>1,'message'=>"Application submitted successfully",'response' => $input, "time" => (time() - $time)], $this-> successStatus);      
     }
