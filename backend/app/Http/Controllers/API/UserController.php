@@ -82,6 +82,7 @@ public function __construct(Service $verify)
     public function login(){         
         $email = request('email'); 
         $password = request('password');
+        $device_type = (request('device_type')) ? request('device_type') :'';
         if(filter_var($email, FILTER_VALIDATE_EMAIL)) {
             //user sent their email 
             Auth::attempt(['email' => $email, 'password' => $password]);
@@ -92,6 +93,7 @@ public function __construct(Service $verify)
         if(Auth::check()){                 
             $user = Auth::user();  
             $messages='';
+            $log_name = ($device_type) ? $device_type.' Login' : 'Login';
             if($user->user_type=='company'){
                 $CustCompany = CustCompany::select('company_phone','country_code')->where('user_id',$user->id)->first();    
                // $user['is_phone_verified'] = $CustCompany->is_phone_verified;
@@ -103,19 +105,25 @@ public function __construct(Service $verify)
                     $sendCode =   $this->sendCode(request(),$user);
                     $messages =   $sendCode['verification'][0];
                 }
-                $logCount = Activity::select(DB::raw("COUNT(*) as total_log"))->where('log_name' , 'Login')->where('causer_id',$user->id)->get()->first()->total_log;
+                $logCount = Activity::select(DB::raw("COUNT(*) as total_log"))->where('log_name' , $log_name)->where('causer_id',$user->id)->get()->first()->total_log;
                     if($user->status=='active'){
-                        Activity('Login')->log('Company Login');
+                        Activity($log_name)->log('Company Login');
                     }
                 }else{   
                         if($user['is_otp'] == 1 && $user->status=='active'){
                             $sendCode =   $this->sendCode(request(),$user);
                             $messages =   $sendCode['verification'][0];
                         }
-                        $logCount = Activity::select(DB::raw("COUNT(*) as total_log"))->where('log_name' , 'Login')->where('causer_id',$user->id)->get()->first()->total_log; 
+                        $logCount = Activity::select(DB::raw("COUNT(*) as total_log"))->where('log_name' , $log_name)->where('causer_id',$user->id)->get()->first()->total_log; 
                         if($user->status=='active'){
-                            Activity('Login')->log($user->user_type.' Login');
+                            Activity($log_name)->log($user->user_type.' Login');
                         }              
+            }
+            if($user->is_otp == 0){
+                User::where('id',$user->id)->update(['login_check'=>1]);   
+            }
+            if($logCount > 0){                
+                $user['login_check'] = 1;
             }            
             $success['token'] =  $user->createToken('Cherry-Tech')-> accessToken; 
             $success['data'] =  $user; 
@@ -145,6 +153,7 @@ public function __construct(Service $verify)
     }
 
     public function logout(){          
+        //User::where('id',$user->id)->update(['login_check'=>0]);   
         //Auth::user()->AauthAcessToken()->revoke();
         Auth::user()->token()->revoke();
         return response()->json(['success'=>1,'message'=>"User logout successfully",'response' => ''], $this-> successStatus);        
@@ -169,12 +178,15 @@ public function __construct(Service $verify)
             return response()->json(['success'=>0,'message'=>$error,'error'=>$error], $this-> successStatus); 
         }
         $user = User::where('id',$request->user_id)->first();
+        User::where('id',$user->id)->update(['login_check'=>1]);   
         if($user->user_type=='individual'){
             $data  =  array('is_phone_verified'=>1);
-            CustIndividual::where('user_id',$request->user_id)->update($data);    
+            CustIndividual::where('user_id',$request->user_id)->update($data);   
+            User::where('id',$request->user_id)->update($data);   
         }else{
             $data  =  array('is_phone_verified'=>1);
             CustCompany::where('user_id',$request->user_id)->update($data);    
+            User::where('id',$request->user_id)->update($data);   
         }        
         return response()->json(['success'=>1,'message'=>'Code verified','response' =>$user], $this-> successStatus); 
     }

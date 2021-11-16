@@ -1060,7 +1060,7 @@ class CardApplicationController extends Controller
                     }
                 }
             }
-            if($application->step_id >=2 || (isset($step_2->passport_id_img) && isset($step_2->passport_holding_img) && isset($step_2->selfie_video))){                 
+            if($application->step_id >=2 || (isset($step_2->passport_id_img) && isset($step_2->passport_holding_img))){                 
                 $step_2->step_id = 2; 
                 $data->step2 = $step_2;
                 //$step_2->saved_step = ($application->step_id ==2) ? 1 : 0; 

@@ -166,14 +166,14 @@ class CustIndividualController extends Controller
         if($user_type=='staff'){
             $user = DB::table('company_staffs as cust')
             ->join('users as u', 'u.id', '=', 'cust.user_id')
-            ->select('cust.*','u.first_name', 'u.last_name', 'u.email','u.phone','u.status','u.user_type')
+            ->select('cust.*','u.first_name', 'u.last_name', 'u.email','u.phone','u.status','u.user_type','u.login_check')
             ->where('u.id',$id)
             ->where('u.user_type','staff')
             ->get()->first();
         }else{
             $user = DB::table('cust_individuals as cust')
             ->join('users as u', 'u.id', '=', 'cust.user_id')
-            ->select('cust.*','u.first_name', 'u.last_name', 'u.email','u.phone','u.status','u.user_type')
+            ->select('cust.*','u.first_name', 'u.last_name', 'u.email','u.phone','u.status','u.user_type','u.login_check')
             ->where('u.id',$id)
             ->where('u.user_type','individual')
             ->get()->first();
@@ -214,6 +214,8 @@ class CustIndividualController extends Controller
        
         if($user){
             $user->image = '';
+            $user->top_msg = 'Please ensure that the information you fill in are right, if there is any amendment requirement after you click on "Save" button, you will need to submit a support ticket.';
+            $user->bot_msg = 'If you wish to apply for a card, please proceed back to the Home Page and click "My Applications".';
             return response()->json(['success'=>1,'message'=>"",'response' => $user], $this-> successStatus); 
         }else{
             return response()->json(['success'=>0,'message'=>"User not found.",'error'=>'User not found.'], $this-> successStatus); 

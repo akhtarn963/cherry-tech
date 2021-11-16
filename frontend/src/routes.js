@@ -24,6 +24,14 @@ import features from '@app/contents/landing/Features.vue';
 import portfolio from '@app/contents/landing/Portfolio.vue';
 import testimonial from '@app/contents/landing/Testimonial.vue';
 import contact from '@app/contents/landing/Contact.vue';
+import contactUsPage from '@app/contents/landing/contact-us.vue';
+import SignUp_Guide from '@app/contents/landing/SignUpGuide.vue';
+import ManageAcct_Guide from '@app/contents/landing/ManageAcctGuide.vue';
+import CardApply_Guide from '@app/contents/landing/CardApplyGuide.vue';
+import Fees_Guide from '@app/contents/landing/FeesGuide.vue';
+import Security_Guide from '@app/contents/landing/SecurityGuide.vue';
+import Transactions_Guide from '@app/contents/landing/TransactionsGuide.vue';
+import Topup_Guide from '@app/contents/landing/TopupGuide.vue';
 import landingPageTitle from '@app/components/landing/PageTitle.vue';
 import about from '@app/contents/landing/About.vue';
 import settings from '@app/contents/dashboard/settings/Settings.vue';
@@ -127,7 +135,15 @@ export default [
         { path: 'terms-of-service', meta: {title: 'Terms & Condition'}, components: { pageTitle: landingPageTitle, termCondition }},
         { path: 'privacy-policy', meta: {title: 'Privacy Policy'}, components: { pageTitle: landingPageTitle, privacyPolicy }},
         { path: 'cardapply-steps', meta: {title: 'Card Apply Steps'}, components: { pageTitle: landingPageTitle, cardapplySteps }},
-    ]},
+        { path: 'contact-us', meta: {title: 'Contact Us'}, components: { pageTitle: landingPageTitle, contactUsPage }},
+        { path: 'signup-guide', meta: {title: 'Sign Up Guide'}, components: { pageTitle: landingPageTitle, SignUp_Guide }},
+        { path: 'manageacct-guide', meta: {title: 'Manage Account Guide'}, components: { pageTitle: landingPageTitle, ManageAcct_Guide }},
+        { path: 'cardapply-guide', meta: {title: 'Card Apply Guide'}, components: { pageTitle: landingPageTitle, CardApply_Guide }},
+        { path: 'fees-guide', meta: {title: 'Fees Guide'}, components: { pageTitle: landingPageTitle, Fees_Guide }},
+        { path: 'security-guide', meta: {title: 'Security Guide'}, components: { pageTitle: landingPageTitle, Security_Guide }},
+        { path: 'transactions-guide', meta: {title: 'Transactions Guide'}, components: { pageTitle: landingPageTitle, Transactions_Guide }},
+        { path: 'topup-guide', meta: {title: 'Top Up Guide'}, components: { pageTitle: landingPageTitle, Topup_Guide }},
+    ]}, 
 
    /* { path: '/demo', component: demo, children: [
         { path: '', meta: {title: 'Demo'}, components: { demoIntro, pages, support }},

@@ -8,6 +8,7 @@
                         <router-link to="about">About</router-link>
                         <router-link to="privacy-policy">Privacy Policy</router-link>
                         <router-link to="terms-of-service">Term & Service</router-link>
+                        <router-link to="contact-us">Contact Us</router-link>
                     </div>
                 </div>
                 <div class="col-xl-6 col-md-6 text-lg-right text-center">

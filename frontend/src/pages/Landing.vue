@@ -40,7 +40,14 @@
         <router-view name="termCondition"/>
         <router-view name="privacyPolicy"/>
         <router-view name="cardapplySteps"/> 
-
+        <router-view name="contactUsPage"/>
+        <router-view name="SignUp_Guide"/>
+        <router-view name="ManageAcct_Guide"/>
+        <router-view name="CardApply_Guide"/>
+        <router-view name="Fees_Guide"/>
+        <router-view name="Security_Guide"/>
+        <router-view name="Transactions_Guide"/>
+        <router-view name="Topup_Guide"/>
         <landing-footer/>
     </main-wrapper>
 </template>
