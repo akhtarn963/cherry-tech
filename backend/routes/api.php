@@ -150,6 +150,10 @@ Route::group(['middleware' => 'auth:api'], function(){
     Route::post('top-up-update/{id}', 'API\TopUpController@topup_update');
     Route::get('topups/has-trans-media/{id}', 'API\TopUpController@hasTransMedia');
     Route::post('status/update/card/{id}', 'API\CardController@updateCardStatus');
+    // top crypto
+    Route::get('get/crypto-top-ups', 'API\TopUpCryptoController@get_crypto_top_ups');
+    Route::post('crypto-top-up-request', 'API\TopUpCryptoController@crypto_topup_request');
+    Route::get('get/saved-addresses', 'API\TopUpCryptoController@get_saved_addresses');
     // reports
     Route::post('get-reports', 'API\ReportController@get_reports');
     Route::post('export/excel/report', 'API\ReportController@export_excel');

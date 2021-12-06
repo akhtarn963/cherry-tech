@@ -170,7 +170,7 @@
 }
 .footer{
     position: fixed;
-    width: 100%;
+    width: 91%;
     text-align: center;
     bottom: 0;
     background: #3e3767;

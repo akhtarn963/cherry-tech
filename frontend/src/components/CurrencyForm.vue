@@ -54,7 +54,7 @@
 
 <script>
     import validateField from '@app/components/ValidateField.vue';
-    import {required} from 'vuelidate/lib/validators';
+    import {required, requiredIf} from 'vuelidate/lib/validators';
     import axios from 'axios';
     import { API_BASE_URL } from './../config';
     import 'izitoast/dist/css/iziToast.min.css'

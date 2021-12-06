@@ -122,11 +122,11 @@
               </div>
 
               <div class="btn-group mb-3">
-                <!--<router-link to="/dashboard/top-up/transfer" class="btn btn-primary">Transfer</router-link>-->
+                <router-link to="/dashboard/top-up/topupcrypto" class="btn btn-primary">Crypto TopUp</router-link>
                 <router-link
                   to="/dashboard/top-up/topup"
                   class="btn btn-success"
-                  >TopUp</router-link
+                  >TopUp by Fiat</router-link
                 >
                 <!--<button class="btn btn-primary">Transfer</button>
                                 <button class="btn btn-success">TopUp</button> -->
