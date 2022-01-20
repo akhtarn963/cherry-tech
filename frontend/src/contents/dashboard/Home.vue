@@ -8,12 +8,12 @@
               <div class="round-box round-box-green">
                 <h3 class="mb-3">Available Balance</h3>
                 <div v-for="cd in cards" :key="cd.card_no">
-                    <div class="media-body" style="float: left;">
-                        <h4 class="m-0">{{cd.card_no}}</h4>
-                    </div>
-                    <div class="text-right">
-                        <h4>{{cd.balance_usd}} USD</h4>
-                    </div>
+                  <div class="media-body" style="float: left">
+                    <h4 class="m-0">{{ cd.card_no }}</h4>
+                  </div>
+                  <div class="text-right">
+                    <h4>{{ cd.balance_usd }} USD</h4>
+                  </div>
                 </div>
                 <div class="text-right">
                   <h4></h4>
@@ -30,12 +30,12 @@
               <div class="round-box round-box-yellow">
                 <h3 class="mb-1">Pending Transaction Amount</h3>
                 <div v-for="cd in cards" :key="cd.card_no">
-                    <div class="media-body" style="float: left;">
-                        <h4 class="m-0">{{cd.card_no}}</h4>
-                    </div>
-                    <div class="text-right">
-                        <h4>{{cd.balance_pending_usd}} USD</h4>
-                    </div>
+                  <div class="media-body" style="float: left">
+                    <h4 class="m-0">{{ cd.card_no }}</h4>
+                  </div>
+                  <div class="text-right">
+                    <h4>{{ cd.balance_pending_usd }} USD</h4>
+                  </div>
                 </div>
                 <div class="text-right">
                   <h4></h4>
@@ -88,7 +88,9 @@
                   </tbody>
                   <tbody v-else>
                     <tr v-if="pending_trans.length == 0">
-                      <td colspan="6" class="text-center">No Pending Settlement Transactions!</td>
+                      <td colspan="6" class="text-center">
+                        No Pending Settlement Transactions!
+                      </td>
                     </tr>
                   </tbody>
                 </table>
@@ -380,6 +382,7 @@ export default {
         amount: "",
         search: "",
       },
+      holidays: {},
     };
   },
   validations: {
@@ -488,7 +491,6 @@ export default {
       });
       console.log("pending trans", this.pending_trans);
     },
-
     getCards() {
       let headers = {
         Authorization: "Bearer " + this.$session.get("authtoken"),
@@ -554,5 +556,9 @@ export default {
 .round-box-yellow {
   background: #ffc000;
   border: 10px solid #bc8c00;
+}
+.round-box-red {
+  background: #ed6262;
+  border: 10px solid #f34a4a;
 }
 </style>

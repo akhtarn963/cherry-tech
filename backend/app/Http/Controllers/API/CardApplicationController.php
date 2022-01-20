@@ -891,10 +891,10 @@ class CardApplicationController extends Controller
                     $url = $value->getFullUrl();
                     $filename = $value->file_name;
                     $title = ucfirst(str_replace('_',' ',$value->name));
-                    if(strstr($value->mime_type, "video")){
+                   /*  if(strstr($value->mime_type, "video")){
                         $video_path = storage_path('app/public/').$value->id."/".$filename;
-                    }
-                    else if(strstr($value->mime_type, "pdf")){
+                    } 
+                    else*/ if(strstr($value->mime_type, "pdf")){
                         $verification_pdf = storage_path('app/public/').$value->id."/".$filename;
                         $pdf_docs[] = storage_path('app/public/').$value->id."/".$filename;
                     }
@@ -950,9 +950,9 @@ class CardApplicationController extends Controller
             /* if(!empty($verification_pdf)){
                 array_push($files, $verification_pdf);
             } */
-            if(!empty($video_path)){
+            /* if(!empty($video_path)){
                 array_push($files, $video_path);
-            }
+            } */
             //return json_encode($files);exit;
             $this->zipping($files, $application->ref_no);
         }

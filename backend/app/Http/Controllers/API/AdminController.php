@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\Auth;
 use Validator;
 use Illuminate\Support\Facades\DB;
 use Spatie\Activitylog\Models\Activity;
+use App\PublicHoliday; 
 
 class AdminController extends Controller
 {
@@ -96,6 +97,24 @@ class AdminController extends Controller
         foreach($query5 as $key=>$value){            
             $cards[$value->title] = $value->total;           
         }
+
+        $query4 = DB::table('top_up_cryptos')
+            ->select(DB::raw("count(*) as total"),'top_up_status')
+            ->where('verification_status','!=', 'rejected')
+            ->groupby('top_up_status')
+            ->get();
+        $cryptoTopUps =   array(); 
+        $total = 0;     
+        foreach($query4 as $key=>$value){            
+            $cryptoTopUps[$value->top_up_status] = $value->total;    
+        }
+
+        $from = date('Y-m-01');
+        $to  = date('Y-m-t');
+        $holidays = PublicHoliday::select('holiday_title',DB::raw('DATE_FORMAT(holiday_date, "%d %b,%Y") as holiday_date'))
+        ->whereBetween('holiday_date', [$from, $to])
+        ->get();
+
         return response()->json(
             [
                 'success'=>1,
@@ -104,8 +123,10 @@ class AdminController extends Controller
                 'cardApplication' => $cardApplication,
                 'companyVerification' => $companyVerification,
                 'topUps' => $topUps,
+                'cryptoTopUps' => $cryptoTopUps,
                 'users' => $users,
                 'cards'=>$cards,
+                'holidays'=>$holidays,
             ],             
             $this-> successStatus
         ); 

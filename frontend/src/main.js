@@ -26,6 +26,8 @@ import 'vue-phone-number-input/dist/vue-phone-number-input.css';
 import vSelect from 'vue-select';
 import 'vue-select/dist/vue-select.css';
 Vue.component('vue-phone-number-input', VuePhoneNumberInput);
+import VueSidebarMenu from 'vue-sidebar-menu'
+
 
 // import the styles
 import 'vue-good-table/dist/vue-good-table.css'
@@ -48,6 +50,7 @@ Vue.component("datepicker", Datepicker);
 //Vue.component("datetime", datetime);
 Vue.component('date-time-picker', DateTimePicker);
 Vue.component('v-select', vSelect);
+Vue.use(VueSidebarMenu)
 
 ///
 const VueInputMask = require('vue-inputmask').default;

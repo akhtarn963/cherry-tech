@@ -8,6 +8,7 @@ use App\TopUp;
 use App\Cards; 
 use App\User; 
 use App\AssignedCards; 
+use App\Exchangerate;
 use Validator;
 use Illuminate\Support\Facades\Auth; 
 use Illuminate\Support\Facades\DB;
@@ -15,6 +16,9 @@ use Spatie\Activitylog\Models\Activity;
 use Spatie\MediaLibrary\Models\Media;
 use Mail;
 use App\Mail\CherryMailer;
+use Maatwebsite\Excel\Facades\Excel;
+use PDF;
+use App\Exports\TopupDataExport;
 
 class TopUpController extends Controller
 {
@@ -138,8 +142,10 @@ class TopUpController extends Controller
 
         $data =   (object) array();        
         $mids = [];
+        $exchangeRate = Exchangerate::skip(1)->take(1)->get()->first()->hkdvalue;
         foreach($topups as $key=>$value){
             $data->$key = $value;
+            $data->$key->amounthkd = strval(round($value->amount_received * $exchangeRate,2));
             $data->$key->payment_method = ucfirst($value->payment_method);
             $data->$key->currency = strtoupper($value->currency);
             $data->$key->request_date = Date("Y-m-d",strtotime($value->created_at));
@@ -192,5 +198,10 @@ class TopUpController extends Controller
         }else{
             return response()->json(['success'=>0,'message'=>"No Top Up found.",'error'=>'No Top Up found.'], $this-> successStatus); 
         }        
+    }
+
+    public function export_topup_data() 
+    { 
+        return Excel::download(new TopupDataExport, 'topup_fiat_data.xlsx');
     }
 }

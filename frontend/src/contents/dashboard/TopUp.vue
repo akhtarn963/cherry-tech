@@ -19,10 +19,11 @@
                         Payment made before 1PM SGT will process within the same day, otherwise, it will process the next working day.
                     </p>
                     <p class="p-4" style="margin-left: 35px;margin-top: 10px;color: #e46868;padding: 0px !important;" v-if="selected_tab_name == 'topupcrypto'">
-                        You will need to undertake the gas fee yourself. Ensure that the receiving amount to our receiving address wallet is the exact same amount sateted in the Fiat amount received. 
+                        <!-- You will need to undertake the gas fee yourself. Ensure that the receiving amount to our receiving address wallet is the exact same amount sateted in the Fiat amount received. -->
+                        You will need to undertake the gas fee yourself. Ensure that the receiving amount to our receiving address wallet is the exact same amount stated in the Crypto Amount Send.
                     </p>
                     <p class="p-4" style="margin-left: 35px;margin-top: 10px;color: #e46868;padding: 0px !important;" v-if="selected_tab_name == 'topupcrypto'">
-                        By using ERC20 newtwork you will be charged for higher gas fee. Therefore we recommend TRC20 network.
+                        By using ERC20 network you will be charged for higher gas fee. Therefore we recommend TRC20 network.
                     </p>
                 </div>
                
@@ -63,22 +64,24 @@
                                     <tr v-for="top in crypto_topups" :key="top.id">
                                         <!-- <td><span class="buy-thumb"><i class="la la-arrow-up"></i></span>
                                         </td> -->
-                                        <td width="10%"> 
+                                        <td width="20%"> 
                                             Using - {{top.crypto_network}}
                                         </td>
-                                        <td width="10%">
+                                        <td width="20%">
                                             {{top.card_no}}
                                         </td>
-                                        <td width="10%" class="text-success">{{top.amount}} USDT</td>
-                                        <td width="10%" class="text-success">{{top.amount_received}} USD</td>
-                                        <td width="20%" style="max-width:150px;">{{top.transaction_hash}}</td>
-                                        <td width="20%" style="max-width:150px;">{{top.sending_wallet_address}}</td>
+                                        <td width="15%" class="text-success">{{top.amount}} USDT</td>
+                                        <td width="10%" class="text-success">{{top.amount_received}} USDT</td>
+                                        <td width="10%" class="text-success">{{top.amount_received_usd}} USD</td>
                                        <td width="10%">
-                                            <span v-if="top.status== 'new'" class="badge badge-info">New</span>
-                                            <span v-else-if="top.status== 'processing'" class="badge badge-warning">processing</span>
-                                            <span v-else-if="top.status== 'verified'" class="badge badge-success">Verified</span>
-                                            <span v-else-if="top.status== 'rejected'" class="badge badge-danger">Rejected</span>
-                                            <span v-else-if="top.status== 'completed'" class="badge badge-success">Completed</span>
+                                            <span v-if="top.verification_status== 'new'" class="badge badge-info">New</span>
+                                            <span v-else-if="top.verification_status== 'verified'" class="badge badge-success">Verified</span>
+                                            <span v-else-if="top.verification_status== 'rejected'" class="badge badge-danger">Rejected</span>
+                                        </td>
+                                       <td width="10%">
+                                            <span v-if="top.top_up_status== 'Wait for Process'" class="badge badge-info">Wait for Process</span>
+                                            <span v-else-if="top.top_up_status== 'To Process'" class="badge badge-warning">To Process</span>
+                                            <span v-else-if="top.top_up_status== 'Completed'" class="badge badge-success">Completed</span>
                                         </td>
                                     </tr>                                 
                                     </tbody>

@@ -34,8 +34,67 @@ class CherryMailer extends Mailable
         $last_four_digits= ($user->last_four_digits) ? $user->last_four_digits : '';
         $ticket_id= ($user->ticket_id) ? $user->ticket_id : '';
         $category= ($user->category) ? $user->category : '';
-        $email_template = EmailTemplate::findOrFail($id);
 
+        $type= ($user->type) ? $user->type : '';
+        $crypto_network= ($user->crypto_network) ? $user->crypto_network : '';
+        $receiving_address= ($user->receiving_address) ? $user->receiving_address : '';
+        $amount= ($user->amount) ? $user->amount : '';
+        $service_charge= ($user->service_charge) ? $user->service_charge : '';
+        $service_charges_value= ($user->service_charges_value) ? $user->service_charges_value : '';
+        $amount_received= ($user->amount_received) ? $user->amount_received : '';
+        $amount_received_usd= ($user->amount_received_usd) ? $user->amount_received_usd : '';
+        $card_number= ($user->card_number) ? $user->card_number : '';
+        $transaction_hash= ($user->transaction_hash) ? $user->transaction_hash : '';
+        $sending_wallet_address= ($user->sending_wallet_address) ? $user->sending_wallet_address : '';
+
+        $table = '
+                <table border="0" width="100%">
+                    <tr>
+                        <td width="50%" style="font-weight:bold">Crypto Type:</td>
+                        <td width="50%">'.$type.'</td>
+                    </tr>
+                    <tr>
+                        <td width="50%" style="font-weight:bold">Network:</td>
+                        <td width="50%">'.$crypto_network.'</td>
+                    </tr>
+                    <tr>
+                        <td width="50%" style="font-weight:bold">Receiving Address:</td>
+                        <td width="50%">'.$receiving_address.'</td>
+                    </tr>
+                    <tr>
+                        <td width="50%" style="font-weight:bold">Amex Card:</td>
+                        <td width="50%">'.$card_number.'</td>
+                    </tr>
+                    <tr>
+                        <td width="50%" style="font-weight:bold">Crypto Amount Send(USDT):</td>
+                        <td width="50%">'.$amount.'</td>
+                    </tr>
+                    <tr>
+                        <td width="50%" style="font-weight:bold">Service Charges('.$service_charge.'%[USDT]):</td>
+                        <td width="50%">'.$service_charges_value.'</td>
+                    </tr>
+                    <tr>
+                        <td width="50%" style="font-weight:bold">Crypto Amount Received(USDT):</td>
+                        <td width="50%">'.$amount_received.'</td>
+                    </tr>
+                    <tr>
+                        <td width="50%" style="font-weight:bold">Fiat Amount Received(USD):</td>
+                        <td width="50%">'.$amount_received_usd.'</td>
+                    </tr>
+                    <tr>
+                        <td width="50%" style="font-weight:bold">Transaction Hash:</td>
+                        <td width="50%">'.$transaction_hash.'</td>
+                    </tr>
+                    <tr>
+                        <td width="50%" style="font-weight:bold">Sending Wallet Address:</td>
+                        <td width="50%">'.$sending_wallet_address.'</td>
+                    </tr>
+                </table>
+        ';
+
+        //get template
+        $email_template = EmailTemplate::findOrFail($id);
+        // replace data in template
         $this->subject = $email_template->subject;
         $this->subject = str_replace("[%CATEGORY%]", $category, $this->subject);
         $this->subject = str_replace("[%TICKETID%]", $ticket_id, $this->subject);
@@ -58,6 +117,8 @@ class CherryMailer extends Mailable
         $this->template_body = str_replace("[%NUMBER_OF_CARDS%]", $number_of_cards, $this->template_body);
         $this->template_body = str_replace("[%REFFERENCE_NO%]", $refference_no, $this->template_body);
         $this->template_body = str_replace("[%LAST_FOUR_DIGIT%]", $last_four_digits, $this->template_body);
+        $this->template_body = str_replace("[%CRYPTO_TOP_UP_DATA%]", $table, $this->template_body);
+
         //echo $this->template_body;exit;
     }
 

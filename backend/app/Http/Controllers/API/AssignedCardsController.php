@@ -190,4 +190,20 @@ class AssignedCardsController extends Controller
         
     } 
 
+    public function get_all_assigned_cards() 
+    { 
+        $cards = DB::table('assigned_cards as ac')
+            ->leftjoin('cards as c', 'ac.card_id', '=', 'c.id')        
+            ->select('c.id','c.card_no', 'c.status',DB::raw('DATE_FORMAT(c.expiry_date, "%d %b,%Y") as expiry_date'),'ac.user_id')
+            ->groupby('ac.card_id')
+            ->get();
+        
+        if($cards){
+            return response()->json(['success'=>1,'message'=>"",'response' => $cards], $this-> successStatus); 
+        }else{
+            return response()->json(['success'=>0,'message'=>"No card assigned.",'error'=>'No card assigned.'], $this-> successStatus); 
+        }
+        
+    } 
+
 }

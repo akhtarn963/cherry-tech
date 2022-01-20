@@ -47,7 +47,17 @@
             title="Top Up Management"
           >
             <i class="la la-exchange-alt"></i>
-            <span>Top Up</span>
+            <span>Top Up by Fiat</span>
+          </router-link>
+        </li>
+        <li>
+          <router-link
+            to="/admin/crypto-top-up"
+            v-b-tooltip.hover="{ placement: 'right' }"
+            title="Crypto Top Up Management"
+          >
+            <i class="la la-exchange-alt"></i>
+            <span>Top Up by Crypto</span>
           </router-link>
         </li>
         <li>
@@ -68,6 +78,16 @@
           >
             <i class="la la-tools"></i>
             <span>Setting</span>
+          </router-link>
+        </li>
+        <li>
+          <router-link
+            to="/admin/reports"
+            v-b-tooltip.hover="{ placement: 'right' }"
+            title="Reports"
+          >
+            <i class="la la-file"></i>
+            <span>Reports</span>
           </router-link>
         </li>
         <li>

@@ -24,12 +24,15 @@ class CreateTopUpCryptosTable extends Migration
             $table->double('service_charge');
             $table->double('service_charges_value');
             $table->double('amount_received');
+            $table->double('amount_received_usd');
             $table->string('transaction_hash');
             $table->string('sending_wallet_address');
             $table->integer('is_saved')->default('0');
-            $table->string('name');
+            $table->string('name')->nullable();
             $table->enum('verification_status', ['new','verified','rejected']);
             $table->enum('top_up_status', ['Wait for Process','To Process','Completed']);
+            $table->text('reason');
+            $table->datetime("sgt_time");
             $table->timestamps();
         });
     }

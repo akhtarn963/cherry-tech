@@ -54,7 +54,13 @@
                                 <li class="nav-item">
                                     <router-link to="/admin/settings/currency" class="nav-link side">
                                        <i class="las la-exchange-alt"></i>
-                                        <span>Currency Exchange Rate</span>
+                                        <span>Conversion / Exchange Rate</span>
+                                    </router-link>
+                                </li> 
+                                <li class="nav-item">
+                                    <router-link to="/admin/settings/public-holidays" class="nav-link side">
+                                       <i class="las la-calendar-alt"></i>
+                                        <span>Public Holidays in HK</span>
                                     </router-link>
                                 </li>                                  
                             </ul>

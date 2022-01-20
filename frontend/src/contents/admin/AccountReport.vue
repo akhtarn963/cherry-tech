@@ -179,7 +179,8 @@
                       class="form-control"
                       name="report_type"
                     >
-                      <option value="topup">Top Up Transactions</option>
+                      <option value="topup">Top Up by Fiat Transactions</option>
+                      <option value="cryptotopup">Top Up by Crypto Transactions</option>
                       <option value="spending">Spending Transactions</option>
                       <option value="all">All Transactions</option>
                     </select>
@@ -280,7 +281,7 @@
                       class="form-control"
                       name="filter_by"
                     >
-                      <option value="==">Equal to</option>
+                      <option value="=">Equal to</option>
                       <option value=">=">Greater than or equal to</option>
                       <option value="<=">Less than or equal to</option>
                     </select>
@@ -391,19 +392,45 @@
                         <td colspan="8" class="text-center">No Data found!</td>
                       </tr>
                     </tbody>
-                    <!--<tfoot>
-                                        <tr v-if="reports.length > 0">
-                                            <td></td>
-                                            <td class="text-success">Total Top Up Amount:</td>
-                                            <td class="text-success">{{ totalTopUp }}</td>
-                                            <td>
-                                                
-                                            </td>
-                                            <td>
-                                                
-                                            </td>                                       
-                                        </tr>
-                                    </tfoot>-->
+                  </table>
+                  <!--  for crypto -->
+                  <table
+                    class="table mb-0 table-responsive-sm"
+                    v-else-if="data.report_type == 'cryptotopup'"
+                    >
+                    <thead>
+                      <tr>
+                        <th  width="10%">Network</th>
+                        <th  width="10%">Card No.</th>
+                        <th  width="10%">Crypto Amount Send[USDT]</th>
+                        <th  width="10%">Service Charges 1.5% [USDT]</th>
+                        <th  width="10%">Crypto Amount Received[USDT]</th>
+                        <th  width="10%">Fiat Amount Received[USD]</th>        
+                        <th  width="10%">Fiat Amount Received[HKD]</th>  
+                        <th  width="10%">Transaction Hash</th> 
+                        <th  width="10%">Sending Wallet Address</th>                                                       
+                        <th  width="10%">Transaction Date</th>
+                      </tr>
+                    </thead>
+                    <tbody v-if="reports.length > 0">
+                      <tr v-for="dt in reports" :key="dt.id">
+                        <td>{{ dt.crypto_network }}</td>
+                        <td>{{ dt.card_no }}</td>
+                        <td class="text-success">{{ dt.amount }}</td>
+                        <td class="text-success">{{ dt.service_charges_value }}</td>
+                        <td class="text-success">{{ dt.amount_received }}</td>     
+                        <td class="text-success">{{ dt.amount_received_usd }}</td>    
+                        <td class="text-success">{{ dt.amount_received_hkd }}</td>     
+                        <td style="width:100px;word-break: break-word;">{{ dt.transaction_hash }}</td>      
+                        <td>{{ dt.sending_wallet_address }}</td>                            
+                        <td>{{ dt.trans_date }}</td>
+                      </tr>
+                    </tbody>
+                    <tbody v-if="reports.length == 0">                      
+                      <tr>
+                        <td colspan="10" class="text-center">No Data found!</td>
+                      </tr>
+                    </tbody>
                   </table>
                   <!-- For others -->
                   <table class="table mb-0 table-responsive-sm" v-else>
@@ -648,6 +675,8 @@ export default {
         let sm = this.data.report_by ? 0 : 1; //show merchant
         if (this.data.report_type == "topup") {
           API_URL = API_BASE_URL + "/export/topup/report";
+        } else if (this.data.report_type == "cryptotopup") {
+          API_URL = API_BASE_URL + "/export/crypto/report";
         } else {
           API_URL = API_BASE_URL + "/export/excel/report";
         }

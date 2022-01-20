@@ -17,6 +17,9 @@ use Illuminate\Http\Request;
 /* Route::middleware('auth:api')->get('/user', function (Request $request) {
     return $request->user();
 }); */
+// cronjob
+Route::get('get-cron-job', 'CronJobController@run_cron_job');
+////////
 Route::post('admin/login', 'API\UserController@admin_login');
 Route::post('login', 'API\UserController@login');
 //Route::post('logout', 'API\UserController@logout');
@@ -64,7 +67,7 @@ Route::group(['middleware' => 'auth:api'], function(){
     Route::get('get/cards/list', 'API\CardController@getRecords');
     Route::get('get/card/{id}', 'API\CardController@getCard');
     Route::post('update/card/{id}', 'API\CardController@updateCard');
-    Route::get('delete/card/{id}', 'API\CardController@deleteCard');
+    Route::get('delete/card/{id}', 'API\CardController@deleteCard');    
 
     // TimeSlot data apis
     Route::post('add/timeslot', 'API\TimeSlotController@addTimeslot');
@@ -150,15 +153,26 @@ Route::group(['middleware' => 'auth:api'], function(){
     Route::post('top-up-update/{id}', 'API\TopUpController@topup_update');
     Route::get('topups/has-trans-media/{id}', 'API\TopUpController@hasTransMedia');
     Route::post('status/update/card/{id}', 'API\CardController@updateCardStatus');
+    Route::get('topup/data/export', 'API\TopUpController@export_topup_data');
     // top crypto
     Route::get('get/crypto-top-ups', 'API\TopUpCryptoController@get_crypto_top_ups');
     Route::post('crypto-top-up-request', 'API\TopUpCryptoController@crypto_topup_request');
     Route::get('get/saved-addresses', 'API\TopUpCryptoController@get_saved_addresses');
+    Route::get('get/crypto-top-up/list', 'API\TopUpCryptoController@crypto_top_up_list');
+    Route::post('crypto-top-up-update/{id}', 'API\TopUpCryptoController@topup_update');
+    Route::get('crypto/data/export', 'API\TopUpCryptoController@export_crypto_data');
     // reports
+    Route::get('get/all/cards', 'API\AssignedCardsController@get_all_assigned_cards');
     Route::post('get-reports', 'API\ReportController@get_reports');
+    Route::post('get/top/up/reports', 'API\ReportController@get_top_up_report');
+    Route::post('get/crypto/reports', 'API\ReportController@get_crypto_top_up_report');
+    Route::post('get/spendings/reports', 'API\ReportController@get_spending_report');
     Route::post('export/excel/report', 'API\ReportController@export_excel');
     Route::post('export/topup/report', 'API\ReportController@export_topUp');
+    Route::post('export/crypto/report', 'API\ReportController@export_cryptotopUp');
     Route::post('get/individual/transaction/history', 'API\ReportController@get_reports');
+    Route::post('get-summary-reports', 'API\ReportController@get_summary_reports');
+    Route::post('export/summary/report', 'API\ReportController@export_summary_report');
    
     // Support Ticket data apis
     Route::post('add/ticket', 'API\SupportTicketController@addSupportTicket');
@@ -169,9 +183,12 @@ Route::group(['middleware' => 'auth:api'], function(){
     Route::get('get/report/filter/data', 'API\ReportController@report_filter_data');
     Route::post('get/app/reports', 'API\ReportController@get_app_reports');
     // Exchnage rate
-    Route::get('get/exchange/rate', 'API\ExchangerateController@gettExchnageRate');
+    Route::get('get/exchange/hkd-to-usd', 'API\ExchangerateController@getExchangeRate');
     Route::post('update/exchange/rate', 'API\ExchangerateController@updateRate');
-    
+    Route::get('get/exchange/usd-to-hkd', 'API\ExchangerateController@getUsdToHkd');
+    Route::post('update/exchange/usd-to-hkd', 'API\ExchangerateController@updateUsdToHkd');
+    Route::get('get/exchange/usdt-to-usd', 'API\ExchangerateController@getUsdtToUsd');
+    Route::post('update/exchange/usdt-to-usd', 'API\ExchangerateController@updateUsdtToUsd');
     //graphs data
     Route::get('get/graph/data/{filter}', 'API\ReportController@get_graphs_data');
 
@@ -189,7 +206,13 @@ Route::group(['middleware' => 'auth:api'], function(){
     Route::post('add/item/occupation/industry', 'API\SourceIndustryOccupationController@add_industry');
     Route::post('add/item/occupation/position', 'API\SourceIndustryOccupationController@add_position');
     Route::post('remove/item/source/industry/position', 'API\SourceIndustryOccupationController@remove_data');
-    
+    // Public Holidays Module
+    Route::get('get/public/holidays', 'API\PublicHolidayController@get_public_holidays');
+    Route::post('add/public/holiday', 'API\PublicHolidayController@add_holiday');
+    Route::get('delete/holiday/{id}', 'API\PublicHolidayController@deleteHoliday');
+    Route::get('edit/holiday/{id}', 'API\PublicHolidayController@getHoliday');
+    Route::post('update/public/holiday', 'API\PublicHolidayController@update_holiday');
+    Route::get('get/monthly/public/holidays', 'API\PublicHolidayController@get_monthly_holiday');
 
 });
 

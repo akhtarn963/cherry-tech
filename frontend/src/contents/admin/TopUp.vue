@@ -4,8 +4,11 @@
             <div class="col-xl-12 col-lg-12 col-xxl-12">
                 <div class="card">
                     <div class="card-header border-0 py-0">
-                        <h4 class="card-title">Top Up Management</h4>
+                        <h4 class="card-title">Top Up by Fiat Management</h4>
                     </div>
+                    <div class="mt-2 mr-4 text-right">
+                    <button @click="export_topup_data()" class="btn btn-secondary px-4"><i class="fa fa-download"></i> Export</button>
+                </div>
                     <div class="card-body">
                         <div class="transaction-table">
                             <div class="table-responsive">
@@ -23,7 +26,7 @@
                                 :pagination-options="{
                                     enabled: true,
                                     mode: 'records',
-                                    perPage: 5,                                    
+                                    perPage: 10,                                    
                                 }"
                                 :sort-options="{
                                     enabled: true,
@@ -125,7 +128,7 @@
                                 }
                             ],
                         page: 1, // what page I want to show
-                        perPage: 5 // how many items I'm showing per page
+                        perPage: 10 // how many items I'm showing per page
                 },
                 offset: 4,
                 totalRecords: 0,
@@ -152,7 +155,7 @@
                         sortable: false,
                     },
                     {
-                        label: 'Serive Charges 3% [USD]',
+                        label: 'Service Charges 3% [USD]',
                         field: 'service_charges_value',
                         type: 'number',
                         sortable: false,
@@ -160,6 +163,12 @@
                     {
                         label: 'Amount Received [USD]',
                         field: 'amount_received',
+                        type: 'number',
+                        sortable: false,
+                    },
+                    {
+                        label: 'Amount Received [HKD]',
+                        field: 'amounthkd',
                         type: 'number',
                         sortable: false,
                     },
@@ -308,6 +317,33 @@
                     }).finally((error) => {
                         loader.hide();
                     })
+            },
+            export_topup_data(){
+                    var fileDownload = require('js-file-download');
+                    let loader = this.$loading.show({
+                        // Optional parameters
+                        container: this.fullPage ? null : this.$refs.formContainer,
+                        canCancel: false,
+                        onCancel: this.onCancel,
+                         color: '#342C58',
+                        });
+                let headers = {
+                            Authorization: 'Bearer '+this.$session.get('authtoken'),
+                            'Accept': 'application/vnd.ms-excel'
+                        }
+
+                    axios({
+                        url: API_BASE_URL + '/topup/data/export',
+                        method: 'GET',
+                        responseType: 'blob',
+                        headers: headers,
+                        }).then((res) => {
+                            fileDownload(res.data, 'topup_fiat_data.csv');
+                        }).catch((error) => {
+
+                        }).finally((error) => {
+                                loader.hide();
+                        })
             }
         },
     };
