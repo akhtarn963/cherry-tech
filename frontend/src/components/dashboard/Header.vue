@@ -24,15 +24,21 @@
                 <div class="account_money">
                   <ul class="d-flex" v-if="holidays.length > 0">
                     <li>
-                        <span>Note: we will not process any top-ups during weekends and following Hong Kong Public Holiday.</span>
+                      <span
+                        >Note: we will not process any top-ups during weekends
+                        and following Hong Kong Public Holiday.</span
+                      >
                     </li>
                     <li class="usd" v-for="hd in holidays" :key="hd.id">
-                        <span>{{hd.holiday_title}} {{hd.holiday_date}}</span>
+                      <span>{{ hd.holiday_title }} {{ hd.holiday_date }}</span>
                     </li>
                   </ul>
                   <ul class="d-flex" v-else>
                     <li>
-                        <span>Note: We will not process any top-ups during weekends.</span>
+                      <span
+                        >Note: We will not process any top-ups during
+                        weekends.</span
+                      >
                     </li>
                   </ul>
                 </div>
@@ -112,20 +118,21 @@ export default {
         .finally((error) => {});
     },
     getHolidays() {
-                let headers = {
-                            Authorization: 'Bearer '+this.$session.get('authtoken'),
-                            Accept: 'application/json',
-                        }
-                //console.log(headers);
-                return axios.get(API_BASE_URL + '/get/monthly/public/holidays',
-                {headers}).then((res) => {
-                    this.holidays = res.data.response;
-                }).catch((error) => {
-
-                }).finally((error) => {
-                        loader.hide();
-                    }) 
-            },
+      let headers = {
+        Authorization: "Bearer " + this.$session.get("authtoken"),
+        Accept: "application/json",
+      };
+      //console.log(headers);
+      return axios
+        .get(API_BASE_URL + "/get/monthly/public/holidays", { headers })
+        .then((res) => {
+          this.holidays = res.data.response;
+        })
+        .catch((error) => {})
+        .finally((error) => {
+          //loader.hide();
+        });
+    },
   },
 };
 </script>

@@ -20,7 +20,7 @@
             <span>Home</span>
           </router-link>
         </li>
-        <li>
+        <li v-if="this.$session.get('ref_model_id') != '1'">
           <router-link
             to="/dashboard/top-up"
             v-b-tooltip.hover="{ placement: 'right' }"
@@ -55,9 +55,19 @@
             <span>Account</span>
           </router-link>
         </li>
-        <li>
+        <li v-if="this.$session.get('ref_model_id') != '1'">
           <router-link
             to="/dashboard/settings"
+            v-b-tooltip.hover="{ placement: 'right' }"
+            title="Setting"
+          >
+            <i class="la la-tools"></i>
+            <span>Setting</span>
+          </router-link>
+        </li>
+        <li v-else>
+          <router-link
+            to="/dashboard/user-account-setting"
             v-b-tooltip.hover="{ placement: 'right' }"
             title="Setting"
           >

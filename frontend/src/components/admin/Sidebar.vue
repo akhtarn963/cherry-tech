@@ -100,6 +100,16 @@
             <span>Support Tickets</span>
           </router-link>
         </li>
+        <li>
+          <router-link
+            to="/admin/account"
+            v-b-tooltip.hover="{ placement: 'right' }"
+            title="Create Account"
+          >
+            <i class="la la-user"></i>
+            <span>Create Account</span>
+          </router-link>
+        </li>
       </ul>
     </div>
   </div>
@@ -110,6 +120,7 @@
 }
 .sidebar {
   width: 260px !important;
+  overflow: auto;
 }
 .navbar {
   border-bottom: 1px solid #423a6f;

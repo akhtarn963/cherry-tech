@@ -46,17 +46,30 @@
 
               <ul class="card-profile__info">
                 <li>
-                  <h5 class="mr-2">Address :</h5>
+                  <h5 class="mr-2">Mailing Address :</h5>
                   <span
                     class="text-muted address"
                     v-if="
-                      this.$session.get('user_type') == 'individual' ||
-                      this.$session.get('user_type') == 'staff'
+                      (this.$session.get('user_type') == 'individual' ||
+                        this.$session.get('user_type') == 'staff') &&
+                      this.$session.get('ref_model_id') == 0
                     "
                     >{{ user_data.present_address }},{{
                       user_data.present_post_code
                     }},{{ user_data.present_city }},
                     {{ user_data.present_country }}</span
+                  >
+                  <span
+                    class="text-muted address"
+                    v-if="
+                      (this.$session.get('user_type') == 'individual' ||
+                        this.$session.get('user_type') == 'staff') &&
+                      this.$session.get('ref_model_id') == 1
+                    "
+                    >{{ user_data.perm_address }},{{
+                      user_data.perm_post_code
+                    }},{{ user_data.perm_city }},
+                    {{ user_data.perm_country }}</span
                   >
                   <span
                     class="text-muted"
@@ -122,7 +135,11 @@
               </div>
 
               <div class="btn-group mb-3">
-                <router-link to="/dashboard/top-up/topupcrypto" class="btn btn-primary">Crypto TopUp</router-link>
+                <router-link
+                  to="/dashboard/top-up/topupcrypto"
+                  class="btn btn-primary"
+                  >Crypto TopUp</router-link
+                >
                 <router-link
                   to="/dashboard/top-up/topup"
                   class="btn btn-success"
@@ -326,11 +343,11 @@ export default {
 }
 .text-danger {
   float: left;
-  width: 48%;
+  width: 47%;
 }
 li {
-    list-style: none;
-    float: left;
-    width: 100%;
+  list-style: none;
+  float: left;
+  width: 100%;
 }
 </style> */

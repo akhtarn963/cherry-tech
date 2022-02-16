@@ -247,6 +247,25 @@
           </div>
         </div>
       </div>
+      <div class="col-xl-5 col-lg-5 col-xxl-5">
+        <div class="card balance-widget">
+          <div class="card-body pt-0">
+            <div class="balance-widget">
+              <div class="round-box round-box-red">
+                <router-link
+                  to="/admin/settings/public-holidays"
+                  class="nav-link side"
+                >
+                  <h3 class="mb-1">Pending Top Up Amount</h3>
+                  <div class="media-body">
+                    <h4 class="m-0">{{ this.PendingTopUp }} USD</h4>
+                  </div>
+                </router-link>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
     <div class="row">
       <div class="col-xl-12 col-lg-11 col-xxl-11">
@@ -273,31 +292,6 @@
                       <td>Dorry Don</td>
                       <td class="text-success">120 USD</td>
                       <td class="text-danger">931.06 HKD</td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-    <div class="row">
-      <div class="col-xl-12 col-lg-11 col-xxl-11">
-        <div class="card">
-          <div class="card-header border-0 py-0">
-            <h4 class="card-title">Top Up</h4>
-          </div>
-          <div class="card-body">
-            <div class="transaction-table">
-              <div class="table-responsive">
-                <table class="table mb-0 table-responsive-sm">
-                  <tbody v-if="topups.length > 0">
-                    <tr v-for="tp in topups" :key="tp.id">
-                      <td>{{ tp.user_name }}</td>
-                      <td>{{ tp.topup_date }}</td>
-                      <td class="text-success">{{ tp.amount }} USD</td>
-                      <td class="text-danger">{{ tp.hkd_amount }} HKD</td>
                     </tr>
                   </tbody>
                 </table>
@@ -361,6 +355,7 @@ export default {
       cards: {},
       topups: {},
       balances: {},
+      PendingTopUp: 0,
       topUp_month: 0,
       spending_month: 0,
       transfer_month: 0,
@@ -430,6 +425,7 @@ export default {
           this.user_data = res.data.response;
           this.topups = res.data.topUps;
           this.total_user = res.data.countRecords;
+          this.PendingTopUp = res.data.PendingTopUp;
         })
         .catch((error) => {
           //toast.error(error.response.data.error);

@@ -319,7 +319,7 @@ h5,
   width: 50%;
 }
 .card-profile__info h5 {
-  width: 48%;
+  width: 47%;
   float: left;
 }
 .address {
@@ -332,8 +332,8 @@ h5,
   margin-left: 260px !important;
 }
 li {
-    list-style: none;
-    float: left;
-    width: 100%;
+  list-style: none;
+  float: left;
+  width: 100%;
 }
 </style>

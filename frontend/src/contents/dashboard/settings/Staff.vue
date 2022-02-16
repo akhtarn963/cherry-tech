@@ -1,211 +1,288 @@
 <template>
-    <div class="card">
-        <div class="card-header">
-            <h4 class="card-title">Company Card Holder</h4>
-        </div>
-        <div class="card-body">
-           <div class="row">
-                <div class="col-xl-4 col-lg-4 col-md-6">
-                    <div class="card profile_card">
-                        <div class="card-body">
-                            <div class="media">
-                                <img class="mr-3 rounded-circle mr-0 mr-sm-3" src="/images/profile/3.png" width="60"
-                                     height="60" alt="">
-                                <div class="media-body">
-                                    <h4 class="mb-2">{{staff.first_name}} {{staff.last_name}}</h4>
-                                    <p class="mb-1"> <span><i class="fa fa-briefcase mr-2 text-primary"></i></span> {{staff.designation}}</p>
-                                    <p class="mb-1"> <span><i class="fa fa-phone mr-2 text-primary"></i></span> {{staff.phone}}</p>
-                                    <p class="mb-1"> <span><i class="fa fa-envelope mr-2 text-primary"></i></span>{{staff.email}}</p>
-                                </div>
-                            </div>
-
-                            <ul class="card-profile__info">
-                            <li>
-                                    <h5 class="mr-4">Status :</h5>
-                                    <span class="text-muted">
-                                    <span class="badge badge-warning" v-if="staff.status=='inactive'">  InActive </span>
-                                    <span class="badge badge-success" v-if="staff.status=='active'">  Active </span>
-                                    <span class="badge badge-danger" v-if="staff.status=='blocked'">  Blocked </span>
-                                    </span>
-                                </li> 
-                                <li>
-                                    <h5 class="mr-4">Address</h5>
-                                    <span class="text-muted">{{staff.present_address}},{{staff.present_city}}, {{staff.present_country}}</span>
-                                </li>
-                                <li class="mb-1">
-                                    <h5 class="mr-4">Total Log :</h5>
-                                    <span v-if="logs.total_log">{{logs.total_log}} Time (Today {{logs.today_logs}} Times)</span>
-                                </li>
-                                <li>
-                                    <h5 class="text-danger mr-4">Last Log :</h5>
-                                    <span class="text-danger">{{logs.last_login}}</span>
-                                </li>
-                            </ul>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-xl-4 col-lg-4 col-md-6" v-if="cards.length >0" v-for="card in cards">
-                    <div class="card acc_balance" v-if="card.card_no">
-                        <div class="card-header">
-                            <h4 class="card-title">Card No. - {{card.card_no}}</h4>
-                        </div>
-                        <div class="card-body">
-                            <span>Balance</span>
-                            <h3>{{card.balance_usd}} USD [{{card.balance_hkd}} HKD]</h3>
-
-                            <div class="d-flex justify-content-between my-4">
-                                <div>
-                                    <p class="mb-1">TopUp this month</p>
-                                    <h4>{{card.top_up_month}} USD  [ {{card.top_up_month}} HKD ]</h4>
-                                </div>
-                                <div>
-                                    <p class="mb-1">Transfer this month</p>
-                                    <h4>{{card.transfer_month}} USD  [ {{card.transfer_month}} HKD ]</h4>
-                                </div>
-                            </div>
-
-                            <div class="btn-group mb-3">
-                            <router-link to="/dashboard/top-up/transfer" class="btn btn-primary">Transfer</router-link>
-                            <router-link to="/dashboard/top-up/topup" class="btn btn-success">TopUp</router-link>
-                                <!--<button class="btn btn-primary">Transfer</button>
-                                <button class="btn btn-success">TopUp</button> -->
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="row">
-                <div class="col-xl-12">
-                    <div class="card">
-                        <div class="card-header border-0">
-                            <h4 class="card-title">All Activities</h4>
-                        </div>
-                        <div class="card-body pt-0">
-                            <div class="transaction-table">
-                            <div class="table-responsive">
-                               <table class="table mb-0 table-responsive-sm">
-                               <thead>
-                                    <tr>
-                                        <th>Type</th>
-                                        <th>Payment Type</th>
-                                        <th>Card Number</th>
-                                        <th>Amount</th>
-                                        <th>Status</th>
-                                    </tr>
-                               </thead>
-                                    <tbody>
-                                    <tr v-if="topups.length > 0" v-for="top in topups">
-                                        <td><span class="buy-thumb"><i class="la la-arrow-up"></i></span>
-                                        </td>
-                                        <td>
-                                            {{top.payment_method.charAt(0).toUpperCase() + top.payment_method.slice(1)}}
-                                        </td>
-                                        <td>
-                                            {{top.card_no}}
-                                        </td>
-                                        <td class="text-success">{{top.amount}} USD</td>
-                                       <td>
-                                            <span v-if="top.status== 'submitted'" class="badge badge-info">Submitted</span>
-                                            <span v-else-if="top.status== 'inprogress'" class="badge badge-warning">In Progress</span>
-                                            <span v-else-if="top.status== 'success'" class="badge badge-success">Success</span>
-                                            <span v-else-if="top.status== 'failed'" class="badge badge-danger">Failed</span>
-                                        </td>
-                                    </tr>
-                                    
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-                        
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
+  <div class="card">
+    <div class="card-header">
+      <h4 class="card-title">Company Card Holder</h4>
     </div>
+    <div class="card-body">
+      <div class="row">
+        <div class="col-xl-4 col-lg-4 col-md-6">
+          <div class="card profile_card">
+            <div class="card-body">
+              <div class="media">
+                <img
+                  class="mr-3 rounded-circle mr-0 mr-sm-3"
+                  src="/images/profile/3.png"
+                  width="60"
+                  height="60"
+                  alt=""
+                />
+                <div class="media-body">
+                  <h4 class="mb-2">
+                    {{ staff.first_name }} {{ staff.last_name }}
+                  </h4>
+                  <p class="mb-1">
+                    <span
+                      ><i class="fa fa-briefcase mr-2 text-primary"></i
+                    ></span>
+                    {{ staff.designation }}
+                  </p>
+                  <p class="mb-1">
+                    <span><i class="fa fa-phone mr-2 text-primary"></i></span>
+                    {{ staff.phone }}
+                  </p>
+                  <p class="mb-1">
+                    <span><i class="fa fa-envelope mr-2 text-primary"></i></span
+                    >{{ staff.email }}
+                  </p>
+                </div>
+              </div>
+
+              <ul class="card-profile__info">
+                <li>
+                  <h5 class="mr-4">Status :</h5>
+                  <span class="text-muted">
+                    <span
+                      class="badge badge-warning"
+                      v-if="staff.status == 'inactive'"
+                    >
+                      InActive
+                    </span>
+                    <span
+                      class="badge badge-success"
+                      v-if="staff.status == 'active'"
+                    >
+                      Active
+                    </span>
+                    <span
+                      class="badge badge-danger"
+                      v-if="staff.status == 'blocked'"
+                    >
+                      Blocked
+                    </span>
+                  </span>
+                </li>
+                <li>
+                  <h5 class="mr-4">Address</h5>
+                  <span class="text-muted"
+                    >{{ staff.present_address }},{{ staff.present_city }},
+                    {{ staff.present_country }}</span
+                  >
+                </li>
+                <li class="mb-1">
+                  <h5 class="mr-4">Total Log :</h5>
+                  <span v-if="logs.total_log"
+                    >{{ logs.total_log }} Time (Today
+                    {{ logs.today_logs }} Times)</span
+                  >
+                </li>
+                <li>
+                  <h5 class="text-danger mr-4">Last Log :</h5>
+                  <span class="text-danger">{{ logs.last_login }}</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <div
+          class="col-xl-4 col-lg-4 col-md-6"
+          v-if="cards.length > 0"
+          v-for="card in cards"
+          :key="card.card_no"
+        >
+          <div class="card acc_balance" v-if="card.card_no">
+            <div class="card-header">
+              <h4 class="card-title">Card No. - {{ card.card_no }}</h4>
+            </div>
+            <div class="card-body">
+              <span>Balance</span>
+              <h3>{{ card.balance_usd }} USD [{{ card.balance_hkd }} HKD]</h3>
+
+              <div class="d-flex justify-content-between my-4">
+                <div>
+                  <p class="mb-1">TopUp this month</p>
+                  <h4>
+                    {{ card.top_up_month }} USD [ {{ card.top_up_month }} HKD ]
+                  </h4>
+                </div>
+                <div>
+                  <p class="mb-1">Transfer this month</p>
+                  <h4>
+                    {{ card.transfer_month }} USD [
+                    {{ card.transfer_month }} HKD ]
+                  </h4>
+                </div>
+              </div>
+
+              <div class="btn-group mb-3" v-if="cards.ref_model_id != '1'">
+                <router-link
+                  to="/dashboard/top-up/topupcrypto"
+                  class="btn btn-primary"
+                  >Crypto TopUp</router-link
+                >
+                <router-link
+                  to="/dashboard/top-up/topup"
+                  class="btn btn-success"
+                  >TopUp by Fiat</router-link
+                >
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-xl-12">
+          <div class="card">
+            <div class="card-header border-0">
+              <h4 class="card-title">All Activities</h4>
+            </div>
+            <div class="card-body pt-0">
+              <div class="transaction-table">
+                <div class="table-responsive">
+                  <table class="table mb-0 table-responsive-sm">
+                    <thead>
+                      <tr>
+                        <th>Type</th>
+                        <th>Payment Type</th>
+                        <th>Card Number</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr v-if="topups.length > 0" v-for="top in topups">
+                        <td>
+                          <span class="buy-thumb"
+                            ><i class="la la-arrow-up"></i
+                          ></span>
+                        </td>
+                        <td>
+                          {{
+                            top.payment_method.charAt(0).toUpperCase() +
+                            top.payment_method.slice(1)
+                          }}
+                        </td>
+                        <td>
+                          {{ top.card_no }}
+                        </td>
+                        <td class="text-success">{{ top.amount }} USD</td>
+                        <td>
+                          <span
+                            v-if="top.status == 'submitted'"
+                            class="badge badge-info"
+                            >Submitted</span
+                          >
+                          <span
+                            v-else-if="top.status == 'inprogress'"
+                            class="badge badge-warning"
+                            >In Progress</span
+                          >
+                          <span
+                            v-else-if="top.status == 'success'"
+                            class="badge badge-success"
+                            >Success</span
+                          >
+                          <span
+                            v-else-if="top.status == 'failed'"
+                            class="badge badge-danger"
+                            >Failed</span
+                          >
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 </template>
 <script>
-    import app from '@app/App.vue';
-    import validateField from '@app/components/ValidateField.vue';
-    import {required, email, minLength} from 'vuelidate/lib/validators';
-    import axios from 'axios';
-    import { API_BASE_URL } from './../../../config';
-    import 'izitoast/dist/css/iziToast.min.css'
-    import iZtoast from 'izitoast'
+import app from "@app/App.vue";
+import validateField from "@app/components/ValidateField.vue";
+import { required, email, minLength } from "vuelidate/lib/validators";
+import axios from "axios";
+import { API_BASE_URL } from "./../../../config";
+import "izitoast/dist/css/iziToast.min.css";
+import iZtoast from "izitoast";
 
-    const toast = {
-        error: (message, title = 'Error') => {
-            return iZtoast.error({
-                title: title,
-                message: message,
-                position: 'topRight',
-                backgroundColor: '#FF788E',
-                messageColor: '#FFF',
-            });
-        },
-        success: (message, title = 'Success') => {
-            return iZtoast.success({
-                title: title,
-                message: message,
-                position: 'topRight',
-                backgroundColor: '#63b43e',
-                messageColor: '#FFF',
-            });
-        }
+const toast = {
+  error: (message, title = "Error") => {
+    return iZtoast.error({
+      title: title,
+      message: message,
+      position: "topRight",
+      backgroundColor: "#FF788E",
+      messageColor: "#FFF",
+    });
+  },
+  success: (message, title = "Success") => {
+    return iZtoast.success({
+      title: title,
+      message: message,
+      position: "topRight",
+      backgroundColor: "#63b43e",
+      messageColor: "#FFF",
+    });
+  },
+};
+
+export default {
+  extends: app,
+  components: { validateField },
+
+  data() {
+    return {
+      staff: {},
+      cards: {},
+      topups: {},
+      logs: {},
+      hello: "Hello",
     };
+  },
 
-    export default {
-        extends: app,
-        components: {validateField},
-
-        data() {
-            return {
-                staff:{},
-                cards:{},
-                topups:{},
-                logs:{}
-            }
-        },
-
-        validations: {
-            
-        },
-        mounted() {
-            this.userData()
-        },
-        methods: {
-            userData(){
-                let staffID = this.$route.params.id;
-                let loader = this.$loading.show({
-                        // Optional parameters
-                        container: this.fullPage ? null : this.$refs.formContainer,
-                        canCancel: false,
-                        onCancel: this.onCancel,
-                         color: '#342C58',
-                        });
-                let headers = {
-                            Authorization: 'Bearer '+this.$session.get('authtoken'),
-                            Accept: 'application/json',
-                        }
-                let API_URL = '';
-                API_URL = API_BASE_URL + '/get/company-staff/'+staffID;
-                    return axios.get(API_URL,{headers})
-                        .then((res) => {
-                            this.staff = res.data.response;
-                            this.cards = res.data.cards;
-                            this.logs = res.data.logs;
-                            console.log(this.form);
-                        }).catch((error) => {
-                                //toast.error(error.response.data.error);
-                        }).finally((error) => {
-                                loader.hide();
-                        }) 
-            }
-        }
-    }
+  validations: {},
+  mounted() {
+    this.userData();
+  },
+  methods: {
+    userData() {
+      let staffID = this.$route.params.id;
+      let loader = this.$loading.show({
+        // Optional parameters
+        container: this.fullPage ? null : this.$refs.formContainer,
+        canCancel: false,
+        onCancel: this.onCancel,
+        color: "#342C58",
+      });
+      let headers = {
+        Authorization: "Bearer " + this.$session.get("authtoken"),
+        Accept: "application/json",
+      };
+      let API_URL = "";
+      API_URL = API_BASE_URL + "/get/company-staff/" + staffID;
+      return axios
+        .get(API_URL, { headers })
+        .then((res) => {
+          this.staff = res.data.response;
+          this.cards = res.data.cards;
+          this.logs = res.data.logs;
+          this.cards.ref_model_id = this.$session.get("ref_model_id");
+        })
+        .catch((error) => {
+          //toast.error(error.response.data.error);
+        })
+        .finally((error) => {
+          loader.hide();
+        });
+    },
+  },
+};
 </script>
 <style>
 .linked_account li .verify .inprogress span {
-    background: #FE9431;
+  background: #fe9431;
 }
 </style>

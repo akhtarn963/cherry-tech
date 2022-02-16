@@ -1,6 +1,5 @@
 <?php
 
-Use App\User;
 use Illuminate\Http\Request;
 
 /*
@@ -12,10 +11,10 @@ use Illuminate\Http\Request;
 | routes are loaded by the RouteServiceProvider within a group which
 | is assigned the "api" middleware group. Enjoy building your API!
 |
-*/
+ */
 
 /* Route::middleware('auth:api')->get('/user', function (Request $request) {
-    return $request->user();
+return $request->user();
 }); */
 // cronjob
 Route::get('get-cron-job', 'CronJobController@run_cron_job');
@@ -35,10 +34,11 @@ Route::post('search-user', 'API\UserController@search_user');
 Route::post('forgot-password', 'API\UserController@forgot_password');
 Route::post('resetpassword-code-verification', 'API\UserController@resetpassword_code_verification');
 Route::post('reset/password', 'API\UserController@reset_password');
+Route::post('change/password', 'API\UserController@change_password');
 Route::post('email_already_exists', 'API\UserController@email_already_exists');
 Route::post('phone_already_exists', 'API\UserController@phone_already_exists');
 
-Route::group(['middleware' => 'auth:api'], function(){
+Route::group(['middleware' => 'auth:api'], function () {
     Route::post('logout', 'API\UserController@logout');
     // Users/company data apis
     Route::post('details', 'API\UserController@details');
@@ -53,7 +53,7 @@ Route::group(['middleware' => 'auth:api'], function(){
     Route::post('reset/customer/password', 'API\UserController@resetPassword');
     Route::post('reset/user/otp', 'API\UserController@update_otp');
 
-    //admin panel 
+    //admin panel
     Route::get('get/admin/data', 'API\AdminController@get_admin_data');
     Route::post('reset/admin/password', 'API\UserController@resetAdminPassword');
 
@@ -67,7 +67,7 @@ Route::group(['middleware' => 'auth:api'], function(){
     Route::get('get/cards/list', 'API\CardController@getRecords');
     Route::get('get/card/{id}', 'API\CardController@getCard');
     Route::post('update/card/{id}', 'API\CardController@updateCard');
-    Route::get('delete/card/{id}', 'API\CardController@deleteCard');    
+    Route::get('delete/card/{id}', 'API\CardController@deleteCard');
 
     // TimeSlot data apis
     Route::post('add/timeslot', 'API\TimeSlotController@addTimeslot');
@@ -83,9 +83,9 @@ Route::group(['middleware' => 'auth:api'], function(){
     Route::post('update/email-template/{id}', 'API\EmailTemplateController@updateEmailTemplate');
     Route::get('delete/email-template/{id}', 'API\EmailTemplateController@deleteEmailTemplate');
 
-    /* 
-    * Individual customer data apis
-    */
+    /*
+     * Individual customer data apis
+     */
     // Individual customer data apis
     Route::get('get/individual/customer/profile', 'API\CustIndividualController@editProfile');
     Route::post('update/individual/customer/profile', 'API\CustIndividualController@updateProfile');
@@ -96,10 +96,10 @@ Route::group(['middleware' => 'auth:api'], function(){
     //Assigned cards
     Route::get('get/card/assigned/customer', 'API\AssignedCardsController@get_assigned_cards');
     Route::get('get/company/cards', 'API\CompanyAssignedCardsController@get_company_cards');
-    Route::post('assign/company/card', 'API\CompanyAssignedCardsController@assign_company_card');    
-    /* 
-    * company customer data apis
-    */
+    Route::post('assign/company/card', 'API\CompanyAssignedCardsController@assign_company_card');
+    /*
+     * company customer data apis
+     */
     // company data apis
     Route::get('get/company/user/data', 'API\CustCompanyController@get_company_user_data');
     Route::get('check/company/docs', 'API\CustCompanyController@checkVerifiedCompanyDocs');
@@ -124,11 +124,11 @@ Route::group(['middleware' => 'auth:api'], function(){
     Route::get('view/card/application/{id}', 'API\CardApplicationController@view_application');
     Route::get('view/company/card/application/{id}', 'API\CardApplicationController@view_company_application');
     Route::post('update/card/application/status/{id}', 'API\CardApplicationController@update_application_status');
-    Route::post('update/card/application/{id}', 'API\CardApplicationController@update_application');   
+    Route::post('update/card/application/{id}', 'API\CardApplicationController@update_application');
     Route::get('resume/application/{id}', 'API\CardApplicationController@resume_application');
     // get user and cards to assign card
     Route::get('get/cards/users/list', 'API\AssignedCardsController@users_cards_list');
-    Route::post('assign/card', 'API\AssignedCardsController@assign_card');    
+    Route::post('assign/card', 'API\AssignedCardsController@assign_card');
 
     //Rules
     Route::get('get/rules', 'API\RulesController@gettAllRules');
@@ -173,7 +173,7 @@ Route::group(['middleware' => 'auth:api'], function(){
     Route::post('get/individual/transaction/history', 'API\ReportController@get_reports');
     Route::post('get-summary-reports', 'API\ReportController@get_summary_reports');
     Route::post('export/summary/report', 'API\ReportController@export_summary_report');
-   
+
     // Support Ticket data apis
     Route::post('add/ticket', 'API\SupportTicketController@addSupportTicket');
     Route::get('get/ticket', 'API\SupportTicketController@getSupportTicket');
@@ -214,5 +214,15 @@ Route::group(['middleware' => 'auth:api'], function(){
     Route::post('update/public/holiday', 'API\PublicHolidayController@update_holiday');
     Route::get('get/monthly/public/holidays', 'API\PublicHolidayController@get_monthly_holiday');
 
-});
+    ///// accounts created by admin
+    Route::post('admin/register/company', 'API\UserController@admin_register_company');
+    Route::post('admin/register/individual', 'API\UserController@admin_register_individual');
+    Route::get('get/pending/topups', 'API\PendingTopUpController@get_pending_topups');
+    Route::post('add/pending/top/up', 'API\PendingTopUpController@add_pending_topup');
+    Route::post('update/pending/top/up', 'API\PendingTopUpController@update_pending_topup');
+    /* offline user and cards list */
+    Route::get('get/offline/users/list', 'API\AssignedOfflineCardsController@users_cards_list');
+    Route::get('get/offline/company/staff', 'API\AssignedOfflineCardsController@get_staff');
+    Route::post('assign/offline/card', 'API\AssignedOfflineCardsController@assign_card');
 
+});

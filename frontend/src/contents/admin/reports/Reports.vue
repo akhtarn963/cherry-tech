@@ -46,6 +46,6 @@
 </template>
 <style scoped>
 .content-body {
-    margin-left: 260px !important;
+  margin-left: 260px !important;
 }
 </style>

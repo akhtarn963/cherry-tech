@@ -2,13 +2,11 @@
 
 namespace App\Mail;
 
+use App\EmailTemplate;
+use App\User;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Queue\SerializesModels;
-use Illuminate\Contracts\Queue\ShouldQueue;
-use App\EmailTemplate;
-use App\User; 
-use Illuminate\Support\Facades\Crypt;
 
 class CherryMailer extends Mailable
 {
@@ -21,73 +19,74 @@ class CherryMailer extends Mailable
      *
      * @return void
      */
-    public function __construct(User $user, $id = 1, $status='')
+    public function __construct(User $user, $id = 1, $status = '')
     {
         $this->user = $user;
-        $status = ($status!='') ? $status : $user->status;
-        $remarks= ($user->remarks) ? $user->remarks : '';
-        $video_meeting_link= ($user->video_meeting_link) ? $user->video_meeting_link : '';
-        $meeting_date= ($user->meeting_date) ? $user->meeting_date : '';
-        $meeting_time= ($user->meeting_time) ? $user->meeting_time : '';
-        $number_of_cards= ($user->number_of_cards) ? $user->number_of_cards : '';
-        $refference_no= ($user->refference_no) ? $user->refference_no : '';
-        $last_four_digits= ($user->last_four_digits) ? $user->last_four_digits : '';
-        $ticket_id= ($user->ticket_id) ? $user->ticket_id : '';
-        $category= ($user->category) ? $user->category : '';
+        $status = ($status != '') ? $status : $user->status;
+        $remarks = ($user->remarks) ? $user->remarks : '';
+        $video_meeting_link = ($user->video_meeting_link) ? $user->video_meeting_link : '';
+        $meeting_date = ($user->meeting_date) ? $user->meeting_date : '';
+        $meeting_time = ($user->meeting_time) ? $user->meeting_time : '';
+        $number_of_cards = ($user->number_of_cards) ? $user->number_of_cards : '';
+        $refference_no = ($user->refference_no) ? $user->refference_no : '';
+        $last_four_digits = ($user->last_four_digits) ? $user->last_four_digits : '';
+        $ticket_id = ($user->ticket_id) ? $user->ticket_id : '';
+        $category = ($user->category) ? $user->category : '';
 
-        $type= ($user->type) ? $user->type : '';
-        $crypto_network= ($user->crypto_network) ? $user->crypto_network : '';
-        $receiving_address= ($user->receiving_address) ? $user->receiving_address : '';
-        $amount= ($user->amount) ? $user->amount : '';
-        $service_charge= ($user->service_charge) ? $user->service_charge : '';
-        $service_charges_value= ($user->service_charges_value) ? $user->service_charges_value : '';
-        $amount_received= ($user->amount_received) ? $user->amount_received : '';
-        $amount_received_usd= ($user->amount_received_usd) ? $user->amount_received_usd : '';
-        $card_number= ($user->card_number) ? $user->card_number : '';
-        $transaction_hash= ($user->transaction_hash) ? $user->transaction_hash : '';
-        $sending_wallet_address= ($user->sending_wallet_address) ? $user->sending_wallet_address : '';
+        $type = ($user->type) ? $user->type : '';
+        $crypto_network = ($user->crypto_network) ? $user->crypto_network : '';
+        $receiving_address = ($user->receiving_address) ? $user->receiving_address : '';
+        $amount = ($user->amount) ? $user->amount : '';
+        $service_charge = ($user->service_charge) ? $user->service_charge : '';
+        $service_charges_value = ($user->service_charges_value) ? $user->service_charges_value : '';
+        $amount_received = ($user->amount_received) ? $user->amount_received : '';
+        $amount_received_usd = ($user->amount_received_usd) ? $user->amount_received_usd : '';
+        $card_number = ($user->card_number) ? $user->card_number : '';
+        $transaction_hash = ($user->transaction_hash) ? $user->transaction_hash : '';
+        $sending_wallet_address = ($user->sending_wallet_address) ? $user->sending_wallet_address : '';
+        $one_time_password = ($user->one_time_password) ? $user->one_time_password : '';
 
         $table = '
                 <table border="0" width="100%">
                     <tr>
                         <td width="50%" style="font-weight:bold">Crypto Type:</td>
-                        <td width="50%">'.$type.'</td>
+                        <td width="50%">' . $type . '</td>
                     </tr>
                     <tr>
                         <td width="50%" style="font-weight:bold">Network:</td>
-                        <td width="50%">'.$crypto_network.'</td>
+                        <td width="50%">' . $crypto_network . '</td>
                     </tr>
                     <tr>
                         <td width="50%" style="font-weight:bold">Receiving Address:</td>
-                        <td width="50%">'.$receiving_address.'</td>
+                        <td width="50%">' . $receiving_address . '</td>
                     </tr>
                     <tr>
                         <td width="50%" style="font-weight:bold">Amex Card:</td>
-                        <td width="50%">'.$card_number.'</td>
+                        <td width="50%">' . $card_number . '</td>
                     </tr>
                     <tr>
                         <td width="50%" style="font-weight:bold">Crypto Amount Send(USDT):</td>
-                        <td width="50%">'.$amount.'</td>
+                        <td width="50%">' . $amount . '</td>
                     </tr>
                     <tr>
-                        <td width="50%" style="font-weight:bold">Service Charges('.$service_charge.'%[USDT]):</td>
-                        <td width="50%">'.$service_charges_value.'</td>
+                        <td width="50%" style="font-weight:bold">Service Charges(' . $service_charge . '%[USDT]):</td>
+                        <td width="50%">' . $service_charges_value . '</td>
                     </tr>
                     <tr>
                         <td width="50%" style="font-weight:bold">Crypto Amount Received(USDT):</td>
-                        <td width="50%">'.$amount_received.'</td>
+                        <td width="50%">' . $amount_received . '</td>
                     </tr>
                     <tr>
                         <td width="50%" style="font-weight:bold">Fiat Amount Received(USD):</td>
-                        <td width="50%">'.$amount_received_usd.'</td>
+                        <td width="50%">' . $amount_received_usd . '</td>
                     </tr>
                     <tr>
                         <td width="50%" style="font-weight:bold">Transaction Hash:</td>
-                        <td width="50%">'.$transaction_hash.'</td>
+                        <td width="50%">' . $transaction_hash . '</td>
                     </tr>
                     <tr>
                         <td width="50%" style="font-weight:bold">Sending Wallet Address:</td>
-                        <td width="50%">'.$sending_wallet_address.'</td>
+                        <td width="50%">' . $sending_wallet_address . '</td>
                     </tr>
                 </table>
         ';
@@ -103,7 +102,7 @@ class CherryMailer extends Mailable
         $this->template_body = str_replace("[%USER%]", $user->first_name, $this->template_body);
         $this->template_body = str_replace("[%EMAIL%]", $user->email, $this->template_body);
         $this->template_body = str_replace("[%COMPANY%]", $user->first_name, $this->template_body);
-        $verify_link = base64_encode($user->email."|".time());
+        $verify_link = base64_encode($user->email . "|" . time());
         /* echo $verify_link;
         $dec_link = Crypt::decryptString($verify_link);
         echo $dec_link;exit; */
@@ -118,6 +117,7 @@ class CherryMailer extends Mailable
         $this->template_body = str_replace("[%REFFERENCE_NO%]", $refference_no, $this->template_body);
         $this->template_body = str_replace("[%LAST_FOUR_DIGIT%]", $last_four_digits, $this->template_body);
         $this->template_body = str_replace("[%CRYPTO_TOP_UP_DATA%]", $table, $this->template_body);
+        $this->template_body = str_replace("[%ONE_TIME_PASSWORD%]", $one_time_password, $this->template_body);
 
         //echo $this->template_body;exit;
     }
@@ -130,6 +130,6 @@ class CherryMailer extends Mailable
     public function build()
     {
         return $this->subject($this->subject)
-        ->view('mailable.cherry');
+            ->view('mailable.cherry');
     }
 }
