@@ -18,6 +18,7 @@ class PendingTopUpController extends Controller
         $PendingTopUp = DB::table('pending_top_ups as pd')
             ->leftJoin('cust_companies as cc', 'cc.user_id', '=', 'pd.company_id')
             ->select('pd.*', 'cc.company_name')
+            ->orderby('pd.created_at')
             ->get();
         foreach ($PendingTopUp as $key => $val) {
             $PendingTopUp[$key] = $val;
@@ -50,7 +51,7 @@ class PendingTopUpController extends Controller
         $input = $request->all();
 
         $rules = PendingTopUp::where('id', $request->id)->update($input);
-        return response()->json(['success' => 1, 'message' => "Record updated successfully!", 'response' => ""], $this->successStatus);
+        return response()->json(['success' => 1, 'message' => "Record updated successfully!", 'response' => $input], $this->successStatus);
 
     }
 }

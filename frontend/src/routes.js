@@ -148,6 +148,7 @@ import account_AssignCards from '@app/contents/admin/accounts/AssignCards.vue';
 /* ********************************************* */
 import UserAccountSetting from '@app/contents/dashboard/UserAccountSetting.vue';
 import change_password from '@app/pages/change_password.vue';
+import CompanyReports from '@app/contents/dashboard/Company_reports.vue';
 
 export default [
     { path: '*', redirect: '/' },
@@ -214,6 +215,7 @@ export default [
             { path: 'user-account-setting', meta: { title: 'User Account Setting' }, component: UserAccountSetting },
             { path: 'company-account', meta: { title: 'Company Account' }, components: { default: CompanyAccount, dashboardPageTitle } },
             { path: 'company-user-account/:id', meta: { title: 'Company user Account' }, components: { default: AccountsCompanyUser, dashboardPageTitle } },
+            { path: 'company-reports', meta: { title: 'Company Reports' }, components: { default: CompanyReports, dashboardPageTitle } },
 
 
             {

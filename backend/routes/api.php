@@ -173,6 +173,9 @@ Route::group(['middleware' => 'auth:api'], function () {
     Route::post('get/individual/transaction/history', 'API\ReportController@get_reports');
     Route::post('get-summary-reports', 'API\ReportController@get_summary_reports');
     Route::post('export/summary/report', 'API\ReportController@export_summary_report');
+    Route::post('get/pending/topup/reports', 'API\ReportController@pending_topUp_report');
+    Route::post('export/pendin/topup/report', 'API\ReportController@export_pending_topUp');
+    Route::post('get/company/top/up/reports', 'API\ReportController@get_company_top_up_report');
 
     // Support Ticket data apis
     Route::post('add/ticket', 'API\SupportTicketController@addSupportTicket');
@@ -198,6 +201,7 @@ Route::group(['middleware' => 'auth:api'], function () {
     Route::post('modify/card/pin', 'API\FinancialApis@modifyPinCode');
     Route::post('add/verify/card', 'API\FinancialApis@addVerifyCard');
     Route::get('get/card/assigned/app/customer', 'API\FinancialApis@get_assigned_cards_app');
+    Route::get('user/report/loss/card/{id}', 'API\AssignedCardsController@report_lost_card_app');
 
     // source fund, idustries and positions api
     Route::get('get/data/source/industry/position', 'API\SourceIndustryOccupationController@get_all_data');

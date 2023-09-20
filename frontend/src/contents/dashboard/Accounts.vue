@@ -46,7 +46,7 @@
 
               <ul class="card-profile__info">
                 <li>
-                  <h5 class="mr-2">Mailing Address :</h5>
+                  <h5 class="mr-2">Mailing Address:</h5>
                   <span
                     class="text-muted address"
                     v-if="
@@ -66,9 +66,7 @@
                         this.$session.get('user_type') == 'staff') &&
                       this.$session.get('ref_model_id') == 1
                     "
-                    >{{ user_data.perm_address }},{{
-                      user_data.perm_post_code
-                    }},{{ user_data.perm_city }},
+                    >{{ user_data.perm_address }},{{user_data.perm_post_code}},{{ user_data.perm_city }},
                     {{ user_data.perm_country }}</span
                   >
                   <span
@@ -103,9 +101,27 @@
             </div>
           </div>
         </div>
+      </div>
+      <div class="row" v-if="this.$session.get('ref_model_id') == '1'">
         <div
           class="col-xl-4 col-lg-4 col-md-6"
-          v-if="cards.length > 0"
+          v-for="card in cards"
+          :key="card.card_no"
+        >
+          <div class="card acc_balance" v-if="card.card_no">
+            <div class="card-header">
+              <h4 class="card-title">Prepaid Card - {{ card.card_no }}</h4>
+            </div>
+            <div class="card-body">
+              <span>Available Balance</span>
+              <h3>{{ card.balance_usd }} USD [ {{ card.balance_hkd }} HKD ]</h3>
+            </div>
+          </div>
+        </div>
+        </div>
+        <div class="row" v-else>
+        <div
+          class="col-xl-4 col-lg-4 col-md-6"
           v-for="card in cards"
           :key="card.card_no"
         >
@@ -151,8 +167,9 @@
             </div>
           </div>
         </div>
+        </div>
       </div>
-      <div class="row">
+      <div class="row" v-if="this.$session.get('ref_model_id') != '1'">
         <div class="col-xl-12">
           <div class="card">
             <div class="card-header border-0">

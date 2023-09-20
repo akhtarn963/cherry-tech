@@ -161,10 +161,13 @@ export default {
               );
               if (res.data.response.data.is_otp == 1) {
                 this.$router.push("otp-2");
-              } else if (res.data.response.data.otp_password == 1) {
+              } else if (
+                this.$session.get("otp_password") == 1 ||
+                res.data.response.data.otp_password == 1
+              ) {
                 this.$router.push("change-password");
               } else {
-                console.log("phone", this.$session.get("phone"));
+                console.log("here 1");
                 this.$session.get("ref_model_id") == 1
                   ? this.$router.push("/dashboard/home")
                   : this.$router.push("/dashboard/settings");

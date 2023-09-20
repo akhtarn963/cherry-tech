@@ -75,7 +75,17 @@
             <span>Setting</span>
           </router-link>
         </li>
-        <li>
+        <li v-if="this.$session.get('user_type') == 'company'">
+          <router-link
+            to="/dashboard/company-reports"
+            v-b-tooltip.hover="{ placement: 'right' }"
+            title="Reports"
+          >
+            <i class="la la-file"></i>
+            <span>Reports</span>
+          </router-link>
+        </li>
+        <li v-else>
           <router-link
             to="/dashboard/reports"
             v-b-tooltip.hover="{ placement: 'right' }"

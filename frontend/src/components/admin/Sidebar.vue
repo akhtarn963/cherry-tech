@@ -13,7 +13,7 @@
         <li>
           <router-link
             to="/admin/home"
-            v-b-tooltip.hover="{ placement: 'right' }"
+            v-b-tooltip.hover="{ placement: 'top' }"
             title="Home"
           >
             <i class="la la-igloo"></i>
@@ -23,27 +23,27 @@
         <li>
           <router-link
             to="/admin/card-applications"
-            v-b-tooltip.hover="{ placement: 'right' }"
+            v-b-tooltip.hover="{ placement: 'top' }"
             title="Card Application Management"
           >
             <img src="/images/card.png" alt="" style="width: 12%" />
             <span>Card Application</span>
           </router-link>
         </li>
-        <li>
+        <!-- <li>
           <router-link
             to="/admin/company-verification"
-            v-b-tooltip.hover="{ placement: 'right' }"
+            v-b-tooltip.hover="{ placement: 'top' }"
             title="Company Verification Management"
           >
             <img src="/images/verification.png" alt="" style="width: 12%" />
             <span>Company Verification</span>
           </router-link>
-        </li>
+        </li> -->
         <li>
           <router-link
             to="/admin/top-up"
-            v-b-tooltip.hover="{ placement: 'right' }"
+            v-b-tooltip.hover="{ placement: 'top' }"
             title="Top Up Management"
           >
             <i class="la la-exchange-alt"></i>
@@ -53,7 +53,7 @@
         <li>
           <router-link
             to="/admin/crypto-top-up"
-            v-b-tooltip.hover="{ placement: 'right' }"
+            v-b-tooltip.hover="{ placement: 'top' }"
             title="Crypto Top Up Management"
           >
             <i class="la la-exchange-alt"></i>
@@ -63,7 +63,7 @@
         <li>
           <router-link
             to="/admin/accounts"
-            v-b-tooltip.hover="{ placement: 'right' }"
+            v-b-tooltip.hover="{ placement: 'top' }"
             title="Account Management"
           >
             <i class="la la-user"></i>
@@ -73,7 +73,7 @@
         <li>
           <router-link
             to="/admin/settings"
-            v-b-tooltip.hover="{ placement: 'right' }"
+            v-b-tooltip.hover="{ placement: 'top' }"
             title="Setting"
           >
             <i class="la la-tools"></i>
@@ -83,7 +83,7 @@
         <li>
           <router-link
             to="/admin/reports"
-            v-b-tooltip.hover="{ placement: 'right' }"
+            v-b-tooltip.hover="{ placement: 'top' }"
             title="Reports"
           >
             <i class="la la-file"></i>
@@ -93,7 +93,7 @@
         <li>
           <router-link
             to="/admin/support-ticket"
-            v-b-tooltip.hover="{ placement: 'right' }"
+            v-b-tooltip.hover="{ placement: 'top' }"
             title="Support Tickets"
           >
             <i class="la la-comments"></i>
@@ -103,7 +103,7 @@
         <li>
           <router-link
             to="/admin/account"
-            v-b-tooltip.hover="{ placement: 'right' }"
+            v-b-tooltip.hover="{ placement: 'top' }"
             title="Create Account"
           >
             <i class="la la-user"></i>

@@ -73,13 +73,13 @@
                     <td>
                       <select
                         name="is_visible"
-                        @change="changeStatus(pt.id, pt.is_visible)"
+                        @change="changeStatus(pt.id, $event)"
                       >
-                        <option value="1" :select="pt.is_visible == 1">
-                          Show
+                        <option value="0" :select="pt.is_visible == 0">
+                          Pending
                         </option>
-                        <option value="0" :selected="pt.is_visible == 0">
-                          Hide
+                        <option value="1" :selected="pt.is_visible == 1">
+                          Completed
                         </option>
                       </select>
                     </td>
@@ -228,16 +228,16 @@ export default {
           loader.hide();
         });
     },
-    changeStatus(id, value) {
+    changeStatus(id, event) {
+      console.log(event.target.value);
       let headers = {
         Authorization: "Bearer " + this.$session.get("authtoken"),
         Accept: "application/json",
       };
-      var val = value == 1 ? 0 : 1;
       axios
         .post(
           API_BASE_URL + "/update/pending/top/up",
-          { id: id, is_visible: val },
+          { id: id, is_visible: event.target.value },
           { headers }
         )
         .then((res) => {

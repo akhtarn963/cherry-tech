@@ -44,8 +44,8 @@
                     >
                       <option
                         v-for="card in cards"
-                        :value="card.card_id"
-                        :key="card.card_id"
+                        :value="card.id"
+                        :key="card.id"
                       >
                         {{ card.card_no }}
                       </option>

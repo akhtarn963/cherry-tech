@@ -15,7 +15,10 @@
                     <span>Top Up By Fiat</span>
                   </router-link>
                 </li>
-                <li class="nav-item">
+                <li
+                  class="nav-item"
+                  v-if="this.$session.get('ref_model_id') != '1'"
+                >
                   <router-link
                     to="/dashboard/reports/top-up-crypto"
                     class="nav-link side"

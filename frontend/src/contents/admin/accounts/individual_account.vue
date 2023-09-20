@@ -26,16 +26,23 @@
             placeholder="Doe"
             class="col-xl-6"
           />
-          <div class="form-group col-xl-6">
-            <label class="mr-sm-2">Date of Birth</label>
+          <validate-field
+            title="Date of birth"
+            field="birth_date"
+            :custom-errors="customErrors.birth_date"
+            :validations="$v.form_individual.birth_date"
+            class="col-xl-6"
+          >
             <datepicker
-              v-model="form_individual.birth_date"
+              v-model="$v.form_individual.birth_date.$model"
               name="birth_date"
-              :disabledDates="disabledDates"
               input-class="form-control"
+              placeholder="Date of birth"
+              :custom-errors="customErrors.birth_date"
+              :validations="$v.form_individual.birth_date"
             >
             </datepicker>
-          </div>
+          </validate-field>
 
           <validate-field
             title="Phone"
@@ -542,7 +549,7 @@ export default {
         required,
         age_limit: function (model) {
           let currentDate = new Date();
-          let birthDate = new Date(this.birth_date);
+          let birthDate = new Date(this.form_individual.birth_date);
           let difference = currentDate - birthDate;
           let age = Math.floor(difference / 31557600000);
           //return age

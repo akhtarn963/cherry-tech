@@ -20,12 +20,12 @@
                   <h4 class="mb-2">
                     {{ staff.first_name }} {{ staff.last_name }}
                   </h4>
-                  <p class="mb-1">
+                  <!-- <p class="mb-1">
                     <span
                       ><i class="fa fa-briefcase mr-2 text-primary"></i
                     ></span>
                     {{ staff.designation }}
-                  </p>
+                  </p> -->
                   <p class="mb-1">
                     <span><i class="fa fa-phone mr-2 text-primary"></i></span>
                     {{ staff.phone }}
@@ -63,10 +63,7 @@
                 </li>
                 <li>
                   <h5 class="mr-4">Address</h5>
-                  <span class="text-muted"
-                    >{{ staff.present_address }},{{ staff.present_city }},
-                    {{ staff.present_country }}</span
-                  >
+                  <span class="text-muted">{{ staff.address }}</span>
                 </li>
                 <li class="mb-1">
                   <h5 class="mr-4">Total Log :</h5>
@@ -286,3 +283,25 @@ export default {
   background: #fe9431;
 }
 </style>
+<style scoped>
+.address {
+  float: left;
+  width: 50% !important;
+}
+.card-profile__info h5 {
+  width: 40% !important;
+}
+.text-muted {
+  float: left;
+  width: 49%;
+}
+.text-danger {
+  float: left;
+  width: 47%;
+}
+li {
+  list-style: none;
+  float: left;
+  width: 100%;
+}
+</style> 

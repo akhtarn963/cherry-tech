@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\API;
 
 use App\CustCompany;
+use App\Exchangerate;
 use App\Http\Controllers\Controller;
 use App\User;
 use Illuminate\Http\Request;
@@ -88,50 +89,78 @@ class CustCompanyController extends Controller
 
         $query = DB::table('users as u')
             ->leftJoin('company_staffs as cs', 'cs.user_id', '=', 'u.id')
-            ->select('u.id', DB::raw("CONCAT(u.first_name,' ',u.last_name) as user_name"), "cs.company_id")
+            ->select('u.id', DB::raw("CONCAT(u.first_name,' ',u.last_name) as user_name"), "cs.company_id", 'u.ref_model_id')
             ->where('u.user_type', 'staff')
             ->where('cs.company_id', Auth::user()->id);
 
         $users = $query->orderBy('u.id', 'ASC')->get();
         $countRecords = count($users);
 
-        $topUps = DB::table('top_ups as t')
-            ->leftjoin('users as u', 'u.id', '=', 't.user_id')
+        $topUps = DB::table('users as u')
             ->leftJoin('assigned_cards as ac', function ($join) {
-                $join->on('t.card_id', '=', 'ac.card_id');
+                $join->on('u.id', '=', 'ac.user_id');
             })
             ->leftjoin('cards as c', 'ac.card_id', '=', 'c.id')
-            ->select('u.id', DB::raw("CONCAT(u.first_name,' ',u.last_name) as user_name"), 'c.card_no', 't.amount', 't.created_at')
-        //->where('ac.user_id',$id)
+            ->select('u.id', DB::raw("CONCAT(u.first_name,' ',u.last_name) as user_name"), 'c.card_no')
             ->where('ac.company_id', Auth::user()->id)
             ->orderby('u.id')
             ->get();
-
-        $topUpData = (object) array();
+        $topUpData = array();
+        $exchangeRate = Exchangerate::get()->first()->hkdvalue;
         foreach ($topUps as $key => $value) {
-            $topUpData->$key = $value;
-            $topUpData->$key->hkd_amount = $value->amount * 6.76;
-            $topUpData->$key->topup_date = date("d M Y", strtotime($value->created_at));
-            $balance = $this->getCardBalance($val->card_no);
-            $cards_data[$k]->balance_hkd = $balance;
-            $cards_data[$k]->balance_usd = round($balance * $exchangeRate, 2);
+            $topUpData[$key] = $value;
+            $balance = $this->getCardBalance($value->card_no);
+            $topUpData[$key]->balance_hkd = $balance;
+            $topUpData[$key]->balance_usd = round($balance * $exchangeRate, 2);
         }
+        /* $topUpData = (object) array();
+        $exchangeRate = Exchangerate::get()->first()->hkdvalue;
+        foreach ($topUps as $key => $value) {
+        $topUpData->$key = $value;
+        $topUpData->$key->hkd_amount = $value->amount * 6.76;
+        $topUpData->$key->topup_date = date("d M Y", strtotime($value->created_at));
+        $balance = $this->getCardBalance($val->card_no);
+        $cards_data[$k]->balance_hkd = $balance;
+        $cards_data[$k]->balance_usd = round($balance * $exchangeRate, 2);
+        } */
 
         $PendingTopUp = DB::table('pending_top_ups as pt')
             ->leftjoin('cust_companies as cc', 'cc.user_id', '=', 'pt.company_id')
             ->select(DB::raw("SUM(pt.amount) as total_amount"))
             ->where('pt.company_id', Auth::user()->id)
-            ->where('pt.is_visible', 1)
+            ->where('pt.is_visible', 0)
             ->get()->first()->total_amount;
+
+        /* $offlineUser = DB::table('users as u')
+        ->leftJoin('assigned_cards as ac', function ($join) {
+        $join->on('u.id', '=', 'ac.user_id');
+        })
+        ->leftjoin('cards as c', 'ac.card_id', '=', 'c.id')
+        ->select('u.id', DB::raw("CONCAT(u.first_name,' ',u.last_name) as user_name"), 'c.card_no')
+        //->where('ac.user_id',$id)
+        ->where('ac.company_id', Auth::user()->id)
+        ->orderby('u.id')
+        ->get(); */
+
+        //$exchangeRate = Exchangerate::get()->first()->hkdvalue;
+        /* $offlineData = array();
+        foreach ($offlineUser as $key => $value) {
+        $offlineData[$key] = $value;
+        $balance = $this->getCardBalance($value->card_no);
+        $offlineData[$key]->balance_hkd = $balance;
+        $offlineData[$key]->balance_usd = round($balance * $exchangeRate, 2);
+        } */
 
         return response()->json(
             [
                 'success' => 1,
                 'message' => '',
                 'response' => $users,
-                'topUps' => $topUps,
+                'topUps' => $topUpData,
                 'PendingTopUp' => $PendingTopUp,
                 'countRecords' => $countRecords,
+                //'offlineData' => $offlineData,
+
             ],
             $this->successStatus
         );
@@ -142,7 +171,7 @@ class CustCompanyController extends Controller
         $user_type = Auth::User()->user_type;
         $user = DB::table('cust_companies as cust')
             ->join('users as u', 'u.id', '=', 'cust.user_id')
-            ->select('cust.*', 'u.first_name', 'u.last_name', 'u.email', 'u.phone', 'u.status', 'u.user_type', 'u.ref_model_id')
+            ->select('cust.*', 'u.first_name', 'u.last_name', 'u.email', 'u.phone', 'u.status', 'u.user_type', 'u.ref_model_id', 'u.is_otp')
             ->where('u.id', $id)
             ->where('u.user_type', 'company')
             ->get()->first();

@@ -1,269 +1,249 @@
 <template>
-    <div class="card">
-        <div class="card-header">
-            <h4 class="card-title">Spendings Report</h4>
-        </div>
-        <div class="card-body">
-              <form
-                @submit.prevent="submit"
-                name="myform"
-                class="personal_validate"
-                style="width: 100%"
-              >
-                <div class="form-row reports">
-                  <validate-field
-                    title="Cards"
-                    ref="card_id"
-                    field="card_id"
-                    :validations.sync="$v.data.card_id"
-                    class="col-xl-3"
-                  >
-                    <select
-                      v-model="$v.data.card_id.$model"
-                      id="card_id"
-                      class="form-control"
-                      name="card_id"
-                    >
-                      <option
-                        v-for="card in cards"
-                        :value="card.card_id"
-                        :key="card.card_id"
-                      >
-                        {{ card.card_no }}
-                      </option>
-                    </select>
-                  </validate-field>
-                  <validate-field
-                    title="From Date"
-                    ref="from_date"
-                    field="from"
-                    :validations.sync="$v.data.from_date"
-                    class="col-xl-3"
-                  >
-                    <datepicker
-                      v-model="$v.data.from_date.$model"
-                      name="from_date"
-                      input-class="form-control"
-                    >
-                    </datepicker>
-                  </validate-field>
-                  <validate-field
-                    title="To Date"
-                    ref="to_date"
-                    field="from"
-                    :validations.sync="$v.data.to_date"
-                    class="col-xl-3"
-                  >
-                    <datepicker
-                      v-model="$v.data.to_date.$model"
-                      name="to_date"
-                      input-class="form-control"
-                    >
-                    </datepicker>
-                  </validate-field>
-                </div>
-                <div class="form-row">
-                  <div class="col-xl-3">
-                    <input
-                      type="checkbox"
-                      name="is_summary"
-                      id="is_summary"
-                      v-model="is_summary"
-                      value="1"
-                    />
-                    <label class="otp_label" for="is_summary">
-                      Show summary report</label
-                    >
-                  </div>
-                </div>
-                <div class="form-row">
-                  <validate-field
-                    v-if="is_summary == 1"
-                    title="Report By"
-                    field="report_by"
-                    :validations.sync="$v.data.report_by"
-                    class="col-xl-3"
-                  >
-                    <select
-                      v-model="$v.data.report_by.$model"
-                      id="report_by"
-                      class="form-control"
-                      name="report_by"
-                    >
-                      <option value="weekly">Weekly</option>
-                      <option value="monthly">Monthly</option>
-                      <option value="annually">Annually</option>
-                    </select>
-                  </validate-field>
-                  <validate-field
-                    title="Filter By Amount"
-                    field="filter_by"
-                    :validations.sync="$v.data.filter_by"
-                    class="col-xl-3"
-                  >
-                    <select
-                      v-model="$v.data.filter_by.$model"
-                      id="filter_by"
-                      class="form-control"
-                      name="filter_by"
-                    >
-                      <option value="=">Equal to</option>
-                      <option value=">=">Greater than or equal to</option>
-                      <option value="<=">Less than or equal to</option>
-                    </select>
-                  </validate-field>
-                  <validate-field
-                    title="Amount [USD]"
-                    field="amount"
-                    :validations.sync="$v.data.amount"
-                    placeholder="Enter amount"
-                    class="col-xl-3"
-                  ></validate-field>
-                  <div style="margin-top: 36px" class="form-group col-xl-2">
-                    <button class="btn btn-success btn-block">Submit</button>
-                  </div>
-                  <div
-                    style="margin-top: 36px; margin-left: 20px"
-                    class="form-group col-xl-2"
-                  >
-                    <button
-                      @click="clearFilter()"
-                      type="button"
-                      class="btn btn-warning btn-block"
-                    >
-                      Clear Filter
-                    </button>
-                  </div>
-                </div>
-              </form>
-            </div>
-            <!-- Display report data -->
-            <div class="card-header border-0">
-              <h4 class="card-title">Report Data</h4>
-            </div>
-            <div class="card-body pt-0">
-              <div class="transaction-table">
-                <div class="table-responsive">
-                  <button
-                    v-if="
-                      data.report_by == '' &&
-                      (reports.length > 0 || data.search)
-                    "
-                    @click="submit()"
-                    class="btn btn-success px-4 float-right mt-4"
-                  >
-                    <i class="fa fa-search"></i>
-                  </button>
-                  <validate-field
-                    v-if="
-                      data.report_by == '' &&
-                      (reports.length > 0 || data.search)
-                    "
-                    title=""
-                    field="search"
-                    :validations.sync="$v.data.search"
-                    placeholder="Search by Merchant Name"
-                    class="col-xl-4 float-right"
-                  ></validate-field>
-                  <button
-                    v-if="reports.length > 0"
-                    @click="exportData('pdf')"
-                    class="btn btn-secondary px-4 float-right mt-4"
-                  >
-                    <i class="fa fa-file-pdf-o"></i> PDF
-                  </button>
-                  <button
-                    v-if="reports.length > 0"
-                    @click="exportData('excel')"
-                    class="btn btn-secondary px-4 float-right mt-4 mr-2"
-                  >
-                    <i class="fa fa-file-excel-o"></i> Excel
-                  </button>
-                  <table class="table mb-0 table-responsive-sm">
-                    <thead>
-                      <tr>
-                        <th width="15%">Card No.</th>
-                        <th  width="15%">Amount in USD</th>
-                        <th  width="15%">Amount in HKD</th>
-                        <th  width="20%" v-if="data.report_by == ''">Merchant Name</th>
-                        <th  width="20%" v-if="data.report_by == ''">Reference No.</th>
-                        <th  width="20%">Transaction Date</th>
-                      </tr>
-                    </thead>
-                    <tbody v-if="reports.length > 0">
-                      <tr v-for="dt in reports" :key="dt.refNumber">
-                        <td>{{ dt.acctNumber }}</td>
-                        <td
-                          :class="
-                            dt.billAmountusd > 0
-                              ? 'text-success'
-                              : 'text-danger'
-                          "
-                        >
-                          {{ dt.billAmountusd }}
-                        </td>
-                        <td
-                          :class="
-                            dt.billAmount > 0 ? 'text-success' : 'text-danger'
-                          "
-                        >
-                          {{ dt.billAmount }}
-                        </td>
-                        <td v-if="data.report_by == ''">
-                          {{ dt.merchantName }}
-                        </td>
-                        <td v-if="data.report_by == ''">{{ dt.refNumber }}</td>
-                        <td>{{ dt.transDate }}</td>
-                      </tr>
-                      <tr v-if="reports.length == 0">
-                        <td colspan="5" class="text-center">No Data found!</td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            </div>
+  <div class="card">
+    <div class="card-header">
+      <h4 class="card-title">Spendings Report</h4>
     </div>
-    
-    
+    <div class="card-body">
+      <form
+        @submit.prevent="submit"
+        name="myform"
+        class="personal_validate"
+        style="width: 100%"
+      >
+        <div class="form-row reports">
+          <validate-field
+            title="Cards"
+            ref="card_id"
+            field="card_id"
+            :validations.sync="$v.data.card_id"
+            class="col-xl-3"
+          >
+            <select
+              v-model="$v.data.card_id.$model"
+              id="card_id"
+              class="form-control"
+              name="card_id"
+            >
+              <option v-for="card in cards" :value="card.id" :key="card.id">
+                {{ card.card_no }}
+              </option>
+            </select>
+          </validate-field>
+          <validate-field
+            title="From Date"
+            ref="from_date"
+            field="from"
+            :validations.sync="$v.data.from_date"
+            class="col-xl-3"
+          >
+            <datepicker
+              v-model="$v.data.from_date.$model"
+              name="from_date"
+              input-class="form-control"
+            >
+            </datepicker>
+          </validate-field>
+          <validate-field
+            title="To Date"
+            ref="to_date"
+            field="from"
+            :validations.sync="$v.data.to_date"
+            class="col-xl-3"
+          >
+            <datepicker
+              v-model="$v.data.to_date.$model"
+              name="to_date"
+              input-class="form-control"
+            >
+            </datepicker>
+          </validate-field>
+        </div>
+        <div class="form-row">
+          <div class="col-xl-3">
+            <input
+              type="checkbox"
+              name="is_summary"
+              id="is_summary"
+              v-model="is_summary"
+              value="1"
+            />
+            <label class="otp_label" for="is_summary">
+              Show summary report</label
+            >
+          </div>
+        </div>
+        <div class="form-row">
+          <validate-field
+            v-if="is_summary == 1"
+            title="Report By"
+            field="report_by"
+            :validations.sync="$v.data.report_by"
+            class="col-xl-3"
+          >
+            <select
+              v-model="$v.data.report_by.$model"
+              id="report_by"
+              class="form-control"
+              name="report_by"
+            >
+              <option value="weekly">Weekly</option>
+              <option value="monthly">Monthly</option>
+              <option value="annually">Annually</option>
+            </select>
+          </validate-field>
+          <validate-field
+            title="Filter By Amount"
+            field="filter_by"
+            :validations.sync="$v.data.filter_by"
+            class="col-xl-3"
+          >
+            <select
+              v-model="$v.data.filter_by.$model"
+              id="filter_by"
+              class="form-control"
+              name="filter_by"
+            >
+              <option value="=">Equal to</option>
+              <option value=">=">Greater than or equal to</option>
+              <option value="<=">Less than or equal to</option>
+            </select>
+          </validate-field>
+          <validate-field
+            title="Amount [USD]"
+            field="amount"
+            :validations.sync="$v.data.amount"
+            placeholder="Enter amount"
+            class="col-xl-3"
+          ></validate-field>
+          <div style="margin-top: 36px" class="form-group col-xl-2">
+            <button class="btn btn-success btn-block">Submit</button>
+          </div>
+          <div
+            style="margin-top: 36px; margin-left: 20px"
+            class="form-group col-xl-2"
+          >
+            <button
+              @click="clearFilter()"
+              type="button"
+              class="btn btn-warning btn-block"
+            >
+              Clear Filter
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+    <!-- Display report data -->
+    <div class="card-header border-0">
+      <h4 class="card-title">Report Data</h4>
+    </div>
+    <div class="card-body pt-0">
+      <div class="transaction-table">
+        <div class="table-responsive">
+          <button
+            v-if="data.report_by == '' && (reports.length > 0 || data.search)"
+            @click="submit()"
+            class="btn btn-success px-4 float-right mt-4"
+          >
+            <i class="fa fa-search"></i>
+          </button>
+          <validate-field
+            v-if="data.report_by == '' && (reports.length > 0 || data.search)"
+            title=""
+            field="search"
+            :validations.sync="$v.data.search"
+            placeholder="Search by Merchant Name"
+            class="col-xl-4 float-right"
+          ></validate-field>
+          <button
+            v-if="reports.length > 0"
+            @click="exportData('pdf')"
+            class="btn btn-secondary px-4 float-right mt-4"
+          >
+            <i class="fa fa-file-pdf-o"></i> PDF
+          </button>
+          <button
+            v-if="reports.length > 0"
+            @click="exportData('excel')"
+            class="btn btn-secondary px-4 float-right mt-4 mr-2"
+          >
+            <i class="fa fa-file-excel-o"></i> Excel
+          </button>
+          <table class="table mb-0 table-responsive-sm">
+            <thead>
+              <tr>
+                <th width="15%">Card No.</th>
+                <th width="15%">Amount in USD</th>
+                <th width="15%">Amount in HKD</th>
+                <th width="20%" v-if="data.report_by == ''">Merchant Name</th>
+                <th width="20%" v-if="data.report_by == ''">Reference No.</th>
+                <th width="20%">Transaction Date</th>
+              </tr>
+            </thead>
+            <tbody v-if="reports.length > 0">
+              <tr v-for="dt in reports" :key="dt.refNumber">
+                <td>{{ dt.acctNumber }}</td>
+                <td
+                  :class="dt.billAmountusd > 0 ? 'text-success' : 'text-danger'"
+                >
+                  {{ dt.billAmountusd }}
+                </td>
+                <td :class="dt.billAmount > 0 ? 'text-success' : 'text-danger'">
+                  {{ dt.billAmount }}
+                </td>
+                <td v-if="data.report_by == ''">
+                  {{ dt.merchantName }}
+                </td>
+                <td v-if="data.report_by == ''">{{ dt.refNumber }}</td>
+                <td>{{ dt.transDate }}</td>
+              </tr>
+              <tr v-if="reports.length == 0">
+                <td colspan="5" class="text-center">No Data found!</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
 </template>
 
 <script>
-    import app from '@app/App.vue';
-    import validateField from '@app/components/ValidateField.vue';
-    import {required, email, minLength, sameAs} from 'vuelidate/lib/validators';
-    import axios from 'axios';
-    import { API_BASE_URL } from './../../../config';
-    import 'izitoast/dist/css/iziToast.min.css'
-    import iZtoast from 'izitoast'
+import app from "@app/App.vue";
+import validateField from "@app/components/ValidateField.vue";
+import { required, email, minLength, sameAs } from "vuelidate/lib/validators";
+import axios from "axios";
+import { API_BASE_URL } from "./../../../config";
+import "izitoast/dist/css/iziToast.min.css";
+import iZtoast from "izitoast";
 
-    const toast = {
-        error: (message, title = 'Error') => {
-            return iZtoast.error({
-                title: title,
-                message: message,
-                position: 'topRight',
-                backgroundColor: '#FF788E',
-                messageColor: '#FFF',
-            });
-        },
-        success: (message, title = 'Success') => {
-            return iZtoast.success({
-                title: title,
-                message: message,
-                position: 'topRight',
-                backgroundColor: '#63b43e',
-                messageColor: '#FFF',
-            });
-        }
-    };
+const toast = {
+  error: (message, title = "Error") => {
+    return iZtoast.error({
+      title: title,
+      message: message,
+      position: "topRight",
+      backgroundColor: "#FF788E",
+      messageColor: "#FFF",
+    });
+  },
+  success: (message, title = "Success") => {
+    return iZtoast.success({
+      title: title,
+      message: message,
+      position: "topRight",
+      backgroundColor: "#63b43e",
+      messageColor: "#FFF",
+    });
+  },
+};
 
-    export default {
-        extends: app,
-        components: {validateField},
+export default {
+  extends: app,
+  components: { validateField },
 
-        data() {
-            return {
+  data() {
+    return {
       totalTopUp: 0,
       data: {
         card_id: "",
@@ -311,7 +291,7 @@
         .finally((error) => {});
     },
     clearFilter() {
-     // this.data.report_type = "";
+      // this.data.report_type = "";
       this.data.card_id = "";
       this.data.from_date = "";
       this.data.to_date = "";
@@ -365,7 +345,7 @@
           Accept: "application/json",
         };
         let API_URL = "";
-      API_URL = API_BASE_URL + "/export/excel/report";
+        API_URL = API_BASE_URL + "/export/excel/report";
         let sm = this.data.report_by ? 0 : 1; //show merchant
 
         axios({
@@ -377,15 +357,9 @@
         })
           .then((res) => {
             if (data_type == "excel") {
-              fileDownload(
-                res.data,
-                "Spendings_transactions.xlsx"
-              );
+              fileDownload(res.data, "Spendings_transactions.xlsx");
             } else {
-              fileDownload(
-                res.data,
-                "Spendings_transactions.pdf"
-              );
+              fileDownload(res.data, "Spendings_transactions.pdf");
             }
           })
           .catch((error) => {})
@@ -395,7 +369,7 @@
       }
     },
   },
-}
+};
 </script>
 <style>
 .reports .vdp-datepicker__calendar .day__month_btn,

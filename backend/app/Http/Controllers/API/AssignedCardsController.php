@@ -182,7 +182,7 @@ class AssignedCardsController extends Controller
                 ->leftJoin('top_ups as t', function ($join) {
                     $join->on('t.card_id', '=', 'ac.card_id')->where('t.status', 'success');
                 })
-                ->select('ac.*', 'c.card_no', 'c.status', DB::raw('DATE_FORMAT(c.expiry_date, "%d %b,%Y") as expiry_date'), DB::raw("IF(t.amount,sum(t.amount),0) as balance"))
+                ->select('c.id', 'c.card_no', 'c.status', 'ac.user_id', DB::raw('DATE_FORMAT(c.expiry_date, "%d %b,%Y") as expiry_date'), DB::raw("IF(t.amount,sum(t.amount),0) as balance"))
                 ->where('ac.user_id', $user_id)
                 ->groupby('ac.card_id')
                 ->get();
@@ -213,6 +213,22 @@ class AssignedCardsController extends Controller
             return response()->json(['success' => 0, 'message' => "No card assigned.", 'error' => 'No card assigned.'], $this->successStatus);
         }
 
+    }
+
+    public function report_lost_card_app($id)
+    {
+        $input = array('is_reported' => 1);
+        $user_id = Auth::User()->id;
+        AssignedCards::where('card_id', $id)->where('user_id', $user_id)->update($input);
+
+        //$user_id = AssignedCards::where('card_id', $id)->get()->first()->user_id;
+        $card_no = Cards::where('id', $id)->get()->first()->card_no;
+        $user = User::where('id', $user_id)->get()->first();
+        $user->card_number = $card_no;
+        Mail::to('ops@cherrytech.sg')
+            ->send(new CherryMailer($user, 29));
+
+        return response()->json(['success' => 1, 'message' => "Lost card report submitted successfully!", 'response' => ''], $this->successStatus);
     }
 
 }

@@ -5,7 +5,7 @@
         <div class="col-xl-12 col-lg-12 col-md-6">
           <div class="card profile_card">
             <div class="card-header"><h4 class="card-title">Reports</h4></div>
-             <div class="card-body">
+            <div class="card-body">
               <form
                 @submit.prevent="submit"
                 name="myform"
@@ -31,7 +31,7 @@
                       <option value="all">All Top-Up Amount</option>
                     </select>
                   </validate-field>
-                 <validate-field
+                  <validate-field
                     title="Report By"
                     field="report_by"
                     :validations.sync="$v.data.report_by"
@@ -42,6 +42,7 @@
                       id="report_by"
                       class="form-control"
                       name="report_by"
+                      @change="changeReport($event)"
                     >
                       <option value="monthly">Monthly</option>
                       <option value="annually">Annually</option>
@@ -76,7 +77,7 @@
                     </datepicker>
                   </validate-field>
                 </div>
-                <div class="form-row">                  
+                <div class="form-row">
                   <div style="margin-top: 36px" class="form-group col-xl-2">
                     <button class="btn btn-success btn-block">Submit</button>
                   </div>
@@ -102,9 +103,7 @@
         <div class="col-xl-12">
           <div class="card">
             <div class="card-header border-0">
-              <h4 class="card-title">
-                Report Data
-              </h4>
+              <h4 class="card-title">Report Data</h4>
             </div>
             <div class="card-body pt-0">
               <div class="transaction-table">
@@ -123,30 +122,34 @@
                   >
                     <i class="fa fa-file-excel-o"></i> Excel
                   </button>
-                   <!--  for crypto -->
+                  <!--  for crypto -->
                   <table
                     class="table mb-0 table-responsive-sm"
                     v-if="data.report_type == 'cryptotopup'"
-                    >
+                  >
                     <thead>
                       <tr>
                         <th width="25%">Total Crypto Amount Send[USDT]</th>
-                        <th width="25%">Total Service Charges[USDT]</th> 
+                        <th width="25%">Total Service Charges[USDT]</th>
                         <th width="20%">Total Top-Up Amount[USD]</th>
-                        <th width="20%">Total Service Charges[USD]</th>                                                      
+                        <th width="20%">Total Service Charges[USD]</th>
                         <th width="10%">Date</th>
                       </tr>
                     </thead>
                     <tbody v-if="reports.length > 0">
                       <tr v-for="dt in reports" :key="dt.id">
                         <td class="text-success">{{ dt.amount }}</td>
-                        <td class="text-success">{{ dt.service_charges_value }}</td>
+                        <td class="text-success">
+                          {{ dt.service_charges_value }}
+                        </td>
                         <td class="text-success">{{ dt.amount_usd }}</td>
-                        <td class="text-success">{{ dt.service_charges_value_usd }}</td>
+                        <td class="text-success">
+                          {{ dt.service_charges_value_usd }}
+                        </td>
                         <td>{{ dt.trans_date }}</td>
                       </tr>
                     </tbody>
-                    <tbody v-if="reports.length == 0">                      
+                    <tbody v-if="reports.length == 0">
                       <tr>
                         <td colspan="3" class="text-center">No Data found!</td>
                       </tr>
@@ -170,18 +173,15 @@
                         <td class="text-success">
                           {{ dt.service_charges_value }}
                         </td>
-                       <td>{{ dt.trans_date }}</td>
+                        <td>{{ dt.trans_date }}</td>
                       </tr>
                       <tr v-if="reports.length == 0">
                         <td colspan="8" class="text-center">No Data found!</td>
                       </tr>
                     </tbody>
-                  </table> 
+                  </table>
                   <!-- For top up -->
-                  <table
-                    class="table mb-0 table-responsive-sm"
-                    v-else
-                  >
+                  <table class="table mb-0 table-responsive-sm" v-else>
                     <thead>
                       <tr>
                         <th width="20%">Total Top-Up Amount[USD]</th>
@@ -195,13 +195,13 @@
                         <td class="text-success">
                           {{ dt.service_charges_value }}
                         </td>
-                       <td>{{ dt.trans_date }}</td>
+                        <td>{{ dt.trans_date }}</td>
                       </tr>
                       <tr v-if="reports.length == 0">
                         <td colspan="8" class="text-center">No Data found!</td>
                       </tr>
                     </tbody>
-                  </table>                 
+                  </table>
                 </div>
               </div>
             </div>
@@ -243,17 +243,17 @@ const toast = {
 };
 
 export default {
-        extends: app,
-        components: {validateField},
+  extends: app,
+  components: { validateField },
 
-        data() {
-            return {
+  data() {
+    return {
       totalTopUp: 0,
       data: {
-        report_type:"",
+        report_type: "",
         from_date: "",
         to_date: "",
-        report_by: ""
+        report_by: "",
       },
       reports: {},
       cards: {},
@@ -266,7 +266,7 @@ export default {
       report_type: { required },
       from_date: {},
       to_date: {},
-      report_by: {}
+      report_by: {},
     },
   },
   mounted() {
@@ -294,10 +294,20 @@ export default {
       this.data.to_date = "";
       this.data.report_by = "";
     },
+    changeReport(event) {
+      var reportby = event.target.value;
+      if (reportby) {
+        this.data.from_date = "";
+        this.data.to_date = "";
+      }
+    },
     submit() {
       this.$v.$touch();
       console.log(this.$v);
-      if (!this.data.report_by && (!this.data.from_date || !this.data.to_date)){
+      if (
+        !this.data.report_by &&
+        (!this.data.from_date || !this.data.to_date)
+      ) {
         alert("Please enter date range");
         return false;
       }
@@ -341,7 +351,7 @@ export default {
           Accept: "application/json",
         };
         let API_URL = "";
-       API_URL = API_BASE_URL + "/export/summary/report";
+        API_URL = API_BASE_URL + "/export/summary/report";
         let sm = this.data.report_by ? 0 : 1; //show merchant
 
         axios({
@@ -349,18 +359,23 @@ export default {
           method: "POST",
           responseType: "blob",
           headers: headers,
-          data: { reports: this.reports, export_type: data_type,report_type: this.data.report_type, sm: sm },
+          data: {
+            reports: this.reports,
+            export_type: data_type,
+            report_type: this.data.report_type,
+            sm: sm,
+          },
         })
           .then((res) => {
             if (data_type == "excel") {
               fileDownload(
                 res.data,
-                "Top-Up-summary-"+this.data.report_type+"-transactions.xlsx"
+                "Top-Up-summary-" + this.data.report_type + "-transactions.xlsx"
               );
             } else {
               fileDownload(
                 res.data,
-                "Top-Up-summary-"+this.data.report_type+"-transactions.pdf"
+                "Top-Up-summary-" + this.data.report_type + "-transactions.pdf"
               );
             }
           })
@@ -378,8 +393,8 @@ export default {
   margin-left: 260px !important;
 }
 li {
-    list-style: none;
-    float: left;
-    width: 100%;
+  list-style: none;
+  float: left;
+  width: 100%;
 }
 </style>

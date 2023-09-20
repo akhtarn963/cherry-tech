@@ -5,7 +5,7 @@
         <div class="col-xl-12">
           <div class="card">
             <div class="card-header border-0">
-              <h4 class="card-title">Company Cards</h4>
+              <h4 class="card-title">Company Card Holders</h4>
             </div>
             <div class="card-body pt-0">
               <div class="transaction-table">
@@ -13,33 +13,26 @@
                   <table class="table mb-0 table-responsive-sm">
                     <thead>
                       <tr>
+                        <th>Firtst Name</th>
+                        <th>Last Name</th>
                         <th>Card Number</th>
-                        <th>Assigned To</th>
                         <th>Action</th>
                       </tr>
                     </thead>
-                    <tbody>
-                      <tr
-                        v-if="company_cards.length > 0"
-                        v-for="card in company_cards"
-                      >
+                    <tbody v-if="company_cards.length > 0">
+                      <tr v-for="card in company_cards" :key="card.user_id">
+                        <td>{{ card.first_name }}</td>
+                        <td>{{ card.last_name }}</td>
                         <td>{{ card.card_no }}</td>
-                        <td>{{ card.assigned_to }}</td>
                         <td>
                           <router-link
-                            v-if="
-                              card.user_id &&
-                              this.$session.get('ref_model_id') == 0
-                            "
+                            v-if="card.user_id && card.ref_model_id == 0"
                             :to="'/dashboard/settings/staff/' + card.user_id"
                             class="badge badge-primary"
                             ><i class="fa fa-eye"></i
                           ></router-link>
                           <router-link
-                            v-if="
-                              card.user_id &&
-                              this.$session.get('ref_model_id') == 1
-                            "
+                            v-if="card.user_id && card.ref_model_id == 1"
                             :to="
                               '/dashboard/company-user-account/' + card.user_id
                             "

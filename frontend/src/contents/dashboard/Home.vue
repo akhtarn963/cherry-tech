@@ -252,15 +252,10 @@
           <div class="card-body pt-0">
             <div class="balance-widget">
               <div class="round-box round-box-red">
-                <router-link
-                  to="/admin/settings/public-holidays"
-                  class="nav-link side"
-                >
-                  <h3 class="mb-1">Pending Top Up Amount</h3>
-                  <div class="media-body">
-                    <h4 class="m-0">{{ this.PendingTopUp }} USD</h4>
-                  </div>
-                </router-link>
+                <h3 class="mb-1">Pending Top Up Amount</h3>
+                <div class="media-body">
+                  <h4 class="m-0">{{ this.PendingTopUp }} USD</h4>
+                </div>
               </div>
             </div>
           </div>
@@ -278,12 +273,12 @@
               <div class="table-responsive">
                 <table class="table mb-0 table-responsive-sm">
                   <tbody>
-                    <tr>
-                      <td>Banana Ben</td>
-                      <td class="text-success">100 USD</td>
-                      <td class="text-danger">775.88 HKD</td>
+                    <tr v-for="tp in topUps" :key="tp.id">
+                      <td>{{ tp.user_name }}</td>
+                      <td class="text-success">{{ tp.balance_usd }} USD</td>
+                      <td class="text-danger">{{ tp.balance_hkd }} HKD</td>
                     </tr>
-                    <tr>
+                    <!-- <tr>
                       <td>Carrot Chan</td>
                       <td class="text-success">80 USD</td>
                       <td class="text-danger">620.70 HKD</td>
@@ -292,7 +287,7 @@
                       <td>Dorry Don</td>
                       <td class="text-success">120 USD</td>
                       <td class="text-danger">931.06 HKD</td>
-                    </tr>
+                    </tr> -->
                   </tbody>
                 </table>
               </div>
@@ -353,7 +348,7 @@ export default {
       },
       user_data: {},
       cards: {},
-      topups: {},
+      topUps: {},
       balances: {},
       PendingTopUp: 0,
       topUp_month: 0,
@@ -378,6 +373,7 @@ export default {
         search: "",
       },
       holidays: {},
+      offlineCardsData: {},
     };
   },
   validations: {
@@ -423,9 +419,10 @@ export default {
         .get(API_URL, { headers })
         .then((res) => {
           this.user_data = res.data.response;
-          this.topups = res.data.topUps;
+          this.topUps = res.data.topUps;
           this.total_user = res.data.countRecords;
-          this.PendingTopUp = res.data.PendingTopUp;
+          this.PendingTopUp = res.data.PendingTopUp ? res.data.PendingTopUp : 0;
+          // this.offlineCardsData = res.data.offlineData;
         })
         .catch((error) => {
           //toast.error(error.response.data.error);

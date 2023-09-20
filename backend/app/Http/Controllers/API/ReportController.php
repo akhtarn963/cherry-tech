@@ -15,6 +15,8 @@ use Illuminate\Support\Facades\DB;
 use Maatwebsite\Excel\Facades\Excel;
 use PDF;
 
+//use Log;
+
 class ReportController extends Controller
 {
     public $successStatus = 200;
@@ -84,14 +86,24 @@ class ReportController extends Controller
         $query = DB::table('top_ups as tu')
             ->leftJoin('cards as c', 'c.id', '=', 'tu.card_id')
             ->select('c.card_no', DB::raw("Date(tu.updated_at) as date, DATE_FORMAT(tu.updated_at, '%d %b %Y') as trans_date"), DB::raw("sum(tu.amount) as amount,sum(tu.amount_received) as amount_received,sum(tu.service_charges_value) as service_charges_value"), DB::raw('YEAR(tu.updated_at) year, MONTH(tu.updated_at) month, WEEK(tu.updated_at) week'))
-            ->where('tu.user_id', $user_id)
+        //->where('tu.user_id', $user_id)
             ->where('tu.status', 'success')
-            ->whereBetween('tu.updated_at', [$from_date, $to_date]);
+        //->whereBetween('tu.updated_at', [$from_date, $to_date]);
+            ->where(DB::raw('Date(tu.updated_at) '), '>=', $from_date)->where(DB::raw('Date(tu.updated_at) '), '<=', $to_date);
+        if ($user_type != 'company') {
+            $query->where('tu.user_id', $user_id);
+        }
         if ($card_id != 'all') {
             $query->where('tu.card_id', $card_id);
         }
-        if ($filter_by && $amount) {
+        if ($filter_by && $filter_by != '1' && $filter_by != '2' && $filter_by != '3' && $amount) {
             $query->where('tu.amount', $filter_by, $amount);
+        } elseif ($filter_by && $filter_by == '1' && $amount) {
+            $query->where('tu.amount', '=', $amount);
+        } elseif ($filter_by && $filter_by == '2' && $amount) {
+            $query->where('tu.amount', '>=', $amount);
+        } elseif ($filter_by && $filter_by == '3' && $amount) {
+            $query->where('tu.amount', '<=', $amount);
         }
         if ($report_by == 'weekly') {
             $query->groupby('week');
@@ -130,7 +142,7 @@ class ReportController extends Controller
             [
                 'success' => 1,
                 'message' => "",
-                'response' => $data,
+                'response' => $result,
             ],
             $this->successStatus
         );
@@ -249,7 +261,7 @@ class ReportController extends Controller
             }elseif($filter_by=='<'){
             $compare = abs($val->billAmount) < $amount;
             }else */
-            if ($filter_by == '==' || $filter_by == '1') {
+            if ($filter_by == '=' || $filter_by == '1') {
                 $compare = abs($usdAmount) == $amount;
             } elseif ($filter_by == '<=' || $filter_by == '3') {
                 $compare = abs($usdAmount) <= $amount;
@@ -604,7 +616,8 @@ class ReportController extends Controller
             ->where('tu.user_id', $user_id)
             ->where('tu.status', 'success');
         if ($filter != 'all') {
-            $query->whereBetween('tu.updated_at', [$from_date, $to_date]);
+            //$query->whereBetween('tu.updated_at', [$from_date, $to_date]);
+            $query->where(DB::raw('Date(tu.updated_at) '), '>=', $from_date)->where(DB::raw('Date(tu.updated_at) '), '<=', $to_date);
         }
         $topUp = $query->groupby('day')
             ->get();
@@ -803,6 +816,7 @@ class ReportController extends Controller
     public function get_app_reports(Request $request)
     {
         $report_type = $request->report_type;
+        //Log::info('Report Post data.', json_decode(json_encode($request->input()), true));
         $data = '';
         $this->exchangeRate = Exchangerate::get()->first()->hkdvalue;
         if ($report_type == 1) {
@@ -812,17 +826,19 @@ class ReportController extends Controller
         }
 
         if ($data) {
+            // Log::info('Report Response.', json_decode(json_encode($data), true));
             if ($report_type == 2) {
                 return $data;
             } else {
-                return response()->json(
-                    [
-                        'success' => 1,
-                        'message' => "",
-                        'response' => $data,
-                    ],
-                    $this->successStatus
-                );
+                return $data;
+                /* return response()->json(
+            [
+            'success' => 1,
+            'message' => "",
+            'response' => $data,
+            ],
+            $this->successStatus
+            ); */
             }
         } else {
             return response()->json(['success' => 0, 'message' => "No Report found.", 'response' => ''], $this->successStatus);
@@ -859,6 +875,7 @@ class ReportController extends Controller
         $query = DB::table('top_ups as tu')
             ->Join('users as u', 'u.id', '=', 'tu.user_id')
             ->leftJoin('cards as c', 'c.id', '=', 'tu.card_id')
+        //->leftJoin('pending_top_ups as pt', 'c.id', '=', 'tu.card_id')
             ->select(DB::raw("Date(tu.updated_at) as date, DATE_FORMAT(tu.updated_at, '%d %b %Y') as trans_date"), DB::raw("sum(tu.amount) as amount,sum(tu.service_charges_value) as service_charges_value"), DB::raw('YEAR(tu.updated_at) year, MONTH(tu.updated_at) month, WEEK(tu.updated_at) week'))
             ->where('tu.status', 'success');
         if ($report_by == 'monthly') {
@@ -872,6 +889,26 @@ class ReportController extends Controller
         }
         $query->orderby('date', 'desc');
         $data = $query->get();
+        $pending_topups = array();
+        /* Pending Top Ups */
+        /* if (Auth::User()->user_type == 'super-admin') {
+        $query1 = DB::table('pending_top_ups as tu')
+        ->select(DB::raw("Date(tu.created_at) as date, DATE_FORMAT(tu.created_at, '%d %b %Y') as trans_date"), DB::raw("sum(tu.amount) as amount"), DB::raw('YEAR(tu.created_at) year, MONTH(tu.created_at) month, WEEK(tu.created_at) week'))
+        ->where('tu.is_visible', 1);
+
+        if ($report_by == 'weekly') {
+        $query1->groupby('week');
+        } elseif ($report_by == 'monthly') {
+        $query1->groupby('month');
+        } elseif ($report_by == 'annually') {
+        $query1->groupby('year');
+        } else {
+        $query1->where(DB::raw('Date(tu.created_at) '), '>=', $from_date)->where(DB::raw('Date(tu.created_at) '), '<=', $to_date);
+        $query1->groupby('date');
+        }
+        $query1->orderby('date', 'desc');
+        $pending_topups = $query1->get();
+        } */
         $result = array();
         foreach ($data as $key => $val) {
             $result[$key] = $val;
@@ -889,12 +926,44 @@ class ReportController extends Controller
             unset($result[$key]->month);
             unset($result[$key]->year);
         }
+        /* foreach ($pending_topups as $key => $val) {
+        array_push($result, $val);
+        } */
+        /* if (Auth::User()->user_type == 'super-admin') {
+        foreach ($pending_topups as $key => $val) {
+        //$result[$key] = $val;
+        if ($report_by == 'monthly') {
+        $val->trans_date = date("M Y", strtotime($val->date));
+        //$val->col = date("Y-m", strtotime($val->date));
+        $exist_key = array_search($val->trans_date, array_column($result, 'trans_date'));
+        } elseif ($report_by == 'annually') {
+        $val->trans_date = date("Y", strtotime($val->date));
+        //$val->col = date("Y", strtotime($val->date));
+        $exist_key = array_search($val->trans_date, array_column($result, 'trans_date'));
+        } else {
+        //$val->col = date("Y-m-d", strtotime($val->date));
+        $exist_key = array_search($val->trans_date, array_column($result, 'trans_date'));
+        }
+        if ($exist_key !== false) {
+        $result[$exist_key]->amount = $result[$exist_key]->amount + strval(round($val->amount, 2));
+        // $result[$exist_key]->service_charges_value = strval(round($result[$exist_key]->service_charges_value + strval(round($val->service_charges_value * $rate, 2)), 2));
+        } else {
+        $val->amount = round($val->amount, 2);
+        $val->service_charges_value = 0;
+        unset($val->date);
+        unset($val->week);
+        unset($val->month);
+        unset($val->year);
+        array_push($result, $val);
+        }
+        }
+        } */
         //return $data;
         return response()->json(
             [
                 'success' => 1,
                 'message' => "",
-                'response' => $data,
+                'response' => $result,
             ],
             $this->successStatus
         );
@@ -990,7 +1059,7 @@ class ReportController extends Controller
             } elseif ($report_by == 'annually') {
                 $result[$key]->trans_date = date("Y", strtotime($val->date));
                 $result[$key]->col = date("Y", strtotime($val->date));
-            }else{
+            } else {
                 $result[$key]->col = date("Y-m-d", strtotime($val->date));
             }
             unset($result[$key]->date);
@@ -1089,6 +1158,139 @@ class ReportController extends Controller
             $pdf = PDF::loadView('pdf_report', compact('reports', 'data_type', 'sm'))->setPaper('a4', 'landscape');
             return $pdf->download('pdf_report.pdf');
         }
+    }
+
+    public function pending_topUp_report(Request $request)
+    {
+        $user_type = Auth::User()->user_type;
+        $company_id = Auth::User()->id;
+        $from_date = date("Y-m-d", strtotime($request->from_date));
+        $to_date = date("Y-m-d", strtotime($request->to_date));
+        $report_by = $request->report_by;
+
+        $query = DB::table('pending_top_ups as tu')
+            ->select(DB::raw("Date(tu.created_at) as date, DATE_FORMAT(tu.created_at, '%d %b %Y') as trans_date"), DB::raw("sum(tu.amount) as amount"), DB::raw('YEAR(tu.created_at) year, MONTH(tu.created_at) month, WEEK(tu.created_at) week'))
+            ->where('tu.company_id', $company_id)
+            ->where('tu.is_visible', 1)
+        ;
+
+        if ($report_by == 'weekly') {
+            $query->groupby('week');
+        } elseif ($report_by == 'monthly') {
+            $query->groupby('month');
+        } elseif ($report_by == 'annually') {
+            $query->groupby('year');
+        } else {
+            $query->where(DB::raw('Date(tu.created_at) '), '>=', $from_date)->where(DB::raw('Date(tu.created_at) '), '<=', $to_date);
+            $query->groupby('date');
+        }
+        $query->orderby('date', 'desc');
+        $pending_topups = $query->get();
+
+        $result = array();
+        foreach ($pending_topups as $key => $val) {
+            $result[$key] = $val;
+            $result[$key]->amount = strval(round($val->amount, 2));
+            if ($report_by == 'weekly') {
+                $result[$key]->trans_date = $this->getStartAndEndDate($val->year, $val->week);
+            } elseif ($report_by == 'monthly') {
+                $result[$key]->trans_date = date("M Y", strtotime($val->date));
+            } elseif ($report_by == 'annually') {
+                $result[$key]->trans_date = date("Y", strtotime($val->date));
+            }
+            unset($result[$key]->date);
+            unset($result[$key]->week);
+            unset($result[$key]->month);
+            unset($result[$key]->year);
+        }
+
+        //return $data;
+        return response()->json(
+            [
+                'success' => 1,
+                'message' => "",
+                'response' => $result,
+            ],
+            $this->successStatus
+        );
+    }
+
+    public function export_pending_topUp(Request $request)
+    {
+        $topups = array();
+        $data_type = 'pendin_topup';
+        foreach ($request->reports as $key => $val) {
+            $topups[$key] = json_decode(json_encode($val), true);
+        }
+        $sm = $request->sm;
+        //print_r();exit;
+        if ($request->export_type == 'excel') {
+            $data = [
+                'topups' => $topups,
+                'data_type' => $data_type,
+                'sm' => $sm,
+            ];
+            return Excel::download(new ReportExport($data), 'reports.xlsx');
+        } else {
+            $pdf = PDF::loadView('pdf_report', compact('topups', 'data_type', 'sm')); //->setPaper('a4', 'landscape')
+            return $pdf->download('pdf_report.pdf');
+        }
+    }
+
+    public function get_company_top_up_report(Request $request)
+    {
+        $user_id = Auth::User()->id;
+        $user_type = Auth::User()->user_type;
+        $from_date = date("Y-m-d", strtotime($request->from_date));
+        $to_date = date("Y-m-d", strtotime($request->to_date));
+        $report_by = $request->report_by;
+
+        $query = DB::table('top_ups as tu')
+            ->leftJoin('cards as c', 'c.id', '=', 'tu.card_id')
+            ->leftJoin('company_staffs as cs', 'cs.user_id', '=', 'tu.user_id')
+            ->select('c.card_no', DB::raw("Date(tu.updated_at) as date, DATE_FORMAT(tu.updated_at, '%d %b %Y') as trans_date"), DB::raw("sum(tu.amount) as amount,sum(tu.amount_received) as amount_received,sum(tu.service_charges_value) as service_charges_value"), DB::raw('YEAR(tu.updated_at) year, MONTH(tu.updated_at) month, WEEK(tu.updated_at) week'))
+            ->where('cs.company_id', $user_id)
+            ->where('tu.status', 'success');
+        if ($report_by == 'monthly') {
+            $query->groupby('month');
+        } elseif ($report_by == 'annually') {
+            $query->groupby('year');
+        } else {
+            $query->where(DB::raw('Date(tu.updated_at) '), '>=', $from_date)->where(DB::raw('Date(tu.updated_at) '), '<=', $to_date);
+            $query->groupby('date');
+        }
+        $data = $query->get();
+        $result = array();
+        foreach ($data as $key => $val) {
+            $result[$key] = $val;
+            //$result[$key]->card_no = $val->card_no;
+            $result[$key]->amount = strval(round($val->amount, 2));
+            $result[$key]->service_charges_value = strval(round($val->service_charges_value, 2));
+            $result[$key]->amount_received = strval(round($val->amount_received, 2));
+            //$result[$key]->amounthkd = strval(round($val->amount / $this->exchangeRate,2));
+            //$result[$key]->amount_received_hkd = strval(round($val->amount_received / $this->exchangeRate,2));
+            //$result[$key]->service_charges_value_hkd = strval(round($result[$key]->amounthkd - $result[$key]->amount_received_hkd,2));
+            if ($report_by == 'weekly') {
+                $result[$key]->trans_date = $this->getStartAndEndDate($val->year, $val->week);
+            } elseif ($report_by == 'monthly') {
+                $result[$key]->trans_date = date("M Y", strtotime($val->date));
+            } elseif ($report_by == 'annually') {
+                $result[$key]->trans_date = date("Y", strtotime($val->date));
+            }
+            unset($result[$key]->date);
+            unset($result[$key]->week);
+            unset($result[$key]->month);
+            unset($result[$key]->year);
+        }
+        //return $data;
+        return response()->json(
+            [
+                'success' => 1,
+                'message' => "",
+                'response' => $result,
+            ],
+            $this->successStatus
+        );
     }
 
 }

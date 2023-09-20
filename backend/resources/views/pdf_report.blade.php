@@ -146,6 +146,23 @@
       @endforeach
   </tbody>
 </table>
+@elseif($data_type=='pendin_topup')
+<table class="table table-bordered" width="90%">
+  <thead>
+    <tr>  
+    <th>Total Top-Up Amount[USD]</th>                                                      
+    <th>Date</th>
+    </tr>
+  </thead>
+  <tbody>
+  @foreach ($topups as $rp)
+        <tr>        
+          <td >{{ $rp['amount']}}</td>            
+          <td >{{ $rp['trans_date']}}</td>
+      </tr>
+      @endforeach
+  </tbody>
+</table>
   @elseif($data_type=='admin')
   <table class="table table-bordered" width="90%">
   <thead>

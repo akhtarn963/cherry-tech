@@ -6,6 +6,7 @@ use App\AssignedCards;
 use App\CardApplications;
 use App\Cards;
 use App\Http\Controllers\Controller;
+use App\Mail\CherryMailer;
 use App\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;

@@ -44,7 +44,7 @@ class CherryMailer extends Mailable
         $card_number = ($user->card_number) ? $user->card_number : '';
         $transaction_hash = ($user->transaction_hash) ? $user->transaction_hash : '';
         $sending_wallet_address = ($user->sending_wallet_address) ? $user->sending_wallet_address : '';
-        $one_time_password = ($user->one_time_password) ? $user->one_time_password : '';
+        $one_time_password = ($user->one_time_password) ? htmlspecialchars($user->one_time_password) : '';
 
         $table = '
                 <table border="0" width="100%">
@@ -118,8 +118,9 @@ class CherryMailer extends Mailable
         $this->template_body = str_replace("[%LAST_FOUR_DIGIT%]", $last_four_digits, $this->template_body);
         $this->template_body = str_replace("[%CRYPTO_TOP_UP_DATA%]", $table, $this->template_body);
         $this->template_body = str_replace("[%ONE_TIME_PASSWORD%]", $one_time_password, $this->template_body);
+        $this->template_body = str_replace("[%CARD_NUMBER%]", $card_number, $this->template_body);
 
-        //echo $this->template_body;exit;
+        //zecho $this->template_body;exit;
     }
 
     /**

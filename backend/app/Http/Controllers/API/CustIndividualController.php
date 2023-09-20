@@ -131,7 +131,7 @@ class CustIndividualController extends Controller
         foreach ($cards as $k => $val) {
             $cards_data[$k] = $val;
             $pendingTrans = $this->getPendingTransaction($val->card_no);
-            $balance = ($this->getCardBalance($val->card_no) - $pendingTrans['pendingAmount']);
+            $balance = ($this->getCardBalance($val->card_no)); // - $pendingTrans['pendingAmount']);
             $cards_data[$k]->balance_hkd = $balance;
             $cards_data[$k]->balance_usd = round($balance * $this->exchangeRate, 2);
             $cards_data[$k]->balance_pending_hkd = $pendingTrans['pendingAmount'];
@@ -165,14 +165,14 @@ class CustIndividualController extends Controller
         if ($user_type == 'staff') {
             $user = DB::table('company_staffs as cust')
                 ->join('users as u', 'u.id', '=', 'cust.user_id')
-                ->select('cust.*', 'u.first_name', 'u.last_name', 'u.email', 'u.phone', 'u.status', 'u.user_type', 'u.login_check', 'u.ref_model_id')
+                ->select('cust.*', 'u.first_name', 'u.last_name', 'u.email', 'u.phone', 'u.status', 'u.user_type', 'u.login_check', 'u.ref_model_id', 'u.is_verified', 'u.is_otp')
                 ->where('u.id', $id)
                 ->where('u.user_type', 'staff')
                 ->get()->first();
         } else {
             $user = DB::table('cust_individuals as cust')
                 ->join('users as u', 'u.id', '=', 'cust.user_id')
-                ->select('cust.*', 'u.first_name', 'u.last_name', 'u.email', 'u.phone', 'u.status', 'u.user_type', 'u.login_check', 'u.ref_model_id')
+                ->select('cust.*', 'u.first_name', 'u.last_name', 'u.email', 'u.phone', 'u.status', 'u.user_type', 'u.login_check', 'u.ref_model_id', 'u.is_verified', 'u.is_otp')
                 ->where('u.id', $id)
                 ->where('u.user_type', 'individual')
                 ->get()->first();

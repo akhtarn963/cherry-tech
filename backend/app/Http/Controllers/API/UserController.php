@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\MessageBag;
 use Mail;
 use Spatie\Activitylog\Models\Activity;
@@ -80,11 +81,13 @@ class UserController extends Controller
         //return redirect('/verify')->with('messages', $messages);
     }
 
-    public function login()
+    public function login(Request $request)
     {
         $email = request('email');
         $password = request('password');
         $device_type = (request('device_type')) ? request('device_type') : '';
+        //Log::info('login request.', json_decode(json_encode($request->input()), true));
+
         if (filter_var($email, FILTER_VALIDATE_EMAIL)) {
             //user sent their email
             Auth::attempt(['email' => $email, 'password' => $password]);
@@ -461,7 +464,7 @@ class UserController extends Controller
         } catch (\Illuminate\Database\QueryException $e) {
             return response()->json(['success' => 0, 'status' => 0, 'message' => $e->getMessage(), 'error' => $e->getMessage()], $this->successStatus);
         }
-        return response()->json(['success' => 0, 'status' => 1, 'message' => "A verification email is sent to registered email address!", 'response' => ''], $this->successStatus);
+        return response()->json(['success' => 0, 'status' => 1, 'message' => "A verification email is sent to registered email address!", 'response' => $user], $this->successStatus);
     }
 
     public function admin_register_individual(Request $request)
@@ -504,7 +507,7 @@ class UserController extends Controller
             $input['phone'] = str_replace(' ', '', $input['phone']);
             $user = User::create($input);
             $input['user_id'] = $user->id;
-            if (isset($request['company_id'])) {
+            if ($request['company_id'] && isset($request['company_id']) && $request['company_id'] != '') {
                 //$company_data = $request->company_id;
                 $input['company_id'] = $request['company_id']['id'];
                 $CompanyStaff = CompanyStaff::create($input);
@@ -817,7 +820,7 @@ class UserController extends Controller
         foreach ($cards as $k => $val) {
             $cards_data[$k] = $val;
             $pendingAmount = $this->getPendingTransaction($val->card_no);
-            $balance = $this->getCardBalance($val->card_no) - $pendingAmount;
+            $balance = $this->getCardBalance($val->card_no); // - $pendingAmount;
             $cards_data[$k]->balance_hkd = $balance;
             $cards_data[$k]->balance_usd = strval(round($balance * $exchangeRate, 2));
             $cards_data[$k]->balance_pending_hkd = $pendingAmount;

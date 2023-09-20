@@ -1,4 +1,4 @@
-/* <template>
+<template>
   <div class="content-body">
     <div class="container-fluid">
       <div class="row">
@@ -14,98 +14,73 @@
                   alt=""
                 />
                 <div class="media-body">
-                  <!--<span>Hello</span>-->
                   <h4 class="mb-2">
-                    {{ user_data.first_name }} {{ user_data.last_name }}
+                    {{ staff.first_name }} {{ staff.last_name }}
                   </h4>
-                  <p
-                    class="mb-1"
-                    v-if="
-                      this.$session.get('user_type') == 'individual' ||
-                      this.$session.get('user_type') == 'staff'
-                    "
-                  >
+                  <!-- <p class="mb-1">
+                    <span
+                      ><i class="fa fa-briefcase mr-2 text-primary"></i
+                    ></span>
+                    {{ staff.designation }}
+                  </p> -->
+                  <p class="mb-1">
                     <span><i class="fa fa-phone mr-2 text-primary"></i></span>
-                    {{ user_data.phone }}
-                  </p>
-                  <p
-                    class="mb-1"
-                    v-if="this.$session.get('user_type') == 'company'"
-                  >
-                    <span><i class="fa fa-phone mr-2 text-primary"></i></span>
-                    {{ user_data.company_phone }}
+                    {{ staff.phone }}
                   </p>
                   <p class="mb-1">
-                    <span
-                      ><i class="fa fa-envelope mr-2 text-primary"></i
-                    ></span>
-                    {{ user_data.email }}
+                    <span><i class="fa fa-envelope mr-2 text-primary"></i></span
+                    >{{ staff.email }}
                   </p>
                 </div>
               </div>
 
               <ul class="card-profile__info">
                 <li>
-                  <h5 class="mr-2">Mailing Address :</h5>
-                  <span
-                    class="text-muted address"
-                    v-if="
-                      (this.$session.get('user_type') == 'individual' ||
-                        this.$session.get('user_type') == 'staff') &&
-                      this.$session.get('ref_model_id') == 0
-                    "
-                    >{{ user_data.present_address }},{{
-                      user_data.present_post_code
-                    }},{{ user_data.present_city }},
-                    {{ user_data.present_country }}</span
-                  >
-                  <span
-                    class="text-muted address"
-                    v-if="
-                      (this.$session.get('user_type') == 'individual' ||
-                        this.$session.get('user_type') == 'staff') &&
-                      this.$session.get('ref_model_id') == 1
-                    "
-                    >{{ user_data.perm_address }},{{
-                      user_data.perm_post_code
-                    }},{{ user_data.perm_city }},
-                    {{ user_data.perm_country }}</span
-                  >
-                  <span
-                    class="text-muted"
-                    v-if="this.$session.get('user_type') == 'company'"
-                    >{{ user_data.address }},{{ user_data.city }},
-                    {{ user_data.country }}</span
-                  >
+                  <h5 class="mr-4">Status :</h5>
+                  <span class="text-muted">
+                    <span
+                      class="badge badge-warning"
+                      v-if="staff.status == 'inactive'"
+                    >
+                      InActive
+                    </span>
+                    <span
+                      class="badge badge-success"
+                      v-if="staff.status == 'active'"
+                    >
+                      Active
+                    </span>
+                    <span
+                      class="badge badge-danger"
+                      v-if="staff.status == 'blocked'"
+                    >
+                      Blocked
+                    </span>
+                  </span>
+                </li>
+                <li>
+                  <h5 class="mr-4">Address</h5>
+                  <span class="text-muted">{{ staff.address }}</span>
                 </li>
                 <li class="mb-1">
-                  <h5 class="mr-2">Total Log :</h5>
-                  <span class="text-muted address" v-if="logs.total_log"
+                  <h5 class="mr-4">Total Log :</h5>
+                  <span v-if="logs.total_log"
                     >{{ logs.total_log }} Time (Today
                     {{ logs.today_logs }} Times)</span
                   >
                 </li>
                 <li>
-                  <h5 class="text-danger mr-2">Last Log :</h5>
-                  <span class="text-danger address">{{ logs.last_login }}</span>
+                  <h5 class="text-danger mr-4">Last Log :</h5>
+                  <span class="text-danger">{{ logs.last_login }}</span>
                 </li>
               </ul>
-              <!--<div class="social-icons">
-                                <a class="facebook text-center" href="javascript:void(0)"><span><i
-                                        class="fa fa-facebook"></i></span></a>
-                                <a class="twitter text-center" href="javascript:void(0)"><span><i
-                                        class="fa fa-twitter"></i></span></a>
-                                <a class="youtube text-center" href="javascript:void(0)"><span><i
-                                        class="fa fa-youtube"></i></span></a>
-                                <a class="googlePlus text-center" href="javascript:void(0)"><span><i
-                                        class="fa fa-google"></i></span></a>
-                            </div> -->
             </div>
           </div>
         </div>
+      </div>
+      <div class="row">
         <div
           class="col-xl-4 col-lg-4 col-md-6"
-          v-if="cards.length > 0"
           v-for="card in cards"
           :key="card.card_no"
         >
@@ -116,109 +91,6 @@
             <div class="card-body">
               <span>Available Balance</span>
               <h3>{{ card.balance_usd }} USD [ {{ card.balance_hkd }} HKD ]</h3>
-
-              <div class="d-flex justify-content-between my-4">
-                <div>
-                  <p class="mb-1">TopUp this month</p>
-                  <h4>
-                    {{ card.top_up_month }} USD [
-                    {{ card.top_up_month_hkd }} HKD ]
-                  </h4>
-                </div>
-                <!-- <div>
-                  <p class="mb-1">Transfer this month</p>
-                  <h4>
-                    {{ card.transfer_month }} USD [
-                    {{ card.transfer_month_hkd }} HKD ]
-                  </h4>
-                </div> -->
-              </div>
-
-              <div class="btn-group mb-3">
-                <router-link
-                  to="/dashboard/top-up/topupcrypto"
-                  class="btn btn-primary"
-                  >Crypto TopUp</router-link
-                >
-                <router-link
-                  to="/dashboard/top-up/topup"
-                  class="btn btn-success"
-                  >TopUp by Fiat</router-link
-                >
-                <!--<button class="btn btn-primary">Transfer</button>
-                                <button class="btn btn-success">TopUp</button> -->
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="row">
-        <div class="col-xl-12">
-          <div class="card">
-            <div class="card-header border-0">
-              <h4 class="card-title">All Activities</h4>
-            </div>
-            <div class="card-body pt-0">
-              <div class="transaction-table">
-                <div class="table-responsive">
-                  <table class="table mb-0 table-responsive-sm">
-                    <thead>
-                      <tr>
-                        <th>Type</th>
-                        <th>Payment Type</th>
-                        <th>Card Number</th>
-                        <th>Amount Send</th>
-                        <th>Amount Received</th>
-                        <th>Status</th>
-                      </tr>
-                    </thead>
-                    <tbody v-if="topups.length > 0">
-                      <tr v-for="top in topups" :key="top.id">
-                        <td>
-                          <span class="buy-thumb"
-                            ><i class="la la-arrow-up"></i
-                          ></span>
-                        </td>
-                        <td>
-                          {{
-                            top.payment_method.charAt(0).toUpperCase() +
-                            top.payment_method.slice(1)
-                          }}
-                        </td>
-                        <td>
-                          {{ top.card_no }}
-                        </td>
-                        <td class="text-success">{{ top.amount }} USD</td>
-                        <td class="text-success">
-                          {{ top.amount_received }} USD
-                        </td>
-                        <td>
-                          <span
-                            v-if="top.status == 'submitted'"
-                            class="badge badge-info"
-                            >Submitted</span
-                          >
-                          <span
-                            v-else-if="top.status == 'inprogress'"
-                            class="badge badge-warning"
-                            >In Progress</span
-                          >
-                          <span
-                            v-else-if="top.status == 'success'"
-                            class="badge badge-success"
-                            >Success</span
-                          >
-                          <span
-                            v-else-if="top.status == 'failed'"
-                            class="badge badge-danger"
-                            >Failed</span
-                          >
-                        </td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
-              </div>
             </div>
           </div>
         </div>
@@ -264,23 +136,21 @@ export default {
 
   data() {
     return {
-      user_data: {},
+      staff: {},
       cards: {},
       topups: {},
-      topups: {},
       logs: {},
-      exchangeRate: "",
+      hello: "Hello",
     };
   },
 
   validations: {},
   mounted() {
     this.userData();
-    this.topUps();
   },
   methods: {
     userData() {
-      let userID = this.$session.get("ref_model_id");
+      let staffID = this.$route.params.id;
       let loader = this.$loading.show({
         // Optional parameters
         container: this.fullPage ? null : this.$refs.formContainer,
@@ -293,20 +163,14 @@ export default {
         Accept: "application/json",
       };
       let API_URL = "";
-      if (this.$session.get("user_type") == "company") {
-        API_URL = API_BASE_URL + "/get/company/customer/profile";
-      } else {
-        API_URL = API_BASE_URL + "/get/individual/account/detail";
-      }
+      API_URL = API_BASE_URL + "/get/company-staff/" + staffID;
       return axios
         .get(API_URL, { headers })
         .then((res) => {
-          this.user_data = res.data.response;
+          this.staff = res.data.response;
           this.cards = res.data.cards;
           this.logs = res.data.logs;
-          this.exchangeRate = res.data.exchangeRate;
-          var theTime = moment.utc(res.data.logs.last_login).toDate(); // moment date object in local time
-          this.logs.last_login = moment(theTime).format("DD MMMM, YYYY HH:mm"); //format the moment time object to string
+          this.cards.ref_model_id = this.$session.get("ref_model_id");
         })
         .catch((error) => {
           //toast.error(error.response.data.error);
@@ -315,23 +179,14 @@ export default {
           loader.hide();
         });
     },
-    topUps() {
-      let headers = {
-        Authorization: "Bearer " + this.$session.get("authtoken"),
-        Accept: "application/json",
-      };
-      //console.log(headers);
-      return axios
-        .get(API_BASE_URL + "/get/top-ups", { headers })
-        .then((res) => {
-          this.topups = res.data.response;
-        })
-        .catch((error) => {})
-        .finally((error) => {});
-    },
   },
 };
 </script>
+<style>
+.linked_account li .verify .inprogress span {
+  background: #fe9431;
+}
+</style>
 <style scoped>
 .address {
   float: left;
@@ -339,7 +194,7 @@ export default {
 }
 .text-muted {
   float: left;
-  width: 50%;
+  width: 46%;
 }
 .text-danger {
   float: left;
@@ -350,4 +205,4 @@ li {
   float: left;
   width: 100%;
 }
-</style> */
+</style> 
